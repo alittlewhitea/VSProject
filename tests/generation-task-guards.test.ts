@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { isAllowedFalUrl, isTerminalTaskStatus, providerPollTargets } from "../src/lib/generation-task-guards";
+import { isTerminalFalResultError, parseFalFailure } from "../src/lib/fal-errors";
 
 const root = join(__dirname, "..", "..");
 const statusRoute = readFileSync(join(root, "src/app/api/generate/status/route.ts"), "utf8");
@@ -52,4 +53,24 @@ test("all polling entry points delegate settlement to the shared transaction bou
     assert.match(source,/syncFalTask\(admin, task,/);
     assert.doesNotMatch(source,/await refundCredits\(/);
   }
+});
+
+test("isTerminalFalResultError distinguishes structured fal 500 model failures from transient 5xx outages", () => {
+  const downstream = parseFalFailure(
+    { detail: [{ loc: ["body"], msg: "Downstream service error", type: "downstream_service_error" }] },
+    null,
+    500
+  );
+  assert.equal(isTerminalFalResultError(500, downstream), true);
+  assert.equal(isTerminalFalResultError(503, downstream), false);
+
+  const runnerCrash = parseFalFailure(
+    { detail: [{ loc: ["body"], msg: "Runner crashed", type: "runner_internal_error" }] },
+    null,
+    500
+  );
+  assert.equal(isTerminalFalResultError(500, runnerCrash), true);
+
+  const plain500 = parseFalFailure({ detail: "Internal Server Error" }, null, 500);
+  assert.equal(isTerminalFalResultError(500, plain500), false);
 });

@@ -1,6 +1,6 @@
 import { fetchFal } from "./fal-fetch";
 import { resolveFalTaskCostUsd } from "./fal-billing";
-import { falApiErrorFromResponse, falNoMediaFailurePayload, falRefundCreditsFromCost, falResultLooksFailed, formatFalFailureReason, parseFalFailure } from "./fal-errors";
+import { falApiErrorFromResponse, falNoMediaFailurePayload, falRefundCreditsFromCost, falResultLooksFailed, formatFalFailureReason, isTerminalFalResultError, parseFalFailure } from "./fal-errors";
 import { isTerminalTaskStatus, providerPollTargets } from "./generation-task-guards";
 import { settleGenerationTask } from "./generation-task-settlement";
 import {recoverGenerationTracking} from "./generation-recovery";
@@ -66,12 +66,21 @@ export async function syncFalTask(admin: Storage, task: FalTask, falKey: string,
     }
     if (!targets.responseUrl) return hold();
     const resultResponse = await fetchFal(targets.responseUrl, { attempts: 1, timeoutMs, headers: { Authorization: `Key ${falKey}` }, cache: "no-store" });
-    // A transient result endpoint error does not establish a failed paid job.
-    if (!resultResponse.ok && (resultResponse.status >= 500 || [401,403,404,408,429].includes(resultResponse.status))) return hold();
     let result: unknown;
     let failure: ReturnType<typeof parseFalFailure> | null = null;
-    if (resultResponse.ok) result = await resultResponse.json();
-    else { const error = await falApiErrorFromResponse(resultResponse); failure = error.info; result = failure.details; }
+    if (resultResponse.ok) {
+      result = await resultResponse.json();
+    } else {
+      const error = await falApiErrorFromResponse(resultResponse);
+      // A transient result endpoint error does not establish a failed paid job,
+      // except when fal.ai returns a structured terminal model error on HTTP 500
+      // (for example `downstream_service_error` after /status reported COMPLETED).
+      if ((resultResponse.status >= 500 && !isTerminalFalResultError(resultResponse.status, error.info)) || [401,403,404,408,429].includes(resultResponse.status)) {
+        return hold();
+      }
+      failure = error.info;
+      result = failure.details;
+    }
     const media = extractTaskMedia(result);
     const failed = status !== "COMPLETED" || failure || falResultLooksFailed(result) || !media;
     if (failed && !failure) failure = parseFalFailure(falResultLooksFailed(result) ? result : !media && status === "COMPLETED" ? falNoMediaFailurePayload(result) : result);

@@ -72,6 +72,33 @@ function requestErrorDetail(payload: unknown) {
   return null;
 }
 
+const TERMINAL_FAL_500_ERROR_TYPES = new Set([
+  "downstream_service_error",
+  "downstream_service_unavailable",
+  "generation_timeout",
+  "request_timeout",
+  "startup_timeout",
+  "content_policy_violation",
+  "face_detection_error",
+  "image_load_error",
+  "file_download_error",
+  "no_media_generated"
+]);
+
+/**
+ * fal.ai returns HTTP 500 on the queue result endpoint when a COMPLETED job
+ * failed inside the model or downstream provider with a structured detail[].type
+ * (such as `downstream_service_error`). Unstructured 5xx gateway errors remain
+ * transient holds so we never falsely refund an in-flight or ambiguous job.
+ */
+export function isTerminalFalResultError(status: number, info: Pick<FalFailureInfo, "details">): boolean {
+  if (status !== 500) return false;
+  const modelError = firstModelError(info.details);
+  const type = typeof modelError?.type === "string" ? modelError.type.trim() : "";
+  if (!type) return false;
+  return TERMINAL_FAL_500_ERROR_TYPES.has(type) || type.startsWith("runner_");
+}
+
 export function falResultLooksFailed(payload: unknown) {
   if (!payload || typeof payload !== "object") return false;
   const data = payload as Record<string, unknown>;
