@@ -109,13 +109,12 @@ export function HomeStudioShowcase({ locale, copy }: { locale: Locale; copy: Hom
     const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
     if (connection?.saveData) return;
 
-    let timer: number | null = null;
     const events = ["pointerdown", "touchstart", "keydown", "wheel"] as const;
+    let startPos: { x: number; y: number } | null = null;
     const cleanup = () => {
       for (const eventName of events) window.removeEventListener(eventName, activate);
       window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("load", schedule);
-      if (timer !== null) window.clearTimeout(timer);
+      window.removeEventListener("mousemove", onMouseMove);
     };
     const activate = () => {
       cleanup();
@@ -124,13 +123,18 @@ export function HomeStudioShowcase({ locale, copy }: { locale: Locale; copy: Hom
     const onScroll = () => {
       if (window.scrollY > 40) activate();
     };
-    const schedule = () => {
-      timer = window.setTimeout(activate, 18000);
+    const onMouseMove = (event: MouseEvent) => {
+      if (!startPos) {
+        startPos = { x: event.clientX, y: event.clientY };
+        return;
+      }
+      if (Math.hypot(event.clientX - startPos.x, event.clientY - startPos.y) > 24) {
+        activate();
+      }
     };
     for (const eventName of events) window.addEventListener(eventName, activate, { once: true, passive: true });
     window.addEventListener("scroll", onScroll, { passive: true });
-    if (document.readyState === "complete") schedule();
-    else window.addEventListener("load", schedule, { once: true });
+    window.addEventListener("mousemove", onMouseMove, { passive: true });
     return cleanup;
   }, []);
 
