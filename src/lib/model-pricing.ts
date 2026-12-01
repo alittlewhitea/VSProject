@@ -247,6 +247,19 @@ export function estimateGenerationCostUsd(input: GenerationEstimateInput): numbe
   throw new Error("Missing supplier cost estimate for video provider");
 }
 
+export function usesHdMarginVideoPricing(input: GenerationEstimateInput) {
+  if (input.mode !== "video") return false;
+  const resolution = input.resolution?.toLowerCase();
+  const pricingTime = input.pricingTime ?? Date.now();
+  if (input.provider === "heygen-video") {
+    return pricingTime >= HEYGEN_PROMOTION_END && (resolution === "1080p" || resolution === "2k");
+  }
+  if (input.provider === "minimax-h3-max-turbo-video") {
+    return pricingTime >= H3_PROMOTION_END && resolution === "1080p";
+  }
+  return false;
+}
+
 export function estimateGenerationCredits(input: GenerationEstimateInput) {
   if(input.mode==="audio"&&input.provider===HEYGEN_VOICE_PROVIDER&&isHeygenVoiceFree(input.pricingTime))return 0;
   // Each output image is quoted individually; batches do not change per-image pricing.
@@ -257,6 +270,9 @@ export function estimateGenerationCredits(input: GenerationEstimateInput) {
   }
   if (input.mode === "image" && isGptImageProvider(input.provider)) {
     return gptImageCreditsFromCostUsd(estimateGenerationCostUsd(unitInput)) * count;
+  }
+  if (usesHdMarginVideoPricing(unitInput)) {
+    return seedModelCreditsFromCostUsd(estimateGenerationCostUsd(unitInput));
   }
   return creditsFromFalUsd(estimateGenerationCostUsd(unitInput), 1, generationPricingMultiplier(input)) * count;
 }
@@ -280,7 +296,7 @@ export const MODEL_PRICING_ROWS: ModelPricingRow[] = [
   {
     provider: "heygen-video", label: "HeyGen Video Reference", mode: "video", workflow: "Reference to Video",
     endpointId: "heygen/heygen-video/reference-to-video", referenceDuration: "5s", referenceResolution: "480p",
-    falBasis: "480p/768p $0.02/s; 1080p/2k $0.06/s after October 31, 2026.",
+    falBasis: "480p/768p $0.02/s (entry credit tier); 1080p/2k $0.06/s (20% margin credit tier).",
     typicalCredits: estimateGenerationCredits({mode:"video",provider:"heygen-video",duration:"5s",resolution:"480p"}),
     unitNote: "Estimated credits depend on the selected model and settings; check Generate"
   },
@@ -289,7 +305,7 @@ export const MODEL_PRICING_ROWS: ModelPricingRow[] = [
     provider: "heygen-video", label: workflow === "text-to-video" ? "HeyGen Video" : "HeyGen Video I2V",
     mode: "video", workflow: workflow === "text-to-video" ? "Text to Video" : "Image to Video",
     endpointId: `heygen/heygen-video/${workflow}`,
-    falBasis: "480p/768p $0.01/s; 1080p/2k $0.03/s through October 31, 2026; list rates double after the promotion.",
+    falBasis: "480p/768p $0.02/s (entry credit tier); 1080p/2k $0.06/s (20% margin credit tier).",
     typicalCredits: estimateGenerationCredits({mode:"video",provider:"heygen-video",duration:"5s",resolution:"480p"}),
     unitNote: "Estimated credits depend on the selected model and settings; check Generate"
   })),
@@ -309,7 +325,7 @@ export const MODEL_PRICING_ROWS: ModelPricingRow[] = [
     mode: "video",
     workflow: "Text to Video",
     endpointId: "minimax/h3-max-turbo/text-to-video",
-    falBasis: "Supplier rates: 480p 0.01625 USD/s, 768p 0.026 USD/s, 1080p 0.052 USD/s through October 31, 2026 (35% off). Fallback then uses list rates 0.025/0.04/0.08 USD/s.",
+    falBasis: "Standard supplier rates: 480p $0.025/s and 768p $0.04/s (entry credit tier); 1080p $0.08/s (20% margin credit tier).",
     typicalCredits: estimateGenerationCredits({ mode: "video", provider: "minimax-h3-max-turbo-video", duration: "5s", resolution: "480p" }),
     unitNote: "Estimated credits depend on the selected model and settings; check Generate"
   },
@@ -320,7 +336,7 @@ export const MODEL_PRICING_ROWS: ModelPricingRow[] = [
     mode: "video",
     workflow: "Image to Video",
     endpointId: "minimax/h3-max-turbo/image-to-video",
-    falBasis: "Supplier rates: 480p 0.01625 USD/s, 768p 0.026 USD/s, 1080p 0.052 USD/s through October 31, 2026 (35% off). Fallback then uses list rates 0.025/0.04/0.08 USD/s.",
+    falBasis: "Standard supplier rates: 480p $0.025/s and 768p $0.04/s (entry credit tier); 1080p $0.08/s (20% margin credit tier).",
     typicalCredits: estimateGenerationCredits({ mode: "video", provider: "minimax-h3-max-turbo-video", duration: "5s", resolution: "480p", hasReferences: true }),
     unitNote: "Estimated credits depend on the selected model and settings; check Generate"
   },

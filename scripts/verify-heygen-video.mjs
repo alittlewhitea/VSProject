@@ -27,7 +27,7 @@ try{
  for(const workflow of ['text-to-video','image-to-video'])assert.equal(models.VIDEO_PROVIDERS_BY_WORKFLOW[workflow][0],'heygen-video');
  const costs=(resolution,duration='5s',time=now)=>pricing.estimateGenerationCredits({mode:'video',provider:'heygen-video',resolution,duration,pricingTime:time});
  assert.deepEqual(['480p','768p','1080p','2k'].map(r=>costs(r)),[8,9,27,27]);
- assert.deepEqual(['480p','768p','1080p','2k'].map(r=>costs(r,'5s',pricing.HEYGEN_PROMOTION_END)),[15,18,54,54]);
+ assert.deepEqual(['480p','768p','1080p','2k'].map(r=>costs(r,'5s',pricing.HEYGEN_PROMOTION_END)),[15,18,89,89]);
  assert.equal(costs('2k','15s'),81);
  const route=load('src/app/api/generate/route.ts');
  const request=(extra={})=>({headers:new Headers(),json:async()=>({mode:'video',provider:'heygen-video',videoWorkflow:'text-to-video',duration:'5s',resolution:'768p',ratio:'16:9',prompt:'A peaceful landscape.',expectedCredits:9,idempotencyKey:crypto.randomUUID(),...extra})});
@@ -52,8 +52,8 @@ try{
  assert.deepEqual(submissions.at(-1).input,{prompt:'A peaceful landscape.',duration:5,resolution:'768p',prompt_enhancement:'turbo',enable_safety_checker:true,reference_video_urls:[videoUrl],aspect_ratio:'adaptive'});
  const record=Object.values(records).at(-1);assert.equal(record.request_settings.workflow,'reference-to-video');assert.deepEqual(record.request_settings.video_urls,[videoUrl]);
  const refImages=['https://cdn.example.test/product.png','data:image/png;base64,aGVsbG8='];
- response=await route.POST(reference({imageUrls:refImages,ratio:'9:16',resolution:'2k',duration:'15s',expectedCredits:162,seed:0,enableSafetyChecker:true}));
- assert.equal(response.status,200);assert.equal(response.body.estimatedCredits,162);
+ response=await route.POST(reference({imageUrls:refImages,ratio:'9:16',resolution:'2k',duration:'15s',expectedCredits:265,seed:0,enableSafetyChecker:true}));
+ assert.equal(response.status,200);assert.equal(response.body.estimatedCredits,265);
  assert.deepEqual(submissions.at(-1).input,{prompt:'A peaceful landscape.',duration:15,resolution:'2k',prompt_enhancement:'turbo',enable_safety_checker:true,reference_video_urls:[videoUrl],reference_image_urls:refImages,aspect_ratio:'9:16',seed:0});
  const referenceTools=load('src/lib/heygen-reference-video.ts');
  assert.equal(referenceTools.HEYGEN_REFERENCE_IMAGE_LIMIT,9);assert.equal(referenceTools.HEYGEN_REFERENCE_VIDEO_LIMIT,3);assert.equal(referenceTools.HEYGEN_REFERENCE_AUDIO_LIMIT,3);

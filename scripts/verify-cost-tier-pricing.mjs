@@ -48,3 +48,7 @@ for(const name of ['artlist','heygen','higgsfield','kling-ai','pika','runway']){
 console.log('Cost-tier pricing and marketing checks passed: supplier fixtures, basic/HD rates, image quality/count, audio, avatars, rounding, pack invariants, 16 locales and six comparison pages. No network or database.');
 
 assert.equal(estimate({mode:"video",provider:"minimax-h3-max-turbo-video",duration:"5s",resolution:"480p",pricingTime:pricing.H3_PROMOTION_END}),19);
+assert.deepEqual(['480p','768p','1080p'].map(resolution=>estimate({mode:"video",provider:"minimax-h3-max-turbo-video",duration:"5s",resolution,pricingTime:pricing.H3_PROMOTION_END})),[19,36,118]);
+assert.deepEqual(['5s','10s','15s'].map(duration=>estimate({mode:"video",provider:"minimax-h3-max-turbo-video",duration,resolution:"1080p",pricingTime:pricing.H3_PROMOTION_END})),[118,235,353]);
+assert.deepEqual(['480p','768p','1080p','2k'].map(resolution=>estimate({mode:"video",provider:"heygen-video",duration:"5s",resolution,pricingTime:pricing.HEYGEN_PROMOTION_END})),[15,18,89,89]);
+assert.deepEqual(['5s','10s','15s'].map(duration=>estimate({mode:"video",provider:"heygen-video",duration,resolution:"1080p",pricingTime:pricing.HEYGEN_PROMOTION_END})),[89,177,265]);
