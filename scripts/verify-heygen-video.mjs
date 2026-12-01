@@ -27,7 +27,7 @@ try{
  for(const workflow of ['text-to-video','image-to-video'])assert.equal(models.VIDEO_PROVIDERS_BY_WORKFLOW[workflow][0],'heygen-video');
  const costs=(resolution,duration='5s',time=now)=>pricing.estimateGenerationCredits({mode:'video',provider:'heygen-video',resolution,duration,pricingTime:time});
  assert.deepEqual(['480p','768p','1080p','2k'].map(r=>costs(r)),[8,9,27,27]);
- assert.deepEqual(['480p','768p','1080p','2k'].map(r=>costs(r,'5s',pricing.HEYGEN_PROMOTION_END)),[15,18,89,89]);
+ assert.deepEqual(['480p','768p','1080p','2k'].map(r=>costs(r,'5s',pricing.HEYGEN_PROMOTION_END)),[15,30,89,89]);
  assert.equal(costs('2k','15s'),81);
  const route=load('src/app/api/generate/route.ts');
  const request=(extra={})=>({headers:new Headers(),json:async()=>({mode:'video',provider:'heygen-video',videoWorkflow:'text-to-video',duration:'5s',resolution:'768p',ratio:'16:9',prompt:'A peaceful landscape.',expectedCredits:9,idempotencyKey:crypto.randomUUID(),...extra})});
@@ -42,12 +42,12 @@ try{
  }
  assert.deepEqual(spends,[9,81]);assert.equal(submissions.length,2);
  now=pricing.HEYGEN_PROMOTION_END;
- response=await route.POST(request({dailyFree:true}));assert.equal(response.status,409);assert.equal(response.body.estimatedCredits,18);assert.equal(submissions.length,2);assert.deepEqual(spends,[9,81]);
- response=await route.POST(request({expectedCredits:18}));assert.equal(response.status,200);assert.deepEqual(spends,[9,81,18]);
+ response=await route.POST(request({dailyFree:true}));assert.equal(response.status,409);assert.equal(response.body.estimatedCredits,30);assert.equal(submissions.length,2);assert.deepEqual(spends,[9,81]);
+ response=await route.POST(request({expectedCredits:30}));assert.equal(response.status,200);assert.deepEqual(spends,[9,81,30]);
  // Reference workflow uses the same billing and queue lifecycle, with separate video/image inputs.
  const videoUrl='https://cdn.example.test/ref.mp4?token=a,b&version=2';
- const reference=(extra={})=>request({videoWorkflow:'reference-to-video',videoUrls:[videoUrl],ratio:'adaptive',expectedCredits:18,...extra});
- response=await route.POST(reference());assert.equal(response.status,200);assert.equal(response.body.estimatedCredits,18);
+ const reference=(extra={})=>request({videoWorkflow:'reference-to-video',videoUrls:[videoUrl],ratio:'adaptive',expectedCredits:30,...extra});
+ response=await route.POST(reference());assert.equal(response.status,200);assert.equal(response.body.estimatedCredits,30);
  assert.equal(submissions.at(-1).url,'https://queue.fal.run/heygen/heygen-video/reference-to-video');
  assert.deepEqual(submissions.at(-1).input,{prompt:'A peaceful landscape.',duration:5,resolution:'768p',prompt_enhancement:'turbo',enable_safety_checker:true,reference_video_urls:[videoUrl],aspect_ratio:'adaptive'});
  const record=Object.values(records).at(-1);assert.equal(record.request_settings.workflow,'reference-to-video');assert.deepEqual(record.request_settings.video_urls,[videoUrl]);
@@ -91,9 +91,9 @@ try{
  for(const extra of [{videoUrls:undefined},{videoUrls:[]},{videoUrls:[],imageUrls:[]},{videoUrls:[],audioUrls:threeAudio},{videoUrls:'wrong'},{videoUrls:Array(4).fill(videoUrl)},{videoUrls:['javascript:alert(1)']},{videoUrls:['http://127.0.0.1/a.mp4']},{videoUrls:['https://user:password@host.test/a.mp4']},{videoUrls:['https://192.168.0.1/a.mp4']},{videoUrls:['https://[::1]/a.mp4']},{imageUrls:Array(10).fill(refImages[0])},{imageUrls:['data:image/gif;base64,aGVsbG8=']},{imageUrls:'wrong'},{audioUrls:Array(4).fill(threeAudio[0])},{audioUrls:'wrong'},{audioUrls:['http://127.0.0.1/audio.mp3']},{audioUrls:['https://user:pass@cdn.example.test/audio.mp3']},{heygenPromptEnhancement:'invalid'},{prompt:'x'.repeat(32001)},{prompt:''},{ratio:'source'},{resolution:'720p'},{provider:'grok-video'},{mode:'image'},{duration:'16s'}]) {
   response=await route.POST(reference(extra));assert.equal(response.status,400,JSON.stringify(extra));
  }
- response=await route.POST(request({videoUrls:[videoUrl],expectedCredits:18}));assert.equal(response.status,400);
- response=await route.POST(request({audioUrls:threeAudio,expectedCredits:18}));assert.equal(response.status,400);
- response=await route.POST(request({heygenPromptEnhancement:'quality',expectedCredits:18}));assert.equal(response.status,400);
+ response=await route.POST(request({videoUrls:[videoUrl],expectedCredits:30}));assert.equal(response.status,400);
+ response=await route.POST(request({audioUrls:threeAudio,expectedCredits:30}));assert.equal(response.status,400);
+ response=await route.POST(request({heygenPromptEnhancement:'quality',expectedCredits:30}));assert.equal(response.status,400);
  response=await route.POST(reference({expectedCredits:9}));assert.equal(response.status,409);
  assert.deepEqual(spends,charged);assert.equal(submissions.length,count);
  delete process.env.FAL_KEY;response=await route.POST(reference());assert.equal(response.status,503);assert.deepEqual(spends,charged);
@@ -117,7 +117,7 @@ try{
   prompt:shortsPrompt.replace('@Video1','<Video 1>').replace('@Image1','<Picture 1>'),missing:false
  });
  const avatarTools=load('src/lib/heygen-avatar.ts');
- const avatarRequest=(extra={})=>request({mode:'avatar',videoWorkflow:'avatar-video',imageUrls:['https://example.invalid/avatar.jpg'],ratio:'source',prompt:'Hello, welcome to our studio.',expectedCredits:18,...extra});
+ const avatarRequest=(extra={})=>request({mode:'avatar',videoWorkflow:'avatar-video',imageUrls:['https://example.invalid/avatar.jpg'],ratio:'source',prompt:'Hello, welcome to our studio.',expectedCredits:30,...extra});
  response=await route.POST(avatarRequest());assert.equal(response.status,200,JSON.stringify(response));
  assert.equal(submissions.at(-1).url,'https://queue.fal.run/heygen/heygen-video/image-to-video');
  assert.deepEqual(submissions.at(-1).input,{prompt:avatarTools.heygenAvatarPrompt('Hello, welcome to our studio.'),duration:5,resolution:'768p',prompt_enhancement:'disabled',enable_safety_checker:true,image_url:'https://example.invalid/avatar.jpg'});
@@ -125,13 +125,13 @@ try{
  const avatarCount=submissions.length,avatarSpends=[...spends];
  for(const extra of [{imageUrls:[]},{imageUrls:['one','two']},{prompt:'word '.repeat(80)},{prompt:'\u4f60'.repeat(100)},{audioUrl:'https://example.invalid/speech.mp3'},{videoWorkflow:'image-to-video'},{videoUrls:['https://example.invalid/video.mp4']}]){response=await route.POST(avatarRequest(extra));assert.equal(response.status,400,JSON.stringify(extra));}
  for(const duration of ['4s','16s']){response=await route.POST(avatarRequest({duration}));assert.equal(response.status,400);}
- response=await route.POST(avatarRequest({duration:'15s',expectedCredits:18}));assert.equal(response.status,409);assert.equal(response.body.estimatedCredits,54);
+ response=await route.POST(avatarRequest({duration:'15s',expectedCredits:30}));assert.equal(response.status,409);assert.equal(response.body.estimatedCredits,89);
  assert.equal(submissions.length,avatarCount);assert.deepEqual(spends,avatarSpends);
- for(const [duration,credits] of [['5s',18],['10s',36],['15s',54]]) {
+ for(const [duration,credits] of [['5s',30],['10s',59],['15s',89]]) {
   response=await route.POST(avatarRequest({duration,expectedCredits:credits}));assert.equal(response.status,200);assert.equal(submissions.at(-1).input.duration,parseInt(duration,10));assert.equal(spends.at(-1),credits);
  }
  const longScript=Array.from({length:18},()=> 'hello').join(' ');
- response=await route.POST(avatarRequest({prompt:longScript,duration:'10s',expectedCredits:36}));assert.equal(response.status,200);assert.equal(submissions.at(-1).input.duration,10);
+ response=await route.POST(avatarRequest({prompt:longScript,duration:'10s',expectedCredits:59}));assert.equal(response.status,200);assert.equal(submissions.at(-1).input.duration,10);
  now=pricing.HEYGEN_PROMOTION_END;
  for(const extra of [{},{videoWorkflow:'image-to-video',imageUrls:['https://example.invalid/start.png'],ratio:'source'}]){
   response=await route.POST(request({...extra,resolution:undefined,expectedCredits:15}));assert.equal(response.status,200);assert.equal(submissions.at(-1).input.resolution,'480p');assert.equal(response.body.estimatedCredits,15);
@@ -175,22 +175,22 @@ try{
  const originalSpeech="Hello my love how are you doing today? How was work today I hope you have a wonderful day today I just want to know what's wrong with you but I'm really worried about you";
  const beforeSpeechSpends=[...spends],beforeSpeechSubmissions=submissions.length;
  for(const duration of ['5s','15s']){
-  response=await route.POST(request({prompt:originalSpeech,duration,expectedCredits:18}));
+  response=await route.POST(request({prompt:originalSpeech,duration,expectedCredits:30}));
   assert.equal(response.status,400);assert.equal(response.body.code,'video_dialogue_too_long');assert.equal(response.body.requiredSeconds,16);
  }
  assert.deepEqual(spends,beforeSpeechSpends,'Overlong dialogue is rejected before charging');
  assert.equal(submissions.length,beforeSpeechSubmissions,'Overlong dialogue never reaches the paid provider');
  const speechTools=load('src/lib/video-spoken-script.ts');
- response=await route.POST(request({prompt:'Hello, my love!',expectedCredits:18}));assert.equal(response.status,200);
+ response=await route.POST(request({prompt:'Hello, my love!',expectedCredits:30}));assert.equal(response.status,200);
  assert.equal(submissions.at(-1).input.prompt,speechTools.heygenVideoSpokenPrompt('Hello, my love!'));
  assert.equal(submissions.at(-1).input.prompt_enhancement,'disabled');assert.equal(submissions.at(-1).input.duration,5);
  assert.equal(Object.values(records).at(-1).request_settings.submitted_prompt,submissions.at(-1).input.prompt);
  for(const status of ['off','enhanced','fallback','disabled']){
-  response=await route.POST(request({expectedCredits:18,promptEnhancement:{status,originalPrompt:'A peaceful landscape.',finalPrompt:'A peaceful landscape.'}}));
+  response=await route.POST(request({expectedCredits:30,promptEnhancement:{status,originalPrompt:'A peaceful landscape.',finalPrompt:'A peaceful landscape.'}}));
   assert.equal(response.status,200);assert.equal(submissions.at(-1).input.prompt_enhancement,'disabled','Website enhancement policy must not be followed by another provider rewrite');
  }
  const completePrompt='A steady natural shot. Dialogue: "Hello my love, how are you doing today?"';
- response=await route.POST(request({prompt:completePrompt,duration:'10s',expectedCredits:36}));assert.equal(response.status,200);
+ response=await route.POST(request({prompt:completePrompt,duration:'10s',expectedCredits:59}));assert.equal(response.status,200);
  assert.equal(submissions.at(-1).input.prompt,completePrompt);assert.equal(submissions.at(-1).input.prompt_enhancement,'disabled');assert.equal(submissions.at(-1).input.duration,10);
  console.log('HeyGen Video passed: requires at least one image or video reference (audio optional), 9/3/3 media limits, all prompt-enhancement modes, 32,000-character bound, unsafe/oversized/audio-only inputs rejected before charging; existing Avatar, speech fidelity, HD aspect ratios, seeds and post-promotion pricing preserved. No paid calls or database.');
 }finally{Date.now=oldNow;globalThis.fetch=oldFetch;if(oldKey===undefined)delete process.env.FAL_KEY;else process.env.FAL_KEY=oldKey;}

@@ -16,41 +16,42 @@ export type SeedAudioTargetLanguageOption = {
   code: SeedAudioTargetLanguage;
   label: string;
   nativeLabel: string;
+  zhLabel: string;
   flag: string;
   popular?: boolean;
 };
 
 export const SEED_AUDIO_TARGET_LANGUAGE_OPTIONS = [
-  { code: "es-ES", label: "Spanish (Spain)", nativeLabel: "Español (ES)", flag: "🇪🇸", popular: true },
-  { code: "es-MX", label: "Spanish (Mexico)", nativeLabel: "Español (MX)", flag: "🇲🇽", popular: true },
-  { code: "en", label: "English", nativeLabel: "English", flag: "🇺🇸", popular: true },
-  { code: "zh", label: "Chinese", nativeLabel: "中文", flag: "🇨🇳", popular: true },
-  { code: "ja", label: "Japanese", nativeLabel: "日本語", flag: "🇯🇵", popular: true },
-  { code: "ko", label: "Korean", nativeLabel: "한국어", flag: "🇰🇷", popular: true },
-  { code: "fr", label: "French", nativeLabel: "Français", flag: "🇫🇷", popular: true },
-  { code: "de", label: "German", nativeLabel: "Deutsch", flag: "🇩🇪", popular: true },
-  { code: "pt-BR", label: "Portuguese (Brazil)", nativeLabel: "Português (BR)", flag: "🇧🇷", popular: true },
-  { code: "ar", label: "Arabic", nativeLabel: "العربية", flag: "🇸🇦", popular: true },
-  { code: "hi", label: "Hindi", nativeLabel: "हिन्दी", flag: "🇮🇳", popular: true },
-  { code: "it", label: "Italian", nativeLabel: "Italiano", flag: "🇮🇹" },
-  { code: "ru", label: "Russian", nativeLabel: "Русский", flag: "🇷🇺" },
-  { code: "pt-PT", label: "Portuguese (Portugal)", nativeLabel: "Português (PT)", flag: "🇵🇹" },
-  { code: "th", label: "Thai", nativeLabel: "ไทย", flag: "🇹🇭" },
-  { code: "id", label: "Indonesian", nativeLabel: "Bahasa Indonesia", flag: "🇮🇩" },
-  { code: "vi", label: "Vietnamese", nativeLabel: "Tiếng Việt", flag: "🇻🇳" },
-  { code: "ms", label: "Malay", nativeLabel: "Bahasa Melayu", flag: "🇲🇾" },
-  { code: "fil", label: "Filipino", nativeLabel: "Filipino", flag: "🇵🇭" },
-  { code: "nl", label: "Dutch", nativeLabel: "Nederlands", flag: "🇳🇱" },
-  { code: "pl", label: "Polish", nativeLabel: "Polski", flag: "🇵🇱" },
-  { code: "tr", label: "Turkish", nativeLabel: "Türkçe", flag: "🇹🇷" },
-  { code: "sv", label: "Swedish", nativeLabel: "Svenska", flag: "🇸🇪" },
-  { code: "fi", label: "Finnish", nativeLabel: "Suomi", flag: "🇫🇮" },
-  { code: "da", label: "Danish", nativeLabel: "Dansk", flag: "🇩🇰" },
-  { code: "no", label: "Norwegian", nativeLabel: "Norsk", flag: "🇳🇴" },
-  { code: "cs", label: "Czech", nativeLabel: "Čeština", flag: "🇨🇿" },
-  { code: "hu", label: "Hungarian", nativeLabel: "Magyar", flag: "🇭🇺" },
-  { code: "el", label: "Greek", nativeLabel: "Ελληνικά", flag: "🇬🇷" },
-  { code: "ro", label: "Romanian", nativeLabel: "Română", flag: "🇷🇴" }
+  { code: "en", label: "English", nativeLabel: "English", zhLabel: "英语", flag: "🇺🇸", popular: true },
+  { code: "zh", label: "Chinese", nativeLabel: "中文", zhLabel: "中文", flag: "🇨🇳", popular: true },
+  { code: "es-ES", label: "Spanish (Spain)", nativeLabel: "Español (ES)", zhLabel: "西班牙语（西班牙）", flag: "🇪🇸", popular: true },
+  { code: "es-MX", label: "Spanish (Mexico)", nativeLabel: "Español (MX)", zhLabel: "西班牙语（墨西哥）", flag: "🇲🇽", popular: true },
+  { code: "ja", label: "Japanese", nativeLabel: "日本語", zhLabel: "日语", flag: "🇯🇵", popular: true },
+  { code: "ko", label: "Korean", nativeLabel: "한국어", zhLabel: "韩语", flag: "🇰🇷", popular: true },
+  { code: "fr", label: "French", nativeLabel: "Français", zhLabel: "法语", flag: "🇫🇷", popular: true },
+  { code: "de", label: "German", nativeLabel: "Deutsch", zhLabel: "德语", flag: "🇩🇪", popular: true },
+  { code: "pt-BR", label: "Portuguese (Brazil)", nativeLabel: "Português (BR)", zhLabel: "葡萄牙语（巴西）", flag: "🇧🇷", popular: true },
+  { code: "ar", label: "Arabic", nativeLabel: "العربية", zhLabel: "阿拉伯语", flag: "🇸🇦", popular: true },
+  { code: "hi", label: "Hindi", nativeLabel: "हिन्दी", zhLabel: "印地语", flag: "🇮🇳", popular: true },
+  { code: "it", label: "Italian", nativeLabel: "Italiano", zhLabel: "意大利语", flag: "🇮🇹" },
+  { code: "ru", label: "Russian", nativeLabel: "Русский", zhLabel: "俄语", flag: "🇷🇺" },
+  { code: "pt-PT", label: "Portuguese (Portugal)", nativeLabel: "Português (PT)", zhLabel: "葡萄牙语（葡萄牙）", flag: "🇵🇹" },
+  { code: "th", label: "Thai", nativeLabel: "ไทย", zhLabel: "泰语", flag: "🇹🇭" },
+  { code: "id", label: "Indonesian", nativeLabel: "Bahasa Indonesia", zhLabel: "印度尼西亚语", flag: "🇮🇩" },
+  { code: "vi", label: "Vietnamese", nativeLabel: "Tiếng Việt", zhLabel: "越南语", flag: "🇻🇳" },
+  { code: "ms", label: "Malay", nativeLabel: "Bahasa Melayu", zhLabel: "马来语", flag: "🇲🇾" },
+  { code: "fil", label: "Filipino", nativeLabel: "Filipino", zhLabel: "菲律宾语", flag: "🇵🇭" },
+  { code: "nl", label: "Dutch", nativeLabel: "Nederlands", zhLabel: "荷兰语", flag: "🇳🇱" },
+  { code: "pl", label: "Polish", nativeLabel: "Polski", zhLabel: "波兰语", flag: "🇵🇱" },
+  { code: "tr", label: "Turkish", nativeLabel: "Türkçe", zhLabel: "土耳其语", flag: "🇹🇷" },
+  { code: "sv", label: "Swedish", nativeLabel: "Svenska", zhLabel: "瑞典语", flag: "🇸🇪" },
+  { code: "fi", label: "Finnish", nativeLabel: "Suomi", zhLabel: "芬兰语", flag: "🇫🇮" },
+  { code: "da", label: "Danish", nativeLabel: "Dansk", zhLabel: "丹麦语", flag: "🇩🇰" },
+  { code: "no", label: "Norwegian", nativeLabel: "Norsk", zhLabel: "挪威语", flag: "🇳🇴" },
+  { code: "cs", label: "Czech", nativeLabel: "Čeština", zhLabel: "捷克语", flag: "🇨🇿" },
+  { code: "hu", label: "Hungarian", nativeLabel: "Magyar", zhLabel: "匈牙利语", flag: "🇭🇺" },
+  { code: "el", label: "Greek", nativeLabel: "Ελληνικά", zhLabel: "希腊语", flag: "🇬🇷" },
+  { code: "ro", label: "Romanian", nativeLabel: "Română", zhLabel: "罗马尼亚语", flag: "🇷🇴" }
 ] as const;
 
 export type SeedAudioTargetLanguage =

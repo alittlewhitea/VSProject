@@ -24,6 +24,7 @@ import {
   type SeedAudioOutputFormat,
   type SeedAudioSampleRate,
   type SeedAudioTargetLanguage,
+  type SeedAudioTargetLanguageOption,
   type SeedAudioTranslationOutputs,
   type SeedAudioVideoSource
 } from "../../lib/seed-audio-translation";
@@ -61,6 +62,186 @@ type UploadedSrtState = {
 
 function isVideoTranslationTask(task: TaskItem) {
   return task.provider === SEED_AUDIO_TRANSLATION_PROVIDER;
+}
+
+function formatLanguagePrimary(option: SeedAudioTargetLanguageOption, isZh: boolean) {
+  return isZh ? option.zhLabel : option.label;
+}
+
+function formatLanguageSecondary(option: SeedAudioTargetLanguageOption, isZh: boolean) {
+  if (isZh) {
+    return option.nativeLabel === option.zhLabel ? option.code : option.nativeLabel;
+  }
+  return option.nativeLabel === option.label ? option.code : option.nativeLabel;
+}
+
+function TargetLanguagePicker({
+  value,
+  isZh,
+  searchPlaceholder,
+  noMatchLabel,
+  popularLabel,
+  allLabel,
+  onChange
+}: {
+  value: SeedAudioTargetLanguage;
+  isZh: boolean;
+  searchPlaceholder: string;
+  noMatchLabel: string;
+  popularLabel: string;
+  allLabel: string;
+  onChange: (code: SeedAudioTargetLanguage) => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const [query, setQuery] = useState("");
+  const containerRef = useRef<HTMLDivElement | null>(null);
+  const inputRef = useRef<HTMLInputElement | null>(null);
+
+  const selected = useMemo(() => seedAudioLanguageByCode(value) || SEED_AUDIO_TARGET_LANGUAGE_OPTIONS[0], [value]);
+
+  useEffect(() => {
+    if (!open) return;
+    const frame = window.requestAnimationFrame(() => inputRef.current?.focus());
+    const onPointerDown = (event: PointerEvent) => {
+      if (containerRef.current && !containerRef.current.contains(event.target as Node)) {
+        setOpen(false);
+      }
+    };
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setOpen(false);
+      }
+    };
+    document.addEventListener("pointerdown", onPointerDown);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      window.cancelAnimationFrame(frame);
+      document.removeEventListener("pointerdown", onPointerDown);
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [open]);
+
+  const trimmedQuery = query.trim().toLowerCase();
+  const filtered = useMemo(() => {
+    if (!trimmedQuery) return SEED_AUDIO_TARGET_LANGUAGE_OPTIONS;
+    return SEED_AUDIO_TARGET_LANGUAGE_OPTIONS.filter((lang) => {
+      const haystack = `${lang.zhLabel} ${lang.label} ${lang.nativeLabel} ${lang.code}`.toLowerCase();
+      return haystack.includes(trimmedQuery);
+    });
+  }, [trimmedQuery]);
+
+  const popularSlice = useMemo(
+    () => SEED_AUDIO_TARGET_LANGUAGE_OPTIONS.filter((lang) => "popular" in lang && lang.popular).slice(0, 6),
+    []
+  );
+
+  const pick = (code: SeedAudioTargetLanguage) => {
+    onChange(code);
+    setOpen(false);
+    setQuery("");
+  };
+
+  return (
+    <div ref={containerRef} className="df-vt-lang-picker" data-open={open ? "true" : "false"}>
+      <button
+        type="button"
+        className="df-vt-lang-trigger"
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        onClick={() => setOpen((prev) => !prev)}
+      >
+        <span className="df-vt-lang-trigger-main">
+          <span className="df-vt-lang-flag" aria-hidden="true">
+            {selected.flag}
+          </span>
+          <span className="df-vt-lang-trigger-name">{formatLanguagePrimary(selected, isZh)}</span>
+          <span className="df-vt-lang-trigger-sub">{formatLanguageSecondary(selected, isZh)}</span>
+        </span>
+        <StudioIcon name="chevron-down" className="df-vt-lang-chevron" />
+      </button>
+
+      {open ? (
+        <div className="df-vt-lang-popover" role="dialog" aria-label={allLabel}>
+          <div className="df-vt-lang-search">
+            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true">
+              <circle cx="9" cy="9" r="5.5" />
+              <path d="m13.5 13.5 3.5 3.5" strokeLinecap="round" />
+            </svg>
+            <input
+              ref={inputRef}
+              type="search"
+              value={query}
+              placeholder={searchPlaceholder}
+              onChange={(event) => setQuery(event.target.value)}
+            />
+            {query ? (
+              <button
+                type="button"
+                className="df-vt-lang-search-clear"
+                aria-label="Clear search"
+                onClick={() => {
+                  setQuery("");
+                  inputRef.current?.focus();
+                }}
+              >
+                <StudioIcon name="x" className="h-3.5 w-3.5" />
+              </button>
+            ) : null}
+          </div>
+
+          {!trimmedQuery ? (
+            <div className="df-vt-lang-quick">
+              <span className="df-vt-lang-group-label">{popularLabel}</span>
+              <div className="df-vt-lang-quick-row">
+                {popularSlice.map((lang) => (
+                  <button
+                    key={lang.code}
+                    type="button"
+                    className="df-vt-lang-quick-pill"
+                    data-active={value === lang.code ? "true" : "false"}
+                    onClick={() => pick(lang.code)}
+                  >
+                    <span aria-hidden="true">{lang.flag}</span>
+                    <span>{formatLanguagePrimary(lang, isZh)}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          ) : null}
+
+          <div className="df-vt-lang-list" role="listbox" aria-label={allLabel}>
+            {!trimmedQuery ? <div className="df-vt-lang-group-label df-vt-lang-group-label--list">{allLabel}</div> : null}
+            {filtered.length === 0 ? (
+              <div className="df-vt-lang-empty">{noMatchLabel}</div>
+            ) : (
+              filtered.map((lang) => {
+                const active = value === lang.code;
+                return (
+                  <button
+                    key={lang.code}
+                    type="button"
+                    role="option"
+                    aria-selected={active}
+                    className="df-vt-lang-option"
+                    onClick={() => pick(lang.code)}
+                  >
+                    <span className="df-vt-lang-flag" aria-hidden="true">
+                      {lang.flag}
+                    </span>
+                    <span className="df-vt-lang-option-text">
+                      <strong>{formatLanguagePrimary(lang, isZh)}</strong>
+                      <span>{formatLanguageSecondary(lang, isZh)}</span>
+                    </span>
+                    {active ? <StudioIcon name="check" className="df-vt-lang-check" /> : null}
+                  </button>
+                );
+              })
+            )}
+          </div>
+        </div>
+      ) : null}
+    </div>
+  );
 }
 
 function isSupportedVideoFile(file: File): boolean {
@@ -162,10 +343,7 @@ export function VideoTranslationWorkbench({ model }: { model: StudioController }
     };
   }, []);
 
-  const popularLanguages = useMemo(
-    () => SEED_AUDIO_TARGET_LANGUAGE_OPTIONS.filter((item) => "popular" in item && item.popular),
-    []
-  );
+  const isZh = studioI18n.locale === "zh-CN" || studioI18n.locale === "zh-TW";
   const selectedLanguageOption = useMemo(() => seedAudioLanguageByCode(targetLanguage), [targetLanguage]);
 
   const effectiveDuration = sourceVideo?.verifiedSource?.duration ?? sourceVideo?.localDuration ?? null;
@@ -688,565 +866,72 @@ export function VideoTranslationWorkbench({ model }: { model: StudioController }
   ]);
 
   const busyGenerating = isSubmitting || activeTask?.status === "Queued" || activeTask?.status === "Running";
+  const selectedLangText = selectedLanguageOption
+    ? `${selectedLanguageOption.flag} ${formatLanguagePrimary(selectedLanguageOption, isZh)}`
+    : targetLanguage;
 
   return (
-    <div className="df-apps-shell" data-video-translation-workbench>
-      <div className="df-pet-topbar">
-        <div className="df-pet-heading">
-          <Link href="/studio?view=apps" className="df-pet-back">
+    <div className="df-apps-shell df-vt-shell" data-video-translation-workbench>
+      <header className="df-vt-topbar">
+        <div className="df-vt-topbar-left">
+          <Link href="/studio?view=apps" className="df-vt-back-link">
             <StudioIcon name="chevron-left" className="h-4 w-4 rtl:rotate-180" />
             <span>{copy.backToApps}</span>
           </Link>
-          <h2>{copy.title}</h2>
-          <span className="df-apps-card-badge df-apps-card-badge--hot">{copy.badge}</span>
+          <span className="df-vt-divider" aria-hidden="true" />
+          <div className="df-vt-title-group">
+            <h2>{copy.title}</h2>
+            <span className="df-vt-model-pill">Seed Audio 1.5</span>
+          </div>
         </div>
-        <Link href="/video/seed-audio-1-5" className="df-pet-back">
-          <span>{copy.learnMore}</span>
-          <span aria-hidden="true">↗</span>
-        </Link>
-      </div>
 
-      <div className="df-vt-layout">
-        {/* Left Control Rail: 3 dead-simple steps */}
-        <aside className="df-pet-rail df-vt-rail">
-          {/* Step 1: Upload Video */}
-          <div className="df-vt-block">
-            <div className="df-vt-step-head">
-              <strong>{copy.step1Label}</strong>
-              <span>{copy.uploadSourceSpeechNote}</span>
-            </div>
-
-            <input
-              ref={videoInputRef}
-              type="file"
-              accept="video/mp4,video/quicktime,.mp4,.mov,.m4v"
-              className="hidden"
-              onChange={(event) => {
-                void handleVideoFile(event.target.files?.[0]);
-                event.target.value = "";
-              }}
-            />
-
-            {!sourceVideo ? (
-              <div
-                role="button"
-                tabIndex={0}
-                className="df-pet-dropzone df-vt-dropzone"
-                data-dragging={dragging ? "true" : "false"}
-                onClick={() => videoInputRef.current?.click()}
-                onKeyDown={(event) => {
-                  if (event.key === "Enter" || event.key === " ") {
-                    event.preventDefault();
-                    videoInputRef.current?.click();
-                  }
-                }}
-                onDragOver={(event) => {
-                  event.preventDefault();
-                  setDragging(true);
-                }}
-                onDragLeave={() => setDragging(false)}
-                onDrop={(event) => {
-                  event.preventDefault();
-                  setDragging(false);
-                  void handleVideoFile(event.dataTransfer.files?.[0]);
-                }}
-              >
-                <span className="df-pet-dropzone-icon" aria-hidden="true">
-                  <StudioIcon name="video" className="h-5 w-5" />
-                </span>
-                <strong>{copy.uploadTitle}</strong>
-                <span>{copy.uploadHint}</span>
-              </div>
-            ) : (
-              <div className="df-vt-file-card">
-                <div className="df-vt-file-top">
-                  <video src={sourceVideo.previewUrl} muted playsInline className="df-vt-file-thumb" />
-                  <div className="df-pet-uploaded-meta">
-                    <strong title={sourceVideo.name}>{sourceVideo.name}</strong>
-                    <div className="df-vt-file-meta-row">
-                      {effectiveDuration !== null ? <span>{formatDurationClock(effectiveDuration)}</span> : null}
-                      {sourceVideo.verifiedSource ? (
-                        <span>{Math.round(sourceVideo.verifiedSource.fps)} fps</span>
-                      ) : null}
-                      {sourceVideo.inspecting ? (
-                        <span className="df-vt-status-pill">{copy.uploadChecking}</span>
-                      ) : sourceVideo.verifiedSource ? (
-                        <span className="df-vt-status-pill df-vt-status-pill--ok">{copy.uploadVerified}</span>
-                      ) : !accessToken ? (
-                        <span className="df-vt-status-pill">{copy.uploadSignInToVerify}</span>
-                      ) : null}
-                    </div>
-                    <div className="df-pet-uploaded-actions">
-                      <button type="button" className="df-pet-mini-btn" onClick={() => videoInputRef.current?.click()}>
-                        {copy.uploadChange}
-                      </button>
-                      <button
-                        type="button"
-                        className="df-pet-mini-btn"
-                        onClick={() => {
-                          uploadSeqRef.current += 1;
-                          if (previewUrlRef.current) {
-                            URL.revokeObjectURL(previewUrlRef.current);
-                            previewUrlRef.current = null;
-                          }
-                          setSourceVideo(null);
-                          setErrorMessage("");
-                        }}
-                      >
-                        {copy.uploadRemove}
-                      </button>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            )}
+        <div className="df-vt-topbar-right">
+          <div className="df-pet-view-tabs" role="tablist">
+            <button
+              type="button"
+              role="tab"
+              aria-selected={rightTab === "workspace"}
+              onClick={() => setRightTab("workspace")}
+            >
+              {copy.tabWorkspace}
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={rightTab === "history"}
+              onClick={() => setRightTab("history")}
+            >
+              <span>{copy.tabHistory}</span>
+              {translationTasks.length > 0 ? <span className="df-pet-tab-badge">{translationTasks.length}</span> : null}
+            </button>
           </div>
+          <Link href="/video/seed-audio-1-5" className="df-vt-guide-link">
+            <span>{copy.learnMore}</span>
+            <span aria-hidden="true">↗</span>
+          </Link>
+        </div>
+      </header>
 
-          {/* Step 2: Choose Target Language */}
-          <div className="df-vt-block">
-            <div className="df-vt-step-head">
-              <strong>{copy.step2Label}</strong>
-              <span>{copy.popularLanguagesLabel}</span>
-            </div>
+      <input
+        ref={videoInputRef}
+        type="file"
+        accept="video/mp4,video/quicktime,.mp4,.mov,.m4v"
+        className="hidden"
+        onChange={(event) => {
+          void handleVideoFile(event.target.files?.[0]);
+          event.target.value = "";
+        }}
+      />
 
-            <div className="df-vt-lang-chips" role="group" aria-label={copy.popularLanguagesLabel}>
-              {popularLanguages.map((lang) => (
-                <button
-                  key={lang.code}
-                  type="button"
-                  className="df-vt-lang-chip"
-                  aria-pressed={targetLanguage === lang.code}
-                  onClick={() => setTargetLanguage(lang.code)}
-                >
-                  <span aria-hidden="true">{lang.flag}</span>
-                  <span>{lang.nativeLabel}</span>
-                </button>
-              ))}
-            </div>
-
-            <label className="df-vt-select-wrap">
-              <span>{copy.allLanguagesLabel}</span>
-              <select
-                value={targetLanguage}
-                onChange={(event) => setTargetLanguage(event.target.value as SeedAudioTargetLanguage)}
-                className="df-vt-select"
-                aria-label={copy.allLanguagesLabel}
-              >
-                {SEED_AUDIO_TARGET_LANGUAGE_OPTIONS.map((lang) => (
-                  <option key={lang.code} value={lang.code}>
-                    {lang.flag} {lang.label} · {lang.nativeLabel}
-                  </option>
-                ))}
-              </select>
-            </label>
-          </div>
-
-          {/* Optional Advanced Settings (Collapsed by default so beginners see zero clutter) */}
-          <details className="df-pet-prompt-details df-vt-advanced">
-            <summary>
-              <span>{copy.advancedToggle}</span>
-              <span className="df-vt-advanced-hint">{copy.advancedHint}</span>
-            </summary>
-
-            <div className="df-vt-advanced-body">
-              {/* Dialogue Enhancement */}
-              <div className="df-vt-adv-section">
-                <span className="df-vt-adv-label">{copy.dialogueLabel}</span>
-                <p className="df-vt-adv-help">{copy.dialogueHint}</p>
-                <div className="df-vt-seg" role="group" aria-label={copy.dialogueLabel}>
-                  {SEED_AUDIO_DIALOGUE_ENHANCEMENTS.map((level) => (
-                    <button
-                      key={level}
-                      type="button"
-                      aria-pressed={dialogueEnhancement === level}
-                      onClick={() => setDialogueEnhancement(level)}
-                    >
-                      {copy.dialogueOptions[level]}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              {/* Glossary vs Custom SRT (mutually exclusive by design!) */}
-              <div className="df-vt-adv-section">
-                <span className="df-vt-adv-label">{copy.scriptModeLabel}</span>
-                <div className="df-vt-seg" role="group" aria-label={copy.scriptModeLabel}>
-                  {(
-                    [
-                      ["auto", copy.scriptModeAuto],
-                      ["glossary", copy.scriptModeGlossary],
-                      ["srt", copy.scriptModeSrt]
-                    ] as const
-                  ).map(([modeKey, label]) => (
-                    <button
-                      key={modeKey}
-                      type="button"
-                      aria-pressed={scriptMode === modeKey}
-                      onClick={() => setScriptMode(modeKey)}
-                    >
-                      {label}
-                    </button>
-                  ))}
-                </div>
-
-                {scriptMode === "glossary" ? (
-                  <div className="df-vt-glossary-box">
-                    <p className="df-vt-adv-help">{copy.glossaryHint}</p>
-                    {glossaries.map((row, idx) => (
-                      <div key={idx} className="df-vt-glossary-row">
-                        <input
-                          type="text"
-                          value={row.source}
-                          maxLength={120}
-                          placeholder={copy.glossarySourcePlaceholder}
-                          onChange={(event) =>
-                            setGlossaries((prev) =>
-                              prev.map((item, i) => (i === idx ? { ...item, source: event.target.value } : item))
-                            )
-                          }
-                        />
-                        <span aria-hidden="true">→</span>
-                        <input
-                          type="text"
-                          value={row.target}
-                          maxLength={120}
-                          placeholder={copy.glossaryTargetPlaceholder}
-                          onChange={(event) =>
-                            setGlossaries((prev) =>
-                              prev.map((item, i) => (i === idx ? { ...item, target: event.target.value } : item))
-                            )
-                          }
-                        />
-                        {glossaries.length > 1 ? (
-                          <button
-                            type="button"
-                            className="df-pet-mini-btn"
-                            aria-label={copy.glossaryRemove}
-                            onClick={() => setGlossaries((prev) => prev.filter((_, i) => i !== idx))}
-                          >
-                            ×
-                          </button>
-                        ) : null}
-                      </div>
-                    ))}
-                    {glossaries.length < SEED_AUDIO_MAX_GLOSSARIES ? (
-                      <button
-                        type="button"
-                        className="df-pet-mini-btn"
-                        onClick={() => setGlossaries((prev) => [...prev, { source: "", target: "" }])}
-                      >
-                        {copy.glossaryAdd}
-                      </button>
-                    ) : null}
-                  </div>
-                ) : null}
-
-                {scriptMode === "srt" ? (
-                  <div className="df-vt-srt-box">
-                    <p className="df-vt-adv-help">{copy.srtHint}</p>
-                    <input
-                      ref={srtInputRef}
-                      type="file"
-                      accept=".srt,text/plain"
-                      className="hidden"
-                      onChange={(event) => {
-                        void handleSrtFile(event.target.files?.[0]);
-                        event.target.value = "";
-                      }}
-                    />
-                    {!srtFile ? (
-                      <button type="button" className="df-pet-mini-btn" onClick={() => srtInputRef.current?.click()}>
-                        {copy.srtUploadBtn}
-                      </button>
-                    ) : (
-                      <div className="df-vt-srt-chip">
-                        <span>
-                          {srtFile.name} · {copy.srtReady} ({srtFile.cueCount})
-                        </span>
-                        <div>
-                          <button type="button" className="df-pet-mini-btn" onClick={() => srtInputRef.current?.click()}>
-                            {copy.srtChangeBtn}
-                          </button>
-                          <button type="button" className="df-pet-mini-btn" onClick={() => setSrtFile(null)}>
-                            {copy.srtRemoveBtn}
-                          </button>
-                        </div>
-                      </div>
-                    )}
-                  </div>
-                ) : null}
-              </div>
-
-              {/* Audio Export Format + Sample Rate */}
-              <div className="df-vt-adv-row">
-                <label className="df-vt-select-wrap">
-                  <span>{copy.audioFormatLabel}</span>
-                  <select
-                    value={outputFormat}
-                    onChange={(event) => handleFormatChange(event.target.value as SeedAudioOutputFormat)}
-                    className="df-vt-select"
-                  >
-                    {SEED_AUDIO_OUTPUT_FORMATS.map((fmt) => (
-                      <option key={fmt} value={fmt}>
-                        {fmt.toUpperCase()}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-
-                <label className="df-vt-select-wrap">
-                  <span>{copy.sampleRateLabel}</span>
-                  <select
-                    value={outputFormat === "ogg_opus" ? 48000 : sampleRate}
-                    disabled={outputFormat === "ogg_opus"}
-                    onChange={(event) => setSampleRate(Number(event.target.value) as SeedAudioSampleRate)}
-                    className="df-vt-select"
-                  >
-                    {SEED_AUDIO_SAMPLE_RATES.map((rate) => (
-                      <option key={rate} value={rate}>
-                        {(rate / 1000).toFixed(rate % 1000 === 0 ? 0 : 1)} kHz
-                      </option>
-                    ))}
-                  </select>
-                </label>
-              </div>
-              {outputFormat === "ogg_opus" ? <p className="df-vt-adv-help">{copy.oggOpusNote}</p> : null}
-            </div>
-          </details>
-
-          {/* Step 3: Primary CTA */}
-          <button
-            type="button"
-            data-video-translation-submit
-            disabled={isSubmitting || Boolean(sourceVideo?.inspecting)}
-            className="df-pet-generate-btn"
-            onClick={() => void handleSubmit()}
-          >
-            <span>{isSubmitting ? copy.submittingButton : copy.submitButton}</span>
-            {quote ? (
-              <span className="df-pet-credit-chip">
-                {quote.credits} {copy.creditsUnit}
-              </span>
-            ) : null}
-          </button>
-
-          <p className="df-vt-price-note">{copy.priceBasisNote}</p>
-
-          {errorMessage ? (
-            <div className="df-pet-alert df-pet-alert--error" role="alert">
-              {errorMessage}
-            </div>
-          ) : null}
-          {statusMessage && !errorMessage ? <div className="df-pet-alert df-pet-alert--ok">{statusMessage}</div> : null}
-        </aside>
-
-        {/* Right Stage: Preview, Results + Multi-track Downloads, History */}
-        <section className="df-pet-gallery-area">
-          <div className="df-pet-gallery-bar">
-            <div className="df-pet-view-tabs" role="tablist">
-              <button
-                type="button"
-                role="tab"
-                aria-selected={rightTab === "workspace"}
-                onClick={() => setRightTab("workspace")}
-              >
-                {copy.tabWorkspace}
-              </button>
-              <button
-                type="button"
-                role="tab"
-                aria-selected={rightTab === "history"}
-                onClick={() => setRightTab("history")}
-              >
-                <span>{copy.tabHistory}</span>
-                {translationTasks.length > 0 ? <span className="df-pet-tab-badge">{translationTasks.length}</span> : null}
-              </button>
-            </div>
-          </div>
-
-          {rightTab === "workspace" ? (
-            <div className="df-vt-stage">
-              {activeTask && activeTask.status === "Completed" && activeOutputs?.videoUrl ? (
-                <div className="df-vt-result-card">
-                  <div className="df-vt-result-bar">
-                    <div>
-                      <strong>{activeTask.title || copy.title}</strong>
-                      <span>{copy.statusCompleted}</span>
-                    </div>
-                    {sourceVideo?.previewUrl ? (
-                      <div className="df-vt-compare-toggle" role="group">
-                        <button
-                          type="button"
-                          aria-pressed={compareView === "dubbed"}
-                          onClick={() => setCompareView("dubbed")}
-                        >
-                          {copy.compareDubbed}
-                        </button>
-                        <button
-                          type="button"
-                          aria-pressed={compareView === "original"}
-                          onClick={() => setCompareView("original")}
-                        >
-                          {copy.compareOriginal}
-                        </button>
-                      </div>
-                    ) : null}
-                  </div>
-
-                  <div className="df-vt-player-frame">
-                    <video
-                      key={compareView === "original" && sourceVideo?.previewUrl ? sourceVideo.previewUrl : activeOutputs.videoUrl}
-                      src={compareView === "original" && sourceVideo?.previewUrl ? sourceVideo.previewUrl : activeOutputs.videoUrl}
-                      controls
-                      playsInline
-                      className="df-vt-player"
-                    />
-                  </div>
-
-                  <div className="df-vt-deliverables">
-                    <div className="df-vt-deliverables-head">
-                      <strong>{copy.deliverablesTitle}</strong>
-                      {loadingDetailId === activeTask.id ? <span>{copy.loadingOutputs}</span> : null}
-                    </div>
-                    <div className="df-vt-download-grid">
-                      <a
-                        href={activeOutputs.videoUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        download
-                        className="df-vt-download-btn df-vt-download-btn--primary"
-                      >
-                        <StudioIcon name="video" className="h-4 w-4" />
-                        <span>{copy.downloadVideo}</span>
-                      </a>
-                      {activeOutputs.audioUrl ? (
-                        <a
-                          href={activeOutputs.audioUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          download
-                          className="df-vt-download-btn"
-                        >
-                          <StudioIcon name="audio" className="h-4 w-4" />
-                          <span>{copy.downloadAudio}</span>
-                        </a>
-                      ) : null}
-                      {activeOutputs.subtitlesUrl ? (
-                        <a
-                          href={activeOutputs.subtitlesUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          download
-                          className="df-vt-download-btn"
-                        >
-                          <span>💬 {copy.downloadTargetSrt}</span>
-                        </a>
-                      ) : null}
-                      {activeOutputs.sourceSubtitlesUrl ? (
-                        <a
-                          href={activeOutputs.sourceSubtitlesUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          download
-                          className="df-vt-download-btn"
-                        >
-                          <span>📝 {copy.downloadSourceSrt}</span>
-                        </a>
-                      ) : null}
-                    </div>
-                  </div>
-
-                  <div className="df-vt-result-footer">
-                    {sourceVideo ? (
-                      <button
-                        type="button"
-                        className="df-pet-mini-btn"
-                        onClick={() => {
-                          setActiveTaskId(null);
-                          setStatusMessage("");
-                        }}
-                      >
-                        {copy.translateAnother}
-                      </button>
-                    ) : null}
-                    <Link href={studioProjectHref(activeTask.id)} className="df-pet-mini-btn">
-                      {copy.openInProjects} ↗
-                    </Link>
-                  </div>
-                </div>
-              ) : busyGenerating ? (
-                <div className="df-vt-progress-card">
-                  <div className="df-vt-spinner" aria-hidden="true" />
-                  <h3>{activeTask?.status === "Running" ? copy.statusRunning : copy.statusQueued}</h3>
-                  <p>
-                    {selectedLanguageOption
-                      ? `${selectedLanguageOption.flag} ${selectedLanguageOption.label} (${selectedLanguageOption.nativeLabel})`
-                      : targetLanguage}
-                  </p>
-                  {sourceVideo?.previewUrl ? (
-                    <video src={sourceVideo.previewUrl} muted playsInline controls className="df-vt-player df-vt-player--dim" />
-                  ) : null}
-                </div>
-              ) : sourceVideo?.previewUrl ? (
-                <div className="df-vt-result-card">
-                  <div className="df-vt-result-bar">
-                    <div>
-                      <strong>{copy.originalPreviewLabel}</strong>
-                      <span>
-                        {sourceVideo.name}
-                        {effectiveDuration !== null ? ` · ${formatDurationClock(effectiveDuration)}` : ""}
-                      </span>
-                    </div>
-                    {selectedLanguageOption ? (
-                      <span className="df-apps-card-badge df-apps-card-badge--hot">
-                        → {selectedLanguageOption.flag} {selectedLanguageOption.nativeLabel}
-                      </span>
-                    ) : null}
-                  </div>
-                  <div className="df-vt-player-frame">
-                    <video src={sourceVideo.previewUrl} controls playsInline className="df-vt-player" />
-                  </div>
-                </div>
-              ) : (
-                <div className="df-vt-empty-stage">
-                  <h3>{copy.howItWorksTitle}</h3>
-                  <p>{copy.howItWorksSubtitle}</p>
-
-                  <div className="df-vt-steps-grid">
-                    <article className="df-vt-step-card">
-                      <strong>{copy.howStep1Title}</strong>
-                      <p>{copy.howStep1Desc}</p>
-                    </article>
-                    <article className="df-vt-step-card">
-                      <strong>{copy.howStep2Title}</strong>
-                      <p>{copy.howStep2Desc}</p>
-                    </article>
-                    <article className="df-vt-step-card">
-                      <strong>{copy.howStep3Title}</strong>
-                      <p>{copy.howStep3Desc}</p>
-                    </article>
-                  </div>
-
-                  <div className="df-vt-all-langs" aria-label={copy.allLanguagesLabel}>
-                    {SEED_AUDIO_TARGET_LANGUAGE_OPTIONS.map((lang) => (
-                      <button
-                        key={lang.code}
-                        type="button"
-                        className="df-vt-lang-badge"
-                        data-active={targetLanguage === lang.code ? "true" : "false"}
-                        onClick={() => setTargetLanguage(lang.code)}
-                      >
-                        <span aria-hidden="true">{lang.flag}</span> {lang.nativeLabel}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              )}
-            </div>
-          ) : translationTasks.length === 0 ? (
-            <div className="df-vt-empty-stage">
+      {rightTab === "history" ? (
+        <section className="df-vt-history-wrap">
+          {translationTasks.length === 0 ? (
+            <div className="df-vt-history-empty">
               <h3>{copy.emptyHistoryTitle}</h3>
               <p>{copy.emptyHistoryHint}</p>
+              <button type="button" className="df-vt-outline-btn" onClick={() => setRightTab("workspace")}>
+                {copy.tabWorkspace}
+              </button>
             </div>
           ) : (
             <div className="df-vt-history-grid">
@@ -1267,10 +952,11 @@ export function VideoTranslationWorkbench({ model }: { model: StudioController }
                   >
                     <div className="df-vt-history-top">
                       <strong>{task.title || copy.title}</strong>
-                      <span className="df-apps-card-badge">{task.status}</span>
+                      <span className="df-vt-status-pill">{task.status}</span>
                     </div>
                     <p>
-                      {lang ? `${lang.flag} ${lang.label}` : task.prompt || copy.title} · {task.cost} {copy.creditsUnit}
+                      {lang ? `${lang.flag} ${formatLanguagePrimary(lang, isZh)}` : task.prompt || copy.title} · {task.cost}{" "}
+                      {copy.creditsUnit}
                     </p>
                   </button>
                 );
@@ -1278,7 +964,477 @@ export function VideoTranslationWorkbench({ model }: { model: StudioController }
             </div>
           )}
         </section>
-      </div>
+      ) : (
+        <div className="df-vt-layout">
+          {/* Left Minimal Control Panel */}
+          <aside className="df-vt-panel">
+            {/* 1. Source Video */}
+            <div className="df-vt-section">
+              <div className="df-vt-label-row">
+                <span className="df-vt-label">{copy.step1Label}</span>
+                <span className="df-vt-label-meta">{copy.uploadSourceSpeechNote}</span>
+              </div>
+
+              {!sourceVideo ? (
+                <div
+                  role="button"
+                  tabIndex={0}
+                  className="df-vt-dropzone"
+                  data-dragging={dragging ? "true" : "false"}
+                  onClick={() => videoInputRef.current?.click()}
+                  onKeyDown={(event) => {
+                    if (event.key === "Enter" || event.key === " ") {
+                      event.preventDefault();
+                      videoInputRef.current?.click();
+                    }
+                  }}
+                  onDragOver={(event) => {
+                    event.preventDefault();
+                    setDragging(true);
+                  }}
+                  onDragLeave={() => setDragging(false)}
+                  onDrop={(event) => {
+                    event.preventDefault();
+                    setDragging(false);
+                    void handleVideoFile(event.dataTransfer.files?.[0]);
+                  }}
+                >
+                  <span className="df-vt-dropzone-icon" aria-hidden="true">
+                    <StudioIcon name="video" className="h-4 w-4" />
+                  </span>
+                  <div className="df-vt-dropzone-copy">
+                    <strong>{copy.uploadTitle}</strong>
+                    <span>{copy.uploadHint}</span>
+                  </div>
+                </div>
+              ) : (
+                <div className="df-vt-file-card">
+                  <video src={sourceVideo.previewUrl} muted playsInline className="df-vt-file-thumb" />
+                  <div className="df-vt-file-info">
+                    <strong title={sourceVideo.name}>{sourceVideo.name}</strong>
+                    <div className="df-vt-file-meta">
+                      {effectiveDuration !== null ? <span>{formatDurationClock(effectiveDuration)}</span> : null}
+                      {sourceVideo.verifiedSource ? <span>{Math.round(sourceVideo.verifiedSource.fps)} fps</span> : null}
+                      {sourceVideo.inspecting ? (
+                        <span className="df-vt-status-pill">{copy.uploadChecking}</span>
+                      ) : sourceVideo.verifiedSource ? (
+                        <span className="df-vt-status-pill df-vt-status-pill--ok">{copy.uploadVerified}</span>
+                      ) : !accessToken ? (
+                        <span className="df-vt-status-pill">{copy.uploadSignInToVerify}</span>
+                      ) : null}
+                    </div>
+                  </div>
+                  <div className="df-vt-file-actions">
+                    <button type="button" className="df-vt-ghost-btn" onClick={() => videoInputRef.current?.click()}>
+                      {copy.uploadChange}
+                    </button>
+                    <button
+                      type="button"
+                      className="df-vt-icon-btn"
+                      aria-label={copy.uploadRemove}
+                      onClick={() => {
+                        uploadSeqRef.current += 1;
+                        if (previewUrlRef.current) {
+                          URL.revokeObjectURL(previewUrlRef.current);
+                          previewUrlRef.current = null;
+                        }
+                        setSourceVideo(null);
+                        setErrorMessage("");
+                      }}
+                    >
+                      <StudioIcon name="x" className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {/* 2. Target Language (Searchable) */}
+            <div className="df-vt-section">
+              <div className="df-vt-label-row">
+                <span className="df-vt-label">{copy.step2Label}</span>
+                <span className="df-vt-label-meta">{copy.allLanguagesLabel}</span>
+              </div>
+
+              <TargetLanguagePicker
+                value={targetLanguage}
+                isZh={isZh}
+                searchPlaceholder={copy.languageSearchPlaceholder}
+                noMatchLabel={copy.languageNoMatch}
+                popularLabel={copy.popularLanguagesLabel}
+                allLabel={copy.allLanguagesLabel}
+                onChange={setTargetLanguage}
+              />
+            </div>
+
+            {/* 3. Optional Advanced Settings (Minimal Disclosure) */}
+            <details className="df-vt-advanced">
+              <summary>
+                <span>{copy.advancedToggle}</span>
+                <span className="df-vt-advanced-hint">{copy.advancedHint}</span>
+              </summary>
+
+              <div className="df-vt-advanced-body">
+                <div className="df-vt-adv-section">
+                  <span className="df-vt-adv-label">{copy.dialogueLabel}</span>
+                  <div className="df-vt-seg" role="group" aria-label={copy.dialogueLabel}>
+                    {SEED_AUDIO_DIALOGUE_ENHANCEMENTS.map((level) => (
+                      <button
+                        key={level}
+                        type="button"
+                        aria-pressed={dialogueEnhancement === level}
+                        onClick={() => setDialogueEnhancement(level)}
+                      >
+                        {copy.dialogueOptions[level]}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="df-vt-adv-section">
+                  <span className="df-vt-adv-label">{copy.scriptModeLabel}</span>
+                  <div className="df-vt-seg" role="group" aria-label={copy.scriptModeLabel}>
+                    {(
+                      [
+                        ["auto", copy.scriptModeAuto],
+                        ["glossary", copy.scriptModeGlossary],
+                        ["srt", copy.scriptModeSrt]
+                      ] as const
+                    ).map(([modeKey, label]) => (
+                      <button
+                        key={modeKey}
+                        type="button"
+                        aria-pressed={scriptMode === modeKey}
+                        onClick={() => setScriptMode(modeKey)}
+                      >
+                        {label}
+                      </button>
+                    ))}
+                  </div>
+
+                  {scriptMode === "glossary" ? (
+                    <div className="df-vt-glossary-box">
+                      <p className="df-vt-adv-help">{copy.glossaryHint}</p>
+                      {glossaries.map((row, idx) => (
+                        <div key={idx} className="df-vt-glossary-row">
+                          <input
+                            type="text"
+                            value={row.source}
+                            maxLength={120}
+                            placeholder={copy.glossarySourcePlaceholder}
+                            onChange={(event) =>
+                              setGlossaries((prev) =>
+                                prev.map((item, i) => (i === idx ? { ...item, source: event.target.value } : item))
+                              )
+                            }
+                          />
+                          <span aria-hidden="true">→</span>
+                          <input
+                            type="text"
+                            value={row.target}
+                            maxLength={120}
+                            placeholder={copy.glossaryTargetPlaceholder}
+                            onChange={(event) =>
+                              setGlossaries((prev) =>
+                                prev.map((item, i) => (i === idx ? { ...item, target: event.target.value } : item))
+                              )
+                            }
+                          />
+                          {glossaries.length > 1 ? (
+                            <button
+                              type="button"
+                              className="df-vt-icon-btn"
+                              aria-label={copy.glossaryRemove}
+                              onClick={() => setGlossaries((prev) => prev.filter((_, i) => i !== idx))}
+                            >
+                              ×
+                            </button>
+                          ) : null}
+                        </div>
+                      ))}
+                      {glossaries.length < SEED_AUDIO_MAX_GLOSSARIES ? (
+                        <button
+                          type="button"
+                          className="df-vt-ghost-btn"
+                          onClick={() => setGlossaries((prev) => [...prev, { source: "", target: "" }])}
+                        >
+                          {copy.glossaryAdd}
+                        </button>
+                      ) : null}
+                    </div>
+                  ) : null}
+
+                  {scriptMode === "srt" ? (
+                    <div className="df-vt-srt-box">
+                      <p className="df-vt-adv-help">{copy.srtHint}</p>
+                      <input
+                        ref={srtInputRef}
+                        type="file"
+                        accept=".srt,text/plain"
+                        className="hidden"
+                        onChange={(event) => {
+                          void handleSrtFile(event.target.files?.[0]);
+                          event.target.value = "";
+                        }}
+                      />
+                      {!srtFile ? (
+                        <button type="button" className="df-vt-ghost-btn" onClick={() => srtInputRef.current?.click()}>
+                          {copy.srtUploadBtn}
+                        </button>
+                      ) : (
+                        <div className="df-vt-srt-chip">
+                          <span>
+                            {srtFile.name} ({srtFile.cueCount})
+                          </span>
+                          <div>
+                            <button type="button" className="df-vt-ghost-btn" onClick={() => srtInputRef.current?.click()}>
+                              {copy.srtChangeBtn}
+                            </button>
+                            <button type="button" className="df-vt-ghost-btn" onClick={() => setSrtFile(null)}>
+                              {copy.srtRemoveBtn}
+                            </button>
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  ) : null}
+                </div>
+
+                <div className="df-vt-adv-row">
+                  <label className="df-vt-select-wrap">
+                    <span>{copy.audioFormatLabel}</span>
+                    <select
+                      value={outputFormat}
+                      onChange={(event) => handleFormatChange(event.target.value as SeedAudioOutputFormat)}
+                      className="df-vt-select"
+                    >
+                      {SEED_AUDIO_OUTPUT_FORMATS.map((fmt) => (
+                        <option key={fmt} value={fmt}>
+                          {fmt.toUpperCase()}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+
+                  <label className="df-vt-select-wrap">
+                    <span>{copy.sampleRateLabel}</span>
+                    <select
+                      value={outputFormat === "ogg_opus" ? 48000 : sampleRate}
+                      disabled={outputFormat === "ogg_opus"}
+                      onChange={(event) => setSampleRate(Number(event.target.value) as SeedAudioSampleRate)}
+                      className="df-vt-select"
+                    >
+                      {SEED_AUDIO_SAMPLE_RATES.map((rate) => (
+                        <option key={rate} value={rate}>
+                          {(rate / 1000).toFixed(rate % 1000 === 0 ? 0 : 1)} kHz
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                </div>
+                {outputFormat === "ogg_opus" ? <p className="df-vt-adv-help">{copy.oggOpusNote}</p> : null}
+              </div>
+            </details>
+
+            {/* Primary CTA */}
+            <div className="df-vt-cta-wrap">
+              <button
+                type="button"
+                data-video-translation-submit
+                disabled={isSubmitting || Boolean(sourceVideo?.inspecting)}
+                className="df-pet-generate-btn"
+                onClick={() => void handleSubmit()}
+              >
+                <span>{isSubmitting ? copy.submittingButton : copy.submitButton}</span>
+                {quote ? (
+                  <span className="df-pet-credit-chip">
+                    {quote.credits} {copy.creditsUnit}
+                  </span>
+                ) : null}
+              </button>
+              <p className="df-vt-price-note">{copy.priceBasisNote}</p>
+            </div>
+
+            {errorMessage ? (
+              <div className="df-pet-alert df-pet-alert--error" role="alert">
+                {errorMessage}
+              </div>
+            ) : null}
+            {statusMessage && !errorMessage ? <div className="df-pet-alert df-pet-alert--ok">{statusMessage}</div> : null}
+          </aside>
+
+          {/* Right Calm Cinema Stage */}
+          <section className="df-vt-stage">
+            {activeTask && activeTask.status === "Completed" && activeOutputs?.videoUrl ? (
+              <div className="df-vt-result-card">
+                <div className="df-vt-stage-bar">
+                  <div className="df-vt-stage-meta">
+                    <strong>{activeTask.title || copy.title}</strong>
+                    <span>{copy.statusCompleted}</span>
+                  </div>
+                  {sourceVideo?.previewUrl ? (
+                    <div className="df-vt-compare-toggle" role="group">
+                      <button
+                        type="button"
+                        aria-pressed={compareView === "dubbed"}
+                        onClick={() => setCompareView("dubbed")}
+                      >
+                        {copy.compareDubbed}
+                      </button>
+                      <button
+                        type="button"
+                        aria-pressed={compareView === "original"}
+                        onClick={() => setCompareView("original")}
+                      >
+                        {copy.compareOriginal}
+                      </button>
+                    </div>
+                  ) : null}
+                </div>
+
+                <div className="df-vt-player-frame">
+                  <video
+                    key={compareView === "original" && sourceVideo?.previewUrl ? sourceVideo.previewUrl : activeOutputs.videoUrl}
+                    src={compareView === "original" && sourceVideo?.previewUrl ? sourceVideo.previewUrl : activeOutputs.videoUrl}
+                    controls
+                    playsInline
+                    className="df-vt-player"
+                  />
+                </div>
+
+                <div className="df-vt-export-bar">
+                  <a
+                    href={activeOutputs.videoUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    download
+                    className="df-vt-download-btn df-vt-download-btn--primary"
+                  >
+                    <StudioIcon name="video" className="h-4 w-4" />
+                    <span>{copy.downloadVideo}</span>
+                  </a>
+                  {activeOutputs.audioUrl ? (
+                    <a
+                      href={activeOutputs.audioUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      download
+                      className="df-vt-download-btn"
+                    >
+                      <StudioIcon name="audio" className="h-4 w-4" />
+                      <span>{copy.downloadAudio}</span>
+                    </a>
+                  ) : null}
+                  {activeOutputs.subtitlesUrl ? (
+                    <a
+                      href={activeOutputs.subtitlesUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      download
+                      className="df-vt-download-btn"
+                    >
+                      <span>{copy.downloadTargetSrt}</span>
+                    </a>
+                  ) : null}
+                  {activeOutputs.sourceSubtitlesUrl ? (
+                    <a
+                      href={activeOutputs.sourceSubtitlesUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      download
+                      className="df-vt-download-btn"
+                    >
+                      <span>{copy.downloadSourceSrt}</span>
+                    </a>
+                  ) : null}
+                  {loadingDetailId === activeTask.id ? <span className="df-vt-loading-note">{copy.loadingOutputs}</span> : null}
+                </div>
+
+                <div className="df-vt-result-footer">
+                  {sourceVideo ? (
+                    <button
+                      type="button"
+                      className="df-vt-ghost-btn"
+                      onClick={() => {
+                        setActiveTaskId(null);
+                        setStatusMessage("");
+                      }}
+                    >
+                      {copy.translateAnother}
+                    </button>
+                  ) : null}
+                  <Link href={studioProjectHref(activeTask.id)} className="df-vt-ghost-btn">
+                    {copy.openInProjects} ↗
+                  </Link>
+                </div>
+              </div>
+            ) : busyGenerating ? (
+              <div className="df-vt-progress-card">
+                <div className="df-vt-spinner" aria-hidden="true" />
+                <h3>{activeTask?.status === "Running" ? copy.statusRunning : copy.statusQueued}</h3>
+                <p>{selectedLangText}</p>
+                {sourceVideo?.previewUrl ? (
+                  <video src={sourceVideo.previewUrl} muted playsInline controls className="df-vt-player df-vt-player--dim" />
+                ) : null}
+              </div>
+            ) : sourceVideo?.previewUrl ? (
+              <div className="df-vt-result-card">
+                <div className="df-vt-stage-bar">
+                  <div className="df-vt-stage-meta">
+                    <strong>{copy.originalPreviewLabel}</strong>
+                    <span>
+                      {sourceVideo.name}
+                      {effectiveDuration !== null ? ` · ${formatDurationClock(effectiveDuration)}` : ""}
+                    </span>
+                  </div>
+                  <span className="df-vt-target-chip">→ {selectedLangText}</span>
+                </div>
+                <div className="df-vt-player-frame">
+                  <video src={sourceVideo.previewUrl} controls playsInline className="df-vt-player" />
+                </div>
+              </div>
+            ) : (
+              <div
+                role="button"
+                tabIndex={0}
+                className="df-vt-canvas-empty"
+                data-dragging={dragging ? "true" : "false"}
+                onClick={() => videoInputRef.current?.click()}
+                onKeyDown={(event) => {
+                  if (event.key === "Enter" || event.key === " ") {
+                    event.preventDefault();
+                    videoInputRef.current?.click();
+                  }
+                }}
+                onDragOver={(event) => {
+                  event.preventDefault();
+                  setDragging(true);
+                }}
+                onDragLeave={() => setDragging(false)}
+                onDrop={(event) => {
+                  event.preventDefault();
+                  setDragging(false);
+                  void handleVideoFile(event.dataTransfer.files?.[0]);
+                }}
+              >
+                <div className="df-vt-canvas-medallion" aria-hidden="true">
+                  <StudioIcon name="video" className="h-6 w-6" />
+                </div>
+                <h3>{copy.howItWorksTitle}</h3>
+                <p>{copy.howItWorksSubtitle}</p>
+                <div className="df-vt-canvas-specs">
+                  <span>{copy.uploadSourceSpeechNote}</span>
+                  <span>·</span>
+                  <span>{copy.allLanguagesLabel}</span>
+                  <span>·</span>
+                  <span>{copy.uploadHint}</span>
+                </div>
+                <span className="df-vt-outline-btn">{copy.uploadTitle}</span>
+              </div>
+            )}
+          </section>
+        </div>
+      )}
     </div>
   );
 }

@@ -252,10 +252,10 @@ export function usesHdMarginVideoPricing(input: GenerationEstimateInput) {
   const resolution = input.resolution?.toLowerCase();
   const pricingTime = input.pricingTime ?? Date.now();
   if (input.provider === "heygen-video") {
-    return pricingTime >= HEYGEN_PROMOTION_END && (resolution === "1080p" || resolution === "2k");
+    return pricingTime >= HEYGEN_PROMOTION_END && (resolution === "768p" || resolution === "1080p" || resolution === "2k");
   }
   if (input.provider === "minimax-h3-max-turbo-video") {
-    return pricingTime >= H3_PROMOTION_END && resolution === "1080p";
+    return pricingTime >= H3_PROMOTION_END && (resolution === "768p" || resolution === "1080p");
   }
   return false;
 }
@@ -296,7 +296,7 @@ export const MODEL_PRICING_ROWS: ModelPricingRow[] = [
   {
     provider: "heygen-video", label: "HeyGen Video Reference", mode: "video", workflow: "Reference to Video",
     endpointId: "heygen/heygen-video/reference-to-video", referenceDuration: "5s", referenceResolution: "480p",
-    falBasis: "480p/768p $0.02/s (entry credit tier); 1080p/2k $0.06/s (20% margin credit tier).",
+    falBasis: "480p $0.02/s (entry credit tier); 768p $0.02/s and 1080p/2k $0.06/s (20% margin credit tier).",
     typicalCredits: estimateGenerationCredits({mode:"video",provider:"heygen-video",duration:"5s",resolution:"480p"}),
     unitNote: "Estimated credits depend on the selected model and settings; check Generate"
   },
@@ -305,7 +305,7 @@ export const MODEL_PRICING_ROWS: ModelPricingRow[] = [
     provider: "heygen-video", label: workflow === "text-to-video" ? "HeyGen Video" : "HeyGen Video I2V",
     mode: "video", workflow: workflow === "text-to-video" ? "Text to Video" : "Image to Video",
     endpointId: `heygen/heygen-video/${workflow}`,
-    falBasis: "480p/768p $0.02/s (entry credit tier); 1080p/2k $0.06/s (20% margin credit tier).",
+    falBasis: "480p $0.02/s (entry credit tier); 768p $0.02/s and 1080p/2k $0.06/s (20% margin credit tier).",
     typicalCredits: estimateGenerationCredits({mode:"video",provider:"heygen-video",duration:"5s",resolution:"480p"}),
     unitNote: "Estimated credits depend on the selected model and settings; check Generate"
   })),
@@ -325,7 +325,7 @@ export const MODEL_PRICING_ROWS: ModelPricingRow[] = [
     mode: "video",
     workflow: "Text to Video",
     endpointId: "minimax/h3-max-turbo/text-to-video",
-    falBasis: "Standard supplier rates: 480p $0.025/s and 768p $0.04/s (entry credit tier); 1080p $0.08/s (20% margin credit tier).",
+    falBasis: "Standard supplier rates: 480p $0.025/s (entry credit tier); 768p $0.04/s and 1080p $0.08/s (20% margin credit tier).",
     typicalCredits: estimateGenerationCredits({ mode: "video", provider: "minimax-h3-max-turbo-video", duration: "5s", resolution: "480p" }),
     unitNote: "Estimated credits depend on the selected model and settings; check Generate"
   },
@@ -336,7 +336,7 @@ export const MODEL_PRICING_ROWS: ModelPricingRow[] = [
     mode: "video",
     workflow: "Image to Video",
     endpointId: "minimax/h3-max-turbo/image-to-video",
-    falBasis: "Standard supplier rates: 480p $0.025/s and 768p $0.04/s (entry credit tier); 1080p $0.08/s (20% margin credit tier).",
+    falBasis: "Standard supplier rates: 480p $0.025/s (entry credit tier); 768p $0.04/s and 1080p $0.08/s (20% margin credit tier).",
     typicalCredits: estimateGenerationCredits({ mode: "video", provider: "minimax-h3-max-turbo-video", duration: "5s", resolution: "480p", hasReferences: true }),
     unitNote: "Estimated credits depend on the selected model and settings; check Generate"
   },
