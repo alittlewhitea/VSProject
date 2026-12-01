@@ -54,7 +54,7 @@ export function GtmLoader() {
         } else {
           trigger();
         }
-      }, 12000);
+      }, 20000);
     };
 
     for (const eventName of events) window.addEventListener(eventName, trigger, { once: true, passive: true });

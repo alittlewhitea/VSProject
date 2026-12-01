@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { AuthLink } from "./auth-link";
 import { usePathname } from "next/navigation";
@@ -17,6 +16,7 @@ type HomeHeroCarouselProps = {
 
 const HERO_VIDEO_SRC = "https://media.dreamface.io/videos/Dreamface_home_ios.mp4";
 const HERO_POSTER_SRC = "/images/home-hero-poster.webp";
+const HERO_SIDE_POSTER_SRC = "/images/home-hero-poster-side.webp";
 
 function ArrowIcon() {
   return (
@@ -35,8 +35,8 @@ export function HomeHeroCarousel(_props: HomeHeroCarouselProps) {
 
   return (
     <section className="relative overflow-hidden rounded-[1.75rem] bg-white sm:rounded-[2.5rem] lg:min-h-[760px]">
-      <div className="pointer-events-none absolute -right-24 top-24 h-[380px] w-[380px] rounded-full bg-[radial-gradient(circle,rgba(189,224,254,0.52),rgba(255,200,221,0.18)_46%,transparent_70%)] blur-2xl sm:h-[620px] sm:w-[620px]" />
-      <div className="pointer-events-none absolute bottom-0 left-1/2 h-28 w-[420px] -translate-x-1/2 rounded-full bg-[#bde0fe]/20 blur-3xl sm:h-44 sm:w-[760px]" />
+      <div className="pointer-events-none absolute -right-24 top-24 h-[380px] w-[380px] rounded-full bg-[radial-gradient(circle,rgba(189,224,254,0.52),rgba(255,200,221,0.18)_46%,transparent_70%)] sm:h-[620px] sm:w-[620px] sm:blur-2xl" />
+      <div className="pointer-events-none absolute bottom-0 left-1/2 h-28 w-[420px] -translate-x-1/2 rounded-full bg-[#bde0fe]/20 sm:h-44 sm:w-[760px] sm:blur-3xl" />
 
       <div className="relative grid items-center gap-7 px-4 py-8 sm:px-6 sm:py-10 lg:min-h-[760px] lg:grid-cols-[0.94fr_1.06fr] lg:px-0">
         <div className="max-w-4xl pt-3 sm:pt-8 lg:pt-20">
@@ -62,6 +62,7 @@ export function HomeHeroCarousel(_props: HomeHeroCarouselProps) {
             </AuthLink>
             <Link
               href="/studio?view=home"
+              prefetch={false}
               data-home-try-studio
               onClick={() => trackEvent("hero_slide_clicked", { slide: "heygen_style_home", target: "/studio?view=home", item: "get_started" })}
               className="inline-flex h-[52px] items-center justify-center gap-3 rounded-xl bg-[#08bdf2] px-7 py-3 text-sm font-black text-[#08232d] shadow-[0_18px_38px_rgba(8,189,242,0.22)] transition hover:-translate-y-0.5 hover:bg-[#15c8fa] sm:h-14 sm:justify-start sm:text-base"
@@ -73,15 +74,23 @@ export function HomeHeroCarousel(_props: HomeHeroCarouselProps) {
         </div>
 
         <div className="relative min-h-[360px] sm:min-h-[520px] lg:min-h-[680px]">
-          <div className="pointer-events-none absolute left-[8%] top-[8%] h-[330px] w-[330px] rounded-[4.5rem] bg-[linear-gradient(135deg,rgba(125,255,193,0.35),rgba(56,189,248,0.20),rgba(244,194,255,0.28))] blur-2xl sm:h-[540px] sm:w-[540px] sm:rounded-[7rem]" />
-          <div className="absolute left-[8%] top-[9%] h-[330px] w-[330px] rotate-[-16deg] overflow-hidden rounded-[4.5rem] border border-white/70 bg-white/30 shadow-[0_32px_70px_rgba(15,23,42,0.16)] backdrop-blur sm:top-[11%] sm:h-[520px] sm:w-[520px] sm:rounded-[7.2rem] lg:h-[560px] lg:w-[560px]">
+          <div className="pointer-events-none absolute left-[8%] top-[8%] h-[330px] w-[330px] rounded-[4.5rem] bg-[linear-gradient(135deg,rgba(125,255,193,0.35),rgba(56,189,248,0.20),rgba(244,194,255,0.28))] sm:h-[540px] sm:w-[540px] sm:rounded-[7rem] sm:blur-2xl" />
+          <div className="absolute left-[8%] top-[9%] h-[330px] w-[330px] rotate-[-16deg] overflow-hidden rounded-[4.5rem] border border-white/70 bg-white/30 shadow-[0_32px_70px_rgba(15,23,42,0.16)] sm:top-[11%] sm:h-[520px] sm:w-[520px] sm:rounded-[7.2rem] sm:backdrop-blur lg:h-[560px] lg:w-[560px]">
             <div className="absolute inset-0 rounded-[inherit] bg-[linear-gradient(135deg,rgba(134,239,172,0.42),rgba(125,211,252,0.22),rgba(255,200,221,0.32))]" />
             <div className="absolute inset-[12px] overflow-hidden rounded-[3.95rem] border border-white/70 bg-[#eaf8ff] shadow-[inset_0_0_46px_rgba(255,255,255,0.85)] sm:inset-[18px] sm:rounded-[6.3rem]">
+              <img
+                src={HERO_POSTER_SRC}
+                alt="DreamFace AI creative video preview"
+                width={720}
+                height={1280}
+                fetchPriority="high"
+                decoding="sync"
+                className="absolute inset-0 h-full w-full rotate-[16deg] scale-[1.32] object-cover"
+              />
               <ViewportVideo
                 src={HERO_VIDEO_SRC}
-                poster={HERO_POSTER_SRC}
                 deferUntilIdle
-                className="h-full w-full rotate-[16deg] scale-[1.32] object-cover"
+                className="relative h-full w-full rotate-[16deg] scale-[1.32] object-cover"
                 muted
                 loop
                 playsInline
@@ -90,16 +99,15 @@ export function HomeHeroCarousel(_props: HomeHeroCarouselProps) {
             </div>
           </div>
 
-          <div className="absolute right-[1%] top-[26%] h-[250px] w-[88px] rotate-[12deg] overflow-hidden rounded-[2rem] border border-white/70 bg-white/40 shadow-[0_24px_52px_rgba(15,23,42,0.14)] backdrop-blur sm:h-[390px] sm:w-[136px] sm:rounded-[3rem] lg:h-[430px] lg:w-[150px]">
-            <Image
-              src={HERO_POSTER_SRC}
+          <div className="absolute right-[1%] top-[26%] h-[250px] w-[88px] rotate-[12deg] overflow-hidden rounded-[2rem] border border-white/70 bg-white/40 shadow-[0_24px_52px_rgba(15,23,42,0.14)] sm:h-[390px] sm:w-[136px] sm:rounded-[3rem] sm:backdrop-blur lg:h-[430px] lg:w-[150px]">
+            <img
+              src={HERO_SIDE_POSTER_SRC}
               alt=""
               aria-hidden="true"
-              fill
-              sizes="(min-width: 1024px) 232px, (min-width: 640px) 210px, 136px"
-              quality={70}
-              loading="lazy"
-              className="scale-[1.55] object-cover"
+              width={256}
+              height={256}
+              decoding="async"
+              className="h-full w-full scale-[1.55] object-cover"
             />
           </div>
         </div>

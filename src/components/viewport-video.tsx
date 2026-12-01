@@ -18,7 +18,7 @@ function syncPreviewGroup(group: Set<PreviewMember>) {
 }
 
 /** Decorative previews: no media request until visible, pause when off-screen. */
-export function ViewportVideo({ src, mobileSrc, playbackGroup, deferUntilIdle = false, ...props }: ViewportVideoProps) {
+export function ViewportVideo({ src, mobileSrc, playbackGroup, deferUntilIdle = false, poster, ...props }: ViewportVideoProps) {
   const ref = useRef<HTMLVideoElement>(null);
   const visible = useRef(false);
   const [loaded, setLoaded] = useState(false);
@@ -114,5 +114,5 @@ export function ViewportVideo({ src, mobileSrc, playbackGroup, deferUntilIdle = 
     return () => media.removeEventListener("change", selectSource);
   }, [loaded, readyToFetch, src, mobileSrc, playbackGroup]);
 
-  return <video {...props} ref={ref} preload={playbackGroup ? "metadata" : "none"} />;
+  return <video {...props} ref={ref} poster={deferUntilIdle && !loaded ? undefined : poster} preload={playbackGroup ? "metadata" : "none"} />;
 }

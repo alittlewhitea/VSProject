@@ -239,7 +239,9 @@ export function HomeStudioShowcase({ locale, copy }: { locale: Locale; copy: Hom
                 decoding="async"
                 className={styles.cardMedia}
               />
-              {isActive && slide.videoUrl ? <ActiveShowcaseVideo slide={slide} inView={inView} readyToFetch={readyToFetch} /> : null}
+              {isActive && slide.videoUrl && inView && readyToFetch ? (
+                <ActiveShowcaseVideo slide={slide} inView={inView} readyToFetch={readyToFetch} />
+              ) : null}
               {slide.hot ? <span className={styles.hotBadge}>{copy.hotBadge}</span> : null}
               {slide.videoUrl ? (
                 <span className={styles.playBadge} aria-hidden="true">
