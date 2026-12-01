@@ -5,6 +5,7 @@ import dynamic from "next/dynamic";
 import { AuthLink } from "../../components/auth-link";
 import { isRtlLocale } from "../../i18n/routing";
 import { StudioHeader } from "./studio-header";
+import { StudioHome } from "./studio-home";
 import { StudioBottomNavigation, StudioSidebar } from "./studio-navigation";
 import { StudioScrollToBottom } from "./studio-scroll-to-bottom";
 import { StudioTaskToast } from "./studio-task-toast";
@@ -19,7 +20,6 @@ const StudioAppsWorkspace = dynamic(() => import("./studio-apps-workspace").then
 });
 const StudioGuestBanner = dynamic(() => import("./studio-onboarding").then((module) => module.StudioGuestBanner), { ssr: false });
 const StudioWelcomeModal = dynamic(() => import("./studio-onboarding").then((module) => module.StudioWelcomeModal), { ssr: false });
-const StudioHome = dynamic(() => import("./studio-home").then((module) => module.StudioHome));
 const StudioProjects = dynamic(() => import("./studio-projects").then((module) => module.StudioProjects));
 const StudioReferrals = dynamic(() => import("./studio-referrals").then((module) => module.StudioReferrals));
 const StudioCreationWorkspace = dynamic(() => import("./studio-creation-workspace"), {

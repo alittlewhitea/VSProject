@@ -5,9 +5,9 @@ import { memo, useEffect, useRef, useState } from "react";
 import { StudioButton, StudioSegmentedControl } from "./studio-primitives";
 import type { Locale } from "../../i18n/routing";
 import { StudioIcon } from "./studio-navigation";
+import HomeTemplateCarousel from "./studio-home-template-carousel";
 import dynamic from "next/dynamic";
 
-const HomeTemplateCarousel = dynamic(() => import("./studio-home-template-carousel"), { ssr: false });
 const CombinedTemplateGallery = dynamic(() => import("./studio-combined-template-gallery"), { ssr: false });
 
 type Translate = (key: string, values?: Record<string, string | number>) => string;
@@ -54,7 +54,7 @@ export const StudioHome = memo(function StudioHome({ t, locale, onCreate }: { t:
           <h2>{t("studio.workspace.heroTitle")} {t("studio.workspace.heroAccent")}</h2>
           <p>{t("studio.workspace.heroBody")}</p>
         </div>
-        <StudioDeferredSection><HomeTemplateCarousel translate={t} locale={locale} /></StudioDeferredSection>
+        <HomeTemplateCarousel translate={t} locale={locale} />
         <div className="studio-composer">
           {upload ? <div className="df-home-upload-preview"><img src={upload.dataUrl} alt={upload.name} /><span>{upload.name}</span><button type="button" onClick={() => { uploadSequence.current++; setUpload(null); setReading(false); }} aria-label={t("studio.action.clear")}><StudioIcon name="x" className="h-4 w-4" /></button></div> : null}
           <label htmlFor="studio-home-prompt" className="sr-only">{t("studio.field.prompt")}</label>
@@ -82,7 +82,7 @@ export const StudioHome = memo(function StudioHome({ t, locale, onCreate }: { t:
         </div>
       </section>
 
-      <StudioDeferredSection><CombinedTemplateGallery translate={t} locale={locale} /></StudioDeferredSection>
+      <StudioDeferredSection minHeight={420} rootMargin="0px"><CombinedTemplateGallery translate={t} locale={locale} /></StudioDeferredSection>
     </div>
   );
 });

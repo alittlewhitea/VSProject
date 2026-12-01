@@ -1,18 +1,28 @@
 /* Lightweight Studio Guest Nudge Strip + 1-Time Welcome Quick-Start Card */
 
 .df-guest-nudge {
+  position: fixed;
+  bottom: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 42;
+  width: min(740px, calc(100vw - 180px));
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
   padding: 10px 14px;
-  margin-bottom: 14px;
   border-radius: 14px;
   border: 1px solid var(--df-accent-warm-border);
   background:
     radial-gradient(50% 140% at 6% 50%, rgb(244 162 97 / 0.16), transparent 72%),
-    var(--df-surface-glass);
-  box-shadow: inset 0 1px 0 var(--df-rim), var(--df-shadow-card);
+    var(--df-surface);
+  box-shadow: inset 0 1px 0 var(--df-rim), var(--df-shadow-overlay);
+}
+
+body:has([role="dialog"][aria-modal="true"]) .df-guest-nudge,
+body:has(:fullscreen) .df-guest-nudge {
+  display: none;
 }
 
 .df-guest-nudge-main {
@@ -266,18 +276,28 @@
   background: var(--df-surface-soft);
 }
 
-@media (max-width: 640px) {
+@media (max-width: 767px) {
   .df-guest-nudge {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 10px;
-    padding: 11px 12px;
+    left: 12px;
+    right: 12px;
+    width: auto;
+    transform: none;
+    bottom: calc(var(--df-mobile-nav-height, 64px) + env(safe-area-inset-bottom) + 10px);
+    padding: 9px 11px;
+    gap: 8px;
   }
 
-  .df-guest-nudge-actions {
-    justify-content: space-between;
+  .df-guest-nudge-badge {
+    display: none;
   }
 
+  .df-guest-nudge-text {
+    font-size: 12px;
+    line-height: 1.35;
+  }
+}
+
+@media (max-width: 640px) {
   .df-welcome-modal {
     padding: 22px 16px 18px;
     border-radius: 20px;

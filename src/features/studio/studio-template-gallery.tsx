@@ -202,10 +202,10 @@ export function StudioTemplateGallery({ kind, translate, locale = "en" }: { kind
   }, [kind]);
   useEffect(() => {
     if (enabled || !galleryRef.current) return;
-    const observer = new IntersectionObserver(([entry]) => { if (entry.isIntersecting) { setEnabled(true); observer.disconnect(); } }, { rootMargin: "200px" });
+    const observer = new IntersectionObserver(([entry]) => { if (entry.isIntersecting) { setEnabled(true); observer.disconnect(); } }, { rootMargin: kind === "combined" ? "0px" : "200px" });
     observer.observe(galleryRef.current);
     return () => observer.disconnect();
-  }, [enabled]);
+  }, [enabled, kind]);
   useEffect(() => {
     if (!enabled) return;
     const cached = cachedCatalogs[kind];
