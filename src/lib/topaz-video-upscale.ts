@@ -1,10 +1,10 @@
-import { seedModelCreditsFromCostUsd } from "./seed-model-pricing";
+import { SEED_MODEL_TARGET_MARGIN, seedModelCreditsFromCostUsd } from "./seed-model-pricing";
 
 export const TOPAZ_VIDEO_PROVIDER = "topaz-video";
 export const TOPAZ_VIDEO_ENDPOINT = "topaz/upscale/video/precision";
 export const TOPAZ_VIDEO_WORKFLOW = "video-upscale";
 export const MAX_TOPAZ_VIDEO_SECONDS = 300;
-const TOPAZ_VIDEO_TARGET_MARGIN = 0.50;
+const TOPAZ_VIDEO_TARGET_MARGIN = SEED_MODEL_TARGET_MARGIN;
 
 export const topazVideoModels = [
   "Proteus", "Proteus Natural", "Iris", "Iris Low Quality", "Dione DV", "Dione TV", "Dione Robust",

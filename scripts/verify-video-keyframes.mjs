@@ -19,7 +19,8 @@ const heygenVoice = projectLoader()('src/lib/heygen-voice.ts');
 const providerHelpers = {
   ...projectLoader()('src/lib/seedance-flash.ts'),
   ...projectLoader()('src/lib/seedream-55.ts'),
-  ...projectLoader()('src/lib/topaz-video-upscale.ts')
+  ...projectLoader()('src/lib/topaz-video-upscale.ts'),
+  ...projectLoader()('src/lib/seed-audio-translation.ts')
 };
 const route = readFileSync('src/app/api/generate/route.ts', 'utf8');
 // Execute the actual endpoint selection/payload builders without loading any external clients.

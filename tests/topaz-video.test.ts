@@ -28,7 +28,7 @@ test("Topaz Precision sends one video, the selected settings, and safety checkin
 
 test("Topaz quotes match the published standard 30 fps examples and increase with FPS", () => {
   for (const [width, height, tenSeconds, minute, tenSecondCredits] of [
-    [640, 360, 0.1, 0.4, 49], [960, 540, 0.2, 0.8, 98], [1920, 1080, 0.6, 3.1, 294]
+    [640, 360, 0.1, 0.4, 30], [960, 540, 0.2, 0.8, 59], [1920, 1080, 0.6, 3.1, 177]
   ]) {
     const source = { width, height, duration: 10, fps: 30 };
     const quote = topazVideoQuote(source, defaultTopazVideoOptions);
