@@ -29,12 +29,13 @@ export function GtmLoader() {
   useEffect(() => {
     if (window.__dreamfaceGtmLoaded) return;
 
-    const events = ["pointerdown", "keydown", "touchstart", "scroll", "mousemove"] as const;
+    const events = ["pointerdown", "keydown", "touchstart", "wheel"] as const;
     let timer: number | null = null;
     let idleId: number | null = null;
 
     const cleanup = () => {
       for (const eventName of events) window.removeEventListener(eventName, trigger);
+      window.removeEventListener("scroll", onScroll);
       window.removeEventListener("load", scheduleFallback);
       if (timer !== null) window.clearTimeout(timer);
       if (idleId !== null && typeof window.cancelIdleCallback === "function") {
@@ -45,6 +46,10 @@ export function GtmLoader() {
     const trigger = () => {
       cleanup();
       injectGtm();
+    };
+
+    const onScroll = () => {
+      if (window.scrollY > 40) trigger();
     };
 
     const scheduleFallback = () => {
@@ -58,6 +63,7 @@ export function GtmLoader() {
     };
 
     for (const eventName of events) window.addEventListener(eventName, trigger, { once: true, passive: true });
+    window.addEventListener("scroll", onScroll, { passive: true });
     if (document.readyState === "complete") scheduleFallback();
     else window.addEventListener("load", scheduleFallback, { once: true });
 

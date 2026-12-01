@@ -34,9 +34,10 @@ export function ViewportVideo({ src, mobileSrc, playbackGroup, deferUntilIdle = 
     if (connection?.saveData || reducedMotion) return;
 
     let timer: number | null = null;
-    const events = ["pointerdown", "touchstart", "scroll", "keydown", "mousemove"] as const;
+    const events = ["pointerdown", "touchstart", "keydown", "wheel"] as const;
     const cleanup = () => {
       for (const eventName of events) window.removeEventListener(eventName, activate);
+      window.removeEventListener("scroll", onScroll);
       window.removeEventListener("load", schedule);
       if (timer !== null) window.clearTimeout(timer);
     };
@@ -44,11 +45,14 @@ export function ViewportVideo({ src, mobileSrc, playbackGroup, deferUntilIdle = 
       cleanup();
       setReadyToFetch(true);
     };
+    const onScroll = () => {
+      if (window.scrollY > 40) activate();
+    };
     const schedule = () => {
-      const isMobile = window.matchMedia("(max-width: 767px)").matches;
-      timer = window.setTimeout(activate, isMobile ? 14000 : 10000);
+      timer = window.setTimeout(activate, 18000);
     };
     for (const eventName of events) window.addEventListener(eventName, activate, { once: true, passive: true });
+    window.addEventListener("scroll", onScroll, { passive: true });
     if (document.readyState === "complete") schedule();
     else window.addEventListener("load", schedule, { once: true });
     return cleanup;
