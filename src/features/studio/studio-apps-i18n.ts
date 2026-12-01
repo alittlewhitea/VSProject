@@ -13,6 +13,10 @@ export type StudioAppsCopy = {
   petAppTagline: string;
   petAppDescription: string;
   petAppBadge: string;
+  videoTranslateAppTitle: string;
+  videoTranslateAppTagline: string;
+  videoTranslateAppDescription: string;
+  videoTranslateAppBadge: string;
   voiceAppTitle: string;
   voiceAppDescription: string;
   voiceAppBadge: string;
@@ -81,6 +85,11 @@ const EN: StudioAppsCopy = {
   petAppDescription:
     "Turn any cat or dog photo into a viral vertical singing or dancing video with synced music and vocal audio in one click.",
   petAppBadge: "HOT",
+  videoTranslateAppTitle: "AI Video Translator",
+  videoTranslateAppTagline: "Upload 1 video · Pick any of 30 languages · Get dubbed video, audio & SRT subtitles",
+  videoTranslateAppDescription:
+    "Powered by ByteDance Seed Audio 1.5. Dub Chinese or English videos into 30 languages while keeping the speaker's voice, timing, and downloadable SRT subtitles.",
+  videoTranslateAppBadge: "NEW · 30 Languages",
   voiceAppTitle: "Voice & Music Studio",
   voiceAppDescription:
     "Generate realistic speech, multi-speaker dialogue, and full AI music tracks with ElevenLabs, Gemini TTS, HeyGen Voice & MiniMax Music.",
@@ -173,6 +182,11 @@ const ZH_CN: StudioAppsCopy = {
   petAppDescription:
     "只需上传猫咪或狗狗照片，选择内置热舞或唱歌模板，直接生成画音同步的爆款短视频，零学习成本。",
   petAppBadge: "热门",
+  videoTranslateAppTitle: "AI 视频翻译配音",
+  videoTranslateAppTagline: "上传视频 · 选择 30 种目标语言 · 一键输出译制视频、独立音轨和双语 SRT 字幕",
+  videoTranslateAppDescription:
+    "接入字节 Seed Audio 1.5：支持中/英文视频一键翻译配音为 30 种语言，保留原声色与节奏，同时导出配音音轨与 SRT 字幕。",
+  videoTranslateAppBadge: "上新 · 30 语种",
   voiceAppTitle: "语音与音乐工作台",
   voiceAppDescription:
     "原来的语音/音频入口：支持 ElevenLabs、Gemini TTS、HeyGen 语音配音与 MiniMax 音乐创作。",
@@ -258,6 +272,11 @@ const ZH_TW: StudioAppsCopy = {
   navBadge: "熱門",
   hubTitle: "創意應用中心",
   hubSubtitle: "一鍵玩法範本與語音音樂工具，無需手寫複雜提示詞。",
+  videoTranslateAppTitle: "AI 影片翻譯配音",
+  videoTranslateAppTagline: "上傳影片 · 選擇 30 種目標語言 · 一鍵輸出譯製影片、獨立音軌與 SRT 字幕",
+  videoTranslateAppDescription:
+    "搭載字節 Seed Audio 1.5：將中/英文影片一鍵翻譯配音成 30 種語言，保留原聲色與節奏，同時匯出配音音軌與 SRT 字幕。",
+  videoTranslateAppBadge: "新品 · 30 語種",
   hubFeaturedTag: "主推玩法 · 影片直出同步音樂",
   hubOpenApp: "立即體驗",
   hubComingSoon: "即將上線",

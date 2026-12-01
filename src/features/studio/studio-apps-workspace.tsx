@@ -13,6 +13,7 @@ import {
   PET_APP_ID,
   PET_APP_PROVIDER_IDS,
   PET_SING_DANCE_TEMPLATES,
+  VIDEO_TRANSLATION_APP_ID,
   estimatePetAppCredits,
   normalizePetAppDuration,
   normalizePetAppResolution,
@@ -25,6 +26,7 @@ import {
   type PetSingDanceTemplate,
   type PetTemplateCategory
 } from "./studio-apps-catalog";
+import { VideoTranslationWorkbench } from "./video-translation-workbench";
 import { studioAppsCopy } from "./studio-apps-i18n";
 import { studioOnboardingCopy } from "./studio-onboarding-i18n";
 import {
@@ -118,6 +120,23 @@ function StudioAppsHub({ model }: { model: StudioController }) {
       </section>
 
       <section className="df-apps-grid" aria-label={copy.hubTitle}>
+        <Link href="/studio?view=apps&app=video-translation" className="df-apps-card df-apps-card--featured" data-open-video-translation-app>
+          <div>
+            <div className="df-apps-card-top">
+              <span className="df-apps-card-icon" aria-hidden="true">
+                <StudioIcon name="video" className="h-5 w-5" />
+              </span>
+              <span className="df-apps-card-badge df-apps-card-badge--hot">{copy.videoTranslateAppBadge}</span>
+            </div>
+            <h3 className="mt-3.5">{copy.videoTranslateAppTitle}</h3>
+            <p>{copy.videoTranslateAppDescription}</p>
+          </div>
+          <span className="df-apps-card-link">
+            <span>{copy.hubOpenApp}</span>
+            <StudioIcon name="chevron-right" className="h-4 w-4 rtl:rotate-180" />
+          </span>
+        </Link>
+
         <Link href="/studio?mode=audio&workflow=text-to-audio&provider=elevenlabs-tts" className="df-apps-card" data-open-voice-app>
           <div>
             <div className="df-apps-card-top">
@@ -145,19 +164,6 @@ function StudioAppsHub({ model }: { model: StudioController }) {
             </div>
             <h3 className="mt-3.5">{copy.comingOutfitTitle}</h3>
             <p>{copy.comingOutfitDescription}</p>
-          </div>
-        </article>
-
-        <article className="df-apps-card df-apps-card--soon" aria-disabled="true">
-          <div>
-            <div className="df-apps-card-top">
-              <span className="df-apps-card-icon" aria-hidden="true">
-                <StudioIcon name="video" className="h-5 w-5" />
-              </span>
-              <span className="df-apps-card-badge">{copy.hubComingSoon}</span>
-            </div>
-            <h3 className="mt-3.5">{copy.comingBabyTitle}</h3>
-            <p>{copy.comingBabyDescription}</p>
           </div>
         </article>
       </section>
@@ -1207,6 +1213,9 @@ function PetSingDanceWorkbench({ model }: { model: StudioController }) {
 export function StudioAppsWorkspace({ model }: { model: StudioController }) {
   if (model.activeApp === PET_APP_ID) {
     return <PetSingDanceWorkbench model={model} />;
+  }
+  if (model.activeApp === VIDEO_TRANSLATION_APP_ID) {
+    return <VideoTranslationWorkbench model={model} />;
   }
   return <StudioAppsHub model={model} />;
 }

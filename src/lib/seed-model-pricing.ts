@@ -2,12 +2,18 @@ import { lowestPaidCreditPriceUsd } from "./credit-pack-prices";
 import { SEEDANCE_FLASH_PROVIDER } from "./seedance-flash";
 import { SEEDREAM_55_PROVIDER } from "./seedream-55";
 
+const SEED_AUDIO_TRANSLATION_PROVIDER_ID = "seed-audio-1.5-video-translation";
+
 export const SEED_MODEL_TARGET_MARGIN = 0.20;
 // Planning allowance, not a verified payment-provider fee schedule.
 export const SEED_MODEL_PAYMENT_FEE_RESERVE = 0.05;
 
 export function isSeedModelProvider(provider?: string | null) {
-  return provider === SEEDANCE_FLASH_PROVIDER || provider === SEEDREAM_55_PROVIDER;
+  return (
+    provider === SEEDANCE_FLASH_PROVIDER ||
+    provider === SEEDREAM_55_PROVIDER ||
+    provider === SEED_AUDIO_TRANSLATION_PROVIDER_ID
+  );
 }
 
 /** Derive credits from the cheapest paid pack, without adding a second HD markup. */

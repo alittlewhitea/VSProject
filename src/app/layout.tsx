@@ -2,7 +2,7 @@ import "./globals.css";
 import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { NextIntlClientProvider } from "next-intl";
-import { loadMessages, pickClientMessages } from "../i18n/messages";
+import { loadMessages, pickClientMessages, pickMarketingClientMessages } from "../i18n/messages";
 import { defaultLocale, isLocale, isRtlLocale } from "../i18n/routing";
 import { AuthDialogHost } from "../components/auth-dialog-host";
 import { GrowthTracker } from "../components/growth-tracker";
@@ -54,7 +54,16 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const requestPath = headerStore.get("x-dreamface-pathname") || "";
   const locale = isLocale(requestLocale) ? requestLocale : defaultLocale;
   const handledByLocaleLayout = requestPath === `/${locale}` || requestPath.startsWith(`/${locale}/`);
-  const messages = handledByLocaleLayout ? {} : pickClientMessages(await loadMessages(locale));
+  const needsBillingMessages =
+    requestPath === "/billing" ||
+    requestPath.startsWith("/billing/") ||
+    requestPath === "/price" ||
+    requestPath.startsWith("/price/") ||
+    requestPath === "/studio" ||
+    requestPath.startsWith("/studio/");
+  const messages = handledByLocaleLayout
+    ? {}
+    : (needsBillingMessages ? pickClientMessages : pickMarketingClientMessages)(await loadMessages(locale));
 
   return (
     <html lang={locale} dir={isRtlLocale(locale) ? "rtl" : "ltr"} suppressHydrationWarning>

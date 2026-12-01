@@ -29,6 +29,10 @@ export function ViewportVideo({ src, mobileSrc, playbackGroup, deferUntilIdle = 
       setReadyToFetch(true);
       return;
     }
+    const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
+    const reducedMotion = typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (connection?.saveData || reducedMotion) return;
+
     let timer: number | null = null;
     const events = ["pointerdown", "touchstart", "scroll", "keydown", "mousemove"] as const;
     const cleanup = () => {
@@ -42,7 +46,7 @@ export function ViewportVideo({ src, mobileSrc, playbackGroup, deferUntilIdle = 
     };
     const schedule = () => {
       const isMobile = window.matchMedia("(max-width: 767px)").matches;
-      timer = window.setTimeout(activate, isMobile ? 6500 : 2200);
+      timer = window.setTimeout(activate, isMobile ? 14000 : 10000);
     };
     for (const eventName of events) window.addEventListener(eventName, activate, { once: true, passive: true });
     if (document.readyState === "complete") schedule();

@@ -1,105 +1,15 @@
 import type { Locale } from "../i18n/routing";
+import type { HomeStudioShowcaseCopy } from "./home-studio-showcase-shared";
 
-export type HomeShowcaseMode = "video" | "image" | "avatar" | "audio";
-
-export type HomeShowcaseSlide = {
-  id: string;
-  key: "ugc" | "tiktok" | "pet-sing-dance" | "ads" | "motion";
-  posterUrl: string;
-  videoUrl?: string;
-  href: string;
-  hot?: boolean;
-};
-
-export type HomeShowcasePill = {
-  id: string;
-  emoji: string;
-  label: string;
-  mode: HomeShowcaseMode;
-  prompt: string;
-};
-
-export type HomeStudioShowcaseCopy = {
-  eyebrow: string;
-  titlePrefix: string;
-  titleAccent: string;
-  subtitle: string;
-  hotBadge: string;
-  cardTry: string;
-  cardOpen: string;
-  slides: Record<HomeShowcaseSlide["key"], string>;
-  modes: Record<HomeShowcaseMode, string>;
-  placeholders: Record<HomeShowcaseMode, string>;
-  submitLabel: string;
-  pills: [HomeShowcasePill, HomeShowcasePill, HomeShowcasePill, HomeShowcasePill];
-  carouselAriaLabel: string;
-  promptAriaLabel: string;
-  modeGroupAriaLabel: string;
-};
-
-export const HOME_SHOWCASE_MODES: readonly HomeShowcaseMode[] = ["video", "image", "avatar", "audio"] as const;
-
-export const HOME_SHOWCASE_SLIDES: readonly HomeShowcaseSlide[] = [
-  {
-    id: "home-showcase-ugc",
-    key: "ugc",
-    posterUrl:
-      "https://cdn.higgsfield.ai/cdn-cgi/image/width=480,quality=80,format=auto/user_3Cfdr00kbZ1hJCLpPQkaicInqxv/hf_20260603_150008_ee9cf142-7741-40e9-8076-897fb0947742_thumbnail.webp",
-    videoUrl:
-      "https://d29nkk4626dxhc.cloudfront.net/marketing_studio_video_preset/c9f0c947-946a-4e15-b124-b7031b432434-983df3ca6a193776.mp4",
-    href: "/studio?mode=video&workflow=text-to-video"
-  },
-  {
-    id: "home-showcase-tiktok",
-    key: "tiktok",
-    posterUrl:
-      "https://d29nkk4626dxhc.cloudfront.net/marketing_studio_preset_thumbnails/a9af9e6c-f2ca-4bc6-8681-bb8e132a0af3-685ceb1fb93b1eee.jpg",
-    videoUrl:
-      "https://d29nkk4626dxhc.cloudfront.net/marketing_studio_video_preset/a9af9e6c-f2ca-4bc6-8681-bb8e132a0af3-90973eabda978417.mp4",
-    href: "/studio?mode=video&workflow=image-to-video"
-  },
-  {
-    id: "home-showcase-pet-sing-dance",
-    key: "pet-sing-dance",
-    posterUrl: "https://media.dreamface.io/images/studio-pet-sing-dance-carousel-poster.webp",
-    videoUrl: "https://media.dreamface.io/videos/studio-pet-sing-dance-carousel.mp4",
-    href: "/studio?view=apps&app=pet-sing-dance",
-    hot: true
-  },
-  {
-    id: "home-showcase-ads",
-    key: "ads",
-    posterUrl:
-      "https://cdn.higgsfield.ai/cdn-cgi/image/width=480,quality=80,format=auto/marketing-studio-v2-ad/bfb667bd-81ee-464f-badb-3c03eacc6d2d.webp",
-    href: "/studio?mode=image&workflow=text-to-image"
-  },
-  {
-    id: "home-showcase-motion",
-    key: "motion",
-    posterUrl:
-      "https://cdn.higgsfield.ai/cdn-cgi/image/width=480,quality=80,format=auto/marketing-studio-motion-preview/eb685bb2-9aa9-42e1-bd9f-3296a5b7eae9.webp",
-    videoUrl:
-      "https://cdn.higgsfield.ai/marketing-studio-motion-preview/68a696dc-2c2e-43b1-b285-511c8783db1f.mp4",
-    href: "/studio?mode=video&workflow=text-to-video"
-  }
-] as const;
-
-export function buildHomeShowcaseStudioHref(mode: HomeShowcaseMode, prompt: string): string {
-  const workflow =
-    mode === "avatar"
-      ? "avatar-video"
-      : mode === "image"
-        ? "text-to-image"
-        : mode === "audio"
-          ? "text-to-audio"
-          : "text-to-video";
-  const params = new URLSearchParams({ mode, workflow });
-  const trimmed = prompt.trim();
-  if (trimmed) {
-    params.set("prompt", trimmed.slice(0, 800));
-  }
-  return `/studio?${params.toString()}`;
-}
+export {
+  buildHomeShowcaseStudioHref,
+  HOME_SHOWCASE_MODES,
+  HOME_SHOWCASE_SLIDES,
+  type HomeShowcaseMode,
+  type HomeShowcasePill,
+  type HomeShowcaseSlide,
+  type HomeStudioShowcaseCopy
+} from "./home-studio-showcase-shared";
 
 const EN: HomeStudioShowcaseCopy = {
   eyebrow: "Interactive Studio Preview",

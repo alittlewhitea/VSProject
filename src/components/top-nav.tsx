@@ -163,7 +163,8 @@ export function TopNav({ compact = false }: { compact?: boolean }) {
                           [t("nav.backgroundRemove"), t("nav.backgroundRemoveDescription"), "/studio?mode=image&workflow=background-remove&provider=bria-background-remove"],
                           [t("nav.textToVideo"), t("nav.textToVideoDescription"), "/studio?mode=video&workflow=text-to-video"],
                           [t("nav.imageToVideo"), t("nav.imageToVideoDescription"), "/studio?mode=video&workflow=image-to-video"],
-                          [t("nav.textToAudio"), t("nav.textToAudioDescription"), "/studio?mode=audio&workflow=text-to-audio&provider=elevenlabs-tts"]
+                          [t("nav.textToAudio"), t("nav.textToAudioDescription"), "/studio?mode=audio&workflow=text-to-audio&provider=elevenlabs-tts"],
+                          ["AI Video Translator", "Dub videos into 30 languages with Seed Audio 1.5", "/video/seed-audio-1-5"]
                         ].map(([title, body, href]) => (
                           <Link key={title} href={href} className="block rounded-2xl px-4 py-3 transition hover:bg-[#f7fbff]">
                             <span className="block text-lg font-black text-[#202124]">{title}</span>

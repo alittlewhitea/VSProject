@@ -4,6 +4,7 @@ import type { HeygenReferenceOptions } from "../../lib/heygen-reference-video";
 import type { GeminiTtsOptions } from "../../lib/gemini-tts";
 import type { HeygenVoiceOptions } from "../../lib/heygen-voice";
 import type { GptImageOptions, GptImageQuality } from "../../lib/gpt-image-models";
+import type { SeedAudioTranslationOutputs } from "../../lib/seed-audio-translation";
 
 export type TaskStatus = "Queued" | "Running" | "Completed" | "Failed";
 
@@ -23,6 +24,7 @@ export type TaskItem = {
   responseUrl?: string | null;
   mediaUrl?: string | null;
   mediaUrls?: string[];
+  translationOutputs?: SeedAudioTranslationOutputs | null;
   updatedAt?: string | null;
   settings?: Record<string, unknown> | null;
   chargedCredits?: number;

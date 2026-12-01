@@ -8,10 +8,10 @@ import {
   buildHomeShowcaseStudioHref,
   HOME_SHOWCASE_MODES,
   HOME_SHOWCASE_SLIDES,
-  homeStudioShowcaseCopy,
   type HomeShowcaseMode,
-  type HomeShowcaseSlide
-} from "./home-studio-showcase-i18n";
+  type HomeShowcaseSlide,
+  type HomeStudioShowcaseCopy
+} from "./home-studio-showcase-shared";
 import styles from "./home-studio-showcase.module.css";
 
 function PlayIcon() {
@@ -40,7 +40,7 @@ function ArrowIcon() {
   );
 }
 
-function ActiveShowcaseVideo({ slide, inView }: { slide: HomeShowcaseSlide; inView: boolean }) {
+function ActiveShowcaseVideo({ slide, inView, readyToFetch }: { slide: HomeShowcaseSlide; inView: boolean; readyToFetch: boolean }) {
   const videoRef = useRef<HTMLVideoElement | null>(null);
 
   useEffect(() => {
@@ -57,7 +57,7 @@ function ActiveShowcaseVideo({ slide, inView }: { slide: HomeShowcaseSlide; inVi
     };
 
     const sync = () => {
-      if (!inView || document.hidden || motion.matches) {
+      if (!inView || !readyToFetch || document.hidden || motion.matches) {
         release();
         return;
       }
@@ -75,7 +75,7 @@ function ActiveShowcaseVideo({ slide, inView }: { slide: HomeShowcaseSlide; inVi
       motion.removeEventListener("change", sync);
       release();
     };
-  }, [inView, slide.videoUrl]);
+  }, [inView, readyToFetch, slide.videoUrl]);
 
   if (!slide.videoUrl) return null;
 
@@ -93,17 +93,42 @@ function ActiveShowcaseVideo({ slide, inView }: { slide: HomeShowcaseSlide; inVi
   );
 }
 
-export function HomeStudioShowcase({ locale }: { locale: Locale }) {
+export function HomeStudioShowcase({ locale, copy }: { locale: Locale; copy: HomeStudioShowcaseCopy }) {
   const router = useRouter();
-  const copy = homeStudioShowcaseCopy(locale);
   const sectionRef = useRef<HTMLElement | null>(null);
   const swipeStartXRef = useRef<number | null>(null);
 
   const [inView, setInView] = useState(false);
+  const [readyToFetch, setReadyToFetch] = useState(false);
   const [activeIndex, setActiveIndex] = useState(2);
   const [mode, setMode] = useState<HomeShowcaseMode>("video");
   const [prompt, setPrompt] = useState("");
   const [selectedPillId, setSelectedPillId] = useState<string | null>(null);
+
+  useEffect(() => {
+    const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
+    if (connection?.saveData) return;
+
+    let timer: number | null = null;
+    const events = ["pointerdown", "touchstart", "scroll", "keydown", "mousemove"] as const;
+    const cleanup = () => {
+      for (const eventName of events) window.removeEventListener(eventName, activate);
+      window.removeEventListener("load", schedule);
+      if (timer !== null) window.clearTimeout(timer);
+    };
+    const activate = () => {
+      cleanup();
+      setReadyToFetch(true);
+    };
+    const schedule = () => {
+      const isMobile = window.matchMedia("(max-width: 767px)").matches;
+      timer = window.setTimeout(activate, isMobile ? 14000 : 10000);
+    };
+    for (const eventName of events) window.addEventListener(eventName, activate, { once: true, passive: true });
+    if (document.readyState === "complete") schedule();
+    else window.addEventListener("load", schedule, { once: true });
+    return cleanup;
+  }, []);
 
   useEffect(() => {
     const el = sectionRef.current;
@@ -112,7 +137,7 @@ export function HomeStudioShowcase({ locale }: { locale: Locale }) {
       ([entry]) => {
         setInView(entry.isIntersecting);
       },
-      { rootMargin: "120px 0px" }
+      { threshold: 0.25 }
     );
     observer.observe(el);
     return () => observer.disconnect();
@@ -214,7 +239,7 @@ export function HomeStudioShowcase({ locale }: { locale: Locale }) {
                 decoding="async"
                 className={styles.cardMedia}
               />
-              {isActive && slide.videoUrl ? <ActiveShowcaseVideo slide={slide} inView={inView} /> : null}
+              {isActive && slide.videoUrl ? <ActiveShowcaseVideo slide={slide} inView={inView} readyToFetch={readyToFetch} /> : null}
               {slide.hot ? <span className={styles.hotBadge}>{copy.hotBadge}</span> : null}
               {slide.videoUrl ? (
                 <span className={styles.playBadge} aria-hidden="true">

@@ -257,6 +257,10 @@ export const PROVIDER_META: Record<
     label: "Topaz Video Upscale", shortLabel: "Topaz Precision",
     speed: "Source length", quality: "Up to 4K", bestFor: "Video upscaling and restoration"
   },
+  "seed-audio-1.5-video-translation": {
+    label: "Seed Audio 1.5 Video Translation", shortLabel: "Seed Audio 1.5",
+    speed: "Source length", quality: "30 languages", bestFor: "AI video dubbing, translation and SRT subtitles"
+  },
   "bria-background-remove": {
     label: "Bria Background Remove",
     shortLabel: "Bria BG",
@@ -593,7 +597,7 @@ export function isProviderAllowedForMode(provider: string | null, mode: StudioMo
   if (mode === "image") return [SEEDREAM_55_PROVIDER, "gpt-image-2.6-sunburst", "chatgpt-image", "nano-banana-image", "nano-banana-pro", "nano-banana-lite", "nano-banana-2-lite", "flux-image", "flux-dev", "nano-banana-edit", "recraft-image", "topaz-image", "bria-background-remove"].includes(provider);
   if (mode === "audio") return [GEMINI_TTS_PROVIDER, HEYGEN_VOICE_PROVIDER, "minimax-music-2.6", "elevenlabs-tts"].includes(provider);
   if (mode === "avatar") return ["heygen-video", "minimax-h3-max-turbo-video", "minimax-h3-max-video", "kling-avatar-standard", "kling-avatar-pro"].includes(provider);
-  return provider === "topaz-video" || Boolean(videoModelConfig(provider)) || isAvatarProvider(provider);
+  return provider === "topaz-video" || provider === "seed-audio-1.5-video-translation" || Boolean(videoModelConfig(provider)) || isAvatarProvider(provider);
 }
 
 export function workflowForMode(mode: StudioMode, workflow: string | null): StudioWorkflow {
@@ -615,6 +619,7 @@ export function providerForWorkflow(workflow: StudioWorkflow, requestedProvider?
 }
 
 export function frontendPollAttempts(mode: "image" | "video" | "audio", provider: string) {
+  if (provider === "seed-audio-1.5-video-translation") return 320;
   if (mode === "video" || isAvatarProvider(provider)) return 240;
   return 100;
 }

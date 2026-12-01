@@ -31,10 +31,15 @@ export function GtmLoader() {
 
     const events = ["pointerdown", "keydown", "touchstart", "scroll", "mousemove"] as const;
     let timer: number | null = null;
+    let idleId: number | null = null;
 
     const cleanup = () => {
       for (const eventName of events) window.removeEventListener(eventName, trigger);
+      window.removeEventListener("load", scheduleFallback);
       if (timer !== null) window.clearTimeout(timer);
+      if (idleId !== null && typeof window.cancelIdleCallback === "function") {
+        window.cancelIdleCallback(idleId);
+      }
     };
 
     const trigger = () => {
@@ -42,8 +47,19 @@ export function GtmLoader() {
       injectGtm();
     };
 
+    const scheduleFallback = () => {
+      timer = window.setTimeout(() => {
+        if (typeof window.requestIdleCallback === "function") {
+          idleId = window.requestIdleCallback(trigger, { timeout: 3000 });
+        } else {
+          trigger();
+        }
+      }, 12000);
+    };
+
     for (const eventName of events) window.addEventListener(eventName, trigger, { once: true, passive: true });
-    timer = window.setTimeout(trigger, 9000);
+    if (document.readyState === "complete") scheduleFallback();
+    else window.addEventListener("load", scheduleFallback, { once: true });
 
     return cleanup;
   }, []);

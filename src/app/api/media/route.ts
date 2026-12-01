@@ -29,7 +29,7 @@ export async function POST(request: Request) {
 
     const body = await readRequestJson(request, 4096);
     const kind = body?.kind;
-    if (body?.action === "start" && (kind === "image" || kind === "video" || kind === "audio") &&
+    if (body?.action === "start" && (kind === "image" || kind === "video" || kind === "audio" || kind === "subtitle") &&
       typeof body.type === "string" && typeof body.size === "number") {
       return NextResponse.json(await beginStudioMediaUpload(user.id, kind, body.type, body.size), { headers: noStore });
     }

@@ -9,7 +9,7 @@ import {
   videoModelResolutions
 } from "./video-models";
 
-export type StudioAppId = "pet-sing-dance";
+export type StudioAppId = "pet-sing-dance" | "video-translation";
 export type PetTemplateCategory = "dance" | "sing";
 
 export type PetSingDanceTemplate = {
@@ -42,6 +42,7 @@ export type PetSingDanceTemplate = {
 export const PET_APP_COVER_BASE_URL = "https://media.dreamface.io/apps/pet-sing-dance";
 
 export const PET_APP_ID: StudioAppId = "pet-sing-dance";
+export const VIDEO_TRANSLATION_APP_ID: StudioAppId = "video-translation";
 
 export const PET_APP_DEFAULT_PROVIDER = "heygen-video";
 

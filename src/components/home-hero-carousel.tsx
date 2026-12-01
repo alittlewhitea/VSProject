@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { AuthLink } from "./auth-link";
 import { usePathname } from "next/navigation";
@@ -90,15 +91,15 @@ export function HomeHeroCarousel(_props: HomeHeroCarouselProps) {
           </div>
 
           <div className="absolute right-[1%] top-[26%] h-[250px] w-[88px] rotate-[12deg] overflow-hidden rounded-[2rem] border border-white/70 bg-white/40 shadow-[0_24px_52px_rgba(15,23,42,0.14)] backdrop-blur sm:h-[390px] sm:w-[136px] sm:rounded-[3rem] lg:h-[430px] lg:w-[150px]">
-            <img
+            <Image
               src={HERO_POSTER_SRC}
               alt=""
               aria-hidden="true"
-              width={720}
-              height={1280}
-              decoding="async"
-              fetchPriority="high"
-              className="h-full w-full scale-[1.55] object-cover"
+              fill
+              sizes="(min-width: 1024px) 232px, (min-width: 640px) 210px, 136px"
+              quality={70}
+              loading="lazy"
+              className="scale-[1.55] object-cover"
             />
           </div>
         </div>

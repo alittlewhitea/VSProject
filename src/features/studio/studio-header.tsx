@@ -4,7 +4,7 @@ import { memo, useEffect, useId, useRef, useState, type ReactNode } from "react"
 import { AuthLink } from "../../components/auth-link";
 import type { Locale } from "../../i18n/routing";
 import { referralTranslator } from "../../lib/referral-i18n";
-import { PET_APP_ID } from "./studio-apps-catalog";
+import { PET_APP_ID, VIDEO_TRANSLATION_APP_ID } from "./studio-apps-catalog";
 import { studioAppsCopy } from "./studio-apps-i18n";
 import { StudioIcon, StudioMobileMenu, type StudioNavigationMode } from "./studio-navigation";
 import { StudioActionLink, StudioButton } from "./studio-primitives";
@@ -161,8 +161,18 @@ export const StudioHeader = memo(function StudioHeader({
     ? { title: t("studio.billing.open"), description: "" }
     : isAppsView
       ? {
-          title: activeApp === PET_APP_ID ? appsCopy.petAppTitle : appsCopy.hubTitle,
-          description: activeApp === PET_APP_ID ? appsCopy.petAppTagline : appsCopy.hubSubtitle
+          title:
+            activeApp === PET_APP_ID
+              ? appsCopy.petAppTitle
+              : activeApp === VIDEO_TRANSLATION_APP_ID
+                ? appsCopy.videoTranslateAppTitle
+                : appsCopy.hubTitle,
+          description:
+            activeApp === PET_APP_ID
+              ? appsCopy.petAppTagline
+              : activeApp === VIDEO_TRANSLATION_APP_ID
+                ? appsCopy.videoTranslateAppTagline
+                : appsCopy.hubSubtitle
         }
       : isReferralsView
         ? { title: rt("title"), description: rt("history") }

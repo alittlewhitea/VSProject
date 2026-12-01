@@ -54,7 +54,17 @@ import { settleGenerationTask } from "../../../lib/generation-task-settlement";
 import { prepareAvatarAudio, AvatarAudioError } from "../../../lib/avatar-audio";
 import { signGenerationMedia, StudioMediaError } from "../../../lib/r2-studio-media";
 import { TOPAZ_VIDEO_ENDPOINT, TOPAZ_VIDEO_PROVIDER, TOPAZ_VIDEO_WORKFLOW, buildTopazVideoInput, parseTopazVideoOptions, topazVideoQuote, type TopazVideoOptions } from "../../../lib/topaz-video-upscale";
-import { verifyTopazVideoSource } from "../../../lib/topaz-video-inspection";
+import { verifySeedAudioVideoSource, verifyTopazVideoSource } from "../../../lib/topaz-video-inspection";
+import {
+  SEED_AUDIO_TRANSLATION_ENDPOINT,
+  SEED_AUDIO_TRANSLATION_PROVIDER,
+  SEED_AUDIO_TRANSLATION_WORKFLOW,
+  buildSeedAudioTranslationInput,
+  parseSeedAudioTranslationOptions,
+  seedAudioLanguageByCode,
+  seedAudioTranslationQuote,
+  type SeedAudioTranslationOptions
+} from "../../../lib/seed-audio-translation";
 import { submitTrackedFal, recordTtsOutput, SubmissionNotStarted, type SubmissionStage } from "../../../lib/generation-submission";
 import { applyGenerationSafety } from "../../../lib/generation-safety";
 import {resolveFalTaskCostUsd} from "../../../lib/fal-billing";
@@ -66,7 +76,7 @@ type GenerateRequest = {
   dailyFree?: boolean;
   mode: GenerateMode;
   imageWorkflow?: "text-to-image" | "image-to-image" | "enhance-cleanup" | "background-remove";
-  videoWorkflow?: "avatar-video" | "text-to-video" | "image-to-video" | "reference-to-video" | typeof TOPAZ_VIDEO_WORKFLOW;
+  videoWorkflow?: "avatar-video" | "text-to-video" | "image-to-video" | "reference-to-video" | typeof TOPAZ_VIDEO_WORKFLOW | typeof SEED_AUDIO_TRANSLATION_WORKFLOW;
   audioWorkflow?: "text-to-audio" | "text-to-music";
   geminiTts?: GeminiTtsOptions;
   heygenVoice?: HeygenVoiceOptions;
@@ -82,6 +92,8 @@ type GenerateRequest = {
   videoUrls?: string[];
   topazVideoOptions?: TopazVideoOptions;
   topazVideoSource?: unknown;
+  seedAudioOptions?: SeedAudioTranslationOptions;
+  seedAudioSource?: unknown;
   audioUrls?: string[];
   heygenPromptEnhancement?: string;
   seedanceTask?: string;
@@ -186,6 +198,7 @@ function getModelId(mode: StoredGenerateMode, provider: string, editImage = fals
     "flux-dev": process.env.FAL_MODEL_IMAGE_FLUX_DEV || "fal-ai/flux/dev",
     "topaz-image": process.env.FAL_MODEL_IMAGE_TOPAZ || "fal-ai/topaz/upscale/image",
     [TOPAZ_VIDEO_PROVIDER]: TOPAZ_VIDEO_ENDPOINT,
+    [SEED_AUDIO_TRANSLATION_PROVIDER]: SEED_AUDIO_TRANSLATION_ENDPOINT,
     "bria-background-remove": process.env.FAL_MODEL_IMAGE_BRIA_BACKGROUND_REMOVE || "fal-ai/bria/background/remove",
     "nano-banana-image": editImage
       ? "google/nano-banana-2.1/edit"
@@ -330,6 +343,7 @@ function cleanLanguageCode(value: unknown) {
 
 function buildFalInput(body: GenerateRequest, prompt: string, endUserId?: string) {
   if (body.provider === TOPAZ_VIDEO_PROVIDER) return buildTopazVideoInput(body.videoUrls![0], body.topazVideoOptions!);
+  if (body.provider === SEED_AUDIO_TRANSLATION_PROVIDER) return buildSeedAudioTranslationInput(body.videoUrls![0], body.seedAudioOptions!);
   if (body.provider === SEEDANCE_FLASH_PROVIDER) return buildSeedanceFlashInput(body, prompt, endUserId);
   if (body.provider === SEEDREAM_55_PROVIDER) return buildSeedream55Input(body, prompt);
   if ((body.mode === "video" || body.mode === "avatar") && body.provider === "heygen-video") {
@@ -644,7 +658,7 @@ function buildRequestSettings(body: GenerateRequest, modelId: string | null) {
       isAvatarRequest(body) || body.mode === "avatar"
         ? "avatar-video"
         : body.provider === SEEDANCE_FLASH_PROVIDER ? body.videoWorkflow
-        : body.mode === "video" && (body.videoWorkflow === "reference-to-video" || body.videoWorkflow === TOPAZ_VIDEO_WORKFLOW)
+        : body.mode === "video" && (body.videoWorkflow === "reference-to-video" || body.videoWorkflow === TOPAZ_VIDEO_WORKFLOW || body.videoWorkflow === SEED_AUDIO_TRANSLATION_WORKFLOW)
         ? body.videoWorkflow
         : body.mode === "image" && body.provider === "bria-background-remove"
         ? "background-remove"
@@ -664,8 +678,9 @@ function buildRequestSettings(body: GenerateRequest, modelId: string | null) {
     ...(body.provider === SEEDREAM_55_PROVIDER ? { image_width: body.imageWidth ?? null, image_height: body.imageHeight ?? null, background: body.background || "auto" } : {}),
     ...(body.provider === SEEDANCE_FLASH_PROVIDER ? { audio_urls: body.audioUrls || [], seedance_task: body.seedanceTask || "reference", bitrate_mode: body.bitrateMode || "standard", codec: body.codec || "auto" } : {}),
     ...(isGptImageProvider(body.provider) ? {image_width:body.imageWidth ?? null,image_height:body.imageHeight ?? null,background:body.background || "auto",reasoning_effort:body.imageReasoningEffort || "low",output_compression:body.outputCompression ?? null,frame_count:body.frameCount ?? null,frame_duration_ms:body.frameDurationMs ?? null,svg_model:body.svgModel || null,mask_url:body.maskUrl || null,markup_image_url:body.markupImageUrl || null} : {}),
-    ...(body.mode === "video" && (body.videoWorkflow === "reference-to-video" || body.videoWorkflow === TOPAZ_VIDEO_WORKFLOW) ? {video_urls: body.videoUrls?.map(url => url.trim()) || []} : {}),
+    ...(body.mode === "video" && (body.videoWorkflow === "reference-to-video" || body.videoWorkflow === TOPAZ_VIDEO_WORKFLOW || body.videoWorkflow === SEED_AUDIO_TRANSLATION_WORKFLOW) ? {video_urls: body.videoUrls?.map(url => url.trim()) || []} : {}),
     ...(body.provider === TOPAZ_VIDEO_PROVIDER ? { topaz_video_options: body.topazVideoOptions } : {}),
+    ...(body.provider === SEED_AUDIO_TRANSLATION_PROVIDER ? { seed_audio_options: body.seedAudioOptions, studio_app: "video-translation" } : {}),
     ...(body.provider === "heygen-video" && body.videoWorkflow === "reference-to-video" ? { audio_urls: body.audioUrls?.map(url => url.trim()) || [], heygen_prompt_enhancement: shouldDisableHeygenEnhancement(body.prompt, body.promptEnhancement) ? "disabled" : body.heygenPromptEnhancement || "turbo" } : {}),
     audio_url: body.audioUrl || null,
     ...(body.provider === GEMINI_TTS_PROVIDER ? { gemini_tts: prepareGeminiTts(body.geminiTts?.mode === "dialogue" ? "" : body.prompt, body.geminiTts).input } : {}),
@@ -876,6 +891,25 @@ export async function POST(request: Request) {
       body.resolution = `${topazQuote.width}x${topazQuote.height}`;
       body.ratio = "source";
     }
+    const isSeedAudioTranslation = body.provider === SEED_AUDIO_TRANSLATION_PROVIDER;
+    let seedAudioQuote: ReturnType<typeof seedAudioTranslationQuote> = null;
+    if (isSeedAudioTranslation || body.videoWorkflow === SEED_AUDIO_TRANSLATION_WORKFLOW) {
+      const parsedOptions = parseSeedAudioTranslationOptions(body.seedAudioOptions);
+      if (!isSeedAudioTranslation || body.mode !== "video" || body.videoWorkflow !== SEED_AUDIO_TRANSLATION_WORKFLOW || !parsedOptions.options ||
+        !Array.isArray(body.videoUrls) || body.videoUrls.length !== 1 || typeof body.videoUrls[0] !== "string" ||
+        body.imageUrls?.length || body.audioUrl || body.audioUrls?.length || body.dailyFree === true) {
+        return NextResponse.json({ error: parsedOptions.error || "Video Translation requires one uploaded MP4/MOV video and a target language." }, { status: 400 });
+      }
+      const source = verifySeedAudioVideoSource(user.id, body.videoUrls[0], body.seedAudioSource);
+      seedAudioQuote = seedAudioTranslationQuote(source.duration);
+      if (!seedAudioQuote) {
+        return NextResponse.json({ error: "Choose a video between 4 seconds and 6 minutes long." }, { status: 400 });
+      }
+      body.seedAudioOptions = parsedOptions.options;
+      body.duration = `${Math.round(source.duration)}s`;
+      body.resolution = `${source.width}x${source.height}`;
+      body.ratio = "source";
+    }
 
     const storageMode = storedModeForRequest(body);
     const isPromptlessImageTool = body.mode === "image" && (body.provider === "topaz-image" || body.provider === "bria-background-remove");
@@ -899,7 +933,10 @@ export async function POST(request: Request) {
       if (geminiSpeech?.error) return NextResponse.json({ error: "Check the speech text, voices, dialogue turns and input length.", code: `gemini_tts_${geminiSpeech.error}` }, { status: 400 });
       if (!process.env.FAL_KEY?.trim()) return NextResponse.json({ error: "Audio provider is not configured." }, { status: 503 });
     }
-    const prompt = isTopazVideo ? "Topaz Video Upscale" : geminiSpeech?.transcript || body.prompt.trim() || (isAvatarProvider || isPromptlessImageTool ? "." : "");
+    const seedAudioLabel = isSeedAudioTranslation
+      ? `Seed Audio 1.5 Video Translation (${seedAudioLanguageByCode(body.seedAudioOptions?.target_language)?.label || body.seedAudioOptions?.target_language || "target"})`
+      : null;
+    const prompt = isTopazVideo ? "Topaz Video Upscale" : seedAudioLabel || geminiSpeech?.transcript || body.prompt.trim() || (isAvatarProvider || isPromptlessImageTool ? "." : "");
     if (!isPromptlessImageTool && !isPromptlessSeedance && !prompt.trim()) {
       return NextResponse.json({ error: "Prompt is required." }, { status: 400 });
     }
@@ -955,7 +992,7 @@ export async function POST(request: Request) {
       if (body.heygenPromptEnhancement !== undefined && !HEYGEN_PROMPT_ENHANCEMENTS.some(value => value === body.heygenPromptEnhancement)) return NextResponse.json({error:"Unsupported HeyGen prompt enhancement option."},{status:400});
       if (!process.env.FAL_KEY?.trim()) return NextResponse.json({error:"Video provider is not configured."},{status:503});
       if (!HEYGEN_REFERENCE_RATIOS.includes(body.ratio as typeof HEYGEN_REFERENCE_RATIOS[number])) return NextResponse.json({error:"Unsupported HeyGen reference aspect ratio."},{status:400});
-    } else if (!isTopazVideo && body.videoWorkflow !== "reference-to-video" && body.videoUrls !== undefined) {
+    } else if (!isTopazVideo && !isSeedAudioTranslation && body.videoWorkflow !== "reference-to-video" && body.videoUrls !== undefined) {
       return NextResponse.json({error:"Select Reference to Video to use a video URL."},{status:400});
     }
     if (body.mode === "video" && body.videoWorkflow !== "reference-to-video") {
@@ -1047,7 +1084,7 @@ export async function POST(request: Request) {
     }
     normalizeBillableRequest(body);
     applyGenerationSafety(body);
-    const baseEstimatedCredits = topazQuote?.credits ?? await estimateGenerationCreditsWithLivePricing({
+    const baseEstimatedCredits = topazQuote?.credits ?? seedAudioQuote?.credits ?? await estimateGenerationCreditsWithLivePricing({
           mode: storageMode,
           provider: body.provider,
           imageSize: body.imageSize,
@@ -1149,14 +1186,15 @@ export async function POST(request: Request) {
       free_units_used: freeUnitsUsed,
       ...(body.dailyFree === true ? { free_program: H3_DAILY_FREE_PROGRAM } : {})
     };
-    const [providerImages, providerVideos, providerAudio, providerAvatarAudio, providerMask, providerMarkup, providerVoiceAudio] = await Promise.all([
+    const [providerImages, providerVideos, providerAudio, providerAvatarAudio, providerMask, providerMarkup, providerVoiceAudio, providerSubtitleUrl] = await Promise.all([
       Array.isArray(body.imageUrls) ? Promise.all(body.imageUrls.map(url => signGenerationMedia(user.id, url, "image"))) : body.imageUrls,
       Array.isArray(body.videoUrls) ? Promise.all(body.videoUrls.map(url => signGenerationMedia(user.id, url, "video"))) : body.videoUrls,
       Array.isArray(body.audioUrls) ? Promise.all(body.audioUrls.map(url => signGenerationMedia(user.id, url, "audio"))) : body.audioUrls,
       body.audioUrl && signGenerationMedia(user.id, body.audioUrl, "audio"),
       body.maskUrl && signGenerationMedia(user.id, body.maskUrl, "image"),
       body.markupImageUrl && signGenerationMedia(user.id, body.markupImageUrl, "image"),
-      body.heygenVoice?.referenceAudioUrl && signGenerationMedia(user.id, body.heygenVoice.referenceAudioUrl, "audio")
+      body.heygenVoice?.referenceAudioUrl && signGenerationMedia(user.id, body.heygenVoice.referenceAudioUrl, "audio"),
+      body.seedAudioOptions?.subtitle_url && signGenerationMedia(user.id, body.seedAudioOptions.subtitle_url, "subtitle")
     ]);
     let h3FreeTaskCreated = false;
     if (body.dailyFree === true) {
@@ -1265,7 +1303,11 @@ export async function POST(request: Request) {
       const providerBody = {
         ...body, imageUrls: providerImages, videoUrls: providerVideos, audioUrls: providerAudio,
         audioUrl: providerAvatarAudio || body.audioUrl, maskUrl: providerMask, markupImageUrl: providerMarkup,
-        heygenVoice: body.heygenVoice && { ...body.heygenVoice, referenceAudioUrl: providerVoiceAudio || body.heygenVoice.referenceAudioUrl }
+        heygenVoice: body.heygenVoice && { ...body.heygenVoice, referenceAudioUrl: providerVoiceAudio || body.heygenVoice.referenceAudioUrl },
+        seedAudioOptions: body.seedAudioOptions && {
+          ...body.seedAudioOptions,
+          ...(providerSubtitleUrl ? { subtitle_url: providerSubtitleUrl } : {})
+        }
       };
       submitPayload = await submitFalQueue(falKey as string, modelId as string, buildFalInput(providerBody, submittedPrompt, user.id), {taskId,userId:user.id,stage:"primary"});
     } catch (networkError) {

@@ -4,7 +4,7 @@ import { firstExceededLimit, rateLimitHeaders } from "../../../../../lib/api-lim
 import { consumeRateLimit } from "../../../../../lib/request-security";
 import { readRequestJson, RequestBodyError } from "../../../../../lib/request-body";
 import { StudioMediaError } from "../../../../../lib/r2-studio-media";
-import { inspectTopazVideo } from "../../../../../lib/topaz-video-inspection";
+import { inspectSeedAudioVideo, inspectTopazVideo } from "../../../../../lib/topaz-video-inspection";
 
 export async function POST(request: Request) {
   const headers = { "Cache-Control": "private, no-store" };
@@ -17,7 +17,10 @@ export async function POST(request: Request) {
     });
     const body = await readRequestJson(request, 4096);
     if (typeof body?.videoUrl !== "string") return NextResponse.json({ error: "A video upload is required." }, { status: 400, headers });
-    return NextResponse.json(await inspectTopazVideo(user.id, body.videoUrl), { headers });
+    const result = body?.purpose === "seed-audio-translation"
+      ? await inspectSeedAudioVideo(user.id, body.videoUrl)
+      : await inspectTopazVideo(user.id, body.videoUrl);
+    return NextResponse.json(result, { headers });
   } catch (error) {
     const known = error instanceof StudioMediaError || error instanceof RequestBodyError;
     return NextResponse.json({ error: known ? error.message : "Video could not be checked." }, { status: known ? error.status : 503, headers });
