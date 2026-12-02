@@ -343,6 +343,15 @@ export function videoModelDefaultResolution(provider: string) {
   return VIDEO_MODEL_CONFIGS[provider]?.defaultResolution || "720p";
 }
 
+export function videoModelDefaultGenerateAudio(provider: string) {
+  return (
+    provider === "flux-3-max-video" ||
+    provider === SEEDANCE_FLASH_PROVIDER ||
+    provider === "seedance-video" ||
+    provider === "seedance-mini-video"
+  );
+}
+
 export function videoModelRatios(provider: string, workflow: StudioVideoWorkflow, resolution?: string) {
   if (provider === "heygen-video" && heygenRequiresHdAspectRatio(workflow, resolution)) return [...HEYGEN_HD_ASPECT_RATIOS];
   return [...(VIDEO_MODEL_CONFIGS[provider]?.workflows[workflow]?.ratios || DEFAULT_VIDEO_RATIOS)];

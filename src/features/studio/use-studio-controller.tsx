@@ -60,6 +60,7 @@ isKnownVideoRatio,
 isKnownVideoResolution,
 videoModelConfig,
 videoModelDefaultDuration,
+videoModelDefaultGenerateAudio,
 videoModelDefaultResolution,
 videoModelDurations,
 videoModelRatios,
@@ -157,7 +158,7 @@ export function useStudioController({ initialLocale, initialMessages, initialVie
   const [avatarAudioUrl, setAvatarAudioUrl] = useState(sp.get("audioUrl") || "");
   const [avatarAudioTrimSeconds, setAvatarAudioTrimSeconds] = useState<number | null>(null);
   const [videoResolution, setVideoResolution] = useState(() => defaultVideoResolutionForProvider(initialProvider));
-  const [generateAudio, setGenerateAudio] = useState(initialProvider === "flux-3-max-video" || initialProvider === SEEDANCE_FLASH_PROVIDER);
+  const [generateAudio, setGenerateAudio] = useState(videoModelDefaultGenerateAudio(initialProvider));
   const [reasoningLevel, setReasoningLevel] = useState<"low"|"high">("high");
   const [pricingTime, setPricingTime] = useState(()=>initialPricingTime ?? Date.now());
   useEffect(()=>{
@@ -350,6 +351,10 @@ export function useStudioController({ initialLocale, initialMessages, initialVie
         : mode === "video" || mode === "avatar" ? videoModelDefaultDuration(nextProvider) : "single"
     );
     setVideoResolution(defaultVideoResolutionForProvider(nextProvider));
+    if (mode === "video" && (modeChanged || selectedProvider !== nextProvider)) {
+      if (videoModelDefaultGenerateAudio(nextProvider)) setGenerateAudio(true);
+      else if (nextProvider === "kling-video") setGenerateAudio(false);
+    }
     setStatusText("");
     setStatusTone("idle");
   }, [mode, sp]);
@@ -969,7 +974,11 @@ export function useStudioController({ initialLocale, initialMessages, initialVie
         setDuration(nextDuration);
       }
       setVideoResolution(nextResolution);
-      if((nextProvider === "flux-3-max-video" || nextProvider === SEEDANCE_FLASH_PROVIDER) && provider !== nextProvider){setGenerateAudio(true);setReasoningLevel("high");}
+      if (provider !== nextProvider) {
+        if (videoModelDefaultGenerateAudio(nextProvider)) setGenerateAudio(true);
+        else if (nextProvider === "kling-video") setGenerateAudio(false);
+        if (nextProvider === "flux-3-max-video" || nextProvider === SEEDANCE_FLASH_PROVIDER) setReasoningLevel("high");
+      }
       setRatio(nextRatio);
       const params = new URLSearchParams(sp.toString());
       params.set("mode", mode === "avatar" ? "avatar" : "video");

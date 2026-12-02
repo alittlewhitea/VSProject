@@ -482,7 +482,7 @@ function buildFalInput(body: GenerateRequest, prompt: string, endUserId?: string
       duration: String(Number.isInteger(duration) && duration >= 4 && duration <= 15 ? duration : 5),
       resolution: body.resolution && resolutionOptions.has(body.resolution) ? body.resolution : "480p",
       aspect_ratio: SEEDANCE_VIDEO_ASPECT_RATIOS.has(body.ratio) ? body.ratio : "auto",
-      generate_audio: Boolean(body.generateAudio)
+      generate_audio: body.generateAudio !== false
     };
   }
 
@@ -495,7 +495,7 @@ function buildFalInput(body: GenerateRequest, prompt: string, endUserId?: string
       duration: String(Number.isInteger(duration) && duration >= 4 && duration <= 15 ? duration : 5),
       resolution: body.resolution && resolutionOptions.has(body.resolution) ? body.resolution : "480p",
       aspect_ratio: SEEDANCE_VIDEO_ASPECT_RATIOS.has(body.ratio) ? body.ratio : "auto",
-      generate_audio: Boolean(body.generateAudio),
+      generate_audio: body.generateAudio !== false,
       ...(seed !== undefined ? { seed } : {})
     };
   }
