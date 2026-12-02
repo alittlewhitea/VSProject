@@ -24,7 +24,7 @@ try{
  const models=load('src/features/studio/video-models.ts');const config=models.videoModelConfig('heygen-video');
  assert.equal(config.defaultDuration,'5s');assert.equal(config.defaultResolution,'480p');
  assert.deepEqual(config.resolutions,['480p','768p','1080p','2k']);
- for(const workflow of ['text-to-video','image-to-video'])assert.equal(models.VIDEO_PROVIDERS_BY_WORKFLOW[workflow][0],'heygen-video');
+ for(const workflow of ['text-to-video','image-to-video']){assert.equal(models.VIDEO_PROVIDERS_BY_WORKFLOW[workflow][0],'grok-video');assert.ok(models.VIDEO_PROVIDERS_BY_WORKFLOW[workflow].includes('heygen-video'));}
  const costs=(resolution,duration='5s',time=now)=>pricing.estimateGenerationCredits({mode:'video',provider:'heygen-video',resolution,duration,pricingTime:time});
  assert.deepEqual(['480p','768p','1080p','2k'].map(r=>costs(r)),[8,9,27,27]);
  assert.deepEqual(['480p','768p','1080p','2k'].map(r=>costs(r,'5s',pricing.HEYGEN_PROMOTION_END)),[15,30,89,89]);

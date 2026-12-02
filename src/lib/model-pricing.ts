@@ -260,6 +260,17 @@ export function usesHdMarginVideoPricing(input: GenerationEstimateInput) {
   return false;
 }
 
+export function grokVideoCredits(input: GenerationEstimateInput) {
+  const resolution = input.resolution?.toLowerCase() || "480p";
+  const seconds = secondsFromDuration(input.duration);
+  const effectiveSeconds = seconds <= 15 ? seconds : 5;
+  const costUsd = estimateGenerationCostUsd(input);
+  if (resolution === "480p" && effectiveSeconds === 4) return 15;
+  const marginCredits = seedModelCreditsFromCostUsd(costUsd);
+  if (resolution === "480p" && effectiveSeconds < 4) return Math.min(15, marginCredits);
+  return marginCredits;
+}
+
 export function estimateGenerationCredits(input: GenerationEstimateInput) {
   if(input.mode==="audio"&&input.provider===HEYGEN_VOICE_PROVIDER&&isHeygenVoiceFree(input.pricingTime))return 0;
   // Each output image is quoted individually; batches do not change per-image pricing.
@@ -270,6 +281,9 @@ export function estimateGenerationCredits(input: GenerationEstimateInput) {
   }
   if (input.mode === "image" && isGptImageProvider(input.provider)) {
     return gptImageCreditsFromCostUsd(estimateGenerationCostUsd(unitInput)) * count;
+  }
+  if (unitInput.mode === "video" && unitInput.provider === "grok-video") {
+    return grokVideoCredits(unitInput);
   }
   if (usesHdMarginVideoPricing(unitInput)) {
     return seedModelCreditsFromCostUsd(estimateGenerationCostUsd(unitInput));
@@ -585,23 +599,25 @@ export const MODEL_PRICING_ROWS: ModelPricingRow[] = [
     unitNote: "Estimated credits depend on the selected model and settings; check Generate"
   },
   {
+    referenceDuration: "4s", referenceResolution: "480p",
     provider: "grok-video",
     label: "Grok Imagine Video 1.5 Lite",
     mode: "video",
     workflow: "Text to Video",
     endpointId: "xai/grok-imagine-video/v1.5/lite/text-to-video",
-    falBasis: "Grok 1.5 Lite costs $0.02/s at 480p, $0.03/s at 720p and $0.14/s at 1080p; supplier rate before resolution-based credit conversion.",
-    typicalCredits: estimateGenerationCredits({ mode: "video", provider: "grok-video", duration: "6s" }),
+    falBasis: "Grok 1.5 Lite costs $0.02/s at 480p (default 4s entry tier: 15 credits), $0.03/s at 720p and $0.14/s at 1080p (all other tiers use the 20% margin credit policy).",
+    typicalCredits: estimateGenerationCredits({ mode: "video", provider: "grok-video", duration: "4s", resolution: "480p" }),
     unitNote: "Estimated credits depend on the selected model and settings; check Generate"
   },
   {
+    referenceDuration: "4s", referenceResolution: "480p",
     provider: "grok-video",
     label: "Grok Imagine Video 1.5 Lite I2V",
     mode: "video",
     workflow: "Image to Video",
     endpointId: "xai/grok-imagine-video/v1.5/lite/image-to-video",
-    falBasis: "Grok 1.5 Lite costs $0.02/s at 480p, $0.03/s at 720p and $0.14/s at 1080p, plus $0.01 per input image; supplier rate before resolution-based credit conversion.",
-    typicalCredits: estimateGenerationCredits({ mode: "video", provider: "grok-video", duration: "6s", hasReferences: true }),
+    falBasis: "Grok 1.5 Lite costs $0.02/s at 480p (default 4s entry tier: 15 credits), $0.03/s at 720p and $0.14/s at 1080p, plus $0.01 per input image (all other tiers use the 20% margin credit policy).",
+    typicalCredits: estimateGenerationCredits({ mode: "video", provider: "grok-video", duration: "4s", resolution: "480p", hasReferences: true }),
     unitNote: "Estimated credits depend on the selected model and settings; check Generate"
   },
   {

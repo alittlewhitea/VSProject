@@ -209,7 +209,7 @@ export const VIDEO_MODEL_CONFIGS: Record<string, VideoModelConfig> = {
     workflows: { "text-to-video": { ratios: GROK_TEXT_RATIOS }, "image-to-video": { ratios: ["source"] } },
     durations: ["1s", "2s", ...VIDEO_DURATION_OPTIONS],
     resolutions: ["480p", "720p", "1080p"],
-    defaultDuration: "5s",
+    defaultDuration: "4s",
     defaultResolution: "480p",
     showResolutionControl: true,
     examples: {
@@ -318,8 +318,8 @@ export const VIDEO_PROVIDER_META: Record<string, VideoProviderMeta> = {
 
 export const VIDEO_PROVIDERS_BY_WORKFLOW: Record<StudioVideoWorkflow, string[]> = {
   "reference-to-video": ["heygen-video", SEEDANCE_FLASH_PROVIDER],
-  "text-to-video": ["heygen-video", "minimax-h3-max-turbo-video", "grok-video", "minimax-h3-max-video", "flux-3-max-video", "gemini-omni-flash-video", "seedance-mini-video", "happy-horse-video", "kling-video", "seedance-video", SEEDANCE_FLASH_PROVIDER],
-  "image-to-video": ["heygen-video", "minimax-h3-max-turbo-video", "grok-video", "minimax-h3-max-video", "flux-3-max-video", "gemini-omni-flash-video", "seedance-mini-video", "happy-horse-video", "kling-video", "seedance-video", SEEDANCE_FLASH_PROVIDER]
+  "text-to-video": ["grok-video", "heygen-video", "minimax-h3-max-turbo-video", "minimax-h3-max-video", "flux-3-max-video", "gemini-omni-flash-video", "seedance-mini-video", "happy-horse-video", "kling-video", "seedance-video", SEEDANCE_FLASH_PROVIDER],
+  "image-to-video": ["grok-video", "heygen-video", "minimax-h3-max-turbo-video", "minimax-h3-max-video", "flux-3-max-video", "gemini-omni-flash-video", "seedance-mini-video", "happy-horse-video", "kling-video", "seedance-video", SEEDANCE_FLASH_PROVIDER]
 };
 
 export const VIDEO_EXAMPLE_PROMPTS = Object.values(VIDEO_MODEL_CONFIGS)

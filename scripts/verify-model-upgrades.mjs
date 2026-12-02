@@ -37,18 +37,21 @@ for(const workflow of ['text-to-video','image-to-video']) {
 }
 assert.deepEqual(videos.videoModelResolutions('flux-3-max-video'),['720p','1080p']);
 assert.deepEqual(videos.videoModelDurations('flux-3-max-video'),Array.from({length:16},(_,index)=>(index+5)+'s'));
-// Grok Lite quotes must match documented supplier cost at every supported duration.
+// Grok Lite quotes: 4s 480p entry tier = 15 credits; all other tiers use 20% net margin on cheapest paid pack.
+const seedPricing=load('src/lib/seed-model-pricing.ts');
 for (const [resolution,centsPerSecond] of [['480p',2],['720p',3],['1080p',14]]) {
  for(let seconds=1;seconds<=15;seconds++) for(const hasReferences of [false,true]) {
   const input={mode:'video',provider:'grok-video',duration:seconds+'s',resolution,hasReferences};
-  const expected=Math.ceil((seconds*centsPerSecond+(hasReferences?1:0))*1.5*(resolution==='480p'?1:1.2)-1e-9);
+  const costUsd=(seconds*centsPerSecond+(hasReferences?1:0))/100;
+  const expected=resolution==='480p'&&seconds===4?15:resolution==='480p'&&seconds<4?Math.min(15,seedPricing.seedModelCreditsFromCostUsd(costUsd)):seedPricing.seedModelCreditsFromCostUsd(costUsd);
   assert.equal(estimate(input),expected);
   assert.equal(estimate({...input,falUnitPriceUsd:99,falUnit:'second'}),expected);
  }
 }
 assert.deepEqual(videos.VIDEO_MODEL_CONFIGS['grok-video'].resolutions,['480p','720p','1080p']);
+assert.equal(videos.VIDEO_MODEL_CONFIGS['grok-video'].defaultDuration,'4s');
 assert.equal(videos.VIDEO_MODEL_CONFIGS['grok-video'].group,'freeDraft');
-for(const workflow of ['text-to-video','image-to-video'])assert.equal(videos.VIDEO_PROVIDERS_BY_WORKFLOW[workflow][2],'grok-video');
+for(const workflow of ['text-to-video','image-to-video'])assert.equal(videos.VIDEO_PROVIDERS_BY_WORKFLOW[workflow][0],'grok-video');
 assert.deepEqual(videos.VIDEO_MODEL_CONFIGS['grok-video'].workflows['image-to-video'].ratios,['source']);
 // All four H3 endpoints share the same resolution-dependent estimate. Use fixed promotional rates even if live pricing changes.
 for (const [provider,expected] of [

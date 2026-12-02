@@ -329,13 +329,13 @@ export const WORKFLOW_META: Record<
   "text-to-video": {
     label: "Text to Video",
     description: "Turn a written scene into a short video.",
-    recommendedProvider: "heygen-video",
+    recommendedProvider: "grok-video",
     providers: VIDEO_PROVIDERS_BY_WORKFLOW["text-to-video"]
   },
   "image-to-video": {
     label: "Image to Video",
     description: "Animate a reference image into a short video.",
-    recommendedProvider: "heygen-video",
+    recommendedProvider: "grok-video",
     providers: VIDEO_PROVIDERS_BY_WORKFLOW["image-to-video"]
   },
   "reference-to-video": {
