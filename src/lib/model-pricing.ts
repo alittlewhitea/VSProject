@@ -3,7 +3,7 @@ import { SEEDREAM_55_PROVIDER, seedream55Endpoint, seedream55OutputCost } from "
 import { isSeedModelProvider, seedModelCreditsFromCostUsd } from "./seed-model-pricing";
 import { SEEDANCE_FLASH_PROVIDER, seedanceFlashEndpoint, seedanceFlashQuoteSeconds, seedanceFlashResolution, SEEDANCE_FLASH_REFERENCE_SECONDS } from "./seedance-flash";
 import { flux3MaxDuration, flux3MaxSecondPrice } from "./flux3-max";
-import { lowestPaidCreditPriceUsd } from "./credit-pack-prices";
+import { lowestPaidCreditPriceUsd, starterPaidCreditPriceUsd } from "./credit-pack-prices";
 import { MISCHIEF_PROVIDER, mischiefCostUsd } from "./mischief";
 import { GEMINI_TTS_PROVIDER, GEMINI_TTS_MODEL, GEMINI_TTS_RATE_PER_1000, geminiTtsCharacters } from "./gemini-tts";
 import { HEYGEN_VOICE_PROVIDER, HEYGEN_VOICE_MODEL, HEYGEN_VOICE_RATE_PER_1000, heygenVoiceCharacters, isHeygenVoiceFree } from "./heygen-voice";
@@ -260,15 +260,26 @@ export function usesHdMarginVideoPricing(input: GenerationEstimateInput) {
   return false;
 }
 
+export const GROK_480P_STARTER_TARGET_MARGIN = 0.10;
+export const GROK_480P_PAYMENT_FEE_RESERVE = 0.05;
+
+export function grok480pEntryCreditsFromCostUsd(costUsd: number) {
+  if (!Number.isFinite(costUsd) || costUsd <= 0) return 1;
+  const availableRevenuePerCredit =
+    starterPaidCreditPriceUsd() * (1 - GROK_480P_STARTER_TARGET_MARGIN - GROK_480P_PAYMENT_FEE_RESERVE);
+  return Math.max(1, Math.ceil(costUsd / availableRevenuePerCredit - 1e-9));
+}
+
 export function grokVideoCredits(input: GenerationEstimateInput) {
   const resolution = input.resolution?.toLowerCase() || "480p";
   const seconds = secondsFromDuration(input.duration);
   const effectiveSeconds = seconds <= 15 ? seconds : 5;
   const costUsd = estimateGenerationCostUsd(input);
-  if (resolution === "480p" && effectiveSeconds === 4) return 15;
-  const marginCredits = seedModelCreditsFromCostUsd(costUsd);
-  if (resolution === "480p" && effectiveSeconds < 4) return Math.min(15, marginCredits);
-  return marginCredits;
+  if (resolution === "480p") {
+    if (effectiveSeconds === 4) return 15;
+    return grok480pEntryCreditsFromCostUsd(costUsd);
+  }
+  return seedModelCreditsFromCostUsd(costUsd);
 }
 
 export function estimateGenerationCredits(input: GenerationEstimateInput) {
@@ -605,7 +616,7 @@ export const MODEL_PRICING_ROWS: ModelPricingRow[] = [
     mode: "video",
     workflow: "Text to Video",
     endpointId: "xai/grok-imagine-video/v1.5/lite/text-to-video",
-    falBasis: "Grok 1.5 Lite costs $0.02/s at 480p (default 4s entry tier: 15 credits), $0.03/s at 720p and $0.14/s at 1080p (all other tiers use the 20% margin credit policy).",
+    falBasis: "Grok 1.5 Lite costs $0.02/s at 480p (default 4s = 15 credits, other 480p durations use the 10% Starter margin tier), $0.03/s at 720p and $0.14/s at 1080p (20% Pro margin tier).",
     typicalCredits: estimateGenerationCredits({ mode: "video", provider: "grok-video", duration: "4s", resolution: "480p" }),
     unitNote: "Estimated credits depend on the selected model and settings; check Generate"
   },
@@ -616,7 +627,7 @@ export const MODEL_PRICING_ROWS: ModelPricingRow[] = [
     mode: "video",
     workflow: "Image to Video",
     endpointId: "xai/grok-imagine-video/v1.5/lite/image-to-video",
-    falBasis: "Grok 1.5 Lite costs $0.02/s at 480p (default 4s entry tier: 15 credits), $0.03/s at 720p and $0.14/s at 1080p, plus $0.01 per input image (all other tiers use the 20% margin credit policy).",
+    falBasis: "Grok 1.5 Lite costs $0.02/s at 480p (default 4s = 15 credits, other 480p durations use the 10% Starter margin tier), $0.03/s at 720p and $0.14/s at 1080p, plus $0.01 per input image (20% Pro margin tier).",
     typicalCredits: estimateGenerationCredits({ mode: "video", provider: "grok-video", duration: "4s", resolution: "480p", hasReferences: true }),
     unitNote: "Estimated credits depend on the selected model and settings; check Generate"
   },

@@ -37,13 +37,13 @@ for(const workflow of ['text-to-video','image-to-video']) {
 }
 assert.deepEqual(videos.videoModelResolutions('flux-3-max-video'),['720p','1080p']);
 assert.deepEqual(videos.videoModelDurations('flux-3-max-video'),Array.from({length:16},(_,index)=>(index+5)+'s'));
-// Grok Lite quotes: 4s 480p entry tier = 15 credits; all other tiers use 20% net margin on cheapest paid pack.
+// Grok Lite quotes: 4s 480p = 15 credits, other 480p = 10% net margin on Starter pack, 720p/1080p = 20% net margin on Pro pack.
 const seedPricing=load('src/lib/seed-model-pricing.ts');
 for (const [resolution,centsPerSecond] of [['480p',2],['720p',3],['1080p',14]]) {
  for(let seconds=1;seconds<=15;seconds++) for(const hasReferences of [false,true]) {
   const input={mode:'video',provider:'grok-video',duration:seconds+'s',resolution,hasReferences};
   const costUsd=(seconds*centsPerSecond+(hasReferences?1:0))/100;
-  const expected=resolution==='480p'&&seconds===4?15:resolution==='480p'&&seconds<4?Math.min(15,seedPricing.seedModelCreditsFromCostUsd(costUsd)):seedPricing.seedModelCreditsFromCostUsd(costUsd);
+  const expected=resolution==='480p'?(seconds===4?15:pricing.grok480pEntryCreditsFromCostUsd(costUsd)):seedPricing.seedModelCreditsFromCostUsd(costUsd);
   assert.equal(estimate(input),expected);
   assert.equal(estimate({...input,falUnitPriceUsd:99,falUnit:'second'}),expected);
  }

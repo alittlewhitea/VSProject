@@ -10,3 +10,8 @@ export const CREDIT_PACK_PRICES = {
 export function lowestPaidCreditPriceUsd() {
   return Math.min(...Object.values(CREDIT_PACK_PRICES).map(pack => pack.amountCents / 100 / pack.credits));
 }
+
+export function starterPaidCreditPriceUsd() {
+  const starter = CREDIT_PACK_PRICES.starter;
+  return starter.amountCents / 100 / starter.credits;
+}
