@@ -1,5 +1,27 @@
 import { defaultLocale, isLocale, type Locale } from "../../../i18n/routing";
 
+export type SeedanceFlashBodyCopy = {
+  overviewEyebrow: string;
+  overviewTitle: string;
+  specsEyebrow: string;
+  specsTitle: string;
+  specsDesc: string;
+  examplesEyebrow: string;
+  examplesTitle: string;
+  pricingEyebrow: string;
+  pricingTitle: string;
+  pricingCta: string;
+  useCasesEyebrow: string;
+  useCasesTitle: string;
+  promptEyebrow: string;
+  promptTitle: string;
+  promptCta: string;
+  faqEyebrow: string;
+  faqTitle: string;
+  sourcesEyebrow: string;
+  sourcesTitle: string;
+};
+
 export type SeedanceFlashArticleCopy = {
   pageTitle: string;
   pageDescription: string;
@@ -22,6 +44,116 @@ export type SeedanceFlashArticleCopy = {
     promptGuide: string;
     faq: string;
   };
+  body: SeedanceFlashBodyCopy;
+};
+
+const EN_BODY: SeedanceFlashBodyCopy = {
+  overviewEyebrow: "The model, explained",
+  overviewTitle: "What is Seedance 2.5 Flash?",
+  specsEyebrow: "At a glance",
+  specsTitle: "Seedance 2.5 Flash specifications",
+  specsDesc: "Model capabilities and the controls connected to DreamFace Studio.",
+  examplesEyebrow: "See the creative directions",
+  examplesTitle: "Seedance 2.5 Flash video examples",
+  pricingEyebrow: "DreamFace credit pricing",
+  pricingTitle: "Choose the settings for your idea.",
+  pricingCta: "See your quote in Studio",
+  useCasesEyebrow: "Creative possibilities",
+  useCasesTitle: "Where a faster workflow helps.",
+  promptEyebrow: "Give the scene a clear brief",
+  promptTitle: "How to plan a Seedance 2.5 Flash prompt",
+  promptCta: "Use this prompt in Studio",
+  faqEyebrow: "Questions, answered",
+  faqTitle: "Seedance 2.5 Flash FAQ",
+  sourcesEyebrow: "Sources & availability",
+  sourcesTitle: "Official examples, connected Studio workflows."
+};
+
+const BODY_TRANSLATIONS: Partial<Record<Locale, SeedanceFlashBodyCopy>> = {
+  "zh-CN": {
+    overviewEyebrow: "模型深度解析",
+    overviewTitle: "什么是 Seedance 2.5 Flash？",
+    specsEyebrow: "核心规格一览",
+    specsTitle: "Seedance 2.5 Flash 规格参数",
+    specsDesc: "模型核心能力以及已接入 DreamFace Studio 的完整参数控制。",
+    examplesEyebrow: "创意方向参考",
+    examplesTitle: "Seedance 2.5 Flash 官方视频示例",
+    pricingEyebrow: "DreamFace 积分定价",
+    pricingTitle: "按创意需求自由选择分辨率与时长。",
+    pricingCta: "在工作台查看实时报价",
+    useCasesEyebrow: "高频应用场景",
+    useCasesTitle: "更快的工作流适合哪些创作？",
+    promptEyebrow: "写好分镜与指令",
+    promptTitle: "如何规划 Seedance 2.5 Flash 提示词",
+    promptCta: "在工作台使用此提示词",
+    faqEyebrow: "常见问题解答",
+    faqTitle: "Seedance 2.5 Flash 常见问题",
+    sourcesEyebrow: "官方来源与可用性",
+    sourcesTitle: "官方示例，已直连 DreamFace Studio 工作流。"
+  },
+  "zh-TW": {
+    overviewEyebrow: "模型深度解析",
+    overviewTitle: "什麼是 Seedance 2.5 Flash？",
+    specsEyebrow: "核心規格一覽",
+    specsTitle: "Seedance 2.5 Flash 規格參數",
+    specsDesc: "模型核心能力以及已整合至 DreamFace Studio 的完整控制項。",
+    examplesEyebrow: "創意方向參考",
+    examplesTitle: "Seedance 2.5 Flash 官方影片範例",
+    pricingEyebrow: "DreamFace 點數定價",
+    pricingTitle: "依創意需求自由選擇解析度與長度。",
+    pricingCta: "前往工作台查看即時報價",
+    useCasesEyebrow: "高頻應用場景",
+    useCasesTitle: "更快速的工作流程適合哪些創作？",
+    promptEyebrow: "寫好分鏡與指令",
+    promptTitle: "如何規劃 Seedance 2.5 Flash 提示詞",
+    promptCta: "在工作台使用此提示詞",
+    faqEyebrow: "常見問題解答",
+    faqTitle: "Seedance 2.5 Flash 常見問題",
+    sourcesEyebrow: "官方來源與可用性",
+    sourcesTitle: "官方範例，已直連 DreamFace Studio 工作流。"
+  },
+  ja: {
+    overviewEyebrow: "モデル解説",
+    overviewTitle: "Seedance 2.5 Flash とは？",
+    specsEyebrow: "仕様一覧",
+    specsTitle: "Seedance 2.5 Flash の仕様",
+    specsDesc: "DreamFace Studioで利用できるモデル機能と設定項目。",
+    examplesEyebrow: "表現サンプル",
+    examplesTitle: "Seedance 2.5 Flash 公式動画事例",
+    pricingEyebrow: "DreamFace クレジット料金",
+    pricingTitle: "用途に合わせて解像度と長さを選択。",
+    pricingCta: "Studioで見積もりを確認",
+    useCasesEyebrow: "活用アイデア",
+    useCasesTitle: "高速ワークフローが活きるシーン",
+    promptEyebrow: "プロンプト設計のコツ",
+    promptTitle: "Seedance 2.5 Flash プロンプトの書き方",
+    promptCta: "このプロンプトをStudioで使う",
+    faqEyebrow: "よくある質問",
+    faqTitle: "Seedance 2.5 Flash FAQ",
+    sourcesEyebrow: "出典・提供状況",
+    sourcesTitle: "公式サンプルと DreamFace Studio の連携ワークフロー。"
+  },
+  ko: {
+    overviewEyebrow: "모델 소개",
+    overviewTitle: "Seedance 2.5 Flash란?",
+    specsEyebrow: "주요 사양",
+    specsTitle: "Seedance 2.5 Flash 사양",
+    specsDesc: "DreamFace Studio에 연동된 모델 기능과 제어 옵션입니다.",
+    examplesEyebrow: "크리에이티브 예시",
+    examplesTitle: "Seedance 2.5 Flash 공식 영상 예시",
+    pricingEyebrow: "DreamFace 크레딧 요금",
+    pricingTitle: "아이디어에 맞는 옵션을 선택하세요.",
+    pricingCta: "Studio에서 견적 보기",
+    useCasesEyebrow: "활용 사례",
+    useCasesTitle: "빠른 워크플로가 빛나는 순간",
+    promptEyebrow: "명확한 장면 지시",
+    promptTitle: "Seedance 2.5 Flash 프롬프트 작성법",
+    promptCta: "Studio에서 이 프롬프트 사용",
+    faqEyebrow: "자주 묻는 질문",
+    faqTitle: "Seedance 2.5 Flash FAQ",
+    sourcesEyebrow: "출처 및 지원",
+    sourcesTitle: "공식 예시와 바로 연결된 Studio 워크플로."
+  }
 };
 
 const EN: SeedanceFlashArticleCopy = {
@@ -47,10 +179,11 @@ const EN: SeedanceFlashArticleCopy = {
     pricing: "Pricing",
     promptGuide: "Prompt guide",
     faq: "FAQ"
-  }
+  },
+  body: EN_BODY
 };
 
-const TRANSLATIONS: Partial<Record<Locale, Partial<SeedanceFlashArticleCopy>>> = {
+const TRANSLATIONS: Partial<Record<Locale, Partial<Omit<SeedanceFlashArticleCopy, "body">>>> = {
   "zh-CN": {
     pageTitle: "Seedance 2.5 Flash 官方案例、规格参数与 DreamFace 使用指南",
     pageDescription:
@@ -326,13 +459,15 @@ const TRANSLATIONS: Partial<Record<Locale, Partial<SeedanceFlashArticleCopy>>> =
 export function getSeedanceFlashArticleCopy(rawLocale?: string | null): { locale: Locale; copy: SeedanceFlashArticleCopy } {
   const locale: Locale = isLocale(rawLocale) ? rawLocale : defaultLocale;
   const override = TRANSLATIONS[locale];
-  if (!override) return { locale, copy: EN };
+  const body = BODY_TRANSLATIONS[locale] ?? EN_BODY;
+  if (!override) return { locale, copy: { ...EN, body } };
   return {
     locale,
     copy: {
       ...EN,
       ...override,
-      nav: { ...EN.nav, ...override.nav }
+      nav: { ...EN.nav, ...override.nav },
+      body
     }
   };
 }

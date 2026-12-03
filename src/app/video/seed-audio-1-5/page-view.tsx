@@ -241,22 +241,12 @@ export function SeedAudio15PageContent({ locale: rawLocale }: { locale?: Locale 
 
         <section id="overview" className={styles.section}>
           <div className={styles.sectionHeading}>
-            <p className={styles.eyebrow}>Built for professional production</p>
-            <h2>What is Seed Audio 1.5?</h2>
+            <p className={styles.eyebrow}>{copy.body.overviewEyebrow}</p>
+            <h2>{copy.body.overviewTitle}</h2>
           </div>
           <div className={styles.overview}>
-            <p>
-              Introduced by ByteDance Seed on <time dateTime={RELEASED_AT}>November 30, 2026</time>, Seed Audio 1.5 is
-              a next-generation multimodal audio foundation model engineered for film, advertising, podcasts, audiobooks,
-              and global video localization.
-            </p>
-            <p>
-              Compared with Seed Audio 1.0, version 1.5 triples single-pass duration up to six minutes, understands
-              reference videos directly, separates voices and sound effects into editable post-production stems, and
-              delivers natural 30-language video dubbing that preserves speaker identity and pacing. In DreamFace, we
-              packaged its <strong>Video Translation &amp; Dubbing</strong> endpoint into a 3-step Studio App with zero
-              prompt engineering required.
-            </p>
+            <p>{copy.body.overviewP1}</p>
+            <p>{copy.body.overviewP2}</p>
           </div>
           <div className={styles.featureGrid}>
             {[
@@ -287,13 +277,9 @@ export function SeedAudio15PageContent({ locale: rawLocale }: { locale?: Locale 
 
         <section id="languages" className={styles.section}>
           <div className={styles.sectionHeading}>
-            <p className={styles.eyebrow}>Global localization</p>
-            <h2>30 supported target languages</h2>
-            <p>
-              Dub Chinese or English source videos into major European, Asian, Middle Eastern, and Latin American
-              markets — including distinct regional variants for Spain vs. Mexico Spanish and Brazil vs. Portugal
-              Portuguese.
-            </p>
+            <p className={styles.eyebrow}>{copy.body.languagesEyebrow}</p>
+            <h2>{copy.body.languagesTitle}</h2>
+            <p>{copy.body.languagesDesc}</p>
           </div>
           <div className={styles.langGrid}>
             {languageHighlights.map((lang) => (
@@ -314,17 +300,17 @@ export function SeedAudio15PageContent({ locale: rawLocale }: { locale?: Locale 
 
         <section id="specifications" className={styles.section}>
           <div className={styles.sectionHeading}>
-            <p className={styles.eyebrow}>Technical specs</p>
-            <h2>Seed Audio 1.5 Video Translation specifications</h2>
-            <p>Exact input limits, controls, and deliverables wired into DreamFace Studio Apps.</p>
+            <p className={styles.eyebrow}>{copy.body.specsEyebrow}</p>
+            <h2>{copy.body.specsTitle}</h2>
+            <p>{copy.body.specsDesc}</p>
           </div>
           <div className={styles.tableWrap}>
             <table>
-              <caption className="sr-only">Seed Audio 1.5 Video Translation specifications</caption>
+              <caption className="sr-only">{copy.body.specsTitle}</caption>
               <thead>
                 <tr>
-                  <th scope="col">Specification</th>
-                  <th scope="col">Details &amp; DreamFace controls</th>
+                  <th scope="col">{copy.body.specCol1}</th>
+                  <th scope="col">{copy.body.specCol2}</th>
                 </tr>
               </thead>
               <tbody>
@@ -341,41 +327,34 @@ export function SeedAudio15PageContent({ locale: rawLocale }: { locale?: Locale 
 
         <section id="pricing" className={`${styles.section} ${styles.pricing}`}>
           <div>
-            <p className={styles.eyebrow}>Transparent pay-as-you-go pricing</p>
-            <h2>Billed by exact video length.</h2>
-            <p>
-              Seed Audio 1.5 Video Translation is priced at <strong>$0.90 per minute</strong> on fal. DreamFace checks
-              your uploaded video’s exact duration before submitting so you always know the exact credit total up front
-              — with no subscriptions required.
-            </p>
-            <p>
-              Translating the same clip into multiple languages reuses your already-verified upload inside the Studio App,
-              so localizing one product demo into 5 markets takes just a few clicks.
-            </p>
+            <p className={styles.eyebrow}>{copy.body.pricingEyebrow}</p>
+            <h2>{copy.body.pricingTitle}</h2>
+            <p>{copy.body.pricingP1}</p>
+            <p>{copy.body.pricingP2}</p>
             <div className={styles.actions}>
               <Link
                 href={STUDIO_TRANSLATOR_HREF}
                 className={styles.primary}
                 data-growth-cta="seed-audio-pricing-studio"
               >
-                Check your video quote in Studio <span aria-hidden="true">↗</span>
+                {copy.body.pricingCta} <span aria-hidden="true">↗</span>
               </Link>
             </div>
           </div>
 
           <aside data-seed-audio-credit-pricing>
-            <span>1-minute translated video (MP4 + audio + SRTs)</span>
+            <span>{copy.body.pricingCardTitle}</span>
             <p>
-              <strong>{creditExamples[1].quote.credits}</strong> credits
+              <strong>{creditExamples[1].quote.credits}</strong> {copy.body.creditsUnit}
             </p>
-            <span>No subscription · Pay only for the seconds you dub</span>
+            <span>{copy.body.pricingCardSub}</span>
             <hr />
             <div className={styles.priceRows}>
               {creditExamples.map((item) => (
                 <div key={item.seconds} className={styles.priceRow}>
                   <span>{item.label}</span>
                   <span>
-                    <strong>{item.quote.credits}</strong> credits
+                    <strong>{item.quote.credits}</strong> {copy.body.creditsUnit}
                   </span>
                 </div>
               ))}
@@ -385,8 +364,8 @@ export function SeedAudio15PageContent({ locale: rawLocale }: { locale?: Locale 
 
         <section className={styles.section}>
           <div className={styles.sectionHeading}>
-            <p className={styles.eyebrow}>Where creators use it</p>
-            <h2>Built for global reach without re-recording.</h2>
+            <p className={styles.eyebrow}>{copy.body.useCasesEyebrow}</p>
+            <h2>{copy.body.useCasesTitle}</h2>
           </div>
           <div className={styles.useCases}>
             {[
@@ -418,8 +397,8 @@ export function SeedAudio15PageContent({ locale: rawLocale }: { locale?: Locale 
 
         <section id="how-it-works" className={styles.section}>
           <div className={styles.sectionHeading}>
-            <p className={styles.eyebrow}>Zero learning curve</p>
-            <h2>How to translate a video in 3 steps</h2>
+            <p className={styles.eyebrow}>{copy.body.stepsEyebrow}</p>
+            <h2>{copy.body.stepsTitle}</h2>
           </div>
           <ol className={styles.steps}>
             <li>
@@ -444,15 +423,15 @@ export function SeedAudio15PageContent({ locale: rawLocale }: { locale?: Locale 
               className={styles.primary}
               data-growth-cta="seed-audio-steps-studio"
             >
-              Open AI Video Translator <span aria-hidden="true">↗</span>
+              {copy.body.stepsCta} <span aria-hidden="true">↗</span>
             </Link>
           </div>
         </section>
 
         <section id="faq" className={styles.section}>
           <div className={styles.sectionHeading}>
-            <p className={styles.eyebrow}>Questions, answered</p>
-            <h2>Seed Audio 1.5 FAQ</h2>
+            <p className={styles.eyebrow}>{copy.body.faqEyebrow}</p>
+            <h2>{copy.body.faqTitle}</h2>
           </div>
           <div className={styles.faqs}>
             {faqs.map(([question, answer]) => (
@@ -469,8 +448,8 @@ export function SeedAudio15PageContent({ locale: rawLocale }: { locale?: Locale 
 
         <section className={styles.sources} aria-labelledby="seed-audio-sources">
           <div>
-            <p className={styles.eyebrow}>Sources &amp; availability</p>
-            <h2 id="seed-audio-sources">Official model release, connected to DreamFace Studio.</h2>
+            <p className={styles.eyebrow}>{copy.body.sourcesEyebrow}</p>
+            <h2 id="seed-audio-sources">{copy.body.sourcesTitle}</h2>
             <p>
               Written by DreamFace. Updated <time dateTime={UPDATED_AT}>December 1, 2026</time>. Model overview and
               capabilities reference ByteDance Seed’s November 30, 2026 release notes and fal’s Seed Audio 1.5

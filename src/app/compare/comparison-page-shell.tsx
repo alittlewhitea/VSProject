@@ -5,11 +5,12 @@ import { TopNav } from "../../components/top-nav";
 type ComparisonPageShellProps = {
   children: ReactNode;
   structuredData: unknown;
+  dir?: "ltr" | "rtl";
 };
 
-export function ComparisonPageShell({ children, structuredData }: ComparisonPageShellProps) {
+export function ComparisonPageShell({ children, structuredData, dir = "ltr" }: ComparisonPageShellProps) {
   return (
-    <main className="comparison-page min-h-screen text-[#1f2430]">
+    <main dir={dir} className="comparison-page min-h-screen text-[#1f2430]">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }} />
       <div className="comparison-page-frame">
         <div className="comparison-page-surface">

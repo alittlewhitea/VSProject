@@ -40,6 +40,8 @@ export async function SiteFooter() {
   const locale = isLocale(requestLocale) ? requestLocale : defaultLocale;
   const t = await getTranslations({ locale });
 
+  const lp = (path: string) => (locale === defaultLocale ? path : `/${locale}${path}`);
+
   const createLinks = [
     {
       href: locale === "es" || locale === "pt-BR" ? `/${locale}/video/text-to-video` : "/video/text-to-video",
@@ -48,26 +50,20 @@ export async function SiteFooter() {
     { href: "/image/text-to-image", label: t("footer.links.textToImage") },
     { href: "/video/image-to-video", label: t("footer.links.imageToVideo") },
     { href: "/avatar/ai-avatar-generator", label: t("footer.links.aiAvatarVideos") },
-    { href: "/video/examples", label: t("footer.links.videoExamples") },
-    { href: "/video/gemini-omni", label: "Gemini Omni" },
-    { href: "/video/seedance-2", label: "Seedance 2.0" },
-    {
-      href: locale === defaultLocale ? "/video/seedance-2-5-flash" : `/${locale}/video/seedance-2-5-flash`,
-      label: t("footer.links.seedanceFlashGuide")
-    },
-    {
-      href: locale === defaultLocale ? "/video/seed-audio-1-5" : `/${locale}/video/seed-audio-1-5`,
-      label: t("footer.links.seedAudioTranslation")
-    }
+    { href: lp("/video/examples"), label: t("footer.links.videoExamples") },
+    { href: lp("/video/gemini-omni"), label: "Gemini Omni" },
+    { href: lp("/video/seedance-2"), label: "Seedance 2.0" },
+    { href: lp("/video/seedance-2-5-flash"), label: t("footer.links.seedanceFlashGuide") },
+    { href: lp("/video/seed-audio-1-5"), label: t("footer.links.seedAudioTranslation") }
   ];
 
   const compareLinks = [
-    { href: "/compare/dreamface-vs-higgsfield", label: "DreamFace vs Higgsfield" },
-    { href: "/compare/dreamface-vs-runway", label: "DreamFace vs Runway" },
-    { href: "/compare/dreamface-vs-kling-ai", label: "DreamFace vs Kling AI" },
-    { href: "/compare/dreamface-vs-pika", label: "DreamFace vs Pika" },
-    { href: "/compare/dreamface-vs-artlist", label: "DreamFace vs Artlist" },
-    { href: "/compare/dreamface-vs-heygen", label: "DreamFace vs HeyGen" }
+    { href: lp("/compare/dreamface-vs-higgsfield"), label: "DreamFace vs Higgsfield" },
+    { href: lp("/compare/dreamface-vs-runway"), label: "DreamFace vs Runway" },
+    { href: lp("/compare/dreamface-vs-kling-ai"), label: "DreamFace vs Kling AI" },
+    { href: lp("/compare/dreamface-vs-pika"), label: "DreamFace vs Pika" },
+    { href: lp("/compare/dreamface-vs-artlist"), label: "DreamFace vs Artlist" },
+    { href: lp("/compare/dreamface-vs-heygen"), label: "DreamFace vs HeyGen" }
   ];
 
   return (
@@ -119,7 +115,7 @@ export async function SiteFooter() {
           </div>
 
           <div>
-            <Link href="/compare" className="inline-block text-xs font-bold uppercase tracking-[0.12em] text-[#17191f] transition hover:text-[#0894c2]">
+            <Link href={lp("/compare")} className="inline-block text-xs font-bold uppercase tracking-[0.12em] text-[#17191f] transition hover:text-[#0894c2]">
               {t("footer.compare")}
             </Link>
             <ul className="mt-4 space-y-2.5">
