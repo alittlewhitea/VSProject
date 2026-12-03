@@ -246,6 +246,17 @@
       "description": "Launch faster with one clean studio for image and video generation.",
       "primary": "Start in Studio",
       "secondary": "Contact sales"
+    },
+    "seedAudio": {
+      "badge": "NEW · ByteDance Seed Audio 1.5",
+      "title": "Translate & Dub Videos into 30 Languages",
+      "description": "Upload any 4s–6m Chinese or English video and dub it into 30 languages while preserving the speaker's voice and timing — with dubbed MP4, standalone audio track, and SRT subtitles.",
+      "ctaTry": "Try Video Translator",
+      "ctaExplore": "Explore Seed Audio 1.5",
+      "statLanguages": "Target languages & variants",
+      "statDuration": "Supports clips up to 6 min",
+      "statOutputs": "Video + audio track + 2 SRTs",
+      "statZeroPrompts": "Upload & pick language only"
     }
   },
   "footer": {
@@ -268,6 +279,17 @@
       "business-terms": "Business Terms of Use",
       "copyright-policy": "Copyright Policy",
       "privacy-policy": "Privacy Policy"
+    },
+    "create": "Create",
+    "compare": "Compare",
+    "links": {
+      "textToVideo": "Text to Video",
+      "textToImage": "Text to Image",
+      "imageToVideo": "Image to Video",
+      "aiAvatarVideos": "AI Avatar Videos",
+      "videoExamples": "Video Examples & Prompts",
+      "seedanceFlashGuide": "Seedance 2.5 Flash Guide",
+      "seedAudioTranslation": "Seed Audio 1.5 Video Translation"
     }
   },
   "auth": {

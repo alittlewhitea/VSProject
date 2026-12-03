@@ -242,10 +242,21 @@
       }
     },
     "finalCta": {
-      "title": "少花时间折腾 API，多花时间做出结果。",
+      "title": "少折腾 API，专注把作品做出来。",
       "description": "用一个清爽的工作台，更快完成图片和视频生成。",
       "primary": "进入工作台",
       "secondary": "联系销售"
+    },
+    "seedAudio": {
+      "badge": "上新 · ByteDance Seed Audio 1.5",
+      "title": "AI 视频一键翻译配音 · 30 种语言",
+      "description": "上传 4 秒至 6 分钟的中/英文视频，保留原说话人音色与节奏，一键输出译制视频、独立配音音轨与双语 SRT 字幕，支持术语表和自定义字幕。",
+      "ctaTry": "立即体验翻译工作台",
+      "ctaExplore": "了解 Seed Audio 1.5",
+      "statLanguages": "种目标语言与地区变体",
+      "statDuration": "支持最长达 6 分钟视频",
+      "statOutputs": "译制视频 + 音轨 + 双语 SRT",
+      "statZeroPrompts": "上传即选语言，零学习成本"
     }
   },
   "footer": {
@@ -268,6 +279,17 @@
       "business-terms": "商业使用条款",
       "copyright-policy": "版权政策",
       "privacy-policy": "隐私政策"
+    },
+    "create": "创作工具",
+    "compare": "产品对比",
+    "links": {
+      "textToVideo": "文生视频",
+      "textToImage": "文生图",
+      "imageToVideo": "图生视频",
+      "aiAvatarVideos": "AI 数字人视频",
+      "videoExamples": "视频案例与提示词",
+      "seedanceFlashGuide": "Seedance 2.5 Flash 指南",
+      "seedAudioTranslation": "Seed Audio 1.5 视频翻译"
     }
   },
   "auth": {

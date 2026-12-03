@@ -23,42 +23,42 @@
     "checkLater": "Paiement non confirmé. Actualisez plus tard ou contactez le support avec la référence de commande."
   },
   "referrals": {
-    "title": "Invite friends",
-    "intro": "Invite a new friend: you earn {inviter} Credits and your friend earns {invitee} after email verification and a successful credit-funded generation.",
-    "signIn": "Sign in to invite",
-    "disabled": "The referral program is not open yet.",
-    "ineligible": "This account is not eligible for referral rewards. Normal use and purchases are unaffected.",
-    "verify": "Verify your email by signing in again through the email link or a verified Google account.",
-    "generate": "Complete a successful generation that uses credits to qualify.",
-    "link": "Your invitation link",
-    "copyLink": "Copy link",
-    "copyCode": "Copy code",
-    "refresh": "Refresh",
-    "copied": "Copied.",
-    "copyManually": "Copying is unavailable. Select and copy the link manually.",
-    "unavailable": "Temporarily unavailable. Please try again later.",
-    "today": "Today · reserved / limit",
-    "month": "This month · reserved / limit",
-    "earned": "Credits earned",
-    "pendingCredits": "Pending Credits",
-    "incoming": "Your welcome reward: {credits} Credits",
-    "rulesTitle": "How it works",
-    "rules": "New accounts only; bind an inviter at registration. Each account can be invited once.\nBoth emails must be verified and not disposable. Both people must complete a successful generation using credits. The invited friend must do so within 7 days of registration; failed, refunded, demo and free daily tasks do not count.\nRewards are checked again after a 10–30 minute delay. Processing can take longer during review or service delays.\nEach inviter can earn rewards for up to {daily} friends per Beijing calendar day and {monthly} per calendar month. Pending rewards reserve places; excess invitations do not carry over. Campaign budget limits also apply.\nSame-device invitations, repeated device welcome rewards and excluded users are ineligible. Devices used by more than two accounts within 24 hours trigger review.\nCredits are for generation only, not cash or subscription benefits. Only direct invitations earn rewards.",
-    "history": "Invitation history",
-    "empty": "No invitations yet.",
-    "friend": "Friend",
-    "support": "Only the latest 50 invitations are shown. If you believe a reward was declined incorrectly, contact support through the site's Help page. Do not share full email addresses or device details publicly.",
+    "title": "Inviter des amis",
+    "intro": "Invitez un nouvel ami : vous gagnez {inviter} crédits et votre ami gagne {invitee} après vérification de l'e-mail et une génération réussie avec crédits.",
+    "signIn": "Connectez-vous pour inviter",
+    "disabled": "Le programme de parrainage n'est pas encore ouvert.",
+    "ineligible": "Ce compte n'est pas éligible aux récompenses de parrainage. Votre utilisation normale n'est pas affectée.",
+    "verify": "Vérifiez votre e-mail en vous reconnectant via le lien e-mail ou un compte Google vérifié.",
+    "generate": "Effectuez une génération réussie avec des crédits pour être éligible.",
+    "link": "Votre lien d'invitation",
+    "copyLink": "Copier le lien",
+    "copyCode": "Copier le code",
+    "refresh": "Actualiser",
+    "copied": "Copié.",
+    "copyManually": "Copie impossible. Sélectionnez et copiez le lien manuellement.",
+    "unavailable": "Temporairement indisponible. Veuillez réessayer plus tard.",
+    "today": "Aujourd'hui · réservé / limite",
+    "month": "Ce mois-ci · réservé / limite",
+    "earned": "Crédits gagnés",
+    "pendingCredits": "Crédits en attente",
+    "incoming": "Votre récompense de bienvenue : {credits} crédits",
+    "rulesTitle": "Comment ça marche",
+    "rules": "Réservé aux nouveaux comptes liés à l'inscription (une invitation par compte).\nLes deux e-mails doivent être vérifiés et les deux personnes doivent effectuer une génération avec crédits (sous 7 jours pour l'invité).\nVérification sous 10 à 30 minutes. Limite de {daily} amis par jour (heure de Pékin) et {monthly} par mois.\nLes invitations sur un même appareil ne sont pas éligibles. Les crédits servent uniquement à la génération.",
+    "history": "Historique des invitations",
+    "empty": "Aucune invitation pour le moment.",
+    "friend": "Ami",
+    "support": "Seules les 50 dernières invitations sont affichées. Contactez le support via la page d'Aide en cas de question.",
     "status": {
-      "waiting": "Waiting for requirements",
-      "pending": "Reward processing",
-      "review": "Under review",
-      "paid": "Reward received",
-      "rejected": "Not eligible"
+      "waiting": "En attente des conditions",
+      "pending": "Traitement en cours",
+      "review": "En vérification",
+      "paid": "Récompense reçue",
+      "rejected": "Non éligible"
     },
-    "signupAccepted": "Invitation link saved. New users who meet the program rules can earn extra Credits after verified email and their first successful generation. Limits and exclusions apply; registration alone does not earn a reward.",
-    "optionalCode": "Invitation code (optional, apply before signing in)",
+    "signupAccepted": "Lien d'invitation enregistré. Gagnez des crédits bonus après vérification de votre e-mail et votre première génération avec crédits.",
+    "optionalCode": "Code d'invitation (facultatif, à saisir avant connexion)",
     "apply": "Apply",
-    "codeUnavailable": "This invitation is invalid, unavailable or has reached its limit. You can still register normally."
+    "codeUnavailable": "Cette invitation est invalide ou a atteint sa limite. Vous pouvez tout de même vous inscrire."
   },
   "nav": {
     "logo": "dreamface",
@@ -104,7 +104,7 @@
     "titleLine1": "Transformez vos idées en",
     "titleLine2": "vidéos en quelques minutes",
     "title": "Transformez vos idées en vidéos en quelques minutes",
-    "subtitle": "Transformez un script, une image, une présentation ou un prompt en contenu finalisé. Aucune caméra, équipe ou compétence en montage n'est nécessaire.",
+    "subtitle": "Passez d'un script, d'une image, d'une présentation ou d'un prompt à une création prête à publier. Sans caméra, sans équipe et sans compétences en montage.",
     "ctaGoogle": "Continuer avec Google",
     "ctaPrimary": "Essayer DreamFace"
   },
@@ -242,10 +242,21 @@
       }
     },
     "finalCta": {
-      "title": "Concevoir moins autour des API. Construisez davantage autour des résultats.",
+      "title": "Moins de configuration d'API. Plus de place aux résultats.",
       "description": "Lancez plus rapidement avec un studio propre pour la génération d'images et de vidéos.",
       "primary": "Démarrer dans Studio",
       "secondary": "Contact ventes"
+    },
+    "seedAudio": {
+      "badge": "NOUVEAU · ByteDance Seed Audio 1.5",
+      "title": "Traduisez et doublez vos vidéos en 30 langues",
+      "description": "Importez une vidéo en chinois ou en anglais (4 s à 6 min) et doublez-la en 30 langues en conservant la voix et le rythme d'origine — avec MP4 doublé, piste audio séparée et sous-titres SRT.",
+      "ctaTry": "Essayer le traducteur vidéo",
+      "ctaExplore": "Découvrir Seed Audio 1.5",
+      "statLanguages": "Langues et variantes régionales",
+      "statDuration": "Prend en charge jusqu'à 6 min",
+      "statOutputs": "Vidéo + piste audio + 2 SRT",
+      "statZeroPrompts": "Importez et choisissez la langue"
     }
   },
   "footer": {
@@ -268,6 +279,17 @@
       "business-terms": "Conditions d'utilisation",
       "copyright-policy": "Politique du droit d'auteur",
       "privacy-policy": "Politique de confidentialité"
+    },
+    "create": "Créer",
+    "compare": "Comparer",
+    "links": {
+      "textToVideo": "Texte en vidéo",
+      "textToImage": "Texte en image",
+      "imageToVideo": "Image en vidéo",
+      "aiAvatarVideos": "Vidéos d'avatar IA",
+      "videoExamples": "Exemples et prompts",
+      "seedanceFlashGuide": "Guide Seedance 2.5 Flash",
+      "seedAudioTranslation": "Traduction vidéo Seed Audio 1.5"
     }
   },
   "auth": {

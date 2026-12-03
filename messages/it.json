@@ -23,42 +23,42 @@
     "checkLater": "Pagamento non ancora confermato. Riprova più tardi o contatta l’assistenza con il riferimento dell’ordine."
   },
   "referrals": {
-    "title": "Invite friends",
-    "intro": "Invite a new friend: you earn {inviter} Credits and your friend earns {invitee} after email verification and a successful credit-funded generation.",
-    "signIn": "Sign in to invite",
-    "disabled": "The referral program is not open yet.",
-    "ineligible": "This account is not eligible for referral rewards. Normal use and purchases are unaffected.",
-    "verify": "Verify your email by signing in again through the email link or a verified Google account.",
-    "generate": "Complete a successful generation that uses credits to qualify.",
-    "link": "Your invitation link",
-    "copyLink": "Copy link",
-    "copyCode": "Copy code",
-    "refresh": "Refresh",
-    "copied": "Copied.",
-    "copyManually": "Copying is unavailable. Select and copy the link manually.",
-    "unavailable": "Temporarily unavailable. Please try again later.",
-    "today": "Today · reserved / limit",
-    "month": "This month · reserved / limit",
-    "earned": "Credits earned",
-    "pendingCredits": "Pending Credits",
-    "incoming": "Your welcome reward: {credits} Credits",
-    "rulesTitle": "How it works",
-    "rules": "New accounts only; bind an inviter at registration. Each account can be invited once.\nBoth emails must be verified and not disposable. Both people must complete a successful generation using credits. The invited friend must do so within 7 days of registration; failed, refunded, demo and free daily tasks do not count.\nRewards are checked again after a 10–30 minute delay. Processing can take longer during review or service delays.\nEach inviter can earn rewards for up to {daily} friends per Beijing calendar day and {monthly} per calendar month. Pending rewards reserve places; excess invitations do not carry over. Campaign budget limits also apply.\nSame-device invitations, repeated device welcome rewards and excluded users are ineligible. Devices used by more than two accounts within 24 hours trigger review.\nCredits are for generation only, not cash or subscription benefits. Only direct invitations earn rewards.",
-    "history": "Invitation history",
-    "empty": "No invitations yet.",
-    "friend": "Friend",
-    "support": "Only the latest 50 invitations are shown. If you believe a reward was declined incorrectly, contact support through the site's Help page. Do not share full email addresses or device details publicly.",
+    "title": "Invita amici",
+    "intro": "Invita un nuovo amico: ottieni {inviter} crediti e il tuo amico ne ottiene {invitee} dopo la verifica dell'e-mail e una generazione riuscita con crediti.",
+    "signIn": "Accedi per invitare",
+    "disabled": "Il programma inviti non è ancora attivo.",
+    "ineligible": "Questo account non è idoneo per i premi invito. L'uso normale e gli acquisti non cambiano.",
+    "verify": "Verifica la tua e-mail accedendo di nuovo tramite link e-mail o account Google verificato.",
+    "generate": "Completa una generazione riuscita usando crediti per qualificarti.",
+    "link": "Il tuo link di invito",
+    "copyLink": "Copia link",
+    "copyCode": "Copia codice",
+    "refresh": "Aggiorna",
+    "copied": "Copiato.",
+    "copyManually": "Copia non disponibile. Seleziona e copia il link manualmente.",
+    "unavailable": "Temporaneamente non disponibile. Riprova più tardi.",
+    "today": "Oggi · riservati / limite",
+    "month": "Questo mese · riservati / limite",
+    "earned": "Crediti guadagnati",
+    "pendingCredits": "Crediti in attesa",
+    "incoming": "Il tuo premio di benvenuto: {credits} crediti",
+    "rulesTitle": "Come funziona",
+    "rules": "Solo per nuovi account collegati alla registrazione (un invito per account).\nEntrambe le e-mail devono essere verificate ed entrambi devono completare una generazione con crediti (entro 7 giorni per l'invitato).\nVerifica dopo 10–30 minuti. Limite di {daily} amici al giorno (ora di Pechino) e {monthly} al mese.\nGli inviti dallo stesso dispositivo non sono validi. I crediti sono solo per la generazione.",
+    "history": "Cronologia inviti",
+    "empty": "Nessun invito al momento.",
+    "friend": "Amico",
+    "support": "Vengono mostrati solo gli ultimi 50 inviti. Per assistenza contatta il supporto dalla pagina Aiuto.",
     "status": {
-      "waiting": "Waiting for requirements",
-      "pending": "Reward processing",
-      "review": "Under review",
-      "paid": "Reward received",
-      "rejected": "Not eligible"
+      "waiting": "In attesa dei requisiti",
+      "pending": "Elaborazione premio",
+      "review": "In revisione",
+      "paid": "Premio ricevuto",
+      "rejected": "Non idoneo"
     },
-    "signupAccepted": "Invitation link saved. New users who meet the program rules can earn extra Credits after verified email and their first successful generation. Limits and exclusions apply; registration alone does not earn a reward.",
-    "optionalCode": "Invitation code (optional, apply before signing in)",
+    "signupAccepted": "Link di invito salvato. Ottieni crediti extra dopo la verifica dell'e-mail e la prima generazione con crediti.",
+    "optionalCode": "Codice invito (opzionale, inserisci prima di accedere)",
     "apply": "Apply",
-    "codeUnavailable": "This invitation is invalid, unavailable or has reached its limit. You can still register normally."
+    "codeUnavailable": "Questo invito non è valido o ha raggiunto il limite. Puoi comunque registrarti normalmente."
   },
   "nav": {
     "logo": "dreamface",
@@ -104,7 +104,7 @@
     "titleLine1": "Trasforma le tue idee in",
     "titleLine2": "videoclip in pochi minuti",
     "title": "Trasforma le tue idee in videoclip in pochi minuti",
-    "subtitle": "Passa da script, immagine, presentazione o prompt a creazione completa. Nessuna telecamera, nessuna troupe, nessuna competenza di montaggio richiesta.",
+    "subtitle": "Trasforma uno script, un'immagine, una presentazione o un prompt in un contenuto pronto da pubblicare. Senza videocamere, troupe o competenze di montaggio.",
     "ctaGoogle": "Continua con Google",
     "ctaPrimary": "Prova DreamFace"
   },
@@ -242,10 +242,21 @@
       }
     },
     "finalCta": {
-      "title": "Progetta meno attorno agli API. Costruisci di più attorno ai risultati.",
+      "title": "Meno tempo sulle API. Più attenzione ai risultati.",
       "description": "Avvia più velocemente con uno studio unificato per la generazione di immagini e video.",
       "primary": "Inizia in Studio",
       "secondary": "Contatta le vendite"
+    },
+    "seedAudio": {
+      "badge": "NOVITÀ · ByteDance Seed Audio 1.5",
+      "title": "Traduci e doppia video in 30 lingue",
+      "description": "Carica un video in cinese o inglese da 4 s a 6 min e doppialo in 30 lingue mantenendo voce e ritmo originali, con MP4 doppiato, traccia audio separata e sottotitoli SRT.",
+      "ctaTry": "Prova il traduttore video",
+      "ctaExplore": "Scopri Seed Audio 1.5",
+      "statLanguages": "Lingue e varianti regionali",
+      "statDuration": "Supporta clip fino a 6 min",
+      "statOutputs": "Video + traccia audio + 2 SRT",
+      "statZeroPrompts": "Carica e scegli la lingua"
     }
   },
   "footer": {
@@ -268,6 +279,17 @@
       "business-terms": "Termini di utilizzo commerciale",
       "copyright-policy": "Politica sul copyright",
       "privacy-policy": "Politica sulla privacy"
+    },
+    "create": "Crea",
+    "compare": "Confronta",
+    "links": {
+      "textToVideo": "Testo in video",
+      "textToImage": "Testo in immagine",
+      "imageToVideo": "Immagine in video",
+      "aiAvatarVideos": "Video avatar IA",
+      "videoExamples": "Esempi e prompt",
+      "seedanceFlashGuide": "Guida Seedance 2.5 Flash",
+      "seedAudioTranslation": "Traduzione video Seed Audio 1.5"
     }
   },
   "auth": {

@@ -95,7 +95,8 @@ export default async function HomePage() {
         },
         sameAs: [
           "https://www.youtube.com/@DreamfaceLTD",
-          "https://www.linkedin.com/company/dreamface/"
+          "https://www.linkedin.com/company/dreamface/",
+          "https://github.com/DreamFace-ai"
         ]
       },
       {
@@ -134,21 +135,13 @@ export default async function HomePage() {
             <div className="relative grid items-center gap-8 lg:grid-cols-[1.1fr_0.9fr]">
               <div>
                 <span className="inline-flex items-center gap-2 rounded-full border border-[#10bff3]/40 bg-[#10bff3]/15 px-3.5 py-1 text-[11px] font-black uppercase tracking-[0.14em] text-[#8ee7ff]">
-                  NEW · ByteDance Seed Audio 1.5
+                  {t("home.seedAudio.badge")}
                 </span>
                 <h2 id="home-seed-audio-title" className="mt-4 text-3xl font-black tracking-[-0.04em] text-white sm:text-4xl md:text-5xl">
-                  {locale === "zh-CN"
-                    ? "AI 视频一键翻译配音 · 30 种语言"
-                    : locale === "zh-TW"
-                      ? "AI 影片一鍵翻譯配音 · 30 種語言"
-                      : "Translate & Dub Videos into 30 Languages"}
+                  {t("home.seedAudio.title")}
                 </h2>
                 <p className="mt-4 max-w-2xl text-sm leading-7 text-white/80 sm:text-base">
-                  {locale === "zh-CN"
-                    ? "上传 4 秒至 6 分钟的中/英文视频，保留原说话人音色与节奏，一键输出译制视频、独立配音音轨与双语 SRT 字幕，支持术语表和自定义字幕。"
-                    : locale === "zh-TW"
-                      ? "上傳 4 秒至 6 分鐘的中/英文影片，保留原說話人音色與節奏，一鍵匯出譯製影片、獨立音軌與雙語 SRT 字幕，支援術語表與自訂字幕。"
-                      : "Upload any 4s–6m Chinese or English video and dub it into 30 languages while preserving the speaker's voice and timing — with dubbed MP4, standalone audio track, and SRT subtitles."}
+                  {t("home.seedAudio.description")}
                 </p>
                 <div className="mt-6 flex flex-wrap items-center gap-3">
                   <Link
@@ -156,14 +149,14 @@ export default async function HomePage() {
                     data-growth-cta="home-seed-audio-translator"
                     className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#10bff3] px-6 py-3.5 text-sm font-black text-[#071920] shadow-[0_14px_30px_rgba(16,191,243,0.28)] transition hover:-translate-y-0.5 hover:bg-[#19c9fa] sm:text-base"
                   >
-                    {locale === "zh-CN" ? "立即免费体验翻译工作台" : locale === "zh-TW" ? "立即體驗翻譯工作台" : "Try Video Translator"}
+                    {t("home.seedAudio.ctaTry")}
                     <span aria-hidden="true">→</span>
                   </Link>
                   <Link
-                    href="/video/seed-audio-1-5"
+                    href={locale === defaultLocale ? "/video/seed-audio-1-5" : `/${locale}/video/seed-audio-1-5`}
                     className="inline-flex items-center justify-center gap-2 rounded-xl border border-white/20 bg-white/10 px-5 py-3.5 text-sm font-bold text-white transition hover:bg-white/15 sm:text-base"
                   >
-                    {locale === "zh-CN" ? "了解 Seed Audio 1.5" : locale === "zh-TW" ? "了解 Seed Audio 1.5" : "Explore Seed Audio 1.5"}
+                    {t("home.seedAudio.ctaExplore")}
                     <span aria-hidden="true">↗</span>
                   </Link>
                 </div>
@@ -171,10 +164,10 @@ export default async function HomePage() {
 
               <div className="grid gap-3 sm:grid-cols-2">
                 {[
-                  ["30", locale === "zh-CN" ? "种目标语言与地区变体" : locale === "zh-TW" ? "種目標語言與地區變體" : "Target languages & variants"],
-                  ["4s–6m", locale === "zh-CN" ? "支持最长达 6 分钟视频" : locale === "zh-TW" ? "支援最長達 6 分鐘影片" : "Supports clips up to 6 min"],
-                  ["4 files", locale === "zh-CN" ? "译制视频 + 音轨 + 双语 SRT" : locale === "zh-TW" ? "譯製影片 + 音軌 + 雙語 SRT" : "Video + audio track + 2 SRTs"],
-                  ["0 prompts", locale === "zh-CN" ? "上传即选语言，零学习成本" : locale === "zh-TW" ? "上傳即選語言，零學習成本" : "Upload & pick language only"]
+                  ["30", t("home.seedAudio.statLanguages")],
+                  ["4s–6m", t("home.seedAudio.statDuration")],
+                  ["4 files", t("home.seedAudio.statOutputs")],
+                  ["0 prompts", t("home.seedAudio.statZeroPrompts")]
                 ].map(([stat, desc]) => (
                   <div key={stat} className="rounded-2xl border border-white/12 bg-white/[0.06] p-4">
                     <strong className="block text-2xl font-black tracking-tight text-[#8ee7ff]">{stat}</strong>

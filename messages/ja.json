@@ -23,42 +23,42 @@
     "checkLater": "お支払いは未確認です。後で再読み込みするか、注文番号を添えてお問い合わせください。"
   },
   "referrals": {
-    "title": "Invite friends",
-    "intro": "Invite a new friend: you earn {inviter} Credits and your friend earns {invitee} after email verification and a successful credit-funded generation.",
-    "signIn": "Sign in to invite",
-    "disabled": "The referral program is not open yet.",
-    "ineligible": "This account is not eligible for referral rewards. Normal use and purchases are unaffected.",
-    "verify": "Verify your email by signing in again through the email link or a verified Google account.",
-    "generate": "Complete a successful generation that uses credits to qualify.",
-    "link": "Your invitation link",
-    "copyLink": "Copy link",
-    "copyCode": "Copy code",
-    "refresh": "Refresh",
-    "copied": "Copied.",
-    "copyManually": "Copying is unavailable. Select and copy the link manually.",
-    "unavailable": "Temporarily unavailable. Please try again later.",
-    "today": "Today · reserved / limit",
-    "month": "This month · reserved / limit",
-    "earned": "Credits earned",
-    "pendingCredits": "Pending Credits",
-    "incoming": "Your welcome reward: {credits} Credits",
-    "rulesTitle": "How it works",
-    "rules": "New accounts only; bind an inviter at registration. Each account can be invited once.\nBoth emails must be verified and not disposable. Both people must complete a successful generation using credits. The invited friend must do so within 7 days of registration; failed, refunded, demo and free daily tasks do not count.\nRewards are checked again after a 10–30 minute delay. Processing can take longer during review or service delays.\nEach inviter can earn rewards for up to {daily} friends per Beijing calendar day and {monthly} per calendar month. Pending rewards reserve places; excess invitations do not carry over. Campaign budget limits also apply.\nSame-device invitations, repeated device welcome rewards and excluded users are ineligible. Devices used by more than two accounts within 24 hours trigger review.\nCredits are for generation only, not cash or subscription benefits. Only direct invitations earn rewards.",
-    "history": "Invitation history",
-    "empty": "No invitations yet.",
-    "friend": "Friend",
-    "support": "Only the latest 50 invitations are shown. If you believe a reward was declined incorrectly, contact support through the site's Help page. Do not share full email addresses or device details publicly.",
+    "title": "友達を招待",
+    "intro": "新しい友達を招待すると、メール認証とクレジット消費による初回生成の完了後に、あなたに {inviter} クレジット、お友達に {invitee} クレジットが付与されます。",
+    "signIn": "ログインして招待する",
+    "disabled": "紹介プログラムは現在準備中です。",
+    "ineligible": "このアカウントは紹介特典の対象外です。通常のご利用やご購入には影響ありません。",
+    "verify": "メールリンクまたは認証済みのGoogleアカウントで再ログインし、メールアドレスを認証してください。",
+    "generate": "対象となるには、クレジットを使用した生成を1回完了してください。",
+    "link": "あなたの招待リンク",
+    "copyLink": "リンクをコピー",
+    "copyCode": "コードをコピー",
+    "refresh": "更新",
+    "copied": "コピーしました。",
+    "copyManually": "自動コピーできません。リンクを選択して手動でコピーしてください。",
+    "unavailable": "一時的に利用できません。しばらくしてからもう一度お試しください。",
+    "today": "本日 · 確保済み / 上限",
+    "month": "今月 · 確保済み / 上限",
+    "earned": "獲得クレジット",
+    "pendingCredits": "付与待ちクレジット",
+    "incoming": "ウェルカム特典：{credits} クレジット",
+    "rulesTitle": "ご利用条件",
+    "rules": "新規アカウント限定（登録時に招待者を紐付け）。各アカウントにつき1回のみ適用されます。\n双方のメールアドレス認証（使い捨てメール不可）と、クレジット消費による生成の完了が必要です。招待された方は登録から7日以内に完了してください（失敗・返金・デモ・無料デイリータスクは対象外）。\n特典は10〜30分後に再確認されます。審査やシステム状況により遅れる場合があります。\n招待者の上限は北京時間1日あたり {daily} 名、月間 {monthly} 名までです。処理中の特典も枠にカウントされ、超過分は繰り越されません。\n同一端末からの招待や重複利用などは対象外です。クレジットは生成専用であり、換金やサブスクリプションには利用できません。",
+    "history": "招待履歴",
+    "empty": "まだ招待履歴はありません。",
+    "friend": "お友達",
+    "support": "直近50件の招待のみ表示されます。特典の判定に心当たりがない場合は、ヘルプページよりサポートへお問い合わせください。",
     "status": {
-      "waiting": "Waiting for requirements",
-      "pending": "Reward processing",
-      "review": "Under review",
-      "paid": "Reward received",
-      "rejected": "Not eligible"
+      "waiting": "条件達成待ち",
+      "pending": "特典処理中",
+      "review": "審査中",
+      "paid": "付与済み",
+      "rejected": "対象外"
     },
-    "signupAccepted": "Invitation link saved. New users who meet the program rules can earn extra Credits after verified email and their first successful generation. Limits and exclusions apply; registration alone does not earn a reward.",
-    "optionalCode": "Invitation code (optional, apply before signing in)",
+    "signupAccepted": "招待リンクを保存しました。メール認証と初回クレジット生成の完了後に特典クレジットを受け取れます（登録のみでは付与されません）。",
+    "optionalCode": "招待コード（任意・ログイン前に入力）",
     "apply": "Apply",
-    "codeUnavailable": "This invitation is invalid, unavailable or has reached its limit. You can still register normally."
+    "codeUnavailable": "この招待コードは無効または上限に達しています。通常どおり登録を続けられます。"
   },
   "nav": {
     "logo": "dreamface",
@@ -101,10 +101,10 @@
     "creditPacksForIndividuals": "個人向けクレジットパック"
   },
   "hero": {
-    "titleLine1": "あなたのアイデアを形に変えてください",
-    "titleLine2": "数分でビデオ",
+    "titleLine1": "アイデアを数分で",
+    "titleLine2": "魅力的な動画へ",
     "title": "アイデアを数分でビデオに変換",
-    "subtitle": "スクリプト、画像、プレゼンテーション、プロンプトからクリエイティブを完成させます。カメラもスタッフも編集スキルも必要ありません。",
+    "subtitle": "台本・画像・スライド・プロンプトから、そのまま公開できる動画を生成。カメラもスタッフも編集スキルも不要です。",
     "ctaGoogle": "Google で続行",
     "ctaPrimary": "DreamFaceを試す"
   },
@@ -116,9 +116,9 @@
       "cta": "もっと見る"
     },
     "platform": {
-      "titleLine1": "あらゆる用途に適したプラットフォームツール",
-      "titleLine2": "クリエイティブなワークフロー",
-      "description": "1 つのプラットフォーム ハブから、画像生成、ビデオ作成、製品広告、UGC コンセプト、モデルを活用した制作に適したワークスペースを開きます。",
+      "titleLine1": "あらゆる制作フローに",
+      "titleLine2": "最適なAIクリエイティブツール",
+      "description": "画像生成、動画制作、商品広告、UGC動画、最新AIモデルを活用した制作まで、ひとつのハブからすぐ始められます。",
       "card": {
         "textToVideo": "テキストからビデオへ",
         "photoToVideo": "写真からビデオへ",
@@ -129,13 +129,13 @@
     },
     "textToVideo": {
       "eyebrow": "テキストからビデオへ",
-      "title": "AIでテキストを動画に変換",
+      "title": "テキストからAI動画を生成",
       "description": "テキストからビデオ AI への変換を使用して、スクリプトから完全な AI ビデオを作成します。シーン、ペース、音声、カメラの動き、出力スタイルを説明し、説明、広告、販売、オンボーディング、またはソーシャル コンテンツ用に洗練されたビデオ クリップを生成します。",
       "cta": "無料で始めましょう"
     },
     "photoToVideo": {
       "eyebrow": "写真からビデオへ",
-      "title": "写真をビデオに変換",
+      "title": "写真をなめらかな動画に変換",
       "description": "あらゆる画像を数秒でビデオに変換します。画像をアップロードし、スクリプトまたはモーション プロンプトを追加して、自然な動き、スムーズなペース、エクスポート可能なフレーミングを備えた動的な AI 生成ビデオに変換します。",
       "cta": "無料で始めましょう"
     },
@@ -242,10 +242,21 @@
       }
     },
     "finalCta": {
-      "title": "APIs を中心に設計を減らします。成果を中心にさらに構築します。",
+      "title": "複雑なAPI設定は不要。アイデアをそのまま形に。",
       "description": "画像とビデオの生成に 1 つのクリーンなスタジオを使用することで、より高速に起動できます。",
       "primary": "スタジオで始める",
       "secondary": "営業担当者にお問い合わせください"
+    },
+    "seedAudio": {
+      "badge": "NEW · ByteDance Seed Audio 1.5",
+      "title": "AI動画翻訳・吹き替え · 30言語対応",
+      "description": "4秒〜6分の中国語・英語動画をアップロードするだけで、話者の声質やテンポを保ったまま30言語に吹き替え。翻訳済みMP4、独立音声トラック、2言語SRT字幕を一括出力できます。",
+      "ctaTry": "動画翻訳を試す",
+      "ctaExplore": "Seed Audio 1.5 の詳細を見る",
+      "statLanguages": "対応言語・地域バリエーション",
+      "statDuration": "最大6分の動画に対応",
+      "statOutputs": "動画＋音声トラック＋2言語SRT",
+      "statZeroPrompts": "アップロードして言語を選ぶだけ"
     }
   },
   "footer": {
@@ -268,6 +279,17 @@
       "business-terms": "ビジネス利用規約",
       "copyright-policy": "著作権ポリシー",
       "privacy-policy": "プライバシーポリシー"
+    },
+    "create": "作成ツール",
+    "compare": "比較",
+    "links": {
+      "textToVideo": "テキストから動画",
+      "textToImage": "テキストから画像",
+      "imageToVideo": "画像から動画",
+      "aiAvatarVideos": "AIアバター動画",
+      "videoExamples": "動画事例・プロンプト集",
+      "seedanceFlashGuide": "Seedance 2.5 Flash ガイド",
+      "seedAudioTranslation": "Seed Audio 1.5 動画翻訳"
     }
   },
   "auth": {

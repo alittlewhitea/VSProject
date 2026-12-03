@@ -116,7 +116,7 @@
       "cta": "查看更多"
     },
     "platform": {
-      "titleLine1": "覆蓋每一種",
+      "titleLine1": "涵蓋每一種",
       "titleLine2": "創作流程的平台工具",
       "description": "從一個平台入口開啟圖片生成、影片創作、產品廣告、UGC 概念和多模型生產工作區。",
       "card": {
@@ -242,10 +242,21 @@
       }
     },
     "finalCta": {
-      "title": "少花時間折騰 API，多花時間做出結果。",
+      "title": "少折騰 API，專注把作品做出來。",
       "description": "用一個清爽的工作台，更快完成圖片和影片生成。",
       "primary": "進入工作台",
       "secondary": "聯絡銷售"
+    },
+    "seedAudio": {
+      "badge": "新功能 · ByteDance Seed Audio 1.5",
+      "title": "AI 影片一鍵翻譯配音 · 30 種語言",
+      "description": "上傳 4 秒至 6 分鐘的中／英文影片，保留原說話者音色與節奏，一鍵匯出譯製影片、獨立音軌與雙語 SRT 字幕，支援術語表與自訂字幕。",
+      "ctaTry": "立即體驗翻譯工作台",
+      "ctaExplore": "了解 Seed Audio 1.5",
+      "statLanguages": "種目標語言與地區變體",
+      "statDuration": "支援最長 6 分鐘影片",
+      "statOutputs": "譯製影片 + 音軌 + 雙語 SRT",
+      "statZeroPrompts": "上傳即選語言，零學習門檻"
     }
   },
   "footer": {
@@ -268,6 +279,17 @@
       "business-terms": "商業使用條款",
       "copyright-policy": "版權政策",
       "privacy-policy": "隱私政策"
+    },
+    "create": "創作工具",
+    "compare": "產品比較",
+    "links": {
+      "textToVideo": "文字生成影片",
+      "textToImage": "文字生成圖片",
+      "imageToVideo": "圖片生成影片",
+      "aiAvatarVideos": "AI 虛擬人影片",
+      "videoExamples": "影片範例與提示詞",
+      "seedanceFlashGuide": "Seedance 2.5 Flash 指南",
+      "seedAudioTranslation": "Seed Audio 1.5 影片翻譯"
     }
   },
   "auth": {

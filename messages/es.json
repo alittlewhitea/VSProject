@@ -23,42 +23,42 @@
     "checkLater": "Pago aún no confirmado. Actualiza más tarde o contacta con soporte con la referencia del pedido."
   },
   "referrals": {
-    "title": "Invite friends",
-    "intro": "Invite a new friend: you earn {inviter} Credits and your friend earns {invitee} after email verification and a successful credit-funded generation.",
-    "signIn": "Sign in to invite",
-    "disabled": "The referral program is not open yet.",
-    "ineligible": "This account is not eligible for referral rewards. Normal use and purchases are unaffected.",
-    "verify": "Verify your email by signing in again through the email link or a verified Google account.",
-    "generate": "Complete a successful generation that uses credits to qualify.",
-    "link": "Your invitation link",
-    "copyLink": "Copy link",
-    "copyCode": "Copy code",
-    "refresh": "Refresh",
-    "copied": "Copied.",
-    "copyManually": "Copying is unavailable. Select and copy the link manually.",
-    "unavailable": "Temporarily unavailable. Please try again later.",
-    "today": "Today · reserved / limit",
-    "month": "This month · reserved / limit",
-    "earned": "Credits earned",
-    "pendingCredits": "Pending Credits",
-    "incoming": "Your welcome reward: {credits} Credits",
-    "rulesTitle": "How it works",
-    "rules": "New accounts only; bind an inviter at registration. Each account can be invited once.\nBoth emails must be verified and not disposable. Both people must complete a successful generation using credits. The invited friend must do so within 7 days of registration; failed, refunded, demo and free daily tasks do not count.\nRewards are checked again after a 10–30 minute delay. Processing can take longer during review or service delays.\nEach inviter can earn rewards for up to {daily} friends per Beijing calendar day and {monthly} per calendar month. Pending rewards reserve places; excess invitations do not carry over. Campaign budget limits also apply.\nSame-device invitations, repeated device welcome rewards and excluded users are ineligible. Devices used by more than two accounts within 24 hours trigger review.\nCredits are for generation only, not cash or subscription benefits. Only direct invitations earn rewards.",
-    "history": "Invitation history",
-    "empty": "No invitations yet.",
-    "friend": "Friend",
-    "support": "Only the latest 50 invitations are shown. If you believe a reward was declined incorrectly, contact support through the site's Help page. Do not share full email addresses or device details publicly.",
+    "title": "Invitar amigos",
+    "intro": "Invita a un amigo nuevo: tú ganas {inviter} créditos y tu amigo gana {invitee} tras verificar su correo y completar una generación con créditos.",
+    "signIn": "Inicia sesión para invitar",
+    "disabled": "El programa de referidos aún no está disponible.",
+    "ineligible": "Esta cuenta no cumple los requisitos para recompensas por referidos. El uso normal y las compras no se ven afectados.",
+    "verify": "Verifica tu correo volviendo a iniciar sesión con el enlace de correo o una cuenta verificada de Google.",
+    "generate": "Completa una generación exitosa usando créditos para calificar.",
+    "link": "Tu enlace de invitación",
+    "copyLink": "Copiar enlace",
+    "copyCode": "Copiar código",
+    "refresh": "Actualizar",
+    "copied": "Copiado.",
+    "copyManually": "No se puede copiar automáticamente. Selecciona y copia el enlace manualmente.",
+    "unavailable": "No disponible temporalmente. Inténtalo de nuevo más tarde.",
+    "today": "Hoy · reservado / límite",
+    "month": "Este mes · reservado / límite",
+    "earned": "Créditos ganados",
+    "pendingCredits": "Créditos pendientes",
+    "incoming": "Tu recompensa de bienvenida: {credits} créditos",
+    "rulesTitle": "Cómo funciona",
+    "rules": "Solo para cuentas nuevas vinculadas al registrarse (una invitación por cuenta).\nAmbos correos deben estar verificados y ambos usuarios deben completar una generación con créditos (el invitado en un plazo de 7 días). Las tareas fallidas, reembolsadas, demo o gratuitas no cuentan.\nLas recompensas se validan tras 10–30 minutos. Límite de {daily} amigos al día (hora de Pekín) y {monthly} al mes por invitador.\nNo se admiten invitaciones desde el mismo dispositivo. Los créditos son solo para generación.",
+    "history": "Historial de invitaciones",
+    "empty": "Aún no hay invitaciones.",
+    "friend": "Amigo",
+    "support": "Solo se muestran las últimas 50 invitaciones. Si crees que hubo un error, contacta con soporte desde la página de Ayuda.",
     "status": {
-      "waiting": "Waiting for requirements",
-      "pending": "Reward processing",
-      "review": "Under review",
-      "paid": "Reward received",
-      "rejected": "Not eligible"
+      "waiting": "Esperando requisitos",
+      "pending": "Procesando recompensa",
+      "review": "En revisión",
+      "paid": "Recompensa recibida",
+      "rejected": "No elegible"
     },
-    "signupAccepted": "Invitation link saved. New users who meet the program rules can earn extra Credits after verified email and their first successful generation. Limits and exclusions apply; registration alone does not earn a reward.",
-    "optionalCode": "Invitation code (optional, apply before signing in)",
+    "signupAccepted": "Enlace de invitación guardado. Podrás ganar créditos extra tras verificar tu correo y completar tu primera generación con créditos.",
+    "optionalCode": "Código de invitación (opcional, aplícalo antes de iniciar sesión)",
     "apply": "Apply",
-    "codeUnavailable": "This invitation is invalid, unavailable or has reached its limit. You can still register normally."
+    "codeUnavailable": "Esta invitación no es válida o alcanzó su límite. Puedes registrarte normalmente."
   },
   "nav": {
     "logo": "dreamface",
@@ -104,7 +104,7 @@
     "titleLine1": "Convierte tus ideas en",
     "titleLine2": "videos en minutos",
     "title": "Convierte tus ideas en videos en minutos",
-    "subtitle": "Pasa de guion, imagen, presentación o indicación a una creación terminada. No se necesitan cámaras, equipo ni habilidades de edición.",
+    "subtitle": "Pasa de un guion, imagen, presentación o prompt a una pieza lista para publicar. Sin cámaras, sin equipo técnico y sin saber editar.",
     "ctaGoogle": "Continuar con Google",
     "ctaPrimary": "Probar DreamFace"
   },
@@ -135,7 +135,7 @@
     },
     "photoToVideo": {
       "eyebrow": "Foto a Video",
-      "title": "Transforma Fotos en Videos",
+      "title": "Transforma fotos en videos",
       "description": "Convierte cualquier imagen en un video en segundos. Sube una imagen, añade un guion o indicación de movimiento, y transfórmala en un video dinámico generado por IA con movimiento natural, ritmo fluido y encuadre listo para exportar.",
       "cta": "Comienza Gratis"
     },
@@ -242,10 +242,21 @@
       }
     },
     "finalCta": {
-      "title": "Diseña menos alrededor de los API. Construye más alrededor de los resultados.",
+      "title": "Menos tiempo configurando APIs. Más foco en tus resultados.",
       "description": "Lanza más rápido con un estudio único para la generación de imágenes y videos.",
       "primary": "Comenzar en el Estudio",
       "secondary": "Contactar ventas"
+    },
+    "seedAudio": {
+      "badge": "NUEVO · ByteDance Seed Audio 1.5",
+      "title": "Traduce y dobla videos a 30 idiomas",
+      "description": "Sube cualquier video en chino o inglés de 4 s a 6 min y dóblalo a 30 idiomas conservando la voz y el ritmo originales, con MP4 doblado, pista de audio independiente y subtítulos SRT.",
+      "ctaTry": "Probar traductor de video",
+      "ctaExplore": "Ver Seed Audio 1.5",
+      "statLanguages": "Idiomas y variantes regionales",
+      "statDuration": "Admite clips de hasta 6 min",
+      "statOutputs": "Video + pista de audio + 2 SRT",
+      "statZeroPrompts": "Solo sube y elige el idioma"
     }
   },
   "footer": {
@@ -268,6 +279,17 @@
       "business-terms": "Términos Comerciales de Uso",
       "copyright-policy": "Política de Derechos de Autor",
       "privacy-policy": "Política de Privacidad"
+    },
+    "create": "Crear",
+    "compare": "Comparar",
+    "links": {
+      "textToVideo": "Texto a video",
+      "textToImage": "Texto a imagen",
+      "imageToVideo": "Imagen a video",
+      "aiAvatarVideos": "Videos con avatar IA",
+      "videoExamples": "Ejemplos y prompts",
+      "seedanceFlashGuide": "Guía de Seedance 2.5 Flash",
+      "seedAudioTranslation": "Traducción de video Seed Audio 1.5"
     }
   },
   "auth": {

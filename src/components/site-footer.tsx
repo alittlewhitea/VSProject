@@ -1,85 +1,179 @@
 import Link from "next/link";
-import {BrandMark} from "./brand-mark";
+import { BrandMark } from "./brand-mark";
 import { headers } from "next/headers";
 import { getTranslations } from "next-intl/server";
 import { defaultLocale, isLocale } from "../i18n/routing";
 import { LEGAL_DOCUMENTS } from "../lib/legal";
+
+const SOCIAL_LINKS = [
+  {
+    name: "YouTube",
+    href: "https://www.youtube.com/@DreamfaceLTD",
+    icon: (
+      <svg aria-hidden="true" viewBox="0 0 24 24" className="h-3.5 w-3.5 fill-current">
+        <path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31.4 31.4 0 0 0 0 12a31.4 31.4 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31.4 31.4 0 0 0 24 12a31.4 31.4 0 0 0-.5-5.8ZM9.6 15.6V8.4L15.8 12l-6.2 3.6Z" />
+      </svg>
+    )
+  },
+  {
+    name: "LinkedIn",
+    href: "https://www.linkedin.com/company/dreamface/",
+    icon: (
+      <svg aria-hidden="true" viewBox="0 0 24 24" className="h-3.5 w-3.5 fill-current">
+        <path d="M20.45 20.45h-3.55v-5.57c0-1.33-.03-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.47-.9 1.63-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.45v6.29ZM5.34 7.43a2.06 2.06 0 1 1 0-4.12 2.06 2.06 0 0 1 0 4.12ZM7.12 20.45H3.56V9h3.56v11.45ZM22.22 0H1.77C.79 0 0 .77 0 1.72v20.56C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.72V1.72C24 .77 23.2 0 22.22 0Z" />
+      </svg>
+    )
+  },
+  {
+    name: "GitHub",
+    href: "https://github.com/DreamFace-ai",
+    icon: (
+      <svg aria-hidden="true" viewBox="0 0 24 24" className="h-3.5 w-3.5 fill-current">
+        <path d="M12 .5a12 12 0 0 0-3.79 23.39c.6.11.82-.26.82-.58v-2.03c-3.34.73-4.04-1.61-4.04-1.61a3.18 3.18 0 0 0-1.33-1.76c-1.09-.74.08-.73.08-.73a2.52 2.52 0 0 1 1.84 1.24 2.55 2.55 0 0 0 3.49 1 2.56 2.56 0 0 1 .76-1.61c-2.66-.3-5.47-1.33-5.47-5.93a4.64 4.64 0 0 1 1.24-3.22 4.31 4.31 0 0 1 .12-3.17s1.01-.32 3.3 1.23a11.38 11.38 0 0 1 6 0c2.29-1.55 3.3-1.23 3.3-1.23a4.31 4.31 0 0 1 .12 3.17 4.64 4.64 0 0 1 1.24 3.22c0 4.61-2.81 5.63-5.48 5.92a2.87 2.87 0 0 1 .82 2.23v3.3c0 .32.22.7.83.58A12 12 0 0 0 12 .5Z" />
+      </svg>
+    )
+  }
+] as const;
 
 export async function SiteFooter() {
   const requestLocale = (await headers()).get("x-dreamface-locale");
   const locale = isLocale(requestLocale) ? requestLocale : defaultLocale;
   const t = await getTranslations({ locale });
 
+  const createLinks = [
+    {
+      href: locale === "es" || locale === "pt-BR" ? `/${locale}/video/text-to-video` : "/video/text-to-video",
+      label: t("footer.links.textToVideo")
+    },
+    { href: "/image/text-to-image", label: t("footer.links.textToImage") },
+    { href: "/video/image-to-video", label: t("footer.links.imageToVideo") },
+    { href: "/avatar/ai-avatar-generator", label: t("footer.links.aiAvatarVideos") },
+    { href: "/video/examples", label: t("footer.links.videoExamples") },
+    { href: "/video/gemini-omni", label: "Gemini Omni" },
+    { href: "/video/seedance-2", label: "Seedance 2.0" },
+    {
+      href: locale === defaultLocale ? "/video/seedance-2-5-flash" : `/${locale}/video/seedance-2-5-flash`,
+      label: t("footer.links.seedanceFlashGuide")
+    },
+    {
+      href: locale === defaultLocale ? "/video/seed-audio-1-5" : `/${locale}/video/seed-audio-1-5`,
+      label: t("footer.links.seedAudioTranslation")
+    }
+  ];
+
+  const compareLinks = [
+    { href: "/compare/dreamface-vs-higgsfield", label: "DreamFace vs Higgsfield" },
+    { href: "/compare/dreamface-vs-runway", label: "DreamFace vs Runway" },
+    { href: "/compare/dreamface-vs-kling-ai", label: "DreamFace vs Kling AI" },
+    { href: "/compare/dreamface-vs-pika", label: "DreamFace vs Pika" },
+    { href: "/compare/dreamface-vs-artlist", label: "DreamFace vs Artlist" },
+    { href: "/compare/dreamface-vs-heygen", label: "DreamFace vs HeyGen" }
+  ];
+
   return (
-    <footer className="mt-16 rounded-3xl bg-gradient-to-br from-[#dff3fa] via-[#e8f8ff] to-[#efeefe] px-7 py-9">
-      <div className="grid gap-7 border-b border-black/10 pb-7 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-[1.25fr_0.75fr_1.2fr_0.8fr_1.1fr]">
-        <div>
-          <BrandMark
-            loading="lazy"
-            alt={t("footer.brand")}
-            width={56}
-            height={56}
-            className="h-14 w-14 rounded-2xl object-cover shadow-[0_10px_24px_rgba(16,130,101,0.16)]"
-          />
-          <p className="mt-2 text-sm text-[#506170]">{t("footer.description")}</p>
-          <div className="mt-4 flex flex-wrap gap-2">
-            <a
-              href="https://www.youtube.com/@DreamfaceLTD"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="rounded-full border border-black/10 bg-white/45 px-3 py-1 text-xs font-medium text-[#4f5a67] transition hover:border-black/20 hover:bg-white/70 hover:text-[#1d1d1f]"
-            >
-              YouTube
-            </a>
-            <a
-              href="https://www.linkedin.com/company/dreamface/"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="rounded-full border border-black/10 bg-white/45 px-3 py-1 text-xs font-medium text-[#4f5a67] transition hover:border-black/20 hover:bg-white/70 hover:text-[#1d1d1f]"
-            >
-              LinkedIn
-            </a>
+    <footer className="mt-20 overflow-hidden rounded-[2rem] border border-black/[0.06] bg-gradient-to-br from-[#e5f5fb] via-[#effaff] to-[#f4f2ff] px-6 py-10 shadow-[0_18px_50px_rgba(15,23,42,0.05)] sm:px-10 sm:py-12">
+      <div className="grid gap-10 lg:grid-cols-[1.35fr_2.65fr] lg:gap-12">
+        <div className="flex flex-col justify-between">
+          <div>
+            <Link href={locale === defaultLocale ? "/" : `/${locale}`} className="inline-flex items-center gap-3">
+              <BrandMark
+                loading="lazy"
+                alt={t("footer.brand")}
+                width={48}
+                height={48}
+                className="h-12 w-12 rounded-2xl object-cover shadow-[0_10px_24px_rgba(16,130,101,0.16)]"
+              />
+              <span className="text-lg font-black tracking-[-0.03em] text-[#14171c]">DreamFace</span>
+            </Link>
+            <p className="mt-4 max-w-sm text-sm leading-6 text-[#506170]">{t("footer.description")}</p>
           </div>
-        </div>
-        <div>
-          <p className="text-sm font-semibold">Create</p>
-          <Link href={locale === "es" || locale === "pt-BR" ? `/${locale}/video/text-to-video` : "/video/text-to-video"} className="mt-2 block text-sm text-[#4f5a67] hover:text-[#1d1d1f]">{locale === "es" ? "Texto a vídeo" : locale === "pt-BR" ? "Texto para vídeo" : "Text to Video"}</Link>
-          <Link href="/image/text-to-image" className="mt-2 block text-sm text-[#4f5a67] hover:text-[#1d1d1f]">Text to Image</Link>
-          <Link href="/video/image-to-video" className="mt-2 block text-sm text-[#4f5a67] hover:text-[#1d1d1f]">Image to Video</Link>
-          <Link href="/avatar/ai-avatar-generator" className="mt-2 block text-sm text-[#4f5a67] hover:text-[#1d1d1f]">AI Avatar Videos</Link>
-          <Link href="/video/examples" className="mt-2 block text-sm text-[#4f5a67] hover:text-[#1d1d1f]">Video Examples &amp; Prompts</Link>
-          <Link href="/video/gemini-omni" className="mt-2 block text-sm text-[#4f5a67] hover:text-[#1d1d1f]">Gemini Omni</Link>
-          <Link href="/video/seedance-2" className="block text-sm text-[#4f5a67] hover:text-[#1d1d1f]">Seedance 2.0</Link>
-          <Link href="/video/seedance-2-5-flash" className="mt-2 block text-sm text-[#4f5a67] hover:text-[#1d1d1f]">Seedance 2.5 Flash Guide</Link>
-          <Link href="/video/seed-audio-1-5" className="mt-2 block text-sm text-[#4f5a67] hover:text-[#1d1d1f]">Seed Audio 1.5 Video Translation</Link>
-        </div>
-        <div>
-          <Link href="/compare" className="block text-sm font-semibold hover:text-[#1d1d1f]">Compare</Link>
-          <Link href="/compare/dreamface-vs-higgsfield" className="mt-2 block text-sm text-[#4f5a67] hover:text-[#1d1d1f]">DreamFace vs Higgsfield</Link>
-          <Link href="/compare/dreamface-vs-runway" className="block text-sm text-[#4f5a67] hover:text-[#1d1d1f]">DreamFace vs Runway</Link>
-          <Link href="/compare/dreamface-vs-kling-ai" className="block text-sm text-[#4f5a67] hover:text-[#1d1d1f]">DreamFace vs Kling AI</Link>
-          <Link href="/compare/dreamface-vs-pika" className="block text-sm text-[#4f5a67] hover:text-[#1d1d1f]">DreamFace vs Pika</Link>
-          <Link href="/compare/dreamface-vs-artlist" className="block text-sm text-[#4f5a67] hover:text-[#1d1d1f]">DreamFace vs Artlist</Link>
-          <Link href="/compare/dreamface-vs-heygen" className="block text-sm text-[#4f5a67] hover:text-[#1d1d1f]">DreamFace vs HeyGen</Link>
-        </div>
-        <div>
-          <p className="text-sm font-semibold">{t("footer.company")}</p>
-          <Link href="/about" className="mt-2 block text-sm text-[#4f5a67] hover:text-[#1d1d1f]">{t("footer.about")}</Link>
-          <p className="text-sm text-[#4f5a67]">{t("footer.documentation")}</p>
-          <Link href="/about#contact" className="block text-sm text-[#4f5a67] hover:text-[#1d1d1f]">{t("footer.contact")}</Link>
-        </div>
-        <div>
-          <p className="text-sm font-semibold">{t("footer.licenseTerms")}</p>
-          <div className="mt-2 grid gap-1">
-            {LEGAL_DOCUMENTS.map((document) => (
-              <Link key={document.slug} href={`/legal/${document.slug}`} className="text-sm text-[#4f5a67] hover:text-[#1d1d1f]">
-                {t(`footer.legal.${document.slug}`)}
-              </Link>
+
+          <div className="mt-6 flex flex-wrap gap-2">
+            {SOCIAL_LINKS.map((item) => (
+              <a
+                key={item.name}
+                href={item.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 rounded-full border border-black/10 bg-white/70 px-3.5 py-1.5 text-xs font-semibold text-[#3c4654] shadow-[0_2px_8px_rgba(15,23,42,0.04)] transition hover:-translate-y-0.5 hover:border-black/20 hover:bg-white hover:text-[#111318]"
+              >
+                {item.icon}
+                <span>{item.name}</span>
+              </a>
             ))}
           </div>
         </div>
+
+        <div className="grid grid-cols-2 gap-x-8 gap-y-9 sm:grid-cols-4">
+          <div>
+            <p className="text-xs font-bold uppercase tracking-[0.12em] text-[#17191f]">{t("footer.create")}</p>
+            <ul className="mt-4 space-y-2.5">
+              {createLinks.map((item) => (
+                <li key={item.href}>
+                  <Link href={item.href} className="block text-[13.5px] leading-5 text-[#4f5a67] transition hover:text-[#111318]">
+                    {item.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div>
+            <Link href="/compare" className="inline-block text-xs font-bold uppercase tracking-[0.12em] text-[#17191f] transition hover:text-[#0894c2]">
+              {t("footer.compare")}
+            </Link>
+            <ul className="mt-4 space-y-2.5">
+              {compareLinks.map((item) => (
+                <li key={item.href}>
+                  <Link href={item.href} className="block text-[13.5px] leading-5 text-[#4f5a67] transition hover:text-[#111318]">
+                    {item.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div>
+            <p className="text-xs font-bold uppercase tracking-[0.12em] text-[#17191f]">{t("footer.company")}</p>
+            <ul className="mt-4 space-y-2.5">
+              <li>
+                <Link href="/about" className="block text-[13.5px] leading-5 text-[#4f5a67] transition hover:text-[#111318]">
+                  {t("footer.about")}
+                </Link>
+              </li>
+              <li>
+                <span className="block text-[13.5px] leading-5 text-[#4f5a67]">{t("footer.documentation")}</span>
+              </li>
+              <li>
+                <Link href="/about#contact" className="block text-[13.5px] leading-5 text-[#4f5a67] transition hover:text-[#111318]">
+                  {t("footer.contact")}
+                </Link>
+              </li>
+            </ul>
+          </div>
+
+          <div>
+            <p className="text-xs font-bold uppercase tracking-[0.12em] text-[#17191f]">{t("footer.licenseTerms")}</p>
+            <ul className="mt-4 space-y-2.5">
+              {LEGAL_DOCUMENTS.map((document) => (
+                <li key={document.slug}>
+                  <Link
+                    href={`/legal/${document.slug}`}
+                    className="block text-[13.5px] leading-5 text-[#4f5a67] transition hover:text-[#111318]"
+                  >
+                    {t(`footer.legal.${document.slug}`)}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
       </div>
-      <p className="pt-5 text-xs text-[#667180]">{t("footer.copyright")}</p>
+
+      <div className="mt-10 flex flex-col gap-2 border-t border-black/[0.08] pt-6 text-xs text-[#667180] sm:flex-row sm:items-center sm:justify-between">
+        <p>{t("footer.copyright")}</p>
+        <p className="font-medium text-[#5a6675]">dreamface.io</p>
+      </div>
     </footer>
   );
 }
