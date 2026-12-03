@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, type RefObject } from "react";
+import { useEffect, useRef, type RefObject } from "react";
 import { useStudioDialog } from "./use-studio-dialog";
 import { CreditPackGrid } from "../../components/credit-pack-grid";
 import type { CreditPaymentProvider } from "../../lib/billing";
@@ -21,6 +21,21 @@ export function StudioBillingModal({ open, t, loadingItem, message, creditBalanc
     onClose, canClose: !loadingItem,
     suspended: () => Boolean(document.querySelector("[data-credit-payment-dialog]"))
   });
+  useEffect(() => {
+    if (!open || typeof window === "undefined") return;
+    if (!window.matchMedia("(max-width: 767px)").matches) return;
+    const frame = window.requestAnimationFrame(() => {
+      const container = scrollRef.current;
+      const target = container?.querySelector<HTMLElement>('[data-pack-id="creator"]');
+      if (!container || !target) return;
+      const containerRect = container.getBoundingClientRect();
+      const targetRect = target.getBoundingClientRect();
+      const offsetTop = targetRect.top - containerRect.top + container.scrollTop;
+      const desiredTop = Math.max(0, offsetTop - Math.max(16, (container.clientHeight - targetRect.height) / 2));
+      container.scrollTo({ top: desiredTop, behavior: "auto" });
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [open, scrollRef]);
   if (!open) return null;
   const close = () => { if (!loadingItem) onClose(); };
   const shortfall = generationContext ? Math.max(0, generationContext.requiredCredits - generationContext.balance) : 0;
