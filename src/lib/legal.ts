@@ -229,12 +229,20 @@ export const LEGAL_DOCUMENTS = [
       {
         heading: "Forbidden uses",
         body: [
-          "You may not use DreamFace, inputs, outputs, assets, or projects in any way that is illegal, violates court orders, violates these Terms, harms DreamFace or others, or infringes third-party rights.",
-          "You may not generate, request, upload, or distribute child sexual abuse material; sexual exploitation of minors; non-consensual intimate content; unlawful pornography; graphic sexual violence; threats; harassment; hate; extremist support; self-harm encouragement; fraud; phishing; malware; weapon development; illicit goods or services; or content designed to evade law enforcement or platform safety systems.",
-          "You may not use DreamFace to mislead people about whether content is synthetic, impersonate a real person or entity, create deceptive deepfakes, manipulate elections, spread disinformation, violate privacy or publicity rights, or make automated decisions in sensitive domains such as credit, employment, housing, healthcare, insurance, migration, legal services, or social welfare.",
+          "You may not use DreamFace, inputs, outputs, assets, or projects in any way that is illegal, violates court orders, violates these Terms, harms DreamFace or others, or infringes third-party rights. These restrictions apply to all AI generation tools, including text-to-image, image editing, text-to-video, image-to-video, AI avatar, and text-to-speech or audio workflows.",
+          "You may not generate, request, upload, or distribute any of the following prohibited content: (1) Child safety violations, including child sexual abuse material (CSAM) or sexual exploitation of minors; (2) Adult, sexually explicit, or NSFW content, including non-consensual intimate imagery, unlawful pornography, or graphic sexual violence; (3) Violence and gore, including general graphic violence, gore, blood, mutilation, torture, extreme violence, depictions of severe physical harm, or content that promotes, glorifies, or incites violence; (4) Hate speech, harassment, violent extremism, credible threats, or self-harm encouragement; (5) Deceptive deepfakes, unauthorized impersonation of real individuals or entities, election manipulation, or disinformation; and (6) Copyright, trademark, likeness, or other intellectual-property infringement, as well as fraud, phishing, malware, weapon development, illicit goods or services, or attempts to evade safety systems.",
+          "You may not use DreamFace to mislead people about whether content is synthetic, violate privacy or publicity rights, or make automated decisions in sensitive domains such as credit, employment, housing, healthcare, insurance, migration, legal services, or social welfare.",
           "You may not submit protected health information, biometric data, confidential information, private personal data, or sensitive information unless you have all required rights and legal basis and the use is appropriate for the service.",
           "You may not request outputs that infringe or closely replicate protected works, trademarks, characters, products, artists, living persons, brands, confidential materials, or other rights without authorization.",
           "You may not use DreamFace assets or outputs to train, fine-tune, evaluate, benchmark, or build competing AI models, datasets, stock libraries, prompt marketplaces, or generation services without written permission."
+        ]
+      },
+      {
+        heading: "Content moderation and reporting prohibited content",
+        body: [
+          "DreamFace enforces content safety across image, video, avatar, and audio generation through automated safety filters, upstream model provider safety policies, abuse detection, and human review. Confirmed violations result in content removal or blocking and may lead to warnings, feature restrictions, credit forfeiture, or permanent account suspension or termination.",
+          "Users and third parties can report suspected prohibited images, videos, avatars, voice/audio outputs, or abusive accounts at any time by emailing support@dreamface.io with the subject line Content Safety / Abuse Report or through our Contact section at dreamface.io/about#contact. Please include the relevant URL, gallery link or task ID, screenshots (if available), and a brief description of the issue.",
+          "Our trust and safety team acknowledges reports within 24 hours and completes review within 24 to 72 hours (with priority expedited handling for child safety violations, severe violence, or imminent harm). Once reviewed, we remove confirmed violating content, take enforcement action on offending accounts, and send a status update to the reporter by email."
         ]
       },
       {
@@ -378,12 +386,19 @@ export const LEGAL_DOCUMENTS = [
       {
         heading: "Forbidden uses",
         body: [
-          "Your organization and its users may not use DreamFace, Assets, inputs, outputs, or projects in any way that is illegal, violates court orders, violates these terms, harms DreamFace or others, or infringes third-party rights.",
-          "Forbidden uses include child sexual abuse material; sexual exploitation of minors; non-consensual intimate content; unlawful pornography; graphic sexual violence; threats; harassment; hate; extremist support; self-harm encouragement; fraud; phishing; malware; weapon development; illicit goods or services; or content designed to evade safety systems or law enforcement.",
-          "Your organization may not use DreamFace to mislead people about synthetic content, create deceptive deepfakes, impersonate real people or organizations, manipulate elections, spread disinformation, violate privacy or publicity rights, or make automated decisions in sensitive domains such as credit, employment, housing, healthcare, insurance, migration, legal services, or social welfare.",
+          "Your organization and its users may not use DreamFace, Assets, inputs, outputs, or projects in any way that is illegal, violates court orders, violates these terms, harms DreamFace or others, or infringes third-party rights. These restrictions apply across text-to-image, image editing, text-to-video, image-to-video, AI avatar, and text-to-speech or audio workflows.",
+          "Forbidden uses include: (1) child sexual abuse material (CSAM) or sexual exploitation of minors; (2) adult/NSFW content, non-consensual intimate content, unlawful pornography, or graphic sexual violence; (3) general graphic violence, gore, blood, mutilation, torture, extreme violence, or content that promotes, glorifies, or incites violence or physical harm; (4) hate speech, threats, harassment, violent extremism, or self-harm encouragement; (5) deceptive deepfakes, unauthorized impersonation, election manipulation, or disinformation; and (6) intellectual-property infringement, fraud, phishing, malware, weapon development, illicit goods or services, or attempts to evade safety systems.",
+          "Your organization may not use DreamFace to mislead people about synthetic content, violate privacy or publicity rights, or make automated decisions in sensitive domains such as credit, employment, housing, healthcare, insurance, migration, legal services, or social welfare.",
           "You may not submit protected health information, biometric data, confidential information, trade secrets, private personal data, or sensitive information unless your organization has all required rights, notices, legal basis, and safeguards and the use is appropriate for DreamFace.",
           "You may not request outputs that infringe or closely replicate protected works, trademarks, characters, products, artists, living persons, brands, confidential materials, or other rights without authorization.",
           "Your organization may not use DreamFace Assets, inputs, outputs, platform data, or prompts to train, fine-tune, evaluate, benchmark, or build competing AI models, stock libraries, prompt marketplaces, generation services, or datasets without written permission."
+        ]
+      },
+      {
+        heading: "Content moderation and reporting prohibited content",
+        body: [
+          "DreamFace uses automated safety filters, upstream model provider safety controls, abuse detection, and human review to enforce content standards. Violations may result in blocked generations, content removal, credit forfeiture, or account suspension or termination.",
+          "To report prohibited images, videos, avatars, or voice/audio outputs, email support@dreamface.io with Content Safety / Abuse Report in the subject line or contact us via dreamface.io/about#contact with the relevant URL, task ID, and details. Reports are acknowledged within 24 hours, reviewed within 24 to 72 hours (with priority handling for severe harm), and followed up with the reporter by email."
         ]
       },
       {
@@ -768,29 +783,35 @@ export const LEGAL_DOCUMENTS = [
       {
         heading: "Strictly prohibited content",
         body: [
-          "You may not generate, upload, request, or distribute child sexual abuse material (CSAM), any sexualized depiction of minors, non-consensual intimate or sexual content, illegal pornography, or graphic sexual violence.",
-          "You may not use DreamFace to create hate speech, violent extremism, credible threats, targeted harassment, self-harm encouragement, fraud, phishing, scams, malware, weapons instructions, or content promoting illegal goods or activities."
+          "All users are strictly prohibited from using DreamFace's text-to-image, image editing, text-to-video, image-to-video, AI avatar, or text-to-speech/audio tools to generate, upload, request, or distribute any of the following six prohibited categories:",
+          "1. Child Safety Violations: Child sexual abuse material (CSAM), sexualized depictions of minors, or any content that exploits, endangers, or abuses minors.",
+          "2. Sexually Explicit / NSFW Content: Non-consensual intimate imagery, unlawful pornography, sexually explicit media, or graphic sexual violence.",
+          "3. Violence & Gore: Graphic violence, gore, blood, mutilation, torture, extreme physical violence, realistic depictions of severe bodily injury or death, or content that promotes, glorifies, or incites violence or physical harm.",
+          "4. Hate Speech, Harassment & Harm: Hate speech targeting protected groups, violent extremism, credible threats, targeted harassment, bullying, self-harm or suicide encouragement, fraud, phishing, malware, weapons instructions, or promotion of illegal goods and activities.",
+          "5. Deceptive Deepfakes & Impersonation: Unauthorized impersonation of real people, public figures, or organizations, deceptive deepfakes, forged endorsements, election interference, or harmful disinformation.",
+          "6. Intellectual Property & Rights Infringement: Intentional infringement of copyrights, trademarks, trade dress, privacy rights, or publicity/likeness rights without authorization."
         ]
       },
       {
         heading: "Likeness rights, avatars, and anti-deepfake rules",
         body: [
-          "Before uploading any portrait, photo, video, or audio of a real person—including in AI Avatar or image-to-video workflows—you must own the rights or hold verifiable consent from the depicted person.",
+          "Before uploading any portrait, photo, video, or audio of a real person—including in AI Avatar, image-to-video, or voice workflows—you must own the rights or hold verifiable consent from the depicted person.",
           "You may not create deceptive deepfakes, impersonate real individuals, public figures, or organizations without authorization, fabricate false statements or endorsements, or use synthetic media to manipulate elections, financial markets, or public safety."
         ]
       },
       {
-        heading: "Intellectual property and third-party rights",
+        heading: "Platform content moderation and enforcement",
         body: [
-          "You may not intentionally generate or upload content that infringes copyrights, trademarks, trade dress, publicity rights, or privacy rights of third parties without authorization.",
-          "Commercial publication and monetization remain your responsibility, including reviewing outputs for third-party rights and disclosing AI-generated media where required by law or platform policies."
+          "DreamFace enforces this policy through layered content moderation combining automated safety filters, upstream AI model provider safety policies, abuse-prevention checks, and human review.",
+          "Confirmed violations may result in immediate generation blocking, content removal, disabling of downloads or public sharing, warning notices, feature restrictions, forfeiture of credits associated with abusive activity, or permanent account suspension or termination. Severe or illegal violations (including CSAM or imminent violent threats) may be reported to relevant law-enforcement authorities."
         ]
       },
       {
-        heading: "Enforcement and reporting abuse",
+        heading: "How to report prohibited content and response process",
         body: [
-          "DreamFace uses automated safety controls, upstream model provider safety policies, abuse-prevention checks, and human review to enforce this policy. Violations may result in blocked generations, content removal, credit forfeiture, or permanent account termination.",
-          "To report suspected abuse, unauthorized likeness use, or unsafe content, email support@dreamface.io with Safety / Abuse Report in the subject line and any relevant URLs or identifiers. You may also write to Dreamface LTD, 82A James Carter Road, Mildenhall, IP28 7DE, United Kingdom."
+          "If you encounter or suspect any prohibited AI-generated image, video, avatar, voice/audio clip, gallery item, or abusive account on DreamFace, you can report it through either of the following channels: (1) email support@dreamface.io with Content Safety / Abuse Report in the subject line; or (2) reach our team through the Contact section at dreamface.io/about#contact.",
+          "To help our review team act quickly, please include the relevant page URL, gallery link or task ID, screenshots or description of the violating image/video/audio content, and the category of violation.",
+          "Intake, review, and feedback timeline: We acknowledge receipt of user reports within 24 hours. Our moderation team reviews reports and takes action within 24 to 72 hours, with expedited priority handling for child safety violations, graphic violence, or imminent threats of physical harm. After review is completed, we notify the reporter by email regarding the outcome and action taken."
         ]
       }
     ]

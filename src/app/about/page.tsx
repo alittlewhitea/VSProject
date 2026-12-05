@@ -30,7 +30,12 @@ const pillars = [
 const companyDetails = [
   { label: "Company", value: "Dreamface LTD" },
   { label: "Registered office", value: "82A James Carter Road, Mildenhall, IP28 7DE, United Kingdom" },
-  { label: "Support", value: "support@dreamface.io", href: "mailto:support@dreamface.io" }
+  { label: "Support & billing", value: "support@dreamface.io", href: "mailto:support@dreamface.io" },
+  {
+    label: "Content safety & abuse reports",
+    value: "Report prohibited images, videos, avatars, or audio to support@dreamface.io (acknowledged within 24 hours; reviewed within 24–72 hours)",
+    href: "mailto:support@dreamface.io?subject=Content%20Safety%20%2F%20Abuse%20Report"
+  }
 ];
 
 export const metadata = {
