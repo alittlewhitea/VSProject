@@ -1,3 +1,4 @@
+import { SiteFooter } from "../../components/site-footer";
 import { TopNav } from "../../components/top-nav";
 import { AppButton } from "../../components/ui/button";
 import { absoluteUrl, siteUrl } from "../../lib/site-url";
@@ -170,6 +171,8 @@ export default function AboutPage() {
             </div>
           </div>
         </section>
+
+        <SiteFooter />
       </div>
     </main>
   );

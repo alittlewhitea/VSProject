@@ -16,7 +16,7 @@ export const LEGAL_DOCUMENTS = [
     slug: "license",
     title: "DreamFace License",
     summary: "A practical license for creators and teams using DreamFace assets, AI outputs, prompts, and generated media.",
-    updatedAt: "May 18, 2026",
+    updatedAt: "December 5, 2026",
     sections: [
       {
         heading: "Overview",
@@ -98,7 +98,7 @@ export const LEGAL_DOCUMENTS = [
       {
         heading: "Relationship to other terms",
         body: [
-          "This License works together with the DreamFace Terms of Use, Business Terms of Use, Copyright Policy, and Privacy Policy. If you use DreamFace on behalf of a company, the Business Terms of Use may also apply.",
+          "This License works together with the DreamFace Terms of Use, Business Terms of Use, Refund Policy, Acceptable Use & AI Safety Policy, Copyright Policy, and Privacy Policy. If you use DreamFace on behalf of a company, the Business Terms of Use may also apply.",
           "If any written enterprise agreement conflicts with this public License, the signed agreement controls for that customer."
         ]
       }
@@ -108,13 +108,13 @@ export const LEGAL_DOCUMENTS = [
     slug: "terms",
     title: "Terms of Use",
     summary: "The general rules for accessing dreamface.io, creating an account, purchasing credits, and generating AI content.",
-    updatedAt: "May 18, 2026",
+    updatedAt: "December 5, 2026",
     sections: [
       {
         heading: "Terms of Use",
         body: [
-          "These Terms of Use set the terms and conditions under which you may access and use dreamface.io, the DreamFace application, and any related websites, APIs, tools, or future platforms offered by DreamFace.",
-          "By accessing DreamFace, opening an account, purchasing credits, submitting prompts, generating content, or using any platform feature, you accept these Terms, the DreamFace License, the Privacy Policy, the Copyright Policy, and any additional terms that apply to your plan or business arrangement.",
+          "These Terms of Use set the terms and conditions under which Dreamface LTD provides access to dreamface.io, the DreamFace application, and any related websites, APIs, tools, or future platforms offered by DreamFace.",
+          "By accessing DreamFace, opening an account, purchasing credits, submitting prompts, generating content, or using any platform feature, you accept these Terms, the DreamFace License, the Refund Policy, the Acceptable Use & AI Safety Policy, the Privacy Policy, the Copyright Policy, and any additional terms that apply to your plan or business arrangement.",
           "You represent that you are legally able to enter into this agreement, that your age does not restrict you from using DreamFace under applicable law, and that if you use DreamFace for an entity, you are authorized to bind that entity."
         ]
       },
@@ -160,11 +160,11 @@ export const LEGAL_DOCUMENTS = [
       {
         heading: "Payments and billing",
         body: [
-          "Payments may be processed by Stripe, PayPal, or other third-party payment providers. You must provide accurate billing information and promptly update changes to your payment method, billing address, tax information, or account details.",
-          "DreamFace uses credits for generation tasks. Credits are prepaid units and are generally deducted when a generation task is submitted. Credit costs may vary by media type, provider, model, duration, quality setting, queue behavior, or future product changes.",
-          "If a supported task fails due to provider or platform error, DreamFace may automatically return the estimated credits for that task. Credits are not a bank account, stored-value product, cash equivalent, or transferable currency.",
-          "Taxes may be calculated based on your billing information and applicable law. You are responsible for any taxes, duties, bank charges, exchange fees, or similar costs that apply to your purchase.",
-          "Refunds, if any, are handled at DreamFace's discretion unless mandatory consumer law requires otherwise. You may not be eligible for a refund after credits have been used, content has been generated, or a plan benefit has been consumed."
+          "Payments are processed by authorized third-party payment processors (including PayPal, Waffo, and other supported card, wallet, or local payment providers shown at checkout). You must provide accurate billing information and promptly update changes to your payment method, billing address, tax information, or account details.",
+          "DreamFace uses prepaid credits for generation tasks. New purchases are offered as one-time credit packs that do not renew automatically. Credits are generally deducted when a generation task is submitted, and credit costs vary by media type, provider, model, duration, resolution, quality setting, or product updates as quoted before you generate.",
+          "If a supported task fails due to provider or platform error, DreamFace automatically returns the estimated credits for that task. Credits are not a bank account, stored-value product, cash equivalent, or transferable currency.",
+          "Taxes may be calculated based on your billing information and applicable law. You are responsible for any taxes, duties, bank charges, exchange fees, or similar costs that apply to your purchase unless collected at checkout by the payment processor.",
+          "Refunds are governed by our Refund Policy at dreamface.io/legal/refund-policy. Unused one-time credit packs are eligible for a full refund within 14 calendar days of purchase; credits that have been used to submit generation tasks are non-refundable except where mandatory consumer law requires otherwise."
         ]
       },
       {
@@ -261,14 +261,14 @@ export const LEGAL_DOCUMENTS = [
       {
         heading: "DreamFace entity",
         body: [
-          "Until DreamFace publishes additional contracting-entity details or enters into a separate written agreement with you, your relationship is with the operator of dreamface.io.",
-          "Payment processing may be handled by Stripe, PayPal, or another payment provider on behalf of DreamFace. Receipts, taxes, and billing records may identify the relevant payment processor or merchant information available at checkout."
+          "DreamFace and dreamface.io are operated by Dreamface LTD, a company registered in the United Kingdom with its registered office at 82A James Carter Road, Mildenhall, IP28 7DE, United Kingdom. Support, billing, and legal enquiries may be sent to support@dreamface.io.",
+          "Payment processing may be handled by authorized third-party payment processors (including PayPal, Waffo, and other supported card or local payment providers) on behalf of Dreamface LTD. Receipts, taxes, and billing records identify the applicable payment processor or merchant information shown at checkout."
         ]
       },
       {
         heading: "General",
         body: [
-          "These Terms, together with the DreamFace License, Business Terms of Use, Privacy Policy, Copyright Policy, and any written agreement that applies to you, form the agreement governing your use of DreamFace.",
+          "These Terms, together with the DreamFace License, Business Terms of Use, Refund Policy, Acceptable Use & AI Safety Policy, Privacy Policy, Copyright Policy, and any written agreement that applies to you, form the agreement governing your use of DreamFace.",
           "If any provision is found invalid or unenforceable, the remaining provisions will continue in effect. DreamFace's failure to enforce a provision does not waive its right to enforce it later.",
           "Sections concerning intellectual property, payment obligations, disclaimers, indemnification, limits of liability, assignment, governing law, and any provisions intended to survive will survive termination."
         ]
@@ -276,8 +276,8 @@ export const LEGAL_DOCUMENTS = [
       {
         heading: "Governing law and jurisdiction",
         body: [
-          "The governing law and venue for disputes will be determined by the DreamFace entity, your location, and any written agreement that applies to you. If no specific jurisdiction is stated, DreamFace may designate governing law and venue in a later update or written agreement.",
-          "Nothing in these Terms limits mandatory consumer rights that cannot be waived under applicable law."
+          "These Terms and any dispute or claim arising out of or in connection with them or their subject matter are governed by and construed in accordance with the laws of England and Wales.",
+          "Subject to mandatory consumer protection laws in your country of residence, the courts of England and Wales have jurisdiction to settle any dispute arising out of or in connection with these Terms. Nothing in these Terms limits mandatory consumer rights that cannot be waived under applicable law."
         ]
       },
       {
@@ -300,14 +300,14 @@ export const LEGAL_DOCUMENTS = [
     slug: "business-terms",
     title: "Business Terms of Use",
     summary: "Additional terms for agencies, teams, companies, and commercial organizations using DreamFace.",
-    updatedAt: "May 18, 2026",
+    updatedAt: "December 5, 2026",
     sections: [
       {
         heading: "Business Terms of Use",
         body: [
           "These Business Terms of Use apply when a company, agency, studio, team, or other organization accesses dreamface.io, purchases credits, manages users, generates content, or uses DreamFace for commercial operations.",
           "By accessing DreamFace on behalf of an organization, you confirm that you are authorized to bind that organization. The organization and DreamFace are each a party to these Business Terms.",
-          "These Business Terms supplement the DreamFace License, Terms of Use, Privacy Policy, and Copyright Policy. If a written enterprise agreement is signed by DreamFace and your organization, that written agreement controls where it conflicts with these public terms.",
+          "These Business Terms supplement the DreamFace License, Terms of Use, Refund Policy, Acceptable Use & AI Safety Policy, Privacy Policy, and Copyright Policy. If a written enterprise agreement is signed by Dreamface LTD and your organization, that written agreement controls where it conflicts with these public terms.",
           "For these Business Terms, Assets include platform-provided materials, gallery references, prompts, examples, templates, and AI-generated content made available by or on behalf of DreamFace. Outputs are content generated by your organization or its users through DreamFace AI Services. Assets and Outputs are treated differently where the DreamFace License says so."
         ]
       },
@@ -347,9 +347,9 @@ export const LEGAL_DOCUMENTS = [
       {
         heading: "Payments and billing",
         body: [
-          "Business payments may be processed through Stripe, PayPal, or other payment providers. Your organization must provide accurate billing information, maintain an authorized payment method, and promptly update billing contacts, tax information, and address details.",
+          "Business payments are processed through authorized third-party payment processors (including PayPal, Waffo, and other supported card or local payment providers shown at checkout). Your organization must provide accurate billing information, maintain an authorized payment method, and promptly update billing contacts, tax information, and address details.",
           "Credits are prepaid units used to submit generation tasks. Credit cost may depend on model, provider, media type, duration, quality setting, queue behavior, or future product changes. Credits are not cash, stored value, or transferable currency.",
-          "Subscription fees, credit purchases, and other charges are generally final and non-refundable except where mandatory law or a written agreement requires otherwise. Unused credits may be subject to plan limits, expiration rules, or account restrictions shown in your plan or written agreement.",
+          "Refund eligibility for unused one-time credit packs is governed by our Refund Policy at dreamface.io/legal/refund-policy (14 calendar days from purchase for completely unused packs; consumed credits are non-refundable except where mandatory law or a written agreement requires otherwise). Purchased credits do not expire while the account remains in good standing.",
           "Your organization is responsible for taxes, duties, bank charges, currency conversion, chargebacks, and payment disputes. Unauthorized or unjustified chargebacks may result in account suspension or termination."
         ]
       },
@@ -460,14 +460,14 @@ export const LEGAL_DOCUMENTS = [
       {
         heading: "DreamFace entity",
         body: [
-          "Until DreamFace publishes additional contracting-entity details or enters into a separate written agreement with your organization, your business relationship is with the operator of dreamface.io.",
-          "Payment processing may be handled by Stripe, PayPal, or another payment provider on behalf of DreamFace. Receipts, taxes, and billing records may identify the relevant payment processor or merchant information available at checkout."
+          "DreamFace and dreamface.io are operated by Dreamface LTD, a company registered in the United Kingdom with its registered office at 82A James Carter Road, Mildenhall, IP28 7DE, United Kingdom. Business, billing, and legal enquiries may be sent to support@dreamface.io.",
+          "Payment processing may be handled by authorized third-party payment processors (including PayPal, Waffo, and other supported card or local payment providers) on behalf of Dreamface LTD. Receipts, taxes, and billing records identify the applicable payment processor or merchant information shown at checkout."
         ]
       },
       {
         heading: "General",
         body: [
-          "These Business Terms, together with the DreamFace License, Terms of Use, Privacy Policy, Copyright Policy, and any written agreement that applies to your organization, form the agreement governing business use of DreamFace.",
+          "These Business Terms, together with the DreamFace License, Terms of Use, Refund Policy, Acceptable Use & AI Safety Policy, Privacy Policy, Copyright Policy, and any written agreement that applies to your organization, form the agreement governing business use of DreamFace.",
           "If any provision is found invalid or unenforceable, the remaining provisions will continue in effect. DreamFace's failure to enforce a provision does not waive its right to enforce it later.",
           "Your organization is responsible for taxes, fees, compliance obligations, user management, and project approvals that apply to its use of DreamFace.",
           "Sections concerning intellectual property, payments, disclaimers, indemnification, limits of liability, assignment, governing law, and any provisions intended to survive will survive termination."
@@ -476,7 +476,7 @@ export const LEGAL_DOCUMENTS = [
       {
         heading: "Governing law and jurisdiction",
         body: [
-          "The governing law and venue for business disputes will be determined by the DreamFace entity, your organization's location, and any written agreement that applies. If no specific jurisdiction is stated, DreamFace may designate governing law and venue in a later update or written agreement.",
+          "These Business Terms and any dispute or claim arising out of or in connection with them are governed by and construed in accordance with the laws of England and Wales, and the courts of England and Wales have exclusive jurisdiction, unless a signed written agreement specifies otherwise.",
           "Nothing in these Business Terms limits mandatory rights that cannot be waived under applicable law."
         ]
       },
@@ -495,7 +495,7 @@ export const LEGAL_DOCUMENTS = [
     slug: "copyright-policy",
     title: "Copyright Policy",
     summary: "How DreamFace handles copyright infringement notices, takedown requests, and counter-notifications.",
-    updatedAt: "May 18, 2026",
+    updatedAt: "December 5, 2026",
     sections: [
       {
         heading: "Copyright Policy",
@@ -544,8 +544,8 @@ export const LEGAL_DOCUMENTS = [
       {
         heading: "Contact for copyright matters",
         body: [
-          "Until DreamFace publishes a dedicated copyright email or mailing address, notices should be sent through the contact or support channel made available on dreamface.io. Include the words Copyright Notice in the subject or first line of your message.",
-          "If DreamFace later publishes a designated copyright agent, email address, or postal address, notices should be sent to that designated contact."
+          "Copyright infringement notices and counter-notifications should be sent by email to support@dreamface.io with the words Copyright Notice in the subject line.",
+          "Written notices may also be addressed to Dreamface LTD, 82A James Carter Road, Mildenhall, IP28 7DE, United Kingdom."
         ]
       }
     ]
@@ -554,12 +554,12 @@ export const LEGAL_DOCUMENTS = [
     slug: "privacy-policy",
     title: "Privacy Policy",
     summary: "What information DreamFace collects, how it is used, shared, retained, and protected when you use dreamface.io.",
-    updatedAt: "May 18, 2026",
+    updatedAt: "December 5, 2026",
     sections: [
       {
         heading: "Our commitment to you",
         body: [
-          "DreamFace is committed to transparency and responsible handling of personal information. To provide our services, we need to collect and process certain information about users, accounts, billing activity, prompts, generation tasks, and platform usage.",
+          "Dreamface LTD (82A James Carter Road, Mildenhall, IP28 7DE, United Kingdom), the operator of DreamFace and dreamface.io, is committed to transparency and responsible handling of personal information. To provide our services, we need to collect and process certain information about users, accounts, billing activity, prompts, generation tasks, and platform usage.",
           "This Privacy Policy explains what information we collect, how we use it, with whom we share it, how long we retain it, and the choices and rights that may be available to you.",
           "If you do not agree with this Privacy Policy, please do not use DreamFace. This policy does not replace any additional privacy terms that may apply under a written enterprise agreement."
         ]
@@ -621,7 +621,7 @@ export const LEGAL_DOCUMENTS = [
         heading: "With whom do we share your personal data?",
         body: [
           "We may share information with internal personnel, contractors, affiliates, and service providers who need access to operate, secure, support, or improve DreamFace.",
-          "Service providers may include hosting providers, database providers, authentication providers, payment processors such as Stripe and PayPal, analytics providers, email providers, logging and monitoring vendors, storage providers, content delivery networks, AI model providers, and support tools.",
+          "Service providers may include hosting providers, database providers, authentication providers, authorized payment processors (including PayPal, Waffo, and supported card or local payment networks), analytics providers, email providers, logging and monitoring vendors, storage providers, content delivery networks, AI model providers, and support tools.",
           "If you use third-party login, payments, embedded tools, or integrations, those third parties may process information according to their own privacy policies and terms.",
           "We may disclose information to comply with law, legal process, government request, fraud prevention, security investigation, rights enforcement, payment disputes, copyright claims, or protection of the safety and rights of DreamFace, users, or third parties.",
           "If DreamFace is involved in a merger, acquisition, financing, reorganization, bankruptcy, or sale of assets, information may be transferred or disclosed as part of that transaction, subject to appropriate safeguards where required."
@@ -677,8 +677,8 @@ export const LEGAL_DOCUMENTS = [
       {
         heading: "How to contact us?",
         body: [
-          "If you want to exercise privacy rights, request deletion, ask questions, or receive more information about this Privacy Policy, contact DreamFace through the support or contact channel available on dreamface.io.",
-          "Until DreamFace publishes dedicated privacy contact details, please include Privacy Request in the subject or first line of your message and provide enough information for us to identify your account and understand your request."
+          "If you want to exercise privacy rights, request account or data deletion, ask questions, or receive more information about this Privacy Policy, email Dreamface LTD at support@dreamface.io with Privacy Request in the subject line and enough information for us to identify your account.",
+          "You may also write to Dreamface LTD at 82A James Carter Road, Mildenhall, IP28 7DE, United Kingdom."
         ]
       },
       {
@@ -690,7 +690,111 @@ export const LEGAL_DOCUMENTS = [
       }
     ]
   },
-
+  {
+    slug: "refund-policy",
+    title: "Refund Policy",
+    summary: "Clear refund eligibility, automatic failed-task credit protection, and billing dispute procedures for DreamFace credit packs.",
+    updatedAt: "December 5, 2026",
+    sections: [
+      {
+        heading: "Overview",
+        body: [
+          "This Refund Policy applies to purchases made on dreamface.io, operated by Dreamface LTD (82A James Carter Road, Mildenhall, IP28 7DE, United Kingdom).",
+          "New purchases on DreamFace are one-time prepaid credit packs with no automatic recurring renewal. Credits are delivered digitally to your DreamFace account immediately after payment verification."
+        ]
+      },
+      {
+        heading: "14-day refund eligibility for unused credit packs",
+        body: [
+          "If you purchased a one-time credit pack and have not used any credits from that purchase, you may request a full refund within 14 calendar days of the purchase date.",
+          "Once a refund is approved, the unused credits from that order are removed from your account balance and the full amount paid is returned to your original payment method."
+        ]
+      },
+      {
+        heading: "Consumed credits and digital delivery",
+        body: [
+          "Because AI image, video, avatar, and audio generation consumes third-party compute resources immediately upon task submission, credits that have already been used to submit generation tasks are non-refundable, except where required by applicable mandatory consumer protection law.",
+          "If you experience a technical issue with a completed generation or a billing discrepancy, contact support@dreamface.io so our team can review the task log and assist."
+        ]
+      },
+      {
+        heading: "Automatic credit refund for failed generations",
+        body: [
+          "If a supported generation task fails due to a platform or upstream model provider error without producing output, DreamFace automatically refunds the estimated credits for that task back to your account balance.",
+          "You can track every credit charge, purchase, and automatic failed-task refund in your Billing credit activity ledger."
+        ]
+      },
+      {
+        heading: "Duplicate charges and billing errors",
+        body: [
+          "If you were charged twice for the same order, did not receive credits after a confirmed payment, or believe an unauthorized transaction occurred, contact support@dreamface.io with your order or transaction reference ID. Verified duplicate or erroneous charges will be refunded in full."
+        ]
+      },
+      {
+        heading: "Legacy subscriptions",
+        body: [
+          "DreamFace no longer sells new recurring subscriptions. Customers with an existing legacy subscription may cancel renewal at any time from Billing or by emailing support@dreamface.io before the next billing date. After cancellation, access continues until the end of the current paid period."
+        ]
+      },
+      {
+        heading: "How to request a refund and processing times",
+        body: [
+          "To request a refund, email support@dreamface.io with the subject line Refund Request and include your account email address, the purchase date, and your transaction or order reference ID (shown in Billing).",
+          "Our support team reviews refund requests within 3 to 5 business days. Approved refunds are submitted back to your original payment method (card, wallet, or local payment channel) and typically appear on your statement within 5 to 10 business days, depending on your payment provider or bank."
+        ]
+      },
+      {
+        heading: "Billing disputes and statutory rights",
+        body: [
+          "If you notice an unexpected charge or have a concern about a purchase, please contact support@dreamface.io first so we can resolve the issue quickly without the delays of a payment dispute or chargeback.",
+          "Nothing in this Refund Policy limits mandatory statutory consumer rights that cannot be waived under the laws of England and Wales, the European Union, or your local jurisdiction."
+        ]
+      }
+    ]
+  },
+  {
+    slug: "acceptable-use",
+    title: "Acceptable Use & AI Safety Policy",
+    summary: "Content safety standards, likeness consent requirements, prohibited uses, and abuse reporting for DreamFace AI tools.",
+    updatedAt: "December 5, 2026",
+    sections: [
+      {
+        heading: "Our safety commitment",
+        body: [
+          "DreamFace is a creative AI studio operated by Dreamface LTD for lawful marketing, design, storytelling, and media production. All users must follow this Acceptable Use & AI Safety Policy alongside our Terms of Use and DreamFace License.",
+          "We enforce content safety rules across text-to-image, image editing, text-to-video, image-to-video, AI avatar, voice, and audio workflows."
+        ]
+      },
+      {
+        heading: "Strictly prohibited content",
+        body: [
+          "You may not generate, upload, request, or distribute child sexual abuse material (CSAM), any sexualized depiction of minors, non-consensual intimate or sexual content, illegal pornography, or graphic sexual violence.",
+          "You may not use DreamFace to create hate speech, violent extremism, credible threats, targeted harassment, self-harm encouragement, fraud, phishing, scams, malware, weapons instructions, or content promoting illegal goods or activities."
+        ]
+      },
+      {
+        heading: "Likeness rights, avatars, and anti-deepfake rules",
+        body: [
+          "Before uploading any portrait, photo, video, or audio of a real person—including in AI Avatar or image-to-video workflows—you must own the rights or hold verifiable consent from the depicted person.",
+          "You may not create deceptive deepfakes, impersonate real individuals, public figures, or organizations without authorization, fabricate false statements or endorsements, or use synthetic media to manipulate elections, financial markets, or public safety."
+        ]
+      },
+      {
+        heading: "Intellectual property and third-party rights",
+        body: [
+          "You may not intentionally generate or upload content that infringes copyrights, trademarks, trade dress, publicity rights, or privacy rights of third parties without authorization.",
+          "Commercial publication and monetization remain your responsibility, including reviewing outputs for third-party rights and disclosing AI-generated media where required by law or platform policies."
+        ]
+      },
+      {
+        heading: "Enforcement and reporting abuse",
+        body: [
+          "DreamFace uses automated safety controls, upstream model provider safety policies, abuse-prevention checks, and human review to enforce this policy. Violations may result in blocked generations, content removal, credit forfeiture, or permanent account termination.",
+          "To report suspected abuse, unauthorized likeness use, or unsafe content, email support@dreamface.io with Safety / Abuse Report in the subject line and any relevant URLs or identifiers. You may also write to Dreamface LTD, 82A James Carter Road, Mildenhall, IP28 7DE, United Kingdom."
+        ]
+      }
+    ]
+  },
 ] as const satisfies LegalDocument[];
 
 export type LegalSlug = (typeof LEGAL_DOCUMENTS)[number]["slug"];

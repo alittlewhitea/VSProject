@@ -53,7 +53,6 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const requestLocale = headerStore.get("x-dreamface-locale");
   const requestPath = headerStore.get("x-dreamface-pathname") || "";
   const locale = isLocale(requestLocale) ? requestLocale : defaultLocale;
-  const handledByLocaleLayout = requestPath === `/${locale}` || requestPath.startsWith(`/${locale}/`);
   const needsBillingMessages =
     requestPath === "/billing" ||
     requestPath.startsWith("/billing/") ||
@@ -61,9 +60,10 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     requestPath.startsWith("/price/") ||
     requestPath === "/studio" ||
     requestPath.startsWith("/studio/");
-  const messages = handledByLocaleLayout
-    ? {}
-    : (needsBillingMessages ? pickClientMessages : pickMarketingClientMessages)(await loadMessages(locale));
+  // Keep marketing client messages mounted in RootLayout so soft navigations
+  // from /[locale]/* routes to non-prefixed routes (e.g. /legal/*, /about)
+  // never fall back to an empty NextIntlClientProvider dictionary.
+  const messages = (needsBillingMessages ? pickClientMessages : pickMarketingClientMessages)(await loadMessages(locale));
 
   return (
     <html lang={locale} dir={isRtlLocale(locale) ? "rtl" : "ltr"} suppressHydrationWarning>

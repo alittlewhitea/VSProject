@@ -47,7 +47,7 @@
     "history": "Einladungsverlauf",
     "empty": "Noch keine Einladungen.",
     "friend": "Freund",
-    "support": "Es werden nur die letzten 50 Einladungen angezeigt. Bei Fragen wende dich über die Hilfeseite an den Support.",
+    "support": "Es werden nur die letzten 50 Einladungen angezeigt. Bei Fragen wende dich bitte an support@dreamface.io.",
     "status": {
       "waiting": "Wartet auf Bedingungen",
       "pending": "Prämie wird verarbeitet",
@@ -272,13 +272,15 @@
     "documentation": "Dokumentation",
     "contact": "Kontakt",
     "licenseTerms": "Lizenz und Bedingungen",
-    "copyright": "(c) 2026 DreamFace. Alle Rechte vorbehalten.",
+    "copyright": "© 2026 Dreamface LTD. Alle Rechte vorbehalten.",
     "legal": {
       "license": "DreamFace-Lizenz",
       "terms": "Nutzungsbedingungen",
       "business-terms": "Geschäftsbedingungen",
       "copyright-policy": "Urheberrechtsrichtlinie",
-      "privacy-policy": "Datenschutzrichtlinie"
+      "privacy-policy": "Datenschutzrichtlinie",
+      "refund-policy": "Rückerstattungsrichtlinie",
+      "acceptable-use": "Nutzungs- & KI-Sicherheitsrichtlinie"
     },
     "create": "Erstellen",
     "compare": "Vergleich",
@@ -620,7 +622,7 @@
   },
   "billing": {
     "title": "Credits und Aufladungen verwalten",
-    "subtitle": "Verwalte Credits, Abonnements, Aufladungen und Kaufverlauf an einem sicheren Ort.",
+    "subtitle": "Verwalte Credits, Einmal-Aufladungen und deinen Kaufverlauf an einem sicheren Ort.",
     "eyebrow": "Abrechnung",
     "currentBalance": "Aktueller Kontostand",
     "creditsAvailable": "Credits verfügbar",
@@ -647,14 +649,14 @@
     "success": {
       "title": "Zahlung erfolgreich",
       "paymentReceived": "Zahlung erhalten",
-      "description": "Die Stripe-Bestätigung wird noch synchronisiert. Dein Guthaben wird auf dieser Seite automatisch aktualisiert.",
+      "description": "Die Zahlungsbestätigung wird noch synchronisiert. Dein Guthaben wird auf dieser Seite automatisch aktualisiert.",
       "creditsAdded": "{credits} Credits hinzugefügt",
       "purchaseSummary": "Paket {packId} - {amount} - {status}"
     },
     "subscriptionSuccess": {
       "eyebrow": "Abonnement-Zahlung",
       "title": "Mitgliedschaft erfolgreich abgeschlossen",
-      "description": "Stripe bestätigt dein Abonnement. Credits und Mitgliedervorteile erscheinen, sobald die Bestätigung abgeschlossen ist."
+      "description": "Dein Zahlungsanbieter bestätigt derzeit deine Mitgliedschaft. Credits und Vorteile erscheinen nach der Bestätigung."
     },
     "cancel": {
       "title": "Zahlung wurde abgebrochen",
@@ -701,12 +703,12 @@
     "message": {
       "trialUnavailable": "Für dieses Konto sind keine Test-Credits verfügbar. Gekaufte Credits können weiterhin normal verwendet werden.",
       "balanceUnavailable": "Das Credit-Guthaben ist vorübergehend nicht verfügbar.",
-      "subscriptionChecking": "Abonnement abgeschlossen. Deine Mitgliedschaft wird bei Stripe bestätigt...",
+      "subscriptionChecking": "Abo-Zahlung abgeschlossen. Deine Mitgliedschaft wird bestätigt...",
       "subscriptionConfirmed": "Abonnement bestätigt. Die Mitgliedschafts-Credits wurden deinem Guthaben hinzugefügt.",
-      "subscriptionProcessing": "Abonnement abgeschlossen. Die Stripe-Bestätigung wird möglicherweise noch verarbeitet. Aktualisiere die Seite gleich erneut.",
-      "paymentChecking": "Zahlung abgeschlossen. Das Guthaben wird anhand der Stripe-Bestätigung aktualisiert...",
+      "subscriptionProcessing": "Abo abgeschlossen. Die Zahlungsbestätigung wird möglicherweise noch verarbeitet; bitte gleich erneut aktualisieren.",
+      "paymentChecking": "Zahlung abgeschlossen. Zahlung wird bestätigt und Guthaben aktualisiert...",
       "paymentConfirmed": "Zahlung bestätigt. Die Credits wurden deinem Guthaben hinzugefügt.",
-      "paymentProcessing": "Zahlung abgeschlossen. Die Stripe-Bestätigung wird möglicherweise noch verarbeitet. Aktualisiere die Seite gleich erneut.",
+      "paymentProcessing": "Zahlung abgeschlossen. Die Bestätigung wird möglicherweise noch verarbeitet; bitte gleich erneut aktualisieren.",
       "checkoutCancelled": "Die Zahlung wurde abgebrochen. Es wurden keine Credits hinzugefügt.",
       "unableCheckout": "Die Zahlung konnte nicht gestartet werden.",
       "unableSubscriptionCheckout": "Die Abonnement-Zahlung konnte nicht gestartet werden.",
@@ -749,7 +751,7 @@
     },
     "billing": {
       "title": "DreamFace Abrechnung und Credits",
-      "description": "Verwalte DreamFace Credits, Premium-Abonnements, Stripe-Zahlungen, Aufladungen und deinen Abrechnungsverlauf."
+      "description": "Verwalte DreamFace Credits, Einmal-Aufladungen, Käufe und deinen Abrechnungsverlauf auf einer sicheren Seite."
     }
   }
 }

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { SiteFooter } from "../../../components/site-footer";
 import { TopNav } from "../../../components/top-nav";
 import { getLegalDocument, LEGAL_DOCUMENTS } from "../../../lib/legal";
 
@@ -22,7 +23,7 @@ export default async function LegalPage({ params }: { params: Promise<{ slug: st
   return (
     <main className="bg-grid min-h-screen pb-14">
       <div className="mx-auto max-w-5xl px-4 pt-4 md:px-8 md:pt-5">
-        <TopNav />
+        <TopNav compact />
 
         <section className="rounded-[2rem] border border-black/5 bg-white/92 p-6 shadow-[0_24px_60px_rgba(13,18,35,0.08)] md:p-10">
           <div className="flex flex-col gap-5 border-b border-black/10 pb-7 md:flex-row md:items-end md:justify-between">
@@ -70,6 +71,8 @@ export default async function LegalPage({ params }: { params: Promise<{ slug: st
             </div>
           </div>
         </section>
+
+        <SiteFooter />
       </div>
     </main>
   );

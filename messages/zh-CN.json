@@ -47,7 +47,7 @@
     "history": "邀请记录",
     "empty": "还没有邀请记录，分享链接给朋友吧。",
     "friend": "好友",
-    "support": "仅展示最近 50 条邀请。如对奖励结果有疑问，请通过网站帮助入口联系支持。请勿公开完整邮箱或设备信息。",
+    "support": "仅展示最近 50 条邀请。如对奖励结果有疑问，请发送邮件至 support@dreamface.io 联系支持。请勿公开完整邮箱或设备信息。",
     "status": {
       "waiting": "待完成条件",
       "pending": "奖励处理中",
@@ -272,13 +272,15 @@
     "documentation": "文档",
     "contact": "联系",
     "licenseTerms": "许可与条款",
-    "copyright": "(c) 2026 DreamFace. 保留所有权利。",
+    "copyright": "© 2026 Dreamface LTD. 保留所有权利。",
     "legal": {
       "license": "DreamFace 许可",
       "terms": "使用条款",
       "business-terms": "商业使用条款",
       "copyright-policy": "版权政策",
-      "privacy-policy": "隐私政策"
+      "privacy-policy": "隐私政策",
+      "refund-policy": "退款政策",
+      "acceptable-use": "可接受使用与 AI 安全政策"
     },
     "create": "创作工具",
     "compare": "产品对比",
@@ -620,7 +622,7 @@
   },
   "billing": {
     "title": "管理积分和充值",
-    "subtitle": "在一个安全页面中管理积分、订阅、充值和购买记录。",
+    "subtitle": "在一个安全页面管理积分余额、一次性充值和购买记录。",
     "eyebrow": "账单",
     "currentBalance": "当前余额",
     "creditsAvailable": "可用积分",
@@ -647,14 +649,14 @@
     "success": {
       "title": "支付成功",
       "paymentReceived": "已收到付款",
-      "description": "Stripe 确认仍在同步中，本页会自动刷新你的余额。",
+      "description": "支付确认正在同步中，本页会自动刷新你的积分余额。",
       "creditsAdded": "已增加 {credits} 积分",
       "purchaseSummary": "{packId} 套餐 - {amount} - {status}"
     },
     "subscriptionSuccess": {
       "eyebrow": "订阅支付",
       "title": "会员支付已完成",
-      "description": "Stripe 正在确认订阅。确认完成后，会员积分和权益会自动生效。"
+      "description": "支付渠道正在确认你的会员状态，确认完成后将自动发放积分和权益。"
     },
     "cancel": {
       "title": "支付已取消",
@@ -701,12 +703,12 @@
     "message": {
       "trialUnavailable": "此账户暂时无法领取试用积分，已购买积分仍可正常使用。",
       "balanceUnavailable": "积分余额暂时无法获取。",
-      "subscriptionChecking": "会员支付已完成，正在通过 Stripe 确认会员状态...",
+      "subscriptionChecking": "订阅结账已完成，正在确认你的会员状态...",
       "subscriptionConfirmed": "会员已确认，会员积分已加入余额。",
-      "subscriptionProcessing": "会员支付已完成，Stripe 可能仍在同步确认，请稍后刷新。",
-      "paymentChecking": "支付已完成，正在从 Stripe 确认并刷新余额...",
+      "subscriptionProcessing": "订阅已完成，支付确认可能仍在处理中，请稍后刷新查看。",
+      "paymentChecking": "支付已完成，正在确认付款并刷新你的余额...",
       "paymentConfirmed": "支付已确认，积分已加入余额。",
-      "paymentProcessing": "支付已完成，Stripe 可能仍在同步确认，请稍后刷新。",
+      "paymentProcessing": "支付已完成，确认可能仍在处理中，请稍后刷新查看。",
       "checkoutCancelled": "支付已取消，没有新增积分。",
       "unableCheckout": "暂时无法打开支付页面。",
       "unableSubscriptionCheckout": "暂时无法打开会员支付页面。",
@@ -749,7 +751,7 @@
     },
     "billing": {
       "title": "DreamFace 账单和积分",
-      "description": "在安全页面管理 DreamFace 积分、Premium 订阅、Stripe 支付状态、充值、购买记录和账单历史。"
+      "description": "在一个安全页面管理 DreamFace 积分、一次性充值、购买记录和账单历史。"
     }
   }
 }

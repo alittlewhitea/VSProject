@@ -683,6 +683,9 @@
 .orderTotal small { font-size: 11px; font-weight: 500; color: var(--shop-muted); }
 .paymentSecure { display: flex; align-items: flex-start; justify-content: center; gap: 6px; margin: 16px 0 0; text-align: center; font-size: 12px; line-height: 18px; color: var(--shop-muted); }
 .paymentSecure svg { width: 14px; height: 14px; flex-shrink: 0; margin-top: 2px; color: var(--shop-accent); }
+.paymentLegal { margin: 8px 0 0; text-align: center; font-size: 11px; line-height: 17px; color: var(--shop-faint); }
+.paymentLegal a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+.paymentLegal a:hover { color: var(--shop-ink); }
 .methodLabel { margin: 0 0 12px; font-size: 14px; font-weight: 700; }
 .alternativeMethods:not([hidden]), .walletMethods:not([hidden]) { display: grid; gap: 8px; min-width: 0; }
 .cardMethod, .cardSubmit {

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { extractGalleryId, galleryItemPath, mapGalleryRow } from "../../../lib/gallery";
 import { fetchPublishedGalleryItem } from "../../../lib/gallery-server";
+import { SiteFooter } from "../../../components/site-footer";
 import { GalleryDetailClient } from "./gallery-detail-client";
 
 type GalleryDetailPageProps = {
@@ -19,8 +20,8 @@ export async function generateMetadata({ params }: GalleryDetailPageProps): Prom
   const row = await fetchPublishedGalleryItem(itemId).catch(() => null);
   if (!row) {
     return {
-      title: "Gallery Item | Nova Studio",
-      description: "Curated GPT-image-2 prompt reference from Nova Studio."
+      title: "Gallery Item | DreamFace",
+      description: "Curated AI prompt reference from DreamFace."
     };
   }
 
@@ -56,5 +57,5 @@ export async function generateMetadata({ params }: GalleryDetailPageProps): Prom
 }
 
 export default async function GalleryDetailPage({ params }: GalleryDetailPageProps) {
-  return <GalleryDetailClient itemId={extractGalleryId((await params).id)} />;
+  return <GalleryDetailClient itemId={extractGalleryId((await params).id)} footer={<SiteFooter />} />;
 }

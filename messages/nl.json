@@ -47,7 +47,7 @@
     "history": "Uitnodigingsgeschiedenis",
     "empty": "Nog geen uitnodigingen.",
     "friend": "Vriend",
-    "support": "Alleen de laatste 50 uitnodigingen worden getoond. Neem bij vragen contact op via de Helppagina.",
+    "support": "Alleen de laatste 50 uitnodigingen worden getoond. Neem bij vragen contact op via support@dreamface.io.",
     "status": {
       "waiting": "Wacht op voorwaarden",
       "pending": "Beloning wordt verwerkt",
@@ -272,13 +272,15 @@
     "documentation": "Documentatie",
     "contact": "Contacteer",
     "licenseTerms": "Licentie en voorwaarden",
-    "copyright": "(c) 2026 DreamFace. Alle rechten voorbehouden.",
+    "copyright": "© 2026 Dreamface LTD. Alle rechten voorbehouden.",
     "legal": {
       "license": "DreamFace Licentie",
       "terms": "Gebruiksvoorwaarden",
       "business-terms": "Zakelijke gebruiksvoorwaarden",
       "copyright-policy": "Auteursrechtbeleid",
-      "privacy-policy": "Privacybeleid"
+      "privacy-policy": "Privacybeleid",
+      "refund-policy": "Terugbetalingsbeleid",
+      "acceptable-use": "Beleid voor aanvaardbaar gebruik & AI-veiligheid"
     },
     "create": "Maken",
     "compare": "Vergelijken",
@@ -620,7 +622,7 @@
   },
   "billing": {
     "title": "Beheer tegoeden en opwaarderingen",
-    "subtitle": "Beheer credits, abonnementen, opwaarderingen en aankoopgeschiedenis op één veilige plek.",
+    "subtitle": "Beheer credits, eenmalige opwaarderingen en aankoopgeschiedenis op één veilige plek.",
     "eyebrow": "Facturering",
     "currentBalance": "Huidig saldo",
     "creditsAvailable": "beschikbare kredieten",
@@ -647,14 +649,14 @@
     "success": {
       "title": "Succes bij het afrekenen",
       "paymentReceived": "Betaling ontvangen",
-      "description": "Stripe-bevestiging wordt nog steeds gesynchroniseerd. Uw saldo wordt op deze pagina automatisch vernieuwd.",
+      "description": "De betalingsbevestiging wordt nog gesynchroniseerd. Je saldo wordt automatisch op deze pagina vernieuwd.",
       "creditsAdded": "{credits} credits toegevoegd",
       "purchaseSummary": "{packId} pakket - {amount} - {status}"
     },
     "subscriptionSuccess": {
       "eyebrow": "Abonnement afrekenen",
       "title": "Afrekenen lidmaatschap voltooid",
-      "description": "Stripe bevestigt je abonnement. Lidmaatschapstegoeden en voordelen verschijnen nadat de bevestiging volledig is ingeschakeld."
+      "description": "Je betaalprovider bevestigt je lidmaatschap. Credits en voordelen verschijnen zodra dit bevestigd is."
     },
     "cancel": {
       "title": "Het afrekenen is geannuleerd",
@@ -701,12 +703,12 @@
     "message": {
       "trialUnavailable": "Er zijn geen proeftegoeden beschikbaar voor dit account. Gekochte credits kunnen nog steeds normaal worden gebruikt.",
       "balanceUnavailable": "Het tegoed is tijdelijk niet beschikbaar.",
-      "subscriptionChecking": "Afrekenen van abonnement voltooid. Je lidmaatschap bij Stripe bevestigen...",
+      "subscriptionChecking": "Abonnementsbetaling voltooid. Je lidmaatschap wordt bevestigd...",
       "subscriptionConfirmed": "Abonnement bevestigd. Lidmaatschapskredieten zijn toegevoegd aan uw saldo.",
-      "subscriptionProcessing": "Abonnement voltooid. De streepbevestiging wordt mogelijk nog verwerkt; even opnieuw verversen.",
-      "paymentChecking": "Betaling voltooid. Je saldo vernieuwen via Stripe-bevestiging...",
+      "subscriptionProcessing": "Abonnement voltooid. De betalingsbevestiging kan nog verwerkt worden; vernieuw zo opnieuw.",
+      "paymentChecking": "Betaling voltooid. Betaling wordt bevestigd en je saldo wordt vernieuwd...",
       "paymentConfirmed": "Betaling bevestigd. Er zijn credits toegevoegd aan uw saldo.",
-      "paymentProcessing": "Betaling voltooid. De streepbevestiging wordt mogelijk nog verwerkt; even opnieuw verversen.",
+      "paymentProcessing": "Betaling voltooid. De bevestiging kan nog verwerkt worden; vernieuw zo opnieuw.",
       "checkoutCancelled": "Het afrekenen is geannuleerd. Er zijn geen credits toegevoegd.",
       "unableCheckout": "Kan het afrekenen niet starten.",
       "unableSubscriptionCheckout": "Kan het afrekenen van het abonnement niet starten.",
@@ -749,7 +751,7 @@
     },
     "billing": {
       "title": "DreamFace Facturering en tegoeden",
-      "description": "Beheer DreamFace tegoeden, Premium abonnementen, Stripe-afrekenstatus, opwaarderingen, aankopen en factuurgeschiedenis vanaf één beveiligde pagina."
+      "description": "Beheer DreamFace-credits, eenmalige opwaarderingen, aankopen en factuurgeschiedenis vanaf één beveiligde pagina."
     }
   }
 }

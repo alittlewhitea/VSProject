@@ -130,6 +130,14 @@ export default function AuthDialog({ request, onClose }: { request: SignInReques
       </>}
       {blocked ? <div className={styles.notice} role="status"><p>{copy.blocked}</p><button type="button" className={styles.secondary} onClick={redirectGoogle}>{copy.redirect}</button></div> : null}
       {emailSignIn.error || error ? <p role="alert" className={styles.error}>{emailSignIn.error ? copy[emailSignIn.error] : error}</p> : null}
+      <p className={styles.legal}>
+        {copy.legalPrefix}{" "}
+        <a href="/legal/terms" target="_blank" rel="noopener noreferrer">{copy.terms}</a>
+        {" · "}
+        <a href="/legal/privacy-policy" target="_blank" rel="noopener noreferrer">{copy.privacy}</a>
+        {" · "}
+        <a href="/legal/refund-policy" target="_blank" rel="noopener noreferrer">{copy.refund}</a>
+      </p>
     </div>
   </div>, document.body);
 }

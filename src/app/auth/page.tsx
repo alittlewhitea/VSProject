@@ -159,7 +159,15 @@ function AuthContent() {
 
               <p className="mt-5 text-center text-xs font-medium leading-5 text-[#7a8496]">
                 {t("auth.footerNote")}
-            </p>
+              </p>
+              <p className="mt-2 text-center text-xs leading-5 text-[#7a8496]">
+                {copy.legalPrefix}{" "}
+                <Link href="/legal/terms" className="underline underline-offset-2 hover:text-[#171719]">{copy.terms}</Link>
+                {" · "}
+                <Link href="/legal/privacy-policy" className="underline underline-offset-2 hover:text-[#171719]">{copy.privacy}</Link>
+                {" · "}
+                <Link href="/legal/refund-policy" className="underline underline-offset-2 hover:text-[#171719]">{copy.refund}</Link>
+              </p>
           </div>
         </section>
         </div>

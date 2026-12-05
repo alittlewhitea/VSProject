@@ -24,9 +24,13 @@
 .error,.notice{font-size:13px;line-height:1.6;margin-top:18px;border-radius:10px;padding:12px 14px}
 .error{background:#fff0f1;color:#b52e43}
 .notice{background:#f5f2ff;color:#5943a9}
+.legal{margin:16px 0 0;text-align:center;font-size:12px;line-height:1.55;color:#74777f}
+.legal a{color:inherit;text-decoration:underline;text-underline-offset:2px}
+.legal a:hover{color:#171719}
 :global(body:has(.creative-studio)) .dialog { border-color: var(--df-border); background: var(--df-surface); color: var(--df-ink); color-scheme: var(--df-color-scheme); }
 :global(body:has(.creative-studio)) .dialog .badge { background: var(--df-accent-warm-soft); border-color: var(--df-accent-warm-border); color: var(--df-accent); }
-:global(body:has(.creative-studio)) .dialog :is(.description, .close, .divider) { color: var(--df-muted); }
+:global(body:has(.creative-studio)) .dialog :is(.description, .close, .divider, .legal) { color: var(--df-muted); }
+:global(body:has(.creative-studio)) .dialog .legal a:hover { color: var(--df-ink); }
 :global(body:has(.creative-studio)) .dialog :is(.input, .close:hover) { background: var(--df-surface-soft); color: var(--df-ink); }
 :global(body:has(.creative-studio)) .dialog :is(.label, .input) { color: var(--df-ink); }
 :global(body:has(.creative-studio)) .dialog .input { border-color: var(--df-border); }

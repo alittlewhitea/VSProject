@@ -47,7 +47,7 @@
     "history": "Historique des invitations",
     "empty": "Aucune invitation pour le moment.",
     "friend": "Ami",
-    "support": "Seules les 50 dernières invitations sont affichées. Contactez le support via la page d'Aide en cas de question.",
+    "support": "Seules les 50 dernières invitations sont affichées. Pour toute question, contactez support@dreamface.io.",
     "status": {
       "waiting": "En attente des conditions",
       "pending": "Traitement en cours",
@@ -272,13 +272,15 @@
     "documentation": "Documentation",
     "contact": "Personne à contacter",
     "licenseTerms": "Conditions de licence",
-    "copyright": "c) 2026 DreamFace. Tous droits réservés.",
+    "copyright": "© 2026 Dreamface LTD. Tous droits réservés.",
     "legal": {
       "license": "Licence DreamFace",
       "terms": "Conditions d'utilisation",
       "business-terms": "Conditions d'utilisation",
       "copyright-policy": "Politique du droit d'auteur",
-      "privacy-policy": "Politique de confidentialité"
+      "privacy-policy": "Politique de confidentialité",
+      "refund-policy": "Politique de remboursement",
+      "acceptable-use": "Politique d’utilisation et de sécurité IA"
     },
     "create": "Créer",
     "compare": "Comparer",
@@ -620,7 +622,7 @@
   },
   "billing": {
     "title": "Gérer les crédits et les recharges",
-    "subtitle": "Gérez vos crédits, abonnements, recharges et historique d’achats dans un espace sécurisé.",
+    "subtitle": "Gérez vos crédits, recharges uniques et historique d’achats sur une page sécurisée.",
     "eyebrow": "Facturation",
     "currentBalance": "Solde actuel",
     "creditsAvailable": "Crédits disponibles",
@@ -647,14 +649,14 @@
     "success": {
       "title": "Paiement réussi",
       "paymentReceived": "Paiement reçu",
-      "description": "La confirmation Stripe est en cours de synchronisation. Votre solde sera automatiquement actualisé sur cette page.",
+      "description": "La confirmation du paiement est en cours de synchronisation. Votre solde s’actualise automatiquement sur cette page.",
       "creditsAdded": "{credits} crédits ajoutés",
       "purchaseSummary": "Paquet {packId} - {amount} - {status}"
     },
     "subscriptionSuccess": {
       "eyebrow": "Paiement d'abonnement",
       "title": "Souscription terminée",
-      "description": "Stripe confirme votre abonnement. Les crédits d'adhésion et les prestations s'affichent après que la confirmation est pleinement activée."
+      "description": "Votre prestataire de paiement confirme votre abonnement. Les crédits et avantages apparaîtront dès confirmation."
     },
     "cancel": {
       "title": "Le paiement a été annulé",
@@ -701,12 +703,12 @@
     "message": {
       "trialUnavailable": "Les crédits d'essai ne sont pas disponibles pour ce compte. Les crédits achetés peuvent encore être utilisés normalement.",
       "balanceUnavailable": "Le solde créditeur est temporairement indisponible.",
-      "subscriptionChecking": "Paiement d'abonnement terminé. Confirmer votre adhésion avec Stripe...",
+      "subscriptionChecking": "Paiement de l’abonnement effectué. Confirmation de votre abonnement en cours...",
       "subscriptionConfirmed": "Abonnement confirmé. Les crédits d'adhésion ont été ajoutés à votre solde.",
-      "subscriptionProcessing": "Abonnement terminé. La confirmation Stripe est peut-être encore en cours ; actualisez la page dans un instant.",
-      "paymentChecking": "Paiement effectué. Rafraîchir votre solde à partir de la confirmation Stripe...",
+      "subscriptionProcessing": "Abonnement terminé. La confirmation du paiement peut encore être en cours ; actualisez la page dans un instant.",
+      "paymentChecking": "Paiement effectué. Vérification du paiement et actualisation de votre solde...",
       "paymentConfirmed": "Paiement confirmé. Des crédits ont été ajoutés à votre solde.",
-      "paymentProcessing": "Paiement effectué. La confirmation Stripe est peut-être encore en cours ; actualisez la page dans un instant.",
+      "paymentProcessing": "Paiement effectué. La confirmation peut encore être en cours ; actualisez la page dans un instant.",
       "checkoutCancelled": "Le départ a été annulé. Aucun crédit n'a été ajouté.",
       "unableCheckout": "Impossible d'ouvrir la page de paiement.",
       "unableSubscriptionCheckout": "Impossible de commencer la commande d'abonnement.",
@@ -749,7 +751,7 @@
     },
     "billing": {
       "title": "Facturation DreamFace et crédits",
-      "description": "Gérez les crédits DreamFace, les abonnements Premium, les paiements Stripe, les recharges, les achats et l'historique de facturation depuis une page sécurisée."
+      "description": "Gérez vos crédits DreamFace, recharges uniques, achats et historique de facturation sur une page sécurisée."
     }
   }
 }

@@ -47,7 +47,7 @@
     "history": "Lịch sử lời mời",
     "empty": "Chưa có lời mời nào.",
     "friend": "Bạn bè",
-    "support": "Chỉ hiển thị 50 lời mời gần nhất. Nếu cần hỗ trợ, vui lòng liên hệ qua trang Trợ giúp.",
+    "support": "Chỉ hiển thị 50 lời mời gần nhất. Nếu cần hỗ trợ, vui lòng gửi email tới support@dreamface.io.",
     "status": {
       "waiting": "Chờ đủ điều kiện",
       "pending": "Đang xử lý thưởng",
@@ -272,13 +272,15 @@
     "documentation": "Tài liệu",
     "contact": "Liên hệ",
     "licenseTerms": "Giấy phép & Điều khoản",
-    "copyright": "(c) 2026 DreamFace. Đã đăng ký bản quyền.",
+    "copyright": "© 2026 Dreamface LTD. Đã đăng ký bản quyền.",
     "legal": {
       "license": "Giấy phép DreamFace",
       "terms": "Điều khoản sử dụng",
       "business-terms": "Điều khoản sử dụng cho doanh nghiệp",
       "copyright-policy": "Chính sách bản quyền",
-      "privacy-policy": "Chính sách quyền riêng tư"
+      "privacy-policy": "Chính sách quyền riêng tư",
+      "refund-policy": "Chính sách hoàn tiền",
+      "acceptable-use": "Chính sách sử dụng & An toàn AI"
     },
     "create": "Sáng tạo",
     "compare": "So sánh",
@@ -620,7 +622,7 @@
   },
   "billing": {
     "title": "Quản lý credit và nạp thêm",
-    "subtitle": "Quản lý credit, gói thành viên, nạp thêm và lịch sử giao dịch tại một nơi an toàn.",
+    "subtitle": "Quản lý số dư credit, nạp một lần và lịch sử mua hàng tại một nơi an toàn.",
     "eyebrow": "Thanh toán",
     "currentBalance": "Số dư hiện tại",
     "creditsAvailable": "credit khả dụng",
@@ -647,14 +649,14 @@
     "success": {
       "title": "Thanh toán thành công",
       "paymentReceived": "Đã nhận thanh toán",
-      "description": "Xác nhận từ Stripe vẫn đang đồng bộ. Số dư của bạn sẽ tự động làm mới trên trang này.",
+      "description": "Xác nhận thanh toán vẫn đang đồng bộ. Số dư của bạn sẽ tự động làm mới trên trang này.",
       "creditsAdded": "Đã thêm {credits} credit",
       "purchaseSummary": "Gói {packId} - {amount} - {status}"
     },
     "subscriptionSuccess": {
       "eyebrow": "Thanh toán gói thành viên",
       "title": "Đã hoàn tất thanh toán gói thành viên",
-      "description": "Stripe đang xác nhận đăng ký. Credit và quyền lợi sẽ xuất hiện sau khi xác nhận hoàn tất."
+      "description": "Nhà cung cấp thanh toán đang xác nhận gói thành viên của bạn. Credit và quyền lợi sẽ hiển thị sau khi xác nhận."
     },
     "cancel": {
       "title": "Thanh toán đã bị hủy",
@@ -701,12 +703,12 @@
     "message": {
       "trialUnavailable": "Tài khoản này hiện không có credit dùng thử. Credit đã mua vẫn sử dụng bình thường.",
       "balanceUnavailable": "Tạm thời chưa thể tải số dư credit.",
-      "subscriptionChecking": "Thanh toán gói thành viên đã hoàn tất. Đang xác nhận với Stripe...",
+      "subscriptionChecking": "Thanh toán gói thành viên hoàn tất. Đang xác nhận gói của bạn...",
       "subscriptionConfirmed": "Đã xác nhận gói thành viên. Credit thành viên đã được cộng vào số dư.",
-      "subscriptionProcessing": "Gói thành viên đã hoàn tất. Stripe có thể vẫn đang đồng bộ; hãy làm mới sau ít phút.",
-      "paymentChecking": "Thanh toán đã hoàn tất. Đang cập nhật số dư từ xác nhận Stripe...",
+      "subscriptionProcessing": "Đăng ký hoàn tất. Xác nhận thanh toán có thể đang được xử lý; hãy làm mới sau ít phút.",
+      "paymentChecking": "Thanh toán đã hoàn tất. Đang xác nhận thanh toán và cập nhật số dư...",
       "paymentConfirmed": "Thanh toán đã xác nhận. Credit đã được cộng vào số dư.",
-      "paymentProcessing": "Thanh toán đã hoàn tất. Stripe có thể vẫn đang đồng bộ; hãy làm mới sau ít phút.",
+      "paymentProcessing": "Thanh toán đã hoàn tất. Xác nhận có thể đang được xử lý; hãy làm mới sau ít phút.",
       "checkoutCancelled": "Thanh toán đã bị hủy. Không có credit nào được cộng.",
       "unableCheckout": "Không thể mở trang thanh toán.",
       "unableSubscriptionCheckout": "Không thể mở trang thanh toán gói thành viên.",
@@ -749,7 +751,7 @@
     },
     "billing": {
       "title": "Thanh toán và credit DreamFace",
-      "description": "Quản lý credit, gói Premium, trạng thái checkout Stripe, nạp thêm, lịch sử mua hàng và thanh toán DreamFace trên một trang bảo mật."
+      "description": "Quản lý credit, nạp một lần, lịch sử mua hàng và thanh toán DreamFace trên một trang bảo mật."
     }
   }
 }

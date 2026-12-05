@@ -58,13 +58,37 @@ const starterBadges: Record<Locale, string> = {
   ar: "رصيد بداية مجاني للحسابات الجديدة المؤهلة"
 };
 
+const legalCopy: Record<Locale, [string, string, string, string]> = {
+  en: ["By continuing, you agree to our", "Terms of Use", "Privacy Policy", "Refund Policy"],
+  "zh-CN": ["继续即表示你同意我们的", "使用条款", "隐私政策", "退款政策"],
+  "zh-TW": ["繼續即表示你同意我們的", "使用條款", "隱私政策", "退款政策"],
+  "pt-BR": ["Ao continuar, você concorda com nossos", "Termos de Uso", "Política de Privacidade", "Política de Reembolso"],
+  ru: ["Продолжая, вы соглашаетесь с", "Условиями использования", "Политикой конфиденциальности", "Политикой возврата"],
+  vi: ["Khi tiếp tục, bạn đồng ý với", "Điều khoản sử dụng", "Chính sách bảo mật", "Chính sách hoàn tiền"],
+  de: ["Mit dem Fortfahren stimmst du unseren zu:", "Nutzungsbedingungen", "Datenschutzerklärung", "Rückerstattungsrichtlinie"],
+  fr: ["En continuant, vous acceptez nos", "Conditions d’utilisation", "Politique de confidentialité", "Politique de remboursement"],
+  ja: ["続行することで以下に同意します：", "利用規約", "プライバシーポリシー", "返金ポリシー"],
+  th: ["เมื่อดำเนินการต่อ ถือว่าคุณยอมรับ", "ข้อกำหนดการใช้งาน", "นโยบายความเป็นส่วนตัว", "นโยบายการคืนเงิน"],
+  nl: ["Door verder te gaan ga je akkoord met onze", "Gebruiksvoorwaarden", "Privacybeleid", "Terugbetalingsbeleid"],
+  he: ["בהמשך השימוש הנך מסכים/ה ל:", "תנאי השימוש", "מדיניות הפרטיות", "מדיניות החזרים"],
+  ko: ["계속 진행하면 다음에 동의하게 됩니다:", "이용약관", "개인정보 처리방침", "환불 정책"],
+  es: ["Al continuar, aceptas nuestros", "Términos de uso", "Política de privacidad", "Política de reembolsos"],
+  it: ["Continuando accetti i nostri", "Termini di utilizzo", "Informativa sulla privacy", "Politica di rimborso"],
+  ar: ["بالمتابعة فإنك توافق على", "شروط الاستخدام", "سياسة الخصوصية", "سياسة الاسترداد"]
+};
+
 export function authDialogCopy(locale: Locale) {
   const [expiredLink, usedLink, sessionMissing] = completionErrors[locale];
+  const [legalPrefix, terms, privacy, refund] = legalCopy[locale] || legalCopy.en;
   return {
     ...(Object.fromEntries(keys.map((key, index) => [key, translations[locale][index]])) as Record<typeof keys[number], string>),
     starterBadge: starterBadges[locale] || starterBadges.en,
     expiredLink,
     usedLink,
-    sessionMissing
+    sessionMissing,
+    legalPrefix,
+    terms,
+    privacy,
+    refund
   };
 }

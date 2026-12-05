@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import {GalleryImage} from "../../../components/gallery-image";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { TopNav } from "../../../components/top-nav";
 import { AppButton } from "../../../components/ui/button";
 import { galleryItemPath, type GalleryItem } from "../../../lib/gallery";
@@ -12,7 +12,7 @@ function sourceName(item: GalleryItem) {
   return [item.sourcePlatform || "Source", author].filter(Boolean).join(" / ");
 }
 
-export function GalleryDetailClient({ itemId }: { itemId: string }) {
+export function GalleryDetailClient({ itemId, footer }: { itemId: string; footer?: ReactNode }) {
   const [item, setItem] = useState<GalleryItem | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -240,6 +240,8 @@ export function GalleryDetailClient({ itemId }: { itemId: string }) {
             ) : null}
           </>
         )}
+
+        {footer}
       </div>
     </main>
   );

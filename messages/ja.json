@@ -47,7 +47,7 @@
     "history": "招待履歴",
     "empty": "まだ招待履歴はありません。",
     "friend": "お友達",
-    "support": "直近50件の招待のみ表示されます。特典の判定に心当たりがない場合は、ヘルプページよりサポートへお問い合わせください。",
+    "support": "直近50件の招待のみ表示されます。特典の判定についてご不明な点がある場合は support@dreamface.io までご連絡ください。",
     "status": {
       "waiting": "条件達成待ち",
       "pending": "特典処理中",
@@ -272,13 +272,15 @@
     "documentation": "ドキュメント",
     "contact": "お問い合わせ",
     "licenseTerms": "ライセンスと規約",
-    "copyright": "(c) 2026 DreamFace。無断転載を禁じます。",
+    "copyright": "© 2026 Dreamface LTD. All rights reserved.",
     "legal": {
       "license": "DreamFace ライセンス",
       "terms": "利用規約",
       "business-terms": "ビジネス利用規約",
       "copyright-policy": "著作権ポリシー",
-      "privacy-policy": "プライバシーポリシー"
+      "privacy-policy": "プライバシーポリシー",
+      "refund-policy": "返金ポリシー",
+      "acceptable-use": "利用規定・AI安全性ポリシー"
     },
     "create": "作成ツール",
     "compare": "比較",
@@ -620,7 +622,7 @@
   },
   "billing": {
     "title": "クレジットとチャージを管理する",
-    "subtitle": "クレジット、サブスクリプション、追加購入、購入履歴を安全な場所でまとめて管理できます。",
+    "subtitle": "クレジット残高、買い切りチャージ、購入履歴を1つの安全なページで管理します。",
     "eyebrow": "請求",
     "currentBalance": "現在の残高",
     "creditsAvailable": "利用可能なクレジット",
@@ -647,14 +649,14 @@
     "success": {
       "title": "チェックアウトの成功",
       "paymentReceived": "支払いを受け取りました",
-      "description": "ストライプの確認はまだ同期中です。このページの残高は自動的に更新されます。",
+      "description": "決済の確認を同期しています。残高はこのページで自動的に更新されます。",
       "creditsAdded": "{credits} クレジットが追加されました",
       "purchaseSummary": "{packId} パッケージ - {amount} - {status}"
     },
     "subscriptionSuccess": {
       "eyebrow": "サブスクリプションのチェックアウト",
       "title": "会員登録完了",
-      "description": "Stripe があなたのサブスクリプションを確認しています。メンバーシップのクレジットと特典は、確認が完全に有効になった後に表示されます。"
+      "description": "決済プロバイダーがメンバーシップを確認しています。確認完了後にクレジットと特典が反映されます。"
     },
     "cancel": {
       "title": "チェックアウトがキャンセルされました",
@@ -701,12 +703,12 @@
     "message": {
       "trialUnavailable": "このアカウントではトライアル クレジットを利用できません。購入したクレジットは引き続き通常どおり使用できます。",
       "balanceUnavailable": "クレジット残高が一時的に利用できなくなりました。",
-      "subscriptionChecking": "定期購入のチェックアウトが完了しました。 Stripe のメンバーシップを確認しています...",
+      "subscriptionChecking": "サブスクリプション決済が完了しました。メンバーシップを確認しています...",
       "subscriptionConfirmed": "購読が確認されました。メンバーシップ クレジットが残高に追加されました。",
-      "subscriptionProcessing": "購読が完了しました。ストライプの確認がまだ処理中である可能性があります。すぐにもう一度リフレッシュしてください。",
-      "paymentChecking": "支払いが完了しました。 Stripe 確認から残高を更新しています...",
+      "subscriptionProcessing": "サブスクリプションは完了しました。決済確認に少し時間がかかる場合があります。しばらくしてから再読み込みしてください。",
+      "paymentChecking": "お支払いが完了しました。決済を確認して残高を更新しています...",
       "paymentConfirmed": "支払いが確認されました。クレジットが残高に追加されました。",
-      "paymentProcessing": "支払いが完了しました。ストライプの確認がまだ処理中である可能性があります。すぐにもう一度リフレッシュしてください。",
+      "paymentProcessing": "お支払いは完了しました。確認処理中の場合がありますので、しばらくしてから再読み込みしてください。",
       "checkoutCancelled": "チェックアウトがキャンセルされました。クレジットは追加されませんでした。",
       "unableCheckout": "チェックアウトを開始できません。",
       "unableSubscriptionCheckout": "サブスクリプションのチェックアウトを開始できません。",
@@ -749,7 +751,7 @@
     },
     "billing": {
       "title": "DreamFace 請求とクレジット",
-      "description": "DreamFace クレジット、Premium サブスクリプション、Stripe チェックアウト ステータス、チャージ、購入、請求履歴を 1 つの安全なページから管理します。"
+      "description": "DreamFace のクレジット、買い切りチャージ、購入履歴、請求履歴を1つの安全なページで管理できます。"
     }
   }
 }

@@ -47,7 +47,7 @@
     "history": "초대 내역",
     "empty": "아직 초대 내역이 없습니다.",
     "friend": "친구",
-    "support": "최근 50건의 초대 내역만 표시됩니다. 보상 지급에 문의가 있으면 도움말 페이지를 통해 고객지원에 연락해 주세요.",
+    "support": "최근 50건의 초대 내역만 표시됩니다. 보상 지급에 문의가 있으면 support@dreamface.io 로 연락해 주세요.",
     "status": {
       "waiting": "조건 충족 대기",
       "pending": "보상 처리 중",
@@ -272,13 +272,15 @@
     "documentation": "문서",
     "contact": "연락처",
     "licenseTerms": "라이선스 및 약관",
-    "copyright": "(c) 2026년 DreamFace. 모든 권리 보유.",
+    "copyright": "© 2026 Dreamface LTD. 모든 권리 보유.",
     "legal": {
       "license": "DreamFace 라이센스",
       "terms": "이용약관",
       "business-terms": "비즈니스 이용약관",
       "copyright-policy": "저작권 정책",
-      "privacy-policy": "개인 정보 보호 정책"
+      "privacy-policy": "개인 정보 보호 정책",
+      "refund-policy": "환불 정책",
+      "acceptable-use": "허용 사용 및 AI 안전 정책"
     },
     "create": "제작 도구",
     "compare": "비교",
@@ -620,7 +622,7 @@
   },
   "billing": {
     "title": "크레딧 및 충전 관리",
-    "subtitle": "크레딧, 구독, 충전 및 구매 내역을 한 곳에서 안전하게 관리하세요.",
+    "subtitle": "하나의 보안 페이지에서 크레딧, 일회성 충전 및 구매 내역을 관리하세요.",
     "eyebrow": "청구",
     "currentBalance": "현재 잔액",
     "creditsAvailable": "사용 가능한 크레딧",
@@ -647,14 +649,14 @@
     "success": {
       "title": "결제 성공",
       "paymentReceived": "결제 완료",
-      "description": "스트라이프 확인이 아직 동기화 중입니다. 이 페이지에서는 잔액이 자동으로 새로 고쳐집니다.",
+      "description": "결제 확인을 동기화하는 중입니다. 이 페이지에서 잔액이 자동으로 새로고침됩니다.",
       "creditsAdded": "{credits} 크레딧 추가됨",
       "purchaseSummary": "{packId} 패키지 - {amount} - {status}"
     },
     "subscriptionSuccess": {
       "eyebrow": "구독 결제",
       "title": "회원가입 완료",
-      "description": "Stripe에서 구독을 확인 중입니다. 확인이 완전히 활성화되면 멤버십 크레딧과 혜택이 표시됩니다."
+      "description": "결제 제공업체가 멤버십을 확인하고 있습니다. 확인이 완료되면 크레딧과 혜택이 반영됩니다."
     },
     "cancel": {
       "title": "결제가 취소되었습니다.",
@@ -701,12 +703,12 @@
     "message": {
       "trialUnavailable": "이 계정에서는 평가판 크레딧을 사용할 수 없습니다. 구매한 크레딧은 정상적으로 사용할 수 있습니다.",
       "balanceUnavailable": "일시적으로 크레딧 잔액을 사용할 수 없습니다.",
-      "subscriptionChecking": "구독 결제가 완료되었습니다. Stripe 멤버십을 확인하는 중...",
+      "subscriptionChecking": "구독 결제가 완료되었습니다. 멤버십을 확인하는 중입니다...",
       "subscriptionConfirmed": "구독이 확인되었습니다. 귀하의 잔액에 멤버십 크레딧이 추가되었습니다.",
-      "subscriptionProcessing": "구독이 완료되었습니다. 스트라이프 확인이 아직 처리 중일 수 있습니다. 잠시 후 다시 새로고침하세요.",
-      "paymentChecking": "결제가 완료되었습니다. Stripe 확인에서 잔액을 새로 고치는 중...",
+      "subscriptionProcessing": "구독이 완료되었습니다. 결제 확인이 아직 진행 중일 수 있으니 잠시 후 다시 새로고침해 주세요.",
+      "paymentChecking": "결제가 완료되었습니다. 결제를 확인하고 잔액을 새로고침하는 중입니다...",
       "paymentConfirmed": "결제가 확인되었습니다. 잔액에 크레딧이 추가되었습니다.",
-      "paymentProcessing": "결제가 완료되었습니다. 스트라이프 확인이 아직 처리 중일 수 있습니다. 잠시 후 다시 새로고침하세요.",
+      "paymentProcessing": "결제가 완료되었습니다. 확인이 아직 진행 중일 수 있으니 잠시 후 다시 새로고침해 주세요.",
       "checkoutCancelled": "결제가 취소되었습니다. 크레딧이 추가되지 않았습니다.",
       "unableCheckout": "결제를 시작할 수 없습니다.",
       "unableSubscriptionCheckout": "구독 결제를 시작할 수 없습니다.",
@@ -749,7 +751,7 @@
     },
     "billing": {
       "title": "DreamFace 청구 및 크레딧",
-      "description": "하나의 보안 페이지에서 DreamFace 크레딧, Premium 구독, Stripe 체크아웃 상태, 충전, 구매 및 청구 내역을 관리하세요."
+      "description": "하나의 보안 페이지에서 DreamFace 크레딧, 일회성 충전, 구매 및 청구 내역을 관리하세요."
     }
   }
 }

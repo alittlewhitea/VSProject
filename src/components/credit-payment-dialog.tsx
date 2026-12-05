@@ -217,6 +217,14 @@ export default function CreditPaymentDialog({pack,accessToken,t,loadingPack,mess
         </>}
         {paid||pending?<a href="/billing" className="mt-4 inline-block text-sm font-bold text-[var(--checkout-accent,#7554e8)] underline">{t("creditShop.viewBilling")}</a>:null}
         <p className={styles.paymentSecure}><CreditShopIcon name="shield" />{t("creditShop.secureCheckout")}</p>
+        <p className={styles.paymentLegal}>
+          {t("creditShop.legalNotice")}{" "}
+          <a href="/legal/terms" target="_blank" rel="noopener noreferrer">{t("creditShop.terms")}</a>
+          {" · "}
+          <a href="/legal/refund-policy" target="_blank" rel="noopener noreferrer">{t("creditShop.refundPolicy")}</a>
+          {" · "}
+          <a href="/legal/privacy-policy" target="_blank" rel="noopener noreferrer">{t("creditShop.privacyPolicy")}</a>
+        </p>
       </div>
     </div>,document.body
   );

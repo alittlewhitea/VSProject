@@ -47,7 +47,7 @@
     "history": "Invitation history",
     "empty": "No invitations yet.",
     "friend": "Friend",
-    "support": "Only the latest 50 invitations are shown. If you believe a reward was declined incorrectly, contact support through the site's Help page. Do not share full email addresses or device details publicly.",
+    "support": "Only the latest 50 invitations are shown. If you believe a reward was declined incorrectly, email support@dreamface.io. Do not share full email addresses or device details publicly.",
     "status": {
       "waiting": "Waiting for requirements",
       "pending": "Reward processing",
@@ -272,13 +272,15 @@
     "documentation": "Documentation",
     "contact": "Contact",
     "licenseTerms": "License & Terms",
-    "copyright": "(c) 2026 DreamFace. All rights reserved.",
+    "copyright": "© 2026 Dreamface LTD. All rights reserved.",
     "legal": {
       "license": "DreamFace License",
       "terms": "Terms of Use",
       "business-terms": "Business Terms of Use",
       "copyright-policy": "Copyright Policy",
-      "privacy-policy": "Privacy Policy"
+      "privacy-policy": "Privacy Policy",
+      "refund-policy": "Refund Policy",
+      "acceptable-use": "Acceptable Use & AI Safety"
     },
     "create": "Create",
     "compare": "Compare",
@@ -620,7 +622,7 @@
   },
   "billing": {
     "title": "Manage credits and top ups",
-    "subtitle": "Manage credits, subscriptions, top-ups, and purchase history in one secure place.",
+    "subtitle": "Manage credits, one-time top-ups, and purchase history in one secure place.",
     "eyebrow": "Billing",
     "currentBalance": "Current balance",
     "creditsAvailable": "credits available",
@@ -647,14 +649,14 @@
     "success": {
       "title": "Checkout success",
       "paymentReceived": "Payment received",
-      "description": "Stripe confirmation is still syncing. Your balance refreshes automatically on this page.",
+      "description": "Payment confirmation is still syncing. Your balance refreshes automatically on this page.",
       "creditsAdded": "{credits} credits added",
       "purchaseSummary": "{packId} package - {amount} - {status}"
     },
     "subscriptionSuccess": {
       "eyebrow": "Subscription checkout",
       "title": "Membership checkout completed",
-      "description": "Stripe is confirming your subscription. Membership credits and benefits will appear after confirmation is fully enabled."
+      "description": "Your payment provider is confirming your membership. Credits and benefits will appear once confirmed."
     },
     "cancel": {
       "title": "Checkout was cancelled",
@@ -701,12 +703,12 @@
     "message": {
       "trialUnavailable": "Trial credits are not available for this account. Purchased credits can still be used normally.",
       "balanceUnavailable": "Credit balance is temporarily unavailable.",
-      "subscriptionChecking": "Subscription checkout completed. Confirming your membership with Stripe...",
+      "subscriptionChecking": "Subscription checkout completed. Confirming your membership...",
       "subscriptionConfirmed": "Subscription confirmed. Membership credits have been added to your balance.",
-      "subscriptionProcessing": "Subscription completed. Stripe confirmation may still be processing; refresh again in a moment.",
-      "paymentChecking": "Payment completed. Refreshing your balance from Stripe confirmation...",
+      "subscriptionProcessing": "Subscription completed. Payment confirmation may still be processing; refresh again in a moment.",
+      "paymentChecking": "Payment completed. Confirming payment and refreshing your balance...",
       "paymentConfirmed": "Payment confirmed. Credits have been added to your balance.",
-      "paymentProcessing": "Payment completed. Stripe confirmation may still be processing; refresh again in a moment.",
+      "paymentProcessing": "Payment completed. Confirmation may still be processing; refresh again in a moment.",
       "checkoutCancelled": "Checkout was cancelled. No credits were added.",
       "unableCheckout": "Unable to start checkout.",
       "unableSubscriptionCheckout": "Unable to start subscription checkout.",
@@ -749,7 +751,7 @@
     },
     "billing": {
       "title": "DreamFace Billing and Credits",
-      "description": "Manage DreamFace credits, Premium subscriptions, Stripe checkout status, top-ups, purchases, and billing history from one secure page."
+      "description": "Manage DreamFace credits, one-time top-ups, purchases, and billing history from one secure page."
     }
   }
 }

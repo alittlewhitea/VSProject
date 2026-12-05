@@ -3,7 +3,7 @@
 import Link from "next/link";
 import {GalleryImage} from "../../components/gallery-image";
 import { useRouter, useSearchParams } from "next/navigation";
-import type { FormEvent, MouseEvent } from "react";
+import type { FormEvent, MouseEvent, ReactNode } from "react";
 import { Suspense, useEffect, useMemo, useState } from "react";
 import { TopNav } from "../../components/top-nav";
 import { AppButton } from "../../components/ui/button";
@@ -17,8 +17,8 @@ function sourceLabel(item: GalleryItem) {
   return [item.sourcePlatform || (handle ? "Source" : "DreamFace"), handle].filter(Boolean).join(" / ");
 }
 
-type InitialGallery = { initialItems?: GalleryItem[]; initialLoaded?: boolean; initialKey?: string };
-function GalleryContent({ initialItems = [], initialLoaded = false, initialKey }: InitialGallery) {
+type InitialGallery = { initialItems?: GalleryItem[]; initialLoaded?: boolean; initialKey?: string; footer?: ReactNode };
+function GalleryContent({ initialItems = [], initialLoaded = false, initialKey, footer }: InitialGallery) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const categoryParam = searchParams.get("category") || "All";
@@ -317,6 +317,8 @@ function GalleryContent({ initialItems = [], initialLoaded = false, initialKey }
             </div>
           </section>
         )}
+
+        {footer}
       </div>
     </main>
   );

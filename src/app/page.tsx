@@ -49,22 +49,27 @@ export default async function HomePage() {
   const galleryItems = await fetchHealthyHomeGalleryItems()
     .then((rows) => rows.map(mapGalleryRow))
     .catch(() => []);
-  const plans = [
-    {
-      name: t("home.pricing.trial.name"),
-      price: t("home.pricing.trial.price"),
-      note: t("home.pricing.trial.note"),
-      credits: t("home.pricing.trial.credits"),
-      href: "/studio?mode=image&workflow=text-to-image"
-    },
-    ...CREDIT_PACKS.map((pack) => ({
-      name: t(`pricing.creditPack.${pack.id === "pro-topup" ? "proTopup" : pack.id}.name`),
-      price: formatUsd(pack.amountCents),
-      note: pack.id === "studio" ? t("home.pricing.bestValue") : t("home.pricing.topUpWhenNeeded"),
-      credits: `${pack.credits.toLocaleString()} ${t("pricing.credits")} - ${t(`pricing.creditPack.${pack.id === "pro-topup" ? "proTopup" : pack.id}.idealFor`)}`,
-      href: "/billing"
-    }))
-  ];
+  const priceHref = locale === defaultLocale ? "/price" : `/${locale}/price`;
+  const trialPlan = {
+    name: t("home.pricing.trial.name"),
+    price: t("home.pricing.trial.price"),
+    note: t("home.pricing.trial.note"),
+    credits: t("home.pricing.trial.credits"),
+    href: "/studio?mode=image&workflow=text-to-image"
+  };
+  const paidPlans = CREDIT_PACKS.map((pack) => ({
+    id: pack.id,
+    name: t(`pricing.creditPack.${pack.id === "pro-topup" ? "proTopup" : pack.id}.name`),
+    price: formatUsd(pack.amountCents),
+    note:
+      pack.id === "creator"
+        ? t("creditShop.recommended")
+        : pack.id === "pro-topup"
+          ? t("home.pricing.bestValue")
+          : t("home.pricing.topUpWhenNeeded"),
+    credits: `${pack.credits.toLocaleString()} ${t("pricing.credits")} - ${t(`pricing.creditPack.${pack.id === "pro-topup" ? "proTopup" : pack.id}.idealFor`)}`,
+    href: priceHref
+  }));
   const faqs = homeFaqKeys.map((key) => ({
     q: t(`home.faq.${key}.question`),
     a: t(`home.faq.${key}.answer`)
@@ -84,8 +89,17 @@ export default async function HomePage() {
         "@type": "Organization",
         "@id": `${baseUrl}/#organization`,
         name: "DreamFace",
+        legalName: "Dreamface LTD",
         alternateName: "DreamFace AI",
         url: `${baseUrl}/`,
+        email: "support@dreamface.io",
+        address: {
+          "@type": "PostalAddress",
+          streetAddress: "82A James Carter Road",
+          addressLocality: "Mildenhall",
+          postalCode: "IP28 7DE",
+          addressCountry: "GB"
+        },
         logo: {
           "@type": "ImageObject",
           url: `${baseUrl}/icons/icon-512x512.png`,
@@ -328,15 +342,30 @@ export default async function HomePage() {
           <Reveal>
             <div className="mb-6 flex items-end justify-between">
               <h3 className="text-3xl font-semibold tracking-tight sm:text-4xl md:text-5xl">{t("home.pricing.title")}</h3>
-              <Link href="/price" className="text-sm font-semibold text-[#1d1d1f]">{t("home.pricing.cta")} -&gt;</Link>
+              <Link href={priceHref} className="text-sm font-semibold text-[#1d1d1f]">{t("home.pricing.cta")} -&gt;</Link>
             </div>
-            <div className="grid gap-5 md:grid-cols-3">
-              {plans.map((p, i) => (
-                <article key={p.name} className={`card motion-smooth lift-soft rounded-2xl p-7 ${i === 0 ? "tone-blue" : i === 1 ? "tone-violet" : "tone-pink"}`}>
-                  <p className="text-sm text-[#6e6e73]">{p.note}</p>
-                  <h4 className="mt-2 text-3xl font-semibold tracking-tight">{p.name}</h4>
-                  <p className="mt-4 text-4xl font-semibold tracking-tight">{p.price}</p>
-                  <p className="mt-2 text-sm text-[#5a6070]">{p.credits}</p>
+            <article className="card motion-smooth lift-soft tone-blue mb-5 flex flex-col justify-between gap-4 rounded-2xl p-6 sm:flex-row sm:items-center sm:p-7">
+              <div>
+                <p className="text-sm font-medium text-[#5a6070]">{trialPlan.note}</p>
+                <div className="mt-1 flex flex-wrap items-baseline gap-3">
+                  <h4 className="text-2xl font-semibold tracking-tight sm:text-3xl">{trialPlan.name}</h4>
+                  <span className="text-2xl font-semibold tracking-tight text-[#111318] sm:text-3xl">{trialPlan.price}</span>
+                </div>
+                <p className="mt-1 text-sm text-[#5a6070]">{trialPlan.credits}</p>
+              </div>
+              <div className="shrink-0">
+                <AppButton href={trialPlan.href} variant="dark" size="md">{t("home.pricing.getCredits")}</AppButton>
+              </div>
+            </article>
+            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+              {paidPlans.map((p, i) => (
+                <article key={p.id} className={`card motion-smooth lift-soft flex flex-col justify-between rounded-2xl p-7 ${i % 2 === 0 ? "tone-violet" : "tone-pink"}`}>
+                  <div>
+                    <p className="text-sm font-semibold text-[#5a6070]">{p.note}</p>
+                    <h4 className="mt-2 text-3xl font-semibold tracking-tight">{p.name}</h4>
+                    <p className="mt-4 text-4xl font-semibold tracking-tight">{p.price}</p>
+                    <p className="mt-2 text-sm text-[#5a6070]">{p.credits}</p>
+                  </div>
                   <div className="mt-6">
                     <AppButton href={p.href} variant="dark" size="md">{t("home.pricing.getCredits")}</AppButton>
                   </div>

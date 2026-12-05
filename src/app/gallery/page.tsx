@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { hasOnlyTrackingParameters, type SearchParameters } from "../../lib/search-url-policy";
 import { absoluteUrl, siteUrl } from "../../lib/site-url";
+import { SiteFooter } from "../../components/site-footer";
 import GalleryPageClient from "./gallery-client";
 import { listPublishedGalleryRows } from "../../lib/gallery-db";
 import { isGalleryCategory, mapGalleryRow, toDbGalleryCategory } from "../../lib/gallery";
@@ -25,8 +26,8 @@ export default async function GalleryPage({ searchParams }: { searchParams: Prom
   const initialKey = JSON.stringify([category, sort, query]);
   try {
     const rows = await listPublishedGalleryRows({ category: toDbGalleryCategory(category), sort, query, limit: 80 });
-    return <GalleryPageClient initialItems={rows.map(mapGalleryRow)} initialLoaded initialKey={initialKey} />;
+    return <GalleryPageClient initialItems={rows.map(mapGalleryRow)} initialLoaded initialKey={initialKey} footer={<SiteFooter />} />;
   } catch {
-    return <GalleryPageClient initialItems={[]} initialLoaded={false} initialKey={initialKey} />;
+    return <GalleryPageClient initialItems={[]} initialLoaded={false} initialKey={initialKey} footer={<SiteFooter />} />;
   }
 }

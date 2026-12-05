@@ -138,7 +138,9 @@ export async function SiteFooter() {
                 </Link>
               </li>
               <li>
-                <span className="block text-[13.5px] leading-5 text-[#4f5a67]">{t("footer.documentation")}</span>
+                <Link href={lp("/price")} className="block text-[13.5px] leading-5 text-[#4f5a67] transition hover:text-[#111318]">
+                  {t("nav.pricing")}
+                </Link>
               </li>
               <li>
                 <Link href="/about#contact" className="block text-[13.5px] leading-5 text-[#4f5a67] transition hover:text-[#111318]">
@@ -168,7 +170,12 @@ export async function SiteFooter() {
 
       <div className="mt-10 flex flex-col gap-2 border-t border-black/[0.08] pt-6 text-xs text-[#667180] sm:flex-row sm:items-center sm:justify-between">
         <p>{t("footer.copyright")}</p>
-        <p className="font-medium text-[#5a6675]">dreamface.io</p>
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 font-medium text-[#5a6675]">
+          <a href="mailto:support@dreamface.io" className="transition hover:text-[#111318]">
+            support@dreamface.io
+          </a>
+          <span>dreamface.io</span>
+        </div>
       </div>
     </footer>
   );

@@ -47,7 +47,7 @@
     "history": "Historial de invitaciones",
     "empty": "Aún no hay invitaciones.",
     "friend": "Amigo",
-    "support": "Solo se muestran las últimas 50 invitaciones. Si crees que hubo un error, contacta con soporte desde la página de Ayuda.",
+    "support": "Solo se muestran las últimas 50 invitaciones. Si crees que hubo un error, escribe a support@dreamface.io.",
     "status": {
       "waiting": "Esperando requisitos",
       "pending": "Procesando recompensa",
@@ -272,13 +272,15 @@
     "documentation": "Documentación",
     "contact": "Contacto",
     "licenseTerms": "Licencia y Términos",
-    "copyright": "(c) 2026 DreamFace. Todos los derechos reservados.",
+    "copyright": "© 2026 Dreamface LTD. Todos los derechos reservados.",
     "legal": {
       "license": "Licencia de DreamFace",
       "terms": "Términos de Uso",
       "business-terms": "Términos Comerciales de Uso",
       "copyright-policy": "Política de Derechos de Autor",
-      "privacy-policy": "Política de Privacidad"
+      "privacy-policy": "Política de Privacidad",
+      "refund-policy": "Política de reembolsos",
+      "acceptable-use": "Política de uso aceptable y seguridad de IA"
     },
     "create": "Crear",
     "compare": "Comparar",
@@ -620,7 +622,7 @@
   },
   "billing": {
     "title": "Gestionar créditos y recargas",
-    "subtitle": "Gestiona créditos, suscripciones, recargas e historial de compras en un solo lugar seguro.",
+    "subtitle": "Gestiona créditos, recargas únicas e historial de compras en un solo lugar seguro.",
     "eyebrow": "Facturación",
     "currentBalance": "Saldo actual",
     "creditsAvailable": "créditos disponibles",
@@ -647,14 +649,14 @@
     "success": {
       "title": "Compra completada con éxito",
       "paymentReceived": "Pago recibido",
-      "description": "La confirmación de Stripe aún se está sincronizando. Tu saldo se actualiza automáticamente en esta página.",
+      "description": "La confirmación del pago aún se está sincronizando. Tu saldo se actualiza automáticamente en esta página.",
       "creditsAdded": "{credits} créditos agregados",
       "purchaseSummary": "Paquete {packId} - {amount} - {status}"
     },
     "subscriptionSuccess": {
       "eyebrow": "Compra de suscripción",
       "title": "Compra de membresía completada",
-      "description": "Stripe está confirmando tu suscripción. Los créditos y beneficios de la membresía aparecerán después de que la confirmación esté completamente habilitada."
+      "description": "Tu proveedor de pagos está confirmando tu membresía. Los créditos y beneficios aparecerán tras la confirmación."
     },
     "cancel": {
       "title": "La compra fue cancelada",
@@ -701,12 +703,12 @@
     "message": {
       "trialUnavailable": "Los créditos de prueba no están disponibles para esta cuenta. Los créditos comprados todavía pueden usarse normalmente.",
       "balanceUnavailable": "El saldo de créditos no está disponible temporalmente.",
-      "subscriptionChecking": "Compra de suscripción completada. Confirmando tu membresía con Stripe...",
+      "subscriptionChecking": "Pago de suscripción completado. Confirmando tu membresía...",
       "subscriptionConfirmed": "Suscripción confirmada. Los créditos de membresía se han agregado a tu saldo.",
-      "subscriptionProcessing": "Suscripción completada. La confirmación de Stripe puede estar todavía procesándose; actualice de nuevo en un momento.",
-      "paymentChecking": "Pago completado. Actualizando su saldo desde la confirmación de Stripe...",
+      "subscriptionProcessing": "Suscripción completada. La confirmación del pago puede seguir en curso; actualiza de nuevo en un momento.",
+      "paymentChecking": "Pago completado. Confirmando el pago y actualizando tu saldo...",
       "paymentConfirmed": "Pago confirmado. Los créditos han sido agregados a su saldo.",
-      "paymentProcessing": "Pago completado. La confirmación de Stripe puede estar todavía procesándose; actualice de nuevo en un momento.",
+      "paymentProcessing": "Pago completado. La confirmación puede seguir en curso; actualiza de nuevo en un momento.",
       "checkoutCancelled": "La compra fue cancelada. No se agregaron créditos.",
       "unableCheckout": "No se puede iniciar la compra.",
       "unableSubscriptionCheckout": "No se puede iniciar la compra de suscripción.",
@@ -749,7 +751,7 @@
     },
     "billing": {
       "title": "Facturación y Créditos de DreamFace",
-      "description": "Gestiona DreamFace créditos, Premium suscripciones, el estado de pago de Stripe, recargas, compras e historial de facturación desde una página segura."
+      "description": "Gestiona créditos de DreamFace, recargas únicas, compras e historial de facturación desde una página segura."
     }
   }
 }

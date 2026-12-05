@@ -3,7 +3,7 @@
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { billingNavigationUrl } from "./billing-navigation";
-import { Suspense, useEffect, useMemo, useRef, useState } from "react";
+import { Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import {
   CREDIT_PACKS,
   SUBSCRIPTION_PLANS,
@@ -135,7 +135,7 @@ function formatStatus(status: string, t: TranslationFunction) {
   return status;
 }
 
-export function PricingContent({ surface = "price", embedded = false, onBalanceChange }: { surface?: "price" | "billing"; embedded?: boolean; onBalanceChange?: (balance: number) => void }) {
+export function PricingContent({ surface = "price", embedded = false, onBalanceChange, footer }: { surface?: "price" | "billing"; embedded?: boolean; onBalanceChange?: (balance: number) => void; footer?: ReactNode }) {
   const t = useTranslations();
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -793,6 +793,7 @@ export function PricingContent({ surface = "price", embedded = false, onBalanceC
           </ul>
         </section>
       </div>
+      {footer ? <div className="mx-auto max-w-[1280px] px-3 pb-10 sm:px-5">{footer}</div> : null}
     </main>
   );
 }

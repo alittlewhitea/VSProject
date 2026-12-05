@@ -47,7 +47,7 @@
     "history": "邀請紀錄",
     "empty": "尚無邀請紀錄，分享連結給朋友吧。",
     "friend": "好友",
-    "support": "僅顯示最近 50 筆邀請。如對獎勵結果有疑問，請透過網站幫助入口聯絡支援。請勿公開完整信箱或裝置資訊。",
+    "support": "僅顯示最近 50 筆邀請。如對獎勵結果有疑問，請寄信至 support@dreamface.io 聯絡支援。請勿公開完整信箱或裝置資訊。",
     "status": {
       "waiting": "待完成條件",
       "pending": "獎勵處理中",
@@ -272,13 +272,15 @@
     "documentation": "說明文件",
     "contact": "聯絡",
     "licenseTerms": "許可與條款",
-    "copyright": "(c) 2026 DreamFace. 保留所有權利。",
+    "copyright": "© 2026 Dreamface LTD. 保留所有權利。",
     "legal": {
       "license": "DreamFace 許可",
       "terms": "使用條款",
       "business-terms": "商業使用條款",
       "copyright-policy": "版權政策",
-      "privacy-policy": "隱私政策"
+      "privacy-policy": "隱私政策",
+      "refund-policy": "退款政策",
+      "acceptable-use": "可接受使用與 AI 安全政策"
     },
     "create": "創作工具",
     "compare": "產品比較",
@@ -620,7 +622,7 @@
   },
   "billing": {
     "title": "管理積分和儲值",
-    "subtitle": "在同一個安全頁面管理積分、訂閱、加值與購買紀錄。",
+    "subtitle": "在安全頁面集中管理點數餘額、一次性儲值與購買紀錄。",
     "eyebrow": "帳務",
     "currentBalance": "目前餘額",
     "creditsAvailable": "可用積分",
@@ -647,14 +649,14 @@
     "success": {
       "title": "付款成功",
       "paymentReceived": "已收到付款",
-      "description": "Stripe 確認仍在同步中，本頁會自動重新整理你的餘額。",
+      "description": "付款確認仍在同步中，本頁會自動重新整理你的點數餘額。",
       "creditsAdded": "已增加 {credits} 積分",
       "purchaseSummary": "{packId} 方案 · {amount} · {status}"
     },
     "subscriptionSuccess": {
       "eyebrow": "訂閱付款",
       "title": "會員付款已完成",
-      "description": "Stripe 正在確認訂閱。確認完成後，會員積分和權益會自動生效。"
+      "description": "付款服務正在確認你的會員資格，確認完成後將自動啟用權益與點數。"
     },
     "cancel": {
       "title": "付款已取消",
@@ -701,12 +703,12 @@
     "message": {
       "trialUnavailable": "此帳號暫時無法領取試用積分，已購買積分仍可正常使用。",
       "balanceUnavailable": "暫時無法取得積分餘額。",
-      "subscriptionChecking": "會員付款已完成，正在透過 Stripe 確認會員狀態...",
+      "subscriptionChecking": "訂閱結帳已完成，正在確認你的會員狀態...",
       "subscriptionConfirmed": "會員已確認，會員積分已加入餘額。",
-      "subscriptionProcessing": "會員付款已完成，Stripe 可能仍在同步確認，請稍後重新整理。",
-      "paymentChecking": "付款已完成，正在向 Stripe 確認並重新整理餘額...",
+      "subscriptionProcessing": "訂閱已完成，付款確認可能仍在處理中，請稍後重新整理。",
+      "paymentChecking": "付款已完成，正在確認款項並重新整理餘額...",
       "paymentConfirmed": "付款已確認，積分已加入餘額。",
-      "paymentProcessing": "付款已完成，Stripe 可能仍在同步確認，請稍後重新整理。",
+      "paymentProcessing": "付款已完成，確認可能仍在處理中，請稍後重新整理。",
       "checkoutCancelled": "付款已取消，沒有新增積分。",
       "unableCheckout": "暫時無法開啟付款頁面。",
       "unableSubscriptionCheckout": "暫時無法開啟會員付款頁面。",
@@ -749,7 +751,7 @@
     },
     "billing": {
       "title": "DreamFace 帳務和積分",
-      "description": "在安全頁面管理 DreamFace 積分、Premium 訂閱、Stripe 付款狀態、儲值、購買紀錄和帳務紀錄。"
+      "description": "在安全頁面管理 DreamFace 點數、一次性儲值、購買紀錄與帳單歷史。"
     }
   }
 }
