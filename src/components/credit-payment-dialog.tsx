@@ -213,7 +213,10 @@ export default function CreditPaymentDialog({pack,accessToken,t,loadingPack,mess
           </div>
           {pending?<div role="status" className="mt-4 rounded-xl bg-amber-50 p-3 text-sm text-amber-900"><p>{t("creditShop.pending")}</p><button type="button" data-wallet-retry disabled={busy} onClick={()=>void retry()} className="mt-3 min-h-11 w-full rounded-lg bg-amber-900 px-3 font-bold text-white disabled:opacity-50">{t("creditShop.retry")}</button></div>:null}
           {busy?<p role="status" className="mt-3 text-sm text-[var(--checkout-accent,#8061b8)]">{t("creditShop.paying")}</p>:null}
-          {error||redirectAttempted&&message&&!loadingPack?<p role="alert" className="mt-3 text-sm text-red-700">{redirectAttempted&&message?message:t("creditShop.paymentFailed")}</p>:null}
+          {error||redirectAttempted&&message&&!loadingPack?<div role="alert" className="mt-3 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700">
+            <p>{redirectAttempted&&message?message:t("creditShop.paymentFailed")}</p>
+            {cardOpen&&!pending&&!busy?<button type="button" data-card-switch-method onClick={()=>{setCardOpen(false);setError(false);}} className="mt-2 inline-flex min-h-9 items-center font-semibold underline underline-offset-2">{t("creditShop.chooseMethod")}</button>:null}
+          </div>:null}
         </>}
         {paid||pending?<a href="/billing" className="mt-4 inline-block text-sm font-bold text-[var(--checkout-accent,#7554e8)] underline">{t("creditShop.viewBilling")}</a>:null}
         <p className={styles.paymentSecure}><CreditShopIcon name="shield" />{t("creditShop.secureCheckout")}</p>

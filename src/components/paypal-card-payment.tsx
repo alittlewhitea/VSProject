@@ -19,6 +19,7 @@ export function PayPalCardPayment({ amountCents, open, onOpenChange, disabled, c
   const controller = useRef<CardController | null>(null), callbackRef = useRef(callbacks);
   callbackRef.current = callbacks;
   const [status, setStatus] = useState("loading"), [attempt, setAttempt] = useState(0), [invalid, setInvalid] = useState(false);
+  const [countryCode, setCountryCode] = useState("");
   const countries = useMemo(() => {
     const names = new Intl.DisplayNames([document.documentElement.lang || "en"], { type: "region" });
     return COUNTRY_CODES.map(code => ({ code, name: names.of(code) || code })).sort((a, b) => a.name.localeCompare(b.name));
@@ -30,7 +31,10 @@ export function PayPalCardPayment({ amountCents, open, onOpenChange, disabled, c
     void (async () => {
       try {
         const config = await getPayPalWalletConfig(attempt > 0);
-        if (abort.signal.aborted || !name.current || !number.current || !expiry.current || !cvv.current) return;
+        if (abort.signal.aborted) return;
+        const detected = config.viewerCountry?.trim().toUpperCase() || "";
+        if (detected && COUNTRY_CODES.includes(detected)) setCountryCode(current => current || detected);
+        if (!name.current || !number.current || !expiry.current || !cvv.current) return;
         const card = await mountPayPalCards(config, {
           containers: { name: name.current, number: number.current, expiry: expiry.current, cvv: cvv.current },
           placeholders: { name: t("creditShop.cardName"), number: t("creditShop.cardNumber"), expiry: "MM / YY", cvv: "CVV" },
@@ -62,7 +66,9 @@ export function PayPalCardPayment({ amountCents, open, onOpenChange, disabled, c
       <form hidden={status !== "ready" && status !== "loading"} aria-busy={status === "loading"} onSubmit={event => {
         event.preventDefault(); if (disabled) return;
         const data = new FormData(event.currentTarget); setInvalid(false);
-        void controller.current?.submit({ addressLine1: String(data.get("addressLine1") || "").trim(), adminArea1: String(data.get("adminArea1") || "").trim(), adminArea2: String(data.get("adminArea2") || "").trim(), countryCode: String(data.get("countryCode") || ""), postalCode: String(data.get("postalCode") || "").trim() });
+        const selectedCountry = String(data.get("countryCode") || countryCode || "").trim();
+        const postalCode = String(data.get("postalCode") || "").trim();
+        void controller.current?.submit({ countryCode: selectedCountry, ...(postalCode ? { postalCode } : {}) });
       }}>
         <fieldset disabled={disabled || status !== "ready"} inert={disabled || status !== "ready" || undefined} className="grid min-w-0 gap-3">
           <p className={styles.cardFormNote}>{t("creditShop.cardSecure")}</p>
@@ -71,9 +77,10 @@ export function PayPalCardPayment({ amountCents, open, onOpenChange, disabled, c
             <div className="min-w-0"><p className={styles.cardFieldLabel}>{t("creditShop.cardExpiry")}</p><div ref={expiry} data-card-field="expiry" className={CARD_FIELD_HOST} /></div>
             <div className="min-w-0"><p className={styles.cardFieldLabel}>{t("creditShop.cardCvv")}</p><div ref={cvv} data-card-field="cvv" className={CARD_FIELD_HOST} /></div>
           </div>
-          <p className={styles.cardAddressTitle}>{t("creditShop.cardBillingAddress")}</p>
-          <label className={styles.cardAddressField}>{t("creditShop.cardCountry")}<select name="countryCode" autoComplete="billing country" required defaultValue="" className={styles.cardAddressControl}><option value="" disabled>{t("creditShop.cardChooseCountry")}</option>{countries.map(country => <option key={country.code} value={country.code}>{country.name}</option>)}</select></label>
-          {[["addressLine1", "cardAddress", "address-line1", true], ["adminArea2", "cardCity", "address-level2", true], ["adminArea1", "cardRegion", "address-level1", false], ["postalCode", "cardPostal", "postal-code", false]].map(([field, label, autoComplete, required]) => <label key={field as string} className={styles.cardAddressField}>{t(`creditShop.${label}`)}<input name={field as string} autoComplete={`billing ${autoComplete}`} required={required as boolean} maxLength={100} className={styles.cardAddressControl} /></label>)}
+          <div className="grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-2">
+            <label className={styles.cardAddressField}>{t("creditShop.cardCountry")}<select name="countryCode" autoComplete="billing country" required value={countryCode} onChange={event => setCountryCode(event.target.value)} className={styles.cardAddressControl}><option value="" disabled>{t("creditShop.cardChooseCountry")}</option>{countries.map(country => <option key={country.code} value={country.code}>{country.name}</option>)}</select></label>
+            <label className={styles.cardAddressField}>{t("creditShop.cardPostal")}<input name="postalCode" autoComplete="billing postal-code" maxLength={32} className={styles.cardAddressControl} /></label>
+          </div>
           {invalid ? <p role="alert" className="text-xs leading-5 text-red-700">{t("creditShop.cardInvalid")}</p> : null}
           <button type="submit" data-card-pay disabled={disabled} className={styles.cardSubmit}>{t("creditShop.cardPay", { amount: formatUsd(amountCents) })}</button>
         </fieldset>

@@ -1,7 +1,7 @@
 import { getPayPalCheckoutSdk, type WalletConfig, type WalletCallbacks } from "./paypal-wallets-client";
 
 export type CardCallbacks = Omit<WalletCallbacks, "createOrder"> & { createOrder: () => Promise<string>; onInvalid: () => void };
-export type CardBillingAddress = { addressLine1: string; adminArea1: string; adminArea2: string; countryCode: string; postalCode: string };
+export type CardBillingAddress = { countryCode: string; postalCode?: string; addressLine1?: string; adminArea1?: string; adminArea2?: string };
 export type CardController = { destroy: () => void; eligible: boolean; submit: (billingAddress: CardBillingAddress) => Promise<void> };
 
 function bounded<T>(promise: Promise<T>, milliseconds: number): Promise<T> {

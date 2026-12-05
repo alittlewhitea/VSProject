@@ -1,6 +1,6 @@
 // Browser-only SDK boundary. Public resources can warm while credit packs are shown.
 export type Wallet = "applepay" | "googlepay";
-export type WalletConfig = { enabled: boolean; clientId: string | null; environment: "PRODUCTION" | "TEST"; merchantCountry: string | null };
+export type WalletConfig = { enabled: boolean; clientId: string | null; environment: "PRODUCTION" | "TEST"; merchantCountry: string | null; viewerCountry?: string | null };
 export type WalletStatus = "loading" | "ready" | "unavailable" | "error";
 export type WalletController = { destroy: () => void; apple: boolean; google: boolean; retry: (wallet: Wallet) => Promise<void> };
 export type WalletReceipt = { completed: boolean; orderId: string; transactionId: string; packId: string; credits: number; amountCents: number; currency: string };
