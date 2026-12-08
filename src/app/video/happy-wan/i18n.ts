@@ -22,6 +22,7 @@ export type HappyWanPageCopy = {
   visualPills: readonly string[];
   stats: readonly { value: string; label: string }[];
   nav: {
+    examples: string;
     overview: string;
     capabilities: string;
     specifications: string;
@@ -29,6 +30,16 @@ export type HappyWanPageCopy = {
     promptGuide: string;
     faq: string;
   };
+  examplesEyebrow: string;
+  examplesTitle: string;
+  examplesDesc: string;
+  examplesGalleryTitle: string;
+  examplesSourceNote: string;
+  heroDemoNote: string;
+  viewPrompt: string;
+  copyPrompt: string;
+  copiedPrompt: string;
+  tryPromptInStudio: string;
   overviewEyebrow: string;
   overviewTitle: string;
   overviewP1: string;
@@ -67,6 +78,8 @@ export type HappyWanPageCopy = {
   sourcesTitle: string;
   sourcesBody: string;
   sourceDocLabel: string;
+  sourceOfficialWeb: string;
+  sourceOfficialApi: string;
   sourceFalT2v: string;
   sourceFalI2v: string;
   sourceFalR2v: string;
@@ -112,6 +125,7 @@ const EN: HappyWanPageCopy = {
     { value: "30+", label: "languages & regional dialects" }
   ],
   nav: {
+    examples: "Video Examples",
     overview: "Overview",
     capabilities: "Use Cases",
     specifications: "Specifications",
@@ -119,6 +133,16 @@ const EN: HappyWanPageCopy = {
     promptGuide: "Prompt Guide",
     faq: "FAQ (18)"
   },
+  examplesEyebrow: "Official Video Showcase",
+  examplesTitle: "Watch 19 real HappyWan generations",
+  examplesDesc: "Turn sound on — dialogue, music, SFX, and multi-shot camera work are generated together in one pass.",
+  examplesGalleryTitle: "45-Second Full-Length Showcase",
+  examplesSourceNote: "Official demonstrations & prompts published on fal.ai/happy-wan (not DreamFace user generations).",
+  heroDemoNote: "Official HappyWan showcase · Tap play with sound",
+  viewPrompt: "View Prompt",
+  copyPrompt: "Copy Prompt",
+  copiedPrompt: "Copied ✓",
+  tryPromptInStudio: "Try in Studio",
   overviewEyebrow: "Official release overview",
   overviewTitle: "What makes HappyWan a leap beyond short clips?",
   overviewP1:
@@ -218,6 +242,8 @@ const EN: HappyWanPageCopy = {
   sourcesBody:
     "Prepared by DreamFace on December 8, 2026 based on Alibaba ATH Lab’s official HappyWan launch document and fal.ai’s live endpoint schemas. All three workflows (Text to Video, Image to Video, and Reference to Video) are active right now in DreamFace Studio.",
   sourceDocLabel: "Alibaba ATH Lab official HappyWan release document ↗",
+  sourceOfficialWeb: "HappyWan official experience portal (happywan.cn) ↗",
+  sourceOfficialApi: "Alibaba Cloud Qianwen HappyWan API portal ↗",
   sourceFalT2v: "fal.ai — alibaba/happy-wan/text-to-video ↗",
   sourceFalI2v: "fal.ai — alibaba/happy-wan/image-to-video ↗",
   sourceFalR2v: "fal.ai — alibaba/happy-wan/reference-to-video ↗",
@@ -263,6 +289,7 @@ const ZH_CN: HappyWanPageCopy = {
     { value: "30+", label: "全球语言与方言直出" }
   ],
   nav: {
+    examples: "官方视频示例",
     overview: "核心亮点",
     capabilities: "应用场景",
     specifications: "技术规格",
@@ -270,6 +297,16 @@ const ZH_CN: HappyWanPageCopy = {
     promptGuide: "提示词指南",
     faq: "常见问题（18）"
   },
+  examplesEyebrow: "官方样片直看",
+  examplesTitle: "19 条 HappyWan 官方实测视频示例",
+  examplesDesc: "建议开启声音播放——对白、配乐、环境音效与多镜头调度均为单次原生直出。",
+  examplesGalleryTitle: "45 秒长片直出画廊",
+  examplesSourceNote: "以上视频与提示词为 fal.ai/happy-wan 发布的官方模型展示样片，点击即可播放并展开原版 Prompt。",
+  heroDemoNote: "HappyWan 官方样片 · 建议开声播放",
+  viewPrompt: "查看原版 Prompt",
+  copyPrompt: "复制 Prompt",
+  copiedPrompt: "已复制 ✓",
+  tryPromptInStudio: "带入 Studio 生成",
   overviewEyebrow: "官方发布解读",
   overviewTitle: "HappyWan 为什么让 AI 视频从“片段”迈向“成片”？",
   overviewP1:
@@ -369,6 +406,8 @@ const ZH_CN: HappyWanPageCopy = {
   sourcesBody:
     "本文由 DreamFace 于 2026 年 12 月 8 日依据阿里巴巴 ATH 实验室 HappyWan 官方发布文档与 fal.ai 线上模型 Schema 整理，文生视频、图生视频与参考生视频三大接口现已全部开放。",
   sourceDocLabel: "阿里巴巴 ATH 实验室 HappyWan 官方发布文档 ↗",
+  sourceOfficialWeb: "HappyWan 官网体验入口（happywan.cn）↗",
+  sourceOfficialApi: "千问 HappyWan 官方 API 申请入口 ↗",
   sourceFalT2v: "fal.ai — alibaba/happy-wan/text-to-video ↗",
   sourceFalI2v: "fal.ai — alibaba/happy-wan/image-to-video ↗",
   sourceFalR2v: "fal.ai — alibaba/happy-wan/reference-to-video ↗",
@@ -414,6 +453,7 @@ const ZH_TW: HappyWanPageCopy = {
     { value: "30+", label: "全球語言與方言直出" }
   ],
   nav: {
+    examples: "官方影片範例",
     overview: "核心亮點",
     capabilities: "應用場景",
     specifications: "技術規格",
@@ -421,6 +461,16 @@ const ZH_TW: HappyWanPageCopy = {
     promptGuide: "提示詞指南",
     faq: "常見問題（18）"
   },
+  examplesEyebrow: "官方樣片直看",
+  examplesTitle: "19 支 HappyWan 官方實測影片範例",
+  examplesDesc: "建議開啟聲音播放——對白、配樂、環境音效與多鏡頭調度均為單次原生直出。",
+  examplesGalleryTitle: "45 秒長片直出畫廊",
+  examplesSourceNote: "以上影片與提示詞為 fal.ai/happy-wan 發布的官方展示樣片，點擊即可播放並展開原版 Prompt。",
+  heroDemoNote: "HappyWan 官方樣片 · 建議開聲播放",
+  viewPrompt: "查看原版 Prompt",
+  copyPrompt: "複製 Prompt",
+  copiedPrompt: "已複製 ✓",
+  tryPromptInStudio: "帶入 Studio 生成",
   overviewEyebrow: "官方發布解讀",
   overviewTitle: "HappyWan 為何讓 AI 影片從「片段」邁向「成片」？",
   pricingEyebrow: "透明按次點數計費",
@@ -440,7 +490,11 @@ const ZH_TW: HappyWanPageCopy = {
   relatedExamples: "瀏覽更多 AI 影片範例"
 };
 
-const LOCALE_OVERRIDES: Partial<Record<Locale, Partial<HappyWanPageCopy>>> = {
+type LocaleOverride = Partial<Omit<HappyWanPageCopy, "nav">> & {
+  nav?: Partial<HappyWanPageCopy["nav"]>;
+};
+
+const LOCALE_OVERRIDES: Partial<Record<Locale, LocaleOverride>> = {
   ja: {
     pageTitle: "HappyWan AI動画モデル：最大45秒直出力・70素材参照・料金＆FAQ | DreamFace",
     pageDescription:

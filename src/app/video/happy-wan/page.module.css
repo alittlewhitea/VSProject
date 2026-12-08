@@ -119,6 +119,186 @@
   border: 1px solid rgba(255, 255, 255, 0.12);
 }
 
+.heroVideoFrame {
+  margin-top: 14px;
+  border-radius: 16px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: #060b10;
+  aspect-ratio: 16 / 9;
+}
+.heroVideoFrame video {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+}
+.heroVideoCaption {
+  margin-top: 10px;
+  font-size: 12px;
+  color: #b2cad6;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.heroVideoCaption a {
+  color: #7dd3fc;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.demoSubheading {
+  margin: 34px 0 18px;
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  color: var(--text);
+}
+.demoGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+.demoCard {
+  margin: 0;
+  border-radius: 18px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  background: #fff;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.04);
+  display: flex;
+  flex-direction: column;
+}
+.demoVideoWrap {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: #0b1219;
+}
+.demoVideoWrap video {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+}
+.demoMeta {
+  padding: 12px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.demoMeta strong {
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--text);
+}
+.demoTag {
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  background: #edf8ff;
+  color: #0369a1;
+  border: 1px solid rgba(16, 191, 243, 0.22);
+}
+.demoPrompt {
+  border-top: 1px solid #edf0f5;
+  background: #fafcff;
+}
+.demoPrompt summary {
+  padding: 10px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  cursor: pointer;
+  font-size: 12.5px;
+  font-weight: 650;
+  color: #0284c7;
+  list-style: none;
+  user-select: none;
+}
+.demoPrompt summary::-webkit-details-marker {
+  display: none;
+}
+.demoPrompt summary:hover {
+  background: #f0f9ff;
+}
+.demoPromptToggle {
+  font-size: 15px;
+  line-height: 1;
+  transition: transform 0.16s ease;
+}
+.demoPrompt[open] .demoPromptToggle {
+  transform: rotate(45deg);
+}
+.demoPromptBody {
+  padding: 0 16px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.demoPromptText {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #ffffff;
+  border: 1px solid #e4ebf3;
+  font-size: 12.5px;
+  line-height: 1.68;
+  color: #475569;
+  white-space: pre-line;
+  max-height: 190px;
+  overflow-y: auto;
+}
+.demoPromptActions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.demoCopyBtn,
+.demoTryLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 12px;
+  border-radius: 9px;
+  font-size: 12px;
+  font-weight: 650;
+  cursor: pointer;
+  text-decoration: none;
+}
+.demoCopyBtn {
+  border: 1px solid var(--line);
+  background: #ffffff;
+  color: #334155;
+}
+.demoCopyBtn:hover {
+  background: #f1f5f9;
+}
+.demoTryLink {
+  background: #10bff3;
+  color: #071920;
+}
+.demoTryLink:hover {
+  background: #17c8fa;
+}
+.demoNote {
+  margin-top: 18px;
+  font-size: 12.5px;
+  color: #637084;
+}
+.demoNote a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
 .stats { display: grid; grid-template-columns: repeat(4, 1fr); margin-top: 24px; background: linear-gradient(135deg, #edf8ff, #f8fbff 60%, #fff7ed); border-radius: 20px; padding: 28px 12px; border: 1px solid rgba(16, 191, 243, 0.14); }
 .stats > div { display: flex; flex-direction: column; padding: 0 24px; gap: 6px; border-right: 1px solid #dfe5ee; }
 .stats > div:last-child { border: 0; }
@@ -210,7 +390,7 @@
   .hero, .overview, .pricing, .sources { grid-template-columns: 1fr; }
   .stats, .useCases { grid-template-columns: repeat(2, 1fr); gap: 18px; }
   .stats > div { border-right: 0; }
-  .featureGrid, .steps { grid-template-columns: 1fr; }
+  .featureGrid, .steps, .demoGrid { grid-template-columns: 1fr; }
 }
 
 @media (max-width: 640px) {

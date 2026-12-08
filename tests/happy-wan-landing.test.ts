@@ -1,7 +1,13 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { locales } from "../src/i18n/routing";
-import { getHappyWanCreditExamples, HAPPY_WAN_MODEL_IDS, OFFICIAL_DOC_URL } from "../src/app/video/happy-wan/content";
+import {
+  ALL_HAPPY_WAN_DEMOS,
+  GALLERY_DEMO_VIDEOS,
+  getHappyWanCreditExamples,
+  HAPPY_WAN_MODEL_IDS,
+  OFFICIAL_DOC_URL
+} from "../src/app/video/happy-wan/content";
 import { getHappyWanFaqs } from "../src/app/video/happy-wan/faq-i18n";
 import { getHappyWanPageCopy } from "../src/app/video/happy-wan/i18n";
 
@@ -12,6 +18,15 @@ test("HappyWan landing page resolves copy and all 18 FAQs across all 16 locales"
     "alibaba/happy-wan/image-to-video",
     "alibaba/happy-wan/reference-to-video"
   ]);
+  assert.equal(ALL_HAPPY_WAN_DEMOS.length, 19);
+  for (const item of ALL_HAPPY_WAN_DEMOS) {
+    assert.match(item.videoUrl, /^https:\/\/.+\.mp4$/);
+    assert.match(item.posterUrl, /^https:\/\/.+\.jpg$/);
+  }
+  assert.equal(GALLERY_DEMO_VIDEOS.length, 10);
+  for (const item of GALLERY_DEMO_VIDEOS) {
+    assert.ok(item.prompt && item.prompt.trim().length > 100, `${item.id} missing official prompt`);
+  }
 
   const { rows } = getHappyWanCreditExamples(Date.parse("2026-12-08T00:00:00Z"));
   assert.equal(rows[0].resolution, "480p");

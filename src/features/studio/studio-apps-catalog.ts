@@ -47,10 +47,10 @@ export const VIDEO_TRANSLATION_APP_ID: StudioAppId = "video-translation";
 
 export const PET_APP_DEFAULT_PROVIDER = "grok-video";
 
-export const PET_SCENE_SWAP_PROVIDER = "nano-banana-image" as const;
-export const PET_SCENE_SWAP_RESOLUTION = "1K" as const;
+export const PET_SCENE_SWAP_PROVIDER = "nano-banana-lite" as const;
 export const PET_SCENE_SWAP_RATIO = "9:16" as const;
-export const PET_SCENE_SWAP_THINKING_LEVEL = "medium" as const;
+export const PET_SCENE_SWAP_THINKING_LEVEL = "minimal" as const;
+export const PET_SCENE_SWAP_OUTPUT_FORMAT = "png" as const;
 
 export const PET_APP_PROVIDER_IDS = [
   "grok-video",
@@ -308,11 +308,11 @@ export function estimatePetSceneSwapCredits(
   return estimateGenerationCredits({
     mode: "image",
     provider: PET_SCENE_SWAP_PROVIDER,
-    resolution: PET_SCENE_SWAP_RESOLUTION,
+    outputFormat: PET_SCENE_SWAP_OUTPUT_FORMAT,
+    thinkingLevel: PET_SCENE_SWAP_THINKING_LEVEL,
     hasReferences: true,
     referenceCount: 2,
     numImages: 1,
-    thinkingLevel: PET_SCENE_SWAP_THINKING_LEVEL,
     promptText: buildPetSceneSwapPrompt(template),
     pricingTime
   });

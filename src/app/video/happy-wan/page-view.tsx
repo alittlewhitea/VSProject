@@ -7,19 +7,28 @@ import { defaultLocale, locales, type Locale } from "../../../i18n/routing";
 import { happyWanStudioHref } from "../../../lib/happy-wan";
 import { absoluteUrl, siteUrl } from "../../../lib/site-url";
 import {
+  ALL_HAPPY_WAN_DEMOS,
+  CAPABILITY_DEMO_VIDEOS,
   FAL_I2V_URL,
+  FAL_LANDING_URL,
   FAL_R2V_URL,
   FAL_T2V_URL,
+  GALLERY_DEMO_VIDEOS,
   getHappyWanCreditExamples,
+  HERO_DEMO_VIDEO,
+  OFFICIAL_API_URL,
   OFFICIAL_DOC_URL,
+  OFFICIAL_WEB_URL,
   PAGE_PATH,
   RELEASED_AT,
   SOCIAL_IMAGE_URL,
   SUGGESTED_PROMPT,
-  UPDATED_AT
+  UPDATED_AT,
+  type HappyWanDemoVideo
 } from "./content";
+import { DemoPromptBox } from "./demo-prompt-box";
 import { getHappyWanFaqs, type HappyWanFaqItem } from "./faq-i18n";
-import { getHappyWanPageCopy } from "./i18n";
+import { getHappyWanPageCopy, type HappyWanPageCopy } from "./i18n";
 import styles from "./page.module.css";
 
 const baseUrl = siteUrl();
@@ -78,6 +87,15 @@ function StructuredData({
 }) {
   const localizedPath = locale === defaultLocale ? PAGE_PATH : `/${locale}${PAGE_PATH}`;
   const pageUrl = absoluteUrl(baseUrl, localizedPath);
+  const videoNodes = ALL_HAPPY_WAN_DEMOS.map((item) => ({
+    "@type": "MediaObject",
+    "@id": `${pageUrl}#demo-${item.id}`,
+    name: item.titleEn,
+    contentUrl: item.videoUrl,
+    thumbnailUrl: item.posterUrl,
+    encodingFormat: "video/mp4",
+    isBasedOn: FAL_LANDING_URL
+  }));
   const graph = {
     "@context": "https://schema.org",
     "@graph": [
@@ -105,7 +123,8 @@ function StructuredData({
         publisher: { "@type": "Organization", name: "DreamFace", url: baseUrl },
         mainEntityOfPage: pageUrl,
         image: SOCIAL_IMAGE_URL,
-        citation: [OFFICIAL_DOC_URL, FAL_T2V_URL, FAL_I2V_URL, FAL_R2V_URL]
+        citation: [OFFICIAL_DOC_URL, OFFICIAL_WEB_URL, OFFICIAL_API_URL, FAL_LANDING_URL, FAL_T2V_URL, FAL_I2V_URL, FAL_R2V_URL],
+        associatedMedia: videoNodes.map((node) => ({ "@id": node["@id"] }))
       },
       {
         "@type": "BreadcrumbList",
@@ -124,7 +143,8 @@ function StructuredData({
           name,
           acceptedAnswer: { "@type": "Answer", text }
         }))
-      }
+      },
+      ...videoNodes
     ]
   };
   return (
@@ -135,8 +155,55 @@ function StructuredData({
   );
 }
 
+function DemoVideoCard({
+  item,
+  isChinese,
+  copy
+}: {
+  item: HappyWanDemoVideo;
+  isChinese: boolean;
+  copy: HappyWanPageCopy;
+}) {
+  const title = isChinese ? item.titleZh : item.titleEn;
+  const tag = isChinese ? item.tagZh : item.tagEn;
+  return (
+    <figure className={styles.demoCard} id={`demo-${item.id}`}>
+      <div className={styles.demoVideoWrap}>
+        <video
+          controls
+          playsInline
+          preload="none"
+          poster={item.posterUrl}
+          aria-label={title}
+        >
+          <source src={item.videoUrl} type="video/mp4" />
+        </video>
+      </div>
+      <figcaption className={styles.demoMeta}>
+        <strong>{title}</strong>
+        <span className={styles.demoTag}>{tag}</span>
+      </figcaption>
+      {item.prompt ? (
+        <DemoPromptBox
+          prompt={item.prompt}
+          studioHref={happyWanStudioHref("text-to-video", {
+            duration: "4s",
+            resolution: "480p",
+            prompt: item.prompt
+          })}
+          viewLabel={copy.viewPrompt}
+          copyLabel={copy.copyPrompt}
+          copiedLabel={copy.copiedPrompt}
+          tryLabel={copy.tryPromptInStudio}
+        />
+      ) : null}
+    </figure>
+  );
+}
+
 export function HappyWanPageContent({ locale: rawLocale }: { locale?: Locale | string | null }) {
   const { locale, copy } = getHappyWanPageCopy(rawLocale);
+  const isChinese = locale === "zh-CN" || locale === "zh-TW";
   const homeHref = `/${locale}`;
   const { promoActive, rows: creditRows } = getHappyWanCreditExamples();
   const entry4s = creditRows[0];
@@ -193,16 +260,20 @@ export function HappyWanPageContent({ locale: rawLocale }: { locale?: Locale | s
                 </span>
                 {promoActive ? <span className={styles.visualBadge}>{copy.visualBadge}</span> : null}
               </div>
-              <div className={styles.flowBox}>
-                {copy.flowSteps.map((step) => (
-                  <div key={step.title} className={styles.flowStep}>
-                    <div>
-                      <strong>{step.title}</strong>
-                      <span>{step.subtitle}</span>
-                    </div>
-                    <span className={styles.flowTag}>{step.tag}</span>
-                  </div>
-                ))}
+              <div className={styles.heroVideoFrame}>
+                <video
+                  controls
+                  playsInline
+                  preload="metadata"
+                  poster={HERO_DEMO_VIDEO.posterUrl}
+                  aria-label={isChinese ? HERO_DEMO_VIDEO.titleZh : HERO_DEMO_VIDEO.titleEn}
+                >
+                  <source src={HERO_DEMO_VIDEO.videoUrl} type="video/mp4" />
+                </video>
+              </div>
+              <div className={styles.heroVideoCaption}>
+                <span>{copy.heroDemoNote}</span>
+                <a href="#examples">{copy.nav.examples} ↓</a>
               </div>
               <div className={styles.deliverablePills}>
                 {copy.visualPills.map((pill) => (
@@ -224,6 +295,7 @@ export function HappyWanPageContent({ locale: rawLocale }: { locale?: Locale | s
 
         <nav className={styles.contents} aria-label="On this page">
           {[
+            ["examples", copy.nav.examples],
             ["overview", copy.nav.overview],
             ["capabilities", copy.nav.capabilities],
             ["specifications", copy.nav.specifications],
@@ -236,6 +308,31 @@ export function HappyWanPageContent({ locale: rawLocale }: { locale?: Locale | s
             </a>
           ))}
         </nav>
+
+        <section id="examples" className={styles.section} data-happy-wan-examples>
+          <div className={styles.sectionHeading}>
+            <p className={styles.eyebrow}>{copy.examplesEyebrow}</p>
+            <h2>{copy.examplesTitle}</h2>
+            <p>{copy.examplesDesc}</p>
+          </div>
+          <div className={styles.demoGrid}>
+            {CAPABILITY_DEMO_VIDEOS.map((item) => (
+              <DemoVideoCard key={item.id} item={item} isChinese={isChinese} copy={copy} />
+            ))}
+          </div>
+          <h3 className={styles.demoSubheading}>{copy.examplesGalleryTitle}</h3>
+          <div className={styles.demoGrid}>
+            {GALLERY_DEMO_VIDEOS.map((item) => (
+              <DemoVideoCard key={item.id} item={item} isChinese={isChinese} copy={copy} />
+            ))}
+          </div>
+          <p className={styles.demoNote}>
+            {copy.examplesSourceNote}{" "}
+            <a href={FAL_LANDING_URL} target="_blank" rel="noopener noreferrer">
+              fal.ai/happy-wan ↗
+            </a>
+          </p>
+        </section>
 
         <section id="overview" className={styles.section}>
           <div className={styles.sectionHeading}>
@@ -393,6 +490,14 @@ export function HappyWanPageContent({ locale: rawLocale }: { locale?: Locale | s
             <p>
               <a href={OFFICIAL_DOC_URL} target="_blank" rel="noopener noreferrer">
                 {copy.sourceDocLabel}
+              </a>
+              <br />
+              <a href={OFFICIAL_WEB_URL} target="_blank" rel="noopener noreferrer">
+                {copy.sourceOfficialWeb}
+              </a>
+              <br />
+              <a href={OFFICIAL_API_URL} target="_blank" rel="noopener noreferrer">
+                {copy.sourceOfficialApi}
               </a>
               <br />
               <a href={FAL_T2V_URL} target="_blank" rel="noopener noreferrer">
