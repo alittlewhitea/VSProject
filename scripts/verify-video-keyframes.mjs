@@ -18,6 +18,7 @@ const speech = speechModule.exports;
 const heygenVoice = projectLoader()('src/lib/heygen-voice.ts');
 const providerHelpers = {
   ...projectLoader()('src/lib/seedance-flash.ts'),
+  ...projectLoader()('src/lib/happy-wan.ts'),
   ...projectLoader()('src/lib/seedream-55.ts'),
   ...projectLoader()('src/lib/topaz-video-upscale.ts'),
   ...projectLoader()('src/lib/seed-audio-translation.ts')
@@ -88,4 +89,9 @@ assert.equal(builders.getModelId('video', 'gemini-omni-flash-video', true), 'goo
 assert.equal(builders.getModelId('video', 'gemini-omni-flash-video', false), 'google/gemini-omni-flash/v1.2/text-to-video');
 const avatar = builders.buildFalInput({ mode: 'avatar', provider: 'minimax-h3-max-turbo-video', imageUrls: [start], duration: '5s', ratio: '16:9' }, 'Speak');
 assert.equal(avatar.image_url, start); assert.equal(avatar.end_image_url, undefined);
-console.log('Video keyframe checks passed: actual payloads, frame ordering, single-image restrictions, Gemini 1.2 endpoints and unchanged H3 safety/Avatar. No paid calls.');
+assert.equal(frames.videoSupportsEndFrame('happy-wan-video'), true);
+const happyWanI2v = builders.buildFalInput({ mode: 'video', provider: 'happy-wan-video', videoWorkflow: 'image-to-video', imageUrls: [start, end], duration: '4s', ratio: 'adaptive', resolution: '480p', generateAudio: true }, 'Animate frames');
+assert.equal(builders.getModelId('video', 'happy-wan-video', true), 'alibaba/happy-wan/image-to-video');
+assert.equal(builders.getModelId('video', 'happy-wan-video', false), 'alibaba/happy-wan/text-to-video');
+assert.equal(happyWanI2v.start_image_url, start); assert.equal(happyWanI2v.end_image_url, end); assert.equal(happyWanI2v.audio, true); assert.equal(happyWanI2v.duration, 4); assert.equal(happyWanI2v.resolution, '480p');
+console.log('Video keyframe checks passed: actual payloads, frame ordering, single-image restrictions, Gemini 1.2 endpoints, Happy Wan keyframes and unchanged H3 safety/Avatar. No paid calls.');

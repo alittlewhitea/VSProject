@@ -16,6 +16,7 @@ import { DEFAULT_HEYGEN_REFERENCE_OPTIONS, HEYGEN_REFERENCE_IMAGE_LIMIT, HEYGEN_
 import { MISCHIEF_MAX_IMAGE_BYTES,MISCHIEF_PROVIDER } from "../../lib/mischief";
 import { CREDIT_LOW_BALANCE_THRESHOLD,estimateGenerationCredits } from "../../lib/model-pricing";
 import { SEEDANCE_FLASH_PROVIDER, DEFAULT_SEEDANCE_FLASH_OPTIONS, SEEDANCE_FLASH_IMAGE_LIMIT, parseReferenceMediaUrls, seedanceFlashValidationKey, type SeedanceFlashOptions } from "../../lib/seedance-flash";
+import { HAPPY_WAN_PROVIDER, HAPPY_WAN_IMAGE_LIMIT, HAPPY_WAN_PROMOTION_END, isHappyWanPromotion, happyWanValidationKey } from "../../lib/happy-wan";
 import { SEEDREAM_55_PROVIDER, SEEDREAM_55_SIZES, seedream55Error } from "../../lib/seedream-55";
 import { useStudioI18n } from "../../lib/studio-i18n";
 import { navigateStudio } from "../../lib/studio-navigation";
@@ -146,6 +147,7 @@ export function useStudioController({ initialLocale, initialMessages, initialVie
     return () => controller.abort();
   }, []);
   const [seedanceOptions, setSeedanceOptions] = useState<SeedanceFlashOptions>({ ...DEFAULT_SEEDANCE_FLASH_OPTIONS });
+  const [happyWanAudioUrls, setHappyWanAudioUrls] = useState("");
   const [heygenReferenceOptions, setHeygenReferenceOptions] = useState<HeygenReferenceOptions>({ ...DEFAULT_HEYGEN_REFERENCE_OPTIONS });
   const lastAppliedVideoUrlRef = useRef<AppliedUrlInput | null>(null);
   const lastRegenerateKeyRef = useRef<string | null>(null);
@@ -165,10 +167,13 @@ export function useStudioController({ initialLocale, initialMessages, initialVie
     if(mode !== "video") return;
     const refresh=()=>setPricingTime(Date.now());
     const interval=window.setInterval(refresh,60000);
-    const remaining=FLUX3_MAX_PROMO_END-Date.now();
-    const timeout=remaining>0&&remaining<2147483647?window.setTimeout(refresh,remaining+20):null;
+    const now=Date.now();
+    const timeouts=[FLUX3_MAX_PROMO_END,HAPPY_WAN_PROMOTION_END]
+      .map(end=>end-now)
+      .filter(remaining=>remaining>0&&remaining<2147483647)
+      .map(remaining=>window.setTimeout(refresh,remaining+20));
     window.addEventListener("focus",refresh);
-    return ()=>{window.clearInterval(interval);if(timeout!==null)window.clearTimeout(timeout);window.removeEventListener("focus",refresh);};
+    return ()=>{window.clearInterval(interval);for(const id of timeouts)window.clearTimeout(id);window.removeEventListener("focus",refresh);};
   },[mode]);
   const audioState = useStudioAudioState({ mode, provider, prompt, pricingTime });
   const {
@@ -647,7 +652,7 @@ export function useStudioController({ initialLocale, initialMessages, initialVie
           : optionDuration
         : undefined,
       credits: optionCredits,
-      badge: option.value===HEYGEN_VOICE_PROVIDER&&isHeygenVoiceFree(pricingTime)?st("studio.heygenVoice.freeBadge"):option.value === "flux-3-max-video" && isFlux3MaxPromotion(pricingTime) ? st("studio.flux3.promotion") : badgeKey ? st(badgeKey) : undefined,
+      badge: option.value===HEYGEN_VOICE_PROVIDER&&isHeygenVoiceFree(pricingTime)?st("studio.heygenVoice.freeBadge"):option.value === HAPPY_WAN_PROVIDER && isHappyWanPromotion(pricingTime) ? st("studio.happyWan.promotion") : option.value === "flux-3-max-video" && isFlux3MaxPromotion(pricingTime) ? st("studio.flux3.promotion") : badgeKey ? st(badgeKey) : undefined,
       group: st(groupKey),
       capabilities
     };
@@ -667,6 +672,7 @@ export function useStudioController({ initialLocale, initialMessages, initialVie
   const gptRequestOptions = {imageSize,imageWidth:gptImageOptions.width,imageHeight:gptImageOptions.height,quality:imageQuality,outputFormat,numImages,imageUrls:referenceImageUrls,background:gptImageOptions.background,imageReasoningEffort:gptImageOptions.reasoningEffort,...(["jpeg","webp"].includes(outputFormat)?{outputCompression:gptImageOptions.outputCompression}:{}),...(outputFormat==="gif"?{frameCount:gptImageOptions.frameCount,frameDurationMs:gptImageOptions.frameDurationMs}:{}),...(outputFormat==="svg"?{svgModel:gptImageOptions.svgModel}:{}),...(activeWorkflow==="image-to-image"?{maskUrl:gptImageOptions.maskUrl,markupImageUrl:gptImageOptions.markupImageUrl}:{})};
   const gptValidationError = mode==="image"&&isGptImageProvider(provider)?gptImageOptionError({...gptRequestOptions,prompt}):mode==="image"&&provider===SEEDREAM_55_PROVIDER&&seedream55Error({...gptRequestOptions,mode,imageWorkflow,prompt,imageUrls:allReferenceImageUrls})?"studio.seedream.invalid":null;
   const seedanceValidationError = provider === SEEDANCE_FLASH_PROVIDER ? seedanceFlashValidationKey({mode,videoWorkflow,prompt,duration,ratio,resolution:videoResolution,imageUrls:videoWorkflow==="text-to-video"?undefined:allReferenceImageUrls,videoUrls:activeWorkflow==="reference-to-video"?parseReferenceMediaUrls(referenceVideoUrl):undefined,audioUrls:activeWorkflow==="reference-to-video"?parseReferenceMediaUrls(seedanceOptions.audioUrls):undefined,seedanceTask:seedanceOptions.task}) : null;
+  const happyWanValidationError = provider === HAPPY_WAN_PROVIDER ? happyWanValidationKey({mode,videoWorkflow,prompt,duration,ratio,resolution:videoResolution,imageUrls:videoWorkflow==="text-to-video"?undefined:allReferenceImageUrls,videoUrls:activeWorkflow==="reference-to-video"?parseReferenceMediaUrls(referenceVideoUrl):undefined,audioUrls:activeWorkflow==="reference-to-video"?parseReferenceMediaUrls(happyWanAudioUrls):undefined,generateAudio}) : null;
   let heygenValidationError = null;
   if (provider === "heygen-video" && mode === "video") {
     if (activeWorkflow === "reference-to-video") {
@@ -684,7 +690,7 @@ export function useStudioController({ initialLocale, initialMessages, initialVie
   const videoSpeechTooLong = mode === "video" && provider === "heygen-video" && videoDialogueTiming(prompt, duration)?.tooLong;
   const videoAspectRatioError = mode === "video" && provider === "heygen-video" && heygenAspectRatioError(videoWorkflow, videoResolution, ratio);
   const canSubmit = isTopazVideo ? Boolean(topazQuote) :
-    isPromptValid && hasRequiredReference && !gptValidationError && !seedanceValidationError && !heygenValidationError && !verifiedAvatarAudio.loading && !verifiedAvatarAudio.error && !videoSpeechTooLong && !videoAspectRatioError;
+    isPromptValid && hasRequiredReference && !gptValidationError && !seedanceValidationError && !happyWanValidationError && !heygenValidationError && !verifiedAvatarAudio.loading && !verifiedAvatarAudio.error && !videoSpeechTooLong && !videoAspectRatioError;
   const videoPromptAI = useVideoPromptEnhancement({
     mode: videoWorkflow === "image-to-video" ? "image-to-video" : "text-to-video",
     prompt, model: provider, duration, aspectRatio: ratio,
@@ -1019,9 +1025,9 @@ export function useStudioController({ initialLocale, initialMessages, initialVie
     };
     if (mode === "video" && videoWorkflow === "reference-to-video") {
       const selected = Array.from(files);
-      const imageLimit = provider === SEEDANCE_FLASH_PROVIDER ? SEEDANCE_FLASH_IMAGE_LIMIT : HEYGEN_REFERENCE_IMAGE_LIMIT;
+      const imageLimit = provider === HAPPY_WAN_PROVIDER ? HAPPY_WAN_IMAGE_LIMIT : provider === SEEDANCE_FLASH_PROVIDER ? SEEDANCE_FLASH_IMAGE_LIMIT : HEYGEN_REFERENCE_IMAGE_LIMIT;
       if (provider !== "heygen-video" && (selected.length + referenceImageUrls.length > imageLimit || selected.some(file => !["image/jpeg","image/png","image/webp"].includes(file.type) || file.size > 30*1024*1024))) {
-        setStatusTone("error"); setStatusText(st("studio.seedance.validation.media")); return;
+        setStatusTone("error"); setStatusText(st(provider === HAPPY_WAN_PROVIDER ? "studio.happyWan.validation.media" : "studio.seedance.validation.media")); return;
       }
       const uploadIssue = provider === "heygen-video" ? heygenReferenceUploadIssue(selected, referenceImageUrls) : null;
       if (uploadIssue) {
@@ -1354,12 +1360,13 @@ export function useStudioController({ initialLocale, initialMessages, initialVie
         videoUrls: isTopazVideo && topazSource ? [topazSource.url] : mode === "video" && videoWorkflow === "reference-to-video" ? parseReferenceMediaUrls(referenceVideoUrl) : undefined,
         ...(isTopazVideo ? { topazVideoOptions: topazOptions, topazVideoSource: topazSource } : {}),
         ...(provider === "heygen-video" && mode === "video" && videoWorkflow === "reference-to-video" ? { audioUrls: parseReferenceMediaUrls(heygenReferenceOptions.audioUrls), heygenPromptEnhancement: heygenReferenceOptions.promptEnhancement } : {}),
+        ...(provider === HAPPY_WAN_PROVIDER && mode === "video" && videoWorkflow === "reference-to-video" ? { audioUrls: parseReferenceMediaUrls(happyWanAudioUrls) } : {}),
         ...(provider === SEEDANCE_FLASH_PROVIDER ? { seedanceTask: seedanceOptions.task, bitrateMode: seedanceOptions.bitrateMode, codec: seedanceOptions.codec, ...(videoWorkflow === "reference-to-video" ? { audioUrls: parseReferenceMediaUrls(seedanceOptions.audioUrls) } : {}) } : {}),
         audioUrl: isAvatarProvider(provider) && avatarAudioUrl.trim() ? verifiedAvatarAudio.audioUrl : undefined,
         resolution:
           mode === "image"
             ? editResolution
-            : (mode === "video" || isH3MaxAvatar || isHeygenAvatar) && (provider === SEEDANCE_FLASH_PROVIDER || provider === "heygen-video" || provider === "flux-3-max-video" || provider === MISCHIEF_PROVIDER || isH3VideoProvider(provider) || provider === "grok-video" || provider === "gemini-omni-flash-video" || provider === "seedance-video" || provider === "seedance-mini-video" || provider === "happy-horse-video")
+            : (mode === "video" || isH3MaxAvatar || isHeygenAvatar) && (provider === SEEDANCE_FLASH_PROVIDER || provider === HAPPY_WAN_PROVIDER || provider === "heygen-video" || provider === "flux-3-max-video" || provider === MISCHIEF_PROVIDER || isH3VideoProvider(provider) || provider === "grok-video" || provider === "gemini-omni-flash-video" || provider === "seedance-video" || provider === "seedance-mini-video" || provider === "happy-horse-video")
               ? videoResolution
               : undefined,
         generateAudio: provider === MISCHIEF_PROVIDER ? false : mode === "video" || isHeygenAvatar ? provider === "heygen-video" || provider === "gemini-omni-flash-video" || generateAudio : undefined,
@@ -1884,6 +1891,9 @@ export function useStudioController({ initialLocale, initialMessages, initialVie
     setReferenceVideoUrl,
     seedanceOptions,
     setSeedanceOptions,
+    happyWanAudioUrls,
+    setHappyWanAudioUrls,
+    happyWanValidationError,
     setSafetyTolerance,
     setSeed,
     setStatusText,

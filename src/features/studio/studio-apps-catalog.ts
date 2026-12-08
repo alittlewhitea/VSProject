@@ -1,4 +1,5 @@
 import { estimateGenerationCredits } from "../../lib/model-pricing";
+import { HAPPY_WAN_PROVIDER } from "../../lib/happy-wan";
 import { SEEDANCE_FLASH_PROVIDER } from "../../lib/seedance-flash";
 import {
   videoModelConfig,
@@ -44,9 +45,16 @@ export const PET_APP_COVER_BASE_URL = "https://media.dreamface.io/apps/pet-sing-
 export const PET_APP_ID: StudioAppId = "pet-sing-dance";
 export const VIDEO_TRANSLATION_APP_ID: StudioAppId = "video-translation";
 
-export const PET_APP_DEFAULT_PROVIDER = "heygen-video";
+export const PET_APP_DEFAULT_PROVIDER = "grok-video";
+
+export const PET_SCENE_SWAP_PROVIDER = "nano-banana-image" as const;
+export const PET_SCENE_SWAP_RESOLUTION = "1K" as const;
+export const PET_SCENE_SWAP_RATIO = "9:16" as const;
+export const PET_SCENE_SWAP_THINKING_LEVEL = "medium" as const;
 
 export const PET_APP_PROVIDER_IDS = [
+  "grok-video",
+  HAPPY_WAN_PROVIDER,
   "heygen-video",
   "minimax-h3-max-turbo-video",
   "gemini-omni-flash-video",
@@ -280,7 +288,37 @@ export function petAppProviderLabel(provider: PetAppProviderId): string {
   return videoModelConfig(provider)?.meta.shortLabel || videoModelConfig(provider)?.meta.label || provider;
 }
 
-export function estimatePetAppCredits({
+export function buildPetSceneSwapPrompt(template: PetSingDanceTemplate): string {
+  const rolePhrase =
+    template.category === "sing"
+      ? "performing as the lead singer in the exact same upright pose, stage spot, and microphone framing"
+      : "performing in the exact same dancing pose, upright stance, and stage spot";
+  return `Image 1 is the exact 9:16 stage template. Image 2 is the user's pet photo. Replace ONLY the pet subject in Image 1 with the exact pet from Image 2, preserving the user's pet's exact breed, fur texture, coat colors, markings, ears, eye color, and facial proportions. Keep 100% of Image 1's background, stage props, lighting, color palette, shadows, camera angle, and 9:16 vertical composition unchanged. Place the user's pet naturally into Image 1 ${rolePhrase}, matching Image 1's lighting and depth of field seamlessly. There must be ONLY ONE pet in the frame, photorealistic, sharp focus, no text, no watermark.`;
+}
+
+export function buildPetVideoAnimationPrompt(template: PetSingDanceTemplate, customPrompt?: string): string {
+  const body = customPrompt?.trim() || template.prompt;
+  return `Starting from the exact composited first frame, keep the pet's exact identity, fur markings, stage background, props, lighting, and 9:16 composition consistent throughout. ${body}`;
+}
+
+export function estimatePetSceneSwapCredits(
+  template: PetSingDanceTemplate = PET_SING_DANCE_TEMPLATES[0],
+  pricingTime?: number
+): number {
+  return estimateGenerationCredits({
+    mode: "image",
+    provider: PET_SCENE_SWAP_PROVIDER,
+    resolution: PET_SCENE_SWAP_RESOLUTION,
+    hasReferences: true,
+    referenceCount: 2,
+    numImages: 1,
+    thinkingLevel: PET_SCENE_SWAP_THINKING_LEVEL,
+    promptText: buildPetSceneSwapPrompt(template),
+    pricingTime
+  });
+}
+
+export function estimatePetVideoCredits({
   provider,
   duration,
   resolution,
@@ -302,4 +340,24 @@ export function estimatePetAppCredits({
     referenceCount: 1,
     pricingTime
   });
+}
+
+export function estimatePetAppCredits({
+  provider,
+  duration,
+  resolution,
+  pricingTime,
+  template,
+  includeSceneSwap = true
+}: {
+  provider: PetAppProviderId;
+  duration: string;
+  resolution: string;
+  pricingTime?: number;
+  template?: PetSingDanceTemplate;
+  includeSceneSwap?: boolean;
+}): number {
+  const videoCredits = estimatePetVideoCredits({ provider, duration, resolution, pricingTime });
+  if (!includeSceneSwap) return videoCredits;
+  return estimatePetSceneSwapCredits(template || PET_SING_DANCE_TEMPLATES[0], pricingTime) + videoCredits;
 }

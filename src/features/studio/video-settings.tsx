@@ -1,6 +1,9 @@
 "use client";
 import { SEEDANCE_FLASH_PROVIDER, SEEDANCE_FLASH_GUIDE_PATH, parseReferenceMediaUrls, seedanceFlashNoticeKeys, type SeedanceFlashOptions } from "../../lib/seedance-flash";
+import { HAPPY_WAN_GUIDE_PATH, HAPPY_WAN_PROVIDER, isHappyWanPromotion } from "../../lib/happy-wan";
+import { defaultLocale, type Locale } from "../../i18n/routing";
 import { SeedanceReferencePanel } from "./seedance-reference-panel";
+import { HappyWanReferencePanel } from "./happy-wan-reference-panel";
 import { ReferencePromptEditor } from "./reference-prompt-editor";
 import { remapReferenceUrlsInPrompt, removeReferenceImageFromPrompt } from "../../lib/reference-prompt";
 import { DEFAULT_HEYGEN_REFERENCE_OPTIONS, HEYGEN_PROMPT_ENHANCEMENTS, HEYGEN_REFERENCE_PROMPT_LIMIT, type HeygenReferenceOptions } from "../../lib/heygen-reference-video";
@@ -32,6 +35,11 @@ type VideoSettingsProps = {
   seedanceOptions: SeedanceFlashOptions;
   seedanceValidationError?: string | null;
   onSeedanceOptionsChange: (value: SeedanceFlashOptions) => void;
+  happyWanAudioUrls: string;
+  happyWanValidationError?: string | null;
+  onHappyWanAudioUrlsChange: (value: string) => void;
+  locale?: Locale;
+  pricingTime?: number;
   workflowTabs?: ReactNode;
   statusMessage?: string;
   statusTone?: StudioStatusTone;
@@ -93,6 +101,8 @@ const PRESETS = [
 export function VideoSettings({
   heygenReferenceOptions = DEFAULT_HEYGEN_REFERENCE_OPTIONS, onHeygenReferenceOptionsChange, heygenValidationError,
   seedanceOptions, onSeedanceOptionsChange, seedanceValidationError,
+  happyWanAudioUrls, onHappyWanAudioUrlsChange, happyWanValidationError,
+  locale = defaultLocale, pricingTime,
   dailyFreeLabel, workflowTabs, statusMessage, statusTone,
   promptAI, workflow, onUseReference, prompt, referenceImageUrls, referenceVideoUrl, shortsTemplate, onReferenceVideoUrlChange, onMediaUpload, provider, providerOptions, duration, durationOptions, ratio, ratioOptions,
   ratioDisabled, showResolutionControl, resolution, resolutionOptions, showAudioControl, generateAudio, seed,
@@ -105,15 +115,20 @@ export function VideoSettings({
   const [activePreset, setActivePreset] = useState("cinematic");
   const [moreSettingsOpen, setMoreSettingsOpen] = useState(false);
   const [referenceNotice, setReferenceNotice] = useState("");
+  const [happyWanBannerDismissed, setHappyWanBannerDismissed] = useState(false);
+  const happyWanGuideHref = locale === defaultLocale ? HAPPY_WAN_GUIDE_PATH : `/${locale}${HAPPY_WAN_GUIDE_PATH}`;
+  const happyWanPromoActive = isHappyWanPromotion(pricingTime);
   const supportsEndFrame = videoSupportsEndFrame(provider);
   const showSeedanceNotices = provider === SEEDANCE_FLASH_PROVIDER && workflow === "reference-to-video";
+  const isHappyWanReference = provider === HAPPY_WAN_PROVIDER && workflow === "reference-to-video";
   const isHeygenReference = provider === "heygen-video" && workflow === "reference-to-video";
   const referenceVideos = parseReferenceMediaUrls(referenceVideoUrl);
-  const referenceAudio = parseReferenceMediaUrls(isHeygenReference ? heygenReferenceOptions.audioUrls : showSeedanceNotices ? seedanceOptions.audioUrls : "");
+  const referenceAudio = parseReferenceMediaUrls(isHeygenReference ? heygenReferenceOptions.audioUrls : showSeedanceNotices ? seedanceOptions.audioUrls : isHappyWanReference ? happyWanAudioUrls : "");
   const shortsPrompt = shortsTemplate && isHeygenReference ? translate("studio.templates.shorts.prompt") : undefined;
   const awaitingShortsPhoto = prompt === shortsPrompt && referenceImageUrls.length === 0;
   const flashAutomaticRatio = provider === SEEDANCE_FLASH_PROVIDER && workflow === "reference-to-video" && ["editing", "extension"].includes(seedanceOptions.task);
   const flashNeedsInput = seedanceValidationError && ["prompt", "startImage", "emptyReference"].some(code => seedanceValidationError === `studio.seedance.validation.${code}`);
+  const happyWanNeedsInput = happyWanValidationError && ["prompt", "startImage"].some(code => happyWanValidationError === `studio.happyWan.validation.${code}`);
   const heygenNeedsInput = heygenValidationError === "studio.heygen.reference.error.required" && referenceAudio.length === 0;
   const speechTiming = provider === "heygen-video" ? videoDialogueTiming(prompt, duration) : null;
 
@@ -150,6 +165,7 @@ export function VideoSettings({
   function changeReferenceAudioUrls(value: string) {
     updateReferencePrompt(remapReferenceUrlsInPrompt(prompt, "audio", referenceAudio, parseReferenceMediaUrls(value)));
     if (showSeedanceNotices) onSeedanceOptionsChange({ ...seedanceOptions, audioUrls: value });
+    else if (isHappyWanReference) onHappyWanAudioUrlsChange(value);
     else onHeygenReferenceOptionsChange({ ...heygenReferenceOptions, audioUrls: value });
   }
 
@@ -166,10 +182,59 @@ export function VideoSettings({
     >
       <fieldset disabled={isSubmitting || promptAI.busy} className={styles.formGrid}>
           <div className={styles.content} data-video-prompt-section>
+          {!happyWanBannerDismissed ? (
+            <div
+              data-happy-wan-promo-banner
+              className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-sky-400/25 bg-gradient-to-r from-sky-500/[0.08] via-cyan-500/[0.05] to-orange-500/[0.08] px-3 py-2 text-xs"
+            >
+              <div className="flex min-w-0 flex-wrap items-center gap-2">
+                <span className="inline-flex shrink-0 items-center rounded-full bg-gradient-to-r from-orange-500/20 to-sky-500/20 px-2 py-0.5 text-[10.5px] font-bold tracking-wide text-orange-600 dark:text-orange-300">
+                  {translate(happyWanPromoActive ? "studio.happyWan.bannerPromoBadge" : "studio.happyWan.bannerBadge")}
+                </span>
+                <span className="truncate font-medium text-[var(--studio-text)]">
+                  {translate("studio.happyWan.bannerCopy")}
+                </span>
+              </div>
+              <div className="flex shrink-0 items-center gap-2">
+                {provider !== HAPPY_WAN_PROVIDER ? (
+                  <button
+                    type="button"
+                    data-happy-wan-switch
+                    onClick={() => onProviderChange(HAPPY_WAN_PROVIDER)}
+                    className="inline-flex min-h-7 items-center rounded-lg bg-[var(--studio-primary)] px-2.5 text-[11.5px] font-semibold text-white transition hover:opacity-90"
+                  >
+                    {translate("studio.happyWan.bannerTry")}
+                  </button>
+                ) : null}
+                <a
+                  href={happyWanGuideHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  data-happy-wan-learn
+                  className="inline-flex min-h-7 items-center gap-1 rounded-lg border border-[var(--studio-border)] bg-[var(--studio-panel)] px-2.5 text-[11.5px] font-semibold text-[var(--studio-text)] transition hover:border-sky-400/50"
+                >
+                  <span>{translate("studio.happyWan.bannerLearn")}</span>
+                  <span aria-hidden="true">↗</span>
+                </a>
+                <button
+                  type="button"
+                  aria-label={translate("studio.mention.close")}
+                  onClick={() => setHappyWanBannerDismissed(true)}
+                  className="inline-flex h-6 w-6 items-center justify-center rounded-md text-[var(--studio-muted)] transition hover:bg-black/5 hover:text-[var(--studio-text)] dark:hover:bg-white/10"
+                >
+                  <StudioIcon name="x" className="h-3.5 w-3.5" />
+                </button>
+              </div>
+            </div>
+          ) : null}
           {showSeedanceNotices ? <SeedanceReferencePanel videoUrls={referenceVideoUrl} images={referenceImageUrls}
             options={seedanceOptions} onOptionsChange={onSeedanceOptionsChange} onVideoUrlsChange={changeReferenceVideoUrls}
             onAudioUrlsChange={changeReferenceAudioUrls} onFiles={onReferenceFiles} onRemove={removeReferenceImage}
             onFileError={onFileError} onMediaUpload={onMediaUpload} authenticated={isAuthenticated} translate={translate} /> : null}
+          {isHappyWanReference ? <HappyWanReferencePanel videoUrls={referenceVideoUrl} audioUrls={happyWanAudioUrls} images={referenceImageUrls}
+            onVideoUrlsChange={changeReferenceVideoUrls} onAudioUrlsChange={changeReferenceAudioUrls}
+            onFiles={onReferenceFiles} onRemove={removeReferenceImage} onFileError={onFileError}
+            onMediaUpload={onMediaUpload} authenticated={isAuthenticated} translate={translate} /> : null}
           {isHeygenReference ? <StudioVideoReferencePanel compact videoUrl={referenceVideoUrl} images={referenceImageUrls}
             photoUploadHint={shortsPrompt ? translate("studio.templates.shorts.hint") : undefined}
             audioUrls={heygenReferenceOptions.audioUrls} onAudioUrlsChange={changeReferenceAudioUrls} translate={translate}
@@ -181,7 +246,7 @@ export function VideoSettings({
           </div>
 
           <div className="df-video-composer-input">
-            {showSeedanceNotices || isHeygenReference ? <ReferencePromptEditor value={prompt} images={referenceImageUrls} videos={referenceVideos} audio={referenceAudio} placeholder={translate("studio.referenceVideo.placeholder")} notice={referenceNotice} showMissingNotice={!awaitingShortsPhoto} onChange={next => { setReferenceNotice(""); onPromptChange(next); }} onGenerate={onGenerate} translate={translate} /> : <textarea dir="auto" id="video-studio-prompt" value={prompt} onChange={(event) => onPromptChange(event.target.value)} placeholder={translate(workflow === "reference-to-video" ? "studio.referenceVideo.placeholder" : workflow === "image-to-video" ? "studio.placeholder.imageVideo" : "studio.placeholder.video")} className="h-[150px] w-full resize-none border-0 bg-transparent p-4 text-[15px] leading-[1.55] text-[var(--studio-text)] outline-none placeholder:text-[var(--studio-muted)]" />}
+            {showSeedanceNotices || isHappyWanReference || isHeygenReference ? <ReferencePromptEditor value={prompt} images={referenceImageUrls} videos={referenceVideos} audio={referenceAudio} placeholder={translate("studio.referenceVideo.placeholder")} notice={referenceNotice} showMissingNotice={!awaitingShortsPhoto} onChange={next => { setReferenceNotice(""); onPromptChange(next); }} onGenerate={onGenerate} translate={translate} /> : <textarea dir="auto" id="video-studio-prompt" value={prompt} onChange={(event) => onPromptChange(event.target.value)} placeholder={translate(workflow === "reference-to-video" ? "studio.referenceVideo.placeholder" : workflow === "image-to-video" ? "studio.placeholder.imageVideo" : "studio.placeholder.video")} className="h-[150px] w-full resize-none border-0 bg-transparent p-4 text-[15px] leading-[1.55] text-[var(--studio-text)] outline-none placeholder:text-[var(--studio-muted)]" />}
             {workflow === "image-to-video" ? (
               <div className="mx-3 mb-3" data-video-keyframes>
                 {supportsEndFrame ? (
@@ -255,6 +320,9 @@ export function VideoSettings({
             {referenceVideos.length ? ` ${translate("studio.seedance.videoQuote")}` : null}
           </p> : null}
           {showSeedanceNotices && seedanceValidationError ? <p data-seedance-validation role={flashNeedsInput ? "status" : "alert"} className={`mt-2 text-xs ${flashNeedsInput ? "text-[var(--studio-muted)]" : "text-red-600"}`}>{translate(seedanceValidationError)}</p> : null}
+          {isHappyWanReference && referenceVideos.length ? <p data-happy-wan-quote className="mt-2 text-xs leading-5 text-[var(--studio-muted)]">{translate("studio.happyWan.videoQuote")}</p> : null}
+          {provider === HAPPY_WAN_PROVIDER ? <a data-happy-wan-guide href={happyWanGuideHref} target="_blank" rel="noopener noreferrer" className="mt-2 inline-flex min-h-9 items-center gap-1 rounded-lg text-xs font-medium text-[var(--studio-accent)] underline underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2">{translate("studio.happyWan.guide")}<span aria-hidden="true">↗</span></a> : null}
+          {provider === HAPPY_WAN_PROVIDER && happyWanValidationError && happyWanValidationError !== "studio.mention.missing" ? <p data-happy-wan-validation role={happyWanNeedsInput ? "status" : "alert"} className={`mt-2 text-xs ${happyWanNeedsInput ? "text-[var(--studio-muted)]" : "text-red-600"}`}>{translate(happyWanValidationError)}</p> : null}
           {provider === "mischief-video" ? <p data-mischief-notice className="mt-2 text-xs leading-5 text-[var(--studio-muted)]">{translate("studio.model.mischief-video")}</p> : null}
 
           {moreSettingsOpen ? <div data-video-advanced className={`mt-3 grid gap-3 rounded-xl border border-[var(--studio-border)] bg-[var(--df-bg)] p-3 ${showAudioControl ? "sm:grid-cols-2" : ""}`}>
@@ -265,7 +333,7 @@ export function VideoSettings({
             {provider === "heygen-video" && workflow === "reference-to-video" ? <label className="min-w-0 rounded-[10px] border border-[var(--studio-border)] bg-[var(--studio-panel)] px-3 py-2"><span className="mb-1 block text-xs text-[var(--studio-muted)]">{translate("studio.heygen.reference.enhancement")}</span><select data-heygen-reference-enhancement value={heygenReferenceOptions.promptEnhancement} onChange={event => onHeygenReferenceOptionsChange({ ...heygenReferenceOptions, promptEnhancement: event.target.value as HeygenReferenceOptions["promptEnhancement"] })} className="min-h-8 w-full border-0 bg-transparent text-[13px] font-medium text-[var(--studio-text)] outline-none">{HEYGEN_PROMPT_ENHANCEMENTS.map(value => <option key={value} value={value}>{translate(`studio.heygen.reference.enhancement.${value}`)}</option>)}</select><span className="mt-1 block text-xs leading-5 text-[var(--studio-muted)]">{translate("studio.heygen.reference.enhancementHint")}</span></label> : null}
             {provider === "flux-3-max-video" ? <label className="min-w-0 rounded-[10px] border border-[var(--studio-border)] bg-[var(--studio-panel)] px-3 py-2"><span className="mb-1 block text-xs text-[var(--studio-muted)]">{translate("studio.flux3.reasoning")}</span><select data-flux3-reasoning value={reasoningLevel} onChange={event=>onReasoningLevelChange(event.target.value as "low"|"high")} className="min-h-8 w-full border-0 bg-transparent text-[13px] font-medium text-[var(--studio-text)] outline-none"><option value="low">{translate("studio.flux3.low")}</option><option value="high">{translate("studio.flux3.high")}</option></select></label> : null}
             {provider === "heygen-video" || provider === "grok-video" || provider === "happy-horse-video" ? <button type="button" role="switch" data-video-safety-checker aria-checked={enableSafetyChecker} onClick={() => onEnableSafetyCheckerChange(!enableSafetyChecker)} className={`flex min-h-11 w-full items-center justify-between gap-3 rounded-[10px] border px-3 text-xs font-semibold ${enableSafetyChecker ? "border-[var(--studio-border)] bg-[var(--studio-panel)] text-[var(--studio-text)]" : "border-[var(--studio-border)] bg-[var(--studio-panel)] text-[var(--studio-muted)]"}`}><span>{translate("studio.field.safety")}</span><span className={enableSafetyChecker ? "text-[var(--studio-accent)]" : ""}>{translate(enableSafetyChecker ? "studio.state.on" : "studio.state.off")}</span></button> : null}
-            {provider !== SEEDANCE_FLASH_PROVIDER || workflow === "reference-to-video" ? <label className="min-w-0 rounded-[10px] border border-[var(--studio-border)] bg-[var(--studio-panel)] px-3 py-2">
+            {provider !== HAPPY_WAN_PROVIDER && (provider !== SEEDANCE_FLASH_PROVIDER || workflow === "reference-to-video") ? <label className="min-w-0 rounded-[10px] border border-[var(--studio-border)] bg-[var(--studio-panel)] px-3 py-2">
               <span className="mb-1 block text-xs text-[var(--studio-muted)]">{translate("studio.field.seed")}</span>
               <input value={seed} onChange={(event) => onSeedChange(event.target.value.replace(/[^\d]/g, "").slice(0, 12))} placeholder={translate("studio.placeholder.random")} inputMode="numeric" className="min-h-8 w-full border-0 bg-transparent text-[13px] font-medium text-[var(--studio-text)] outline-none placeholder:text-[var(--studio-muted)]" />
             </label> : null}

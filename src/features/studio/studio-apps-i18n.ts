@@ -44,6 +44,7 @@ export type StudioAppsCopy = {
   nativeAudioNote: string;
   promptDetailsLabel: string;
   promptDetailsHint: string;
+  promptReset: string;
   generateButton: string;
   generatingButton: string;
   creditsUnit: string;
@@ -52,6 +53,8 @@ export type StudioAppsCopy = {
   stageReadyLabel: string;
   stageAudioBadge: string;
   stageQueued: string;
+  stageSceneSwap: string;
+  stageSceneReady: string;
   stageRunning: string;
   stageCompleted: string;
   stageFailed: string;
@@ -116,8 +119,9 @@ const EN: StudioAppsCopy = {
   durationLabel: "Duration",
   resolutionLabel: "Resolution",
   nativeAudioNote: "Synced music & audio generated automatically with the video",
-  promptDetailsLabel: "View built-in director prompt",
-  promptDetailsHint: "Automatically sent for this template — no editing needed.",
+  promptDetailsLabel: "Action & music prompt",
+  promptDetailsHint: "Pre-filled from template — edit moves, lyrics, or music style freely.",
+  promptReset: "Reset",
   generateButton: "Generate Video",
   generatingButton: "Generating...",
   creditsUnit: "credits",
@@ -126,7 +130,9 @@ const EN: StudioAppsCopy = {
   stageReadyLabel: "Ready to animate",
   stageAudioBadge: "Synced Audio",
   stageQueued: "Queued in studio...",
-  stageRunning: "Animating your pet & syncing audio...",
+  stageSceneSwap: "Step 1/2 · Blending your pet into the template scene...",
+  stageSceneReady: "Step 2/2 · Scene ready! Animating singing & dancing video...",
+  stageRunning: "Step 2/2 · Animating your pet & syncing audio...",
   stageCompleted: "Done! Tap play to watch with sound.",
   stageFailed: "Generation failed. Credits are refunded automatically.",
   downloadVideo: "Download MP4",
@@ -213,8 +219,9 @@ const ZH_CN: StudioAppsCopy = {
   durationLabel: "时长",
   resolutionLabel: "分辨率",
   nativeAudioNote: "视频直出同步音乐与人声，无需额外配乐步骤",
-  promptDetailsLabel: "查看内置导演级提示词",
-  promptDetailsHint: "已按所选模板自动配置，无需手动修改。",
+  promptDetailsLabel: "动作与音乐提示词（可编辑）",
+  promptDetailsHint: "已按所选模板自动预填，可直接修改舞姿、歌词或音乐风格。",
+  promptReset: "恢复默认",
   generateButton: "一键生成视频",
   generatingButton: "正在生成...",
   creditsUnit: "积分",
@@ -223,7 +230,9 @@ const ZH_CN: StudioAppsCopy = {
   stageReadyLabel: "已就绪，点击左侧立即生成",
   stageAudioBadge: "视频直出原声",
   stageQueued: "任务已排队，正在分配算力...",
-  stageRunning: "正在让宠物起舞并合成同步音乐...",
+  stageSceneSwap: "第 1/2 步 · 正在将宠物融入模板舞台场景...",
+  stageSceneReady: "第 2/2 步 · 定妆首帧已完成，正在生成唱跳视频...",
+  stageRunning: "第 2/2 步 · 正在让宠物起舞并合成同步音乐...",
   stageCompleted: "生成完成！点击播放欣赏带音效的成片。",
   stageFailed: "生成失败，消耗积分已自动退回。",
   downloadVideo: "下载 MP4",
@@ -311,8 +320,9 @@ const ZH_TW: StudioAppsCopy = {
   durationLabel: "時長",
   resolutionLabel: "解析度",
   nativeAudioNote: "影片直出同步音樂與人聲，無需額外配樂步驟",
-  promptDetailsLabel: "查看內建導演級提示詞",
-  promptDetailsHint: "已依所選範本自動配置，無需手動修改。",
+  promptDetailsLabel: "動作與音樂提示詞（可編輯）",
+  promptDetailsHint: "已依所選範本自動預填，可直接修改舞姿、歌詞或音樂風格。",
+  promptReset: "恢復預設",
   generateButton: "一鍵生成影片",
   generatingButton: "正在生成...",
   creditsUnit: "積分",
@@ -321,7 +331,9 @@ const ZH_TW: StudioAppsCopy = {
   stageReadyLabel: "已就緒，點擊左側立即生成",
   stageAudioBadge: "影片直出原聲",
   stageQueued: "任務已排隊，正在分配算力...",
-  stageRunning: "正在讓寵物起舞並合成同步音樂...",
+  stageSceneSwap: "第 1/2 步 · 正在將寵物融入範本舞台場景...",
+  stageSceneReady: "第 2/2 步 · 定妝首幀已完成，正在生成唱跳影片...",
+  stageRunning: "第 2/2 步 · 正在讓寵物起舞並合成同步音樂...",
   stageCompleted: "生成完成！點擊播放欣賞帶音效的成片。",
   stageFailed: "生成失敗，消耗積分已自動退回。",
   downloadVideo: "下載 MP4",

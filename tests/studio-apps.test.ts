@@ -2,11 +2,16 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { locales } from "../src/i18n/routing";
 import { estimateGenerationCredits } from "../src/lib/model-pricing";
+import { HAPPY_WAN_PROVIDER } from "../src/lib/happy-wan";
 import {
   PET_APP_DEFAULT_PROVIDER,
   PET_APP_PROVIDER_IDS,
   PET_SING_DANCE_TEMPLATES,
+  buildPetSceneSwapPrompt,
+  buildPetVideoAnimationPrompt,
   estimatePetAppCredits,
+  estimatePetSceneSwapCredits,
+  estimatePetVideoCredits,
   normalizePetAppDuration,
   normalizePetAppResolution,
   petAppDurationsForProvider,
@@ -42,8 +47,21 @@ test("Pet Sing & Dance templates cover dance and sing styles with detailed nativ
   }
 });
 
-test("Pet Sing & Dance providers match active image-to-video capabilities and pricing", () => {
+test("Pet Sing & Dance providers match active image-to-video capabilities and 2-step pricing", () => {
+  assert.equal(PET_APP_DEFAULT_PROVIDER, "grok-video");
   assert.ok(PET_APP_PROVIDER_IDS.includes(PET_APP_DEFAULT_PROVIDER));
+  assert.ok(PET_APP_PROVIDER_IDS.includes(HAPPY_WAN_PROVIDER));
+
+  const sampleTemplate = PET_SING_DANCE_TEMPLATES[0];
+  const swapPrompt = buildPetSceneSwapPrompt(sampleTemplate);
+  assert.match(swapPrompt, /Image 1/i);
+  assert.match(swapPrompt, /Image 2/i);
+  assert.match(swapPrompt, /ONLY ONE pet/i);
+  assert.match(buildPetVideoAnimationPrompt(sampleTemplate), /composited first frame/i);
+  assert.match(buildPetVideoAnimationPrompt(sampleTemplate, "Custom moonwalk dance with upbeat jazz"), /Custom moonwalk dance with upbeat jazz/);
+
+  const swapCredits = estimatePetSceneSwapCredits(sampleTemplate);
+  assert.ok(Number.isInteger(swapCredits) && swapCredits > 0);
 
   for (const provider of PET_APP_PROVIDER_IDS) {
     const config = VIDEO_MODEL_CONFIGS[provider];
@@ -70,7 +88,7 @@ test("Pet Sing & Dance providers match active image-to-video capabilities and pr
 
     const duration = normalizePetAppDuration(provider, "5s");
     const resolution = normalizePetAppResolution(provider, "480p");
-    const quote = estimatePetAppCredits({ provider, duration, resolution });
+    const videoOnlyQuote = estimatePetVideoCredits({ provider, duration, resolution });
     const direct = estimateGenerationCredits({
       mode: "video",
       provider,
@@ -81,8 +99,16 @@ test("Pet Sing & Dance providers match active image-to-video capabilities and pr
       hasReferences: true,
       referenceCount: 1
     });
-    assert.equal(quote, direct);
-    assert.ok(Number.isInteger(quote) && quote > 0);
+    assert.equal(videoOnlyQuote, direct);
+    assert.equal(
+      estimatePetAppCredits({ provider, duration, resolution, template: sampleTemplate, includeSceneSwap: false }),
+      direct
+    );
+    assert.equal(
+      estimatePetAppCredits({ provider, duration, resolution, template: sampleTemplate, includeSceneSwap: true }),
+      swapCredits + direct
+    );
+    assert.ok(Number.isInteger(videoOnlyQuote) && videoOnlyQuote > 0);
   }
 });
 
@@ -92,6 +118,8 @@ test("Studio Apps i18n resolves cleanly across all 16 supported locales", () => 
     assert.ok(copy.navLabel.trim().length > 0, `${locale} missing navLabel`);
     assert.ok(copy.hubTitle.trim().length > 0, `${locale} missing hubTitle`);
     assert.ok(copy.petAppTitle.trim().length > 0, `${locale} missing petAppTitle`);
+    assert.ok(copy.stageSceneSwap.trim().length > 0, `${locale} missing stageSceneSwap`);
+    assert.ok(copy.stageSceneReady.trim().length > 0, `${locale} missing stageSceneReady`);
     assert.ok(copy.voiceAppTitle.trim().length > 0, `${locale} missing voiceAppTitle`);
     for (const tpl of PET_SING_DANCE_TEMPLATES) {
       assert.ok(copy.templates[tpl.id]?.title.trim().length > 0, `${locale} missing title for ${tpl.id}`);

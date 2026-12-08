@@ -120,6 +120,9 @@ export default function StudioCreationWorkspace({ model }: { model: StudioContro
     seed,
     seedanceOptions,
     seedanceValidationError,
+    happyWanAudioUrls,
+    happyWanValidationError,
+    setHappyWanAudioUrls,
     setAcceleration,
     setAudioVoiceGender,
     setAvatarVoiceGender,
@@ -515,6 +518,11 @@ export default function StudioCreationWorkspace({ model }: { model: StudioContro
             seedanceOptions={seedanceOptions}
             seedanceValidationError={seedanceValidationError}
             onSeedanceOptionsChange={setSeedanceOptions}
+            happyWanAudioUrls={happyWanAudioUrls}
+            happyWanValidationError={happyWanValidationError}
+            onHappyWanAudioUrlsChange={setHappyWanAudioUrls}
+            locale={studioI18n.locale}
+            pricingTime={model.pricingTime}
             onReferenceVideoUrlChange={setReferenceVideoUrl}
             onMediaUpload={handleCloudMediaFile}
             prompt={prompt}

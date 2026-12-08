@@ -76,6 +76,7 @@ export function buildLlmsTxt(baseUrl = siteUrl()): string {
     `- [AI Avatar Generator](${absoluteUrl(baseUrl, "/avatar/ai-avatar-generator")}): Create talking presenter and avatar videos from portraits and voice audio.`,
     `- [AI Text to Image](${absoluteUrl(baseUrl, "/image/text-to-image")}): Generate, edit, upscale, and remove backgrounds from images.`,
     `- [Video Model Examples](${absoluteUrl(baseUrl, "/video/examples")}): Curated output showcase across active video models.`,
+    `- [HappyWan](${absoluteUrl(baseUrl, "/video/happy-wan")}): Alibaba ATH Lab 45s single-pass video model with up to 70 multimodal references, first/last frame control, and 30+ languages.`,
     `- [Seedance 2.5 Flash](${absoluteUrl(baseUrl, "/video/seedance-2-5-flash")}): Fast multimodal text/image/reference-to-video with native audio.`,
     `- [Seedance 2.0](${absoluteUrl(baseUrl, "/video/seedance-2")}): Cinematic motion video generation up to 4K.`,
     `- [Gemini Omni Flash 1.2](${absoluteUrl(baseUrl, "/video/gemini-omni")}): Synchronized native-audio video generation from 360p to 4K.`,

@@ -70,6 +70,9 @@ export function normalizeBillableRequest<T extends BillableRequest>(body: T): T 
   } else if (video && p === "happy-horse-video") {
     body.duration = `${wholeSeconds(body.duration, 3, 15, 5)}s`;
     body.resolution = pick(body.resolution, HAPPY_HORSE_VIDEO_RESOLUTIONS, "720p");
+  } else if (video && p === "happy-wan-video") {
+    body.duration = body.duration === "auto" ? "auto" : `${wholeSeconds(body.duration, 2, 45, 4)}s`;
+    body.resolution = pick(body.resolution, GROK_VIDEO_RESOLUTIONS, "480p");
   } else if (video && p === "grok-video") {
     body.duration = `${wholeSeconds(body.duration, 1, 15, 5)}s`;
     body.resolution = pick(body.resolution, GROK_VIDEO_RESOLUTIONS, "480p");

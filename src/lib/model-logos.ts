@@ -16,6 +16,7 @@ const MODEL_LOGO_LABS:Record<string,string> = {
   "seedream-5.5-image":"bytedance",
   "seedance-mini-video":"bytedance",
   "happy-horse-video":"alibaba",
+  "happy-wan-video":"alibaba",
   "kling-video":"kling",
   "kling-avatar-standard":"kling",
   "kling-avatar-pro":"kling",

@@ -2,6 +2,7 @@ import { isGptImageProvider, gptImageEndpoint, gptImageQuality, gptImageSize } f
 import { SEEDREAM_55_PROVIDER, seedream55Endpoint, seedream55OutputCost } from "./seedream-55";
 import { isSeedModelProvider, seedModelCreditsFromCostUsd } from "./seed-model-pricing";
 import { SEEDANCE_FLASH_PROVIDER, seedanceFlashEndpoint, seedanceFlashQuoteSeconds, seedanceFlashResolution, SEEDANCE_FLASH_REFERENCE_SECONDS } from "./seedance-flash";
+import { HAPPY_WAN_PROVIDER, happyWanCostUsd, happyWanEndpoint, isHappyWanEntryTier } from "./happy-wan";
 import { flux3MaxDuration, flux3MaxSecondPrice } from "./flux3-max";
 import { lowestPaidCreditPriceUsd, starterPaidCreditPriceUsd } from "./credit-pack-prices";
 import { MISCHIEF_PROVIDER, mischiefCostUsd } from "./mischief";
@@ -193,6 +194,9 @@ export function estimateGenerationCostUsd(input: GenerationEstimateInput): numbe
     const videos = input.videoWorkflow === "reference-to-video" && (input.referenceVideoCount || 0) > 0;
     return rate * (videos ? 0.614 : 1) * (seedanceFlashQuoteSeconds(input.duration, input.videoWorkflow === "reference-to-video" ? input.seedanceTask : undefined) + (videos ? SEEDANCE_FLASH_REFERENCE_SECONDS : 0));
   }
+  if (input.mode === "video" && input.provider === HAPPY_WAN_PROVIDER) {
+    return happyWanCostUsd(input);
+  }
   const unit = normalizedFalUnit(input.falUnit);
   const live = typeof input.falUnitPriceUsd === "number" && Number.isFinite(input.falUnitPriceUsd) && input.falUnitPriceUsd > 0 ? input.falUnitPriceUsd : null;
   const resolution = input.resolution?.toLowerCase();
@@ -282,6 +286,14 @@ export function grokVideoCredits(input: GenerationEstimateInput) {
   return seedModelCreditsFromCostUsd(costUsd);
 }
 
+export function happyWanCredits(input: GenerationEstimateInput) {
+  const costUsd = estimateGenerationCostUsd(input);
+  if (isHappyWanEntryTier(input)) {
+    return creditsFromFalUsd(costUsd, 1, 1);
+  }
+  return seedModelCreditsFromCostUsd(costUsd);
+}
+
 export function estimateGenerationCredits(input: GenerationEstimateInput) {
   if(input.mode==="audio"&&input.provider===HEYGEN_VOICE_PROVIDER&&isHeygenVoiceFree(input.pricingTime))return 0;
   // Each output image is quoted individually; batches do not change per-image pricing.
@@ -296,6 +308,9 @@ export function estimateGenerationCredits(input: GenerationEstimateInput) {
   if (unitInput.mode === "video" && unitInput.provider === "grok-video") {
     return grokVideoCredits(unitInput);
   }
+  if (unitInput.mode === "video" && unitInput.provider === HAPPY_WAN_PROVIDER) {
+    return happyWanCredits(unitInput);
+  }
   if (usesHdMarginVideoPricing(unitInput)) {
     return seedModelCreditsFromCostUsd(estimateGenerationCostUsd(unitInput));
   }
@@ -303,6 +318,14 @@ export function estimateGenerationCredits(input: GenerationEstimateInput) {
 }
 
 export const MODEL_PRICING_ROWS: ModelPricingRow[] = [
+  ...["text-to-video", "image-to-video", "reference-to-video"].map((workflow): ModelPricingRow => ({
+    provider: HAPPY_WAN_PROVIDER, label: "Happy Wan", mode: "video",
+    workflow: workflow === "text-to-video" ? "Text to Video" : workflow === "image-to-video" ? "Image to Video" : "Reference to Video",
+    endpointId: happyWanEndpoint(workflow), referenceDuration: "4s", referenceResolution: "480p",
+    falBasis: "50% OFF through Dec 14, 2026 UTC: 480p $0.025/s, 720p $0.05/s, 1080p $0.10/s (list: $0.05/$0.10/$0.20/s). 480p 2-5s uses entry tier; longer clips, 720p/1080p and video references use the 20% margin tier (video inputs quote 45s ceiling).",
+    typicalCredits: estimateGenerationCredits({ mode: "video", provider: HAPPY_WAN_PROVIDER, duration: "4s", resolution: "480p" }),
+    unitNote: "Estimated credits depend on resolution, duration, and reference videos; check Generate"
+  })),
   ...["text-to-video", "image-to-video", "reference-to-video"].map((workflow): ModelPricingRow => ({
     provider: SEEDANCE_FLASH_PROVIDER, label: "Seedance 2.5 Flash", mode: "video",
     workflow: workflow === "text-to-video" ? "Text to Video" : workflow === "image-to-video" ? "Image to Video" : "Reference to Video",

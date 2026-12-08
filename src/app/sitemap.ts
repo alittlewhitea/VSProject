@@ -122,6 +122,20 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: "weekly",
       priority: 0.85
     },
+    ...locales.map((locale) => ({
+      url: absoluteUrl(baseUrl, locale === defaultLocale ? "/video/happy-wan" : `/${locale}/video/happy-wan`),
+      lastModified: "2026-12-08",
+      changeFrequency: "weekly" as const,
+      priority: 0.88,
+      alternates: {
+        languages: {
+          ...Object.fromEntries(
+            locales.map((code) => [code, absoluteUrl(baseUrl, code === defaultLocale ? "/video/happy-wan" : `/${code}/video/happy-wan`)])
+          ),
+          "x-default": absoluteUrl(baseUrl, "/video/happy-wan")
+        }
+      }
+    })),
     {
       url: absoluteUrl(baseUrl, "/about"),
       changeFrequency: "monthly",

@@ -1,5 +1,6 @@
 import { GEMINI_OMNI_RESOLUTIONS } from "../../lib/gemini-omni";
 import { SEEDANCE_FLASH_PROVIDER, SEEDANCE_FLASH_DURATIONS, SEEDANCE_FLASH_RATIOS, SEEDANCE_FLASH_RESOLUTIONS } from "../../lib/seedance-flash";
+import { HAPPY_WAN_PROVIDER, HAPPY_WAN_DURATIONS, HAPPY_WAN_RATIOS, HAPPY_WAN_RESOLUTIONS } from "../../lib/happy-wan";
 import { HEYGEN_HD_ASPECT_RATIOS, heygenRequiresHdAspectRatio } from "../../lib/heygen-video-options";
 
 export type StudioVideoWorkflow = "text-to-video" | "image-to-video" | "reference-to-video";
@@ -264,6 +265,28 @@ export const VIDEO_MODEL_CONFIGS: Record<string, VideoModelConfig> = {
       "image-to-video": { provider: "happy-horse-video", workflow: "image-to-video", modelLabel: "Happy Horse 1.1", prompts: [HAPPY_HORSE_IMAGE_PROMPT], videoUrl: "https://v3b.fal.media/files/b/0a9f39fd/N9U9ZDVOZvX13yQTzx0wN_NrDUbOAF.mp4", posterUrl: "https://refinery.fal.media/url/https%3A%2F%2Fv3b.fal.media%2Ffiles%2Fb%2F0a9f39fd%2FN9U9ZDVOZvX13yQTzx0wN_NrDUbOAF.mp4/tr:so-0,w-1024,q-80/N9U9ZDVOZvX13yQTzx0wN_NrDUbOAF.webp", sourceImageUrl: HAPPY_HORSE_IMAGE_URL, sourceImageShape: "portrait", videoShape: "portrait", badgeParts: ["1080p", "3:4"], badgeHasAudio: true, settings: { duration: "10s", ratio: "3:4", resolution: "1080p", generateAudio: true } }
     }
   },
+  [HAPPY_WAN_PROVIDER]: {
+    id: HAPPY_WAN_PROVIDER,
+    meta: {
+      label: "Happy Wan",
+      shortLabel: "Happy Wan",
+      speed: "Fast",
+      quality: "Audio + R2V",
+      bestFor: "Alibaba text-to-video, start/end-frame image-to-video, and multimodal reference-to-video (2–45s) with synchronized native audio"
+    },
+    group: "freeDraft",
+    workflows: {
+      "text-to-video": { ratios: [...HAPPY_WAN_RATIOS] },
+      "image-to-video": { ratios: [...HAPPY_WAN_RATIOS] },
+      "reference-to-video": { ratios: [...HAPPY_WAN_RATIOS] }
+    },
+    durations: [...HAPPY_WAN_DURATIONS],
+    resolutions: [...HAPPY_WAN_RESOLUTIONS],
+    defaultDuration: "4s",
+    defaultResolution: "480p",
+    showResolutionControl: true,
+    showAudioControl: true
+  },
   "kling-video": {
     id: "kling-video",
     meta: { label: "Kling v3 Pro", shortLabel: "Kling", speed: "Medium", quality: "Premium motion", bestFor: "Premium text-to-video or image-to-video with stronger camera movement" },
@@ -317,9 +340,9 @@ export const VIDEO_PROVIDER_META: Record<string, VideoProviderMeta> = {
 };
 
 export const VIDEO_PROVIDERS_BY_WORKFLOW: Record<StudioVideoWorkflow, string[]> = {
-  "reference-to-video": ["heygen-video", SEEDANCE_FLASH_PROVIDER],
-  "text-to-video": ["grok-video", "heygen-video", "minimax-h3-max-turbo-video", "minimax-h3-max-video", "flux-3-max-video", "gemini-omni-flash-video", "seedance-mini-video", "happy-horse-video", "kling-video", "seedance-video", SEEDANCE_FLASH_PROVIDER],
-  "image-to-video": ["grok-video", "heygen-video", "minimax-h3-max-turbo-video", "minimax-h3-max-video", "flux-3-max-video", "gemini-omni-flash-video", "seedance-mini-video", "happy-horse-video", "kling-video", "seedance-video", SEEDANCE_FLASH_PROVIDER]
+  "reference-to-video": ["heygen-video", HAPPY_WAN_PROVIDER, SEEDANCE_FLASH_PROVIDER],
+  "text-to-video": ["grok-video", HAPPY_WAN_PROVIDER, "heygen-video", "minimax-h3-max-turbo-video", "minimax-h3-max-video", "flux-3-max-video", "gemini-omni-flash-video", "seedance-mini-video", "happy-horse-video", "kling-video", "seedance-video", SEEDANCE_FLASH_PROVIDER],
+  "image-to-video": ["grok-video", HAPPY_WAN_PROVIDER, "heygen-video", "minimax-h3-max-turbo-video", "minimax-h3-max-video", "flux-3-max-video", "gemini-omni-flash-video", "seedance-mini-video", "happy-horse-video", "kling-video", "seedance-video", SEEDANCE_FLASH_PROVIDER]
 };
 
 export const VIDEO_EXAMPLE_PROMPTS = Object.values(VIDEO_MODEL_CONFIGS)
@@ -345,6 +368,7 @@ export function videoModelDefaultResolution(provider: string) {
 
 export function videoModelDefaultGenerateAudio(provider: string) {
   return (
+    provider === HAPPY_WAN_PROVIDER ||
     provider === "flux-3-max-video" ||
     provider === SEEDANCE_FLASH_PROVIDER ||
     provider === "seedance-video" ||

@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { trackEvent } from "../../lib/analytics";
 import { requestSignIn } from "../../lib/auth-navigation";
+import { HAPPY_WAN_PROVIDER, isHappyWanPromotion } from "../../lib/happy-wan";
 import { ModelPicker, type ModelPickerOption } from "./model-picker";
 import { StudioIcon } from "./studio-navigation";
 import { StudioSelectField } from "./studio-primitives";
@@ -12,9 +13,17 @@ import {
   PET_APP_DEFAULT_PROVIDER,
   PET_APP_ID,
   PET_APP_PROVIDER_IDS,
+  PET_SCENE_SWAP_PROVIDER,
+  PET_SCENE_SWAP_RATIO,
+  PET_SCENE_SWAP_RESOLUTION,
+  PET_SCENE_SWAP_THINKING_LEVEL,
   PET_SING_DANCE_TEMPLATES,
   VIDEO_TRANSLATION_APP_ID,
+  buildPetSceneSwapPrompt,
+  buildPetVideoAnimationPrompt,
   estimatePetAppCredits,
+  estimatePetSceneSwapCredits,
+  estimatePetVideoCredits,
   normalizePetAppDuration,
   normalizePetAppResolution,
   petAppDurationsForProvider,
@@ -26,6 +35,7 @@ import {
   type PetSingDanceTemplate,
   type PetTemplateCategory
 } from "./studio-apps-catalog";
+import { videoModelDefaultDuration } from "./video-models";
 import { VideoTranslationWorkbench } from "./video-translation-workbench";
 import { studioAppsCopy } from "./studio-apps-i18n";
 import { studioOnboardingCopy } from "./studio-onboarding-i18n";
@@ -198,11 +208,15 @@ function PetSingDanceWorkbench({ model }: { model: StudioController }) {
   const [rightTab, setRightTab] = useState<"templates" | "creations">("templates");
   const [category, setCategory] = useState<"all" | PetTemplateCategory>("all");
   const [templateId, setTemplateId] = useState<PetSingDanceTemplate["id"]>(PET_SING_DANCE_TEMPLATES[0].id);
+  const [customPrompt, setCustomPrompt] = useState<string>(PET_SING_DANCE_TEMPLATES[0].prompt);
   const [previewTemplate, setPreviewTemplate] = useState<PetSingDanceTemplate | null>(null);
   const [provider, setProvider] = useState<PetAppProviderId>(PET_APP_DEFAULT_PROVIDER);
-  const [duration, setDuration] = useState<string>("5s");
+  const [duration, setDuration] = useState<string>(() => videoModelDefaultDuration(PET_APP_DEFAULT_PROVIDER));
   const [resolution, setResolution] = useState<string>("480p");
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [pipelineStage, setPipelineStage] = useState<"idle" | "swapping" | "animating">("idle");
+  const [swappedFrameCache, setSwappedFrameCache] = useState<Record<string, string>>({});
+  const [swappedPreviewUrl, setSwappedPreviewUrl] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState("");
   const [statusMessage, setStatusMessage] = useState("");
   const [activeTaskId, setActiveTaskId] = useState<string | null>(null);
@@ -276,9 +290,17 @@ function PetSingDanceWorkbench({ model }: { model: StudioController }) {
   const resolvedResolution = useMemo(() => normalizePetAppResolution(provider, resolution), [provider, resolution]);
   const ratio = useMemo(() => petAppRatioForProvider(provider), [provider]);
 
-  const estimatedCredits = useMemo(
+  const swapCacheKey = petPhoto ? `${petPhoto.dataUrl}::${selectedTemplate.id}` : null;
+  const cachedSwappedFrameUrl = swapCacheKey ? swappedFrameCache[swapCacheKey] || null : null;
+
+  const sceneSwapCredits = useMemo(
+    () => (cachedSwappedFrameUrl ? 0 : estimatePetSceneSwapCredits(selectedTemplate, pricingTime)),
+    [cachedSwappedFrameUrl, selectedTemplate, pricingTime]
+  );
+
+  const videoCredits = useMemo(
     () =>
-      estimatePetAppCredits({
+      estimatePetVideoCredits({
         provider,
         duration: resolvedDuration,
         resolution: resolvedResolution,
@@ -286,6 +308,8 @@ function PetSingDanceWorkbench({ model }: { model: StudioController }) {
       }),
     [provider, resolvedDuration, resolvedResolution, pricingTime]
   );
+
+  const estimatedCredits = sceneSwapCredits + videoCredits;
 
   const petModelPickerOptions = useMemo<ModelPickerOption[]>(
     () =>
@@ -306,10 +330,14 @@ function PetSingDanceWorkbench({ model }: { model: StudioController }) {
                 provider: pid,
                 duration: optionDuration,
                 resolution: optionResolution,
-                pricingTime
+                pricingTime,
+                template: selectedTemplate,
+                includeSceneSwap: !cachedSwappedFrameUrl
               });
         const badgeKey = modelPickerBadge("video", pid, PET_APP_DEFAULT_PROVIDER);
         const speedKey = modelPickerSpeedKey(meta.speed);
+        const promoBadge =
+          pid === HAPPY_WAN_PROVIDER && isHappyWanPromotion(pricingTime) ? st("studio.happyWan.promotion") : undefined;
         return {
           value: pid,
           label: meta.label,
@@ -318,12 +346,12 @@ function PetSingDanceWorkbench({ model }: { model: StudioController }) {
           quality: meta.quality,
           duration: optionDuration,
           credits: optionCredits,
-          badge: badgeKey ? st(badgeKey) : undefined,
+          badge: promoBadge ?? (badgeKey ? st(badgeKey) : undefined),
           group: st(modelPickerGroup("video", "image-to-video", pid, PET_APP_DEFAULT_PROVIDER)),
           capabilities: ["audio"]
         };
       }),
-    [estimatedCredits, pricingTime, provider, resolvedDuration, resolvedResolution, st]
+    [cachedSwappedFrameUrl, estimatedCredits, pricingTime, provider, resolvedDuration, resolvedResolution, selectedTemplate, st]
   );
 
   const recentPetTasks = useMemo(() => tasks.filter(isPetAppTask).slice(0, 12), [tasks]);
@@ -345,6 +373,7 @@ function PetSingDanceWorkbench({ model }: { model: StudioController }) {
   const handleSelectTemplate = useCallback(
     (tpl: PetSingDanceTemplate, scrollToControls = false) => {
       setTemplateId(tpl.id);
+      setCustomPrompt(tpl.prompt);
       setDuration(normalizePetAppDuration(provider, tpl.recommendedDuration));
       setErrorMessage("");
       if (scrollToControls && typeof window !== "undefined" && window.innerWidth <= 1024) {
@@ -429,27 +458,6 @@ function PetSingDanceWorkbench({ model }: { model: StudioController }) {
         return;
       }
 
-      const requestPayload = {
-        mode: "video" as const,
-        videoWorkflow: "image-to-video" as const,
-        provider,
-        ratio,
-        duration: resolvedDuration,
-        resolution: resolvedResolution,
-        generateAudio: true,
-        prompt: selectedTemplate.prompt,
-        imageUrls: [petPhoto.dataUrl],
-        expectedCredits: estimatedCredits
-      };
-
-      const fingerprint = createIdempotencyFingerprint({
-        ...requestPayload,
-        studioApp: PET_APP_ID,
-        templateId: selectedTemplate.id
-      });
-      const idempotency = getPersistentIdempotency(effectiveUserId, fingerprint);
-      idempotencyStorageKey = idempotency.storageKey;
-
       const uploadedUrl = petPhoto.uploadedUrl
         ? petPhoto.uploadedUrl
         : cloudMediaEnabled
@@ -458,7 +466,172 @@ function PetSingDanceWorkbench({ model }: { model: StudioController }) {
       if (uploadedUrl && uploadedUrl !== petPhoto.dataUrl && !unmountedRef.current) {
         setPetPhoto((current) => (current && current.dataUrl === petPhoto.dataUrl ? { ...current, uploadedUrl } : current));
       }
-      const uploadedUrls = [uploadedUrl];
+
+      // Step 1/2 (Option 2B): Composite user's pet into the exact template scene first frame
+      let swappedFrameUrl = cachedSwappedFrameUrl;
+      if (!swappedFrameUrl) {
+        if (!unmountedRef.current) {
+          setRightTab("creations");
+          setActiveTaskId(null);
+          setSwappedPreviewUrl(selectedTemplate.coverUrl);
+          setPipelineStage("swapping");
+          setStatusMessage(copy.stageSceneSwap);
+        }
+
+        const swapPrompt = buildPetSceneSwapPrompt(selectedTemplate);
+        const swapPayload = {
+          mode: "image" as const,
+          imageWorkflow: "image-to-image" as const,
+          provider: PET_SCENE_SWAP_PROVIDER,
+          ratio: PET_SCENE_SWAP_RATIO,
+          duration: "single",
+          resolution: PET_SCENE_SWAP_RESOLUTION,
+          numImages: 1,
+          thinkingLevel: PET_SCENE_SWAP_THINKING_LEVEL,
+          prompt: swapPrompt,
+          imageUrls: [selectedTemplate.coverUrl, uploadedUrl],
+          expectedCredits: sceneSwapCredits
+        };
+        const swapFingerprint = createIdempotencyFingerprint({
+          ...swapPayload,
+          imageUrls: [selectedTemplate.coverUrl, petPhoto.dataUrl],
+          studioApp: PET_APP_ID,
+          stage: "scene-swap",
+          templateId: selectedTemplate.id
+        });
+        const swapIdempotency = getPersistentIdempotency(effectiveUserId, swapFingerprint);
+        idempotencyStorageKey = swapIdempotency.storageKey;
+
+        const swapResponse = await fetch("/api/generate", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${liveToken}`
+          },
+          body: JSON.stringify({
+            ...swapPayload,
+            idempotencyKey: swapIdempotency.idempotencyKey
+          })
+        });
+
+        if (!swapResponse.ok) {
+          const errorPayload = (await swapResponse.json().catch(() => null)) as {
+            error?: string;
+            code?: string;
+            pricingTime?: number;
+            refundedCredits?: number;
+            balance?: number | null;
+          } | null;
+          if (swapResponse.status < 500 || errorPayload?.code === "provider_not_submitted" || typeof errorPayload?.refundedCredits === "number") {
+            clearPersistentIdempotency(idempotencyStorageKey);
+            idempotencyStorageKey = null;
+          }
+          if (errorPayload?.code === "provider_not_submitted" && typeof errorPayload.balance === "number") {
+            setCreditBalance(errorPayload.balance);
+            cacheCreditBalance(errorPayload.balance);
+          }
+          if (errorPayload?.code === "video_price_changed" || errorPayload?.code === "generation_price_changed") {
+            setPricingTime(errorPayload.pricingTime || Date.now());
+          }
+          throw new Error(localizeStudioError(errorPayload?.error || st("studio.status.requestFailed"), swapResponse.status));
+        }
+
+        const swapSubmitted = (await swapResponse.json()) as {
+          taskId: string;
+          status: "queued" | "running" | "completed" | "failed";
+          transport: "real" | "mock";
+          statusUrl?: string | null;
+          responseUrl?: string | null;
+          balance?: number;
+          failureReason?: string | null;
+        };
+
+        clearPersistentIdempotency(idempotencyStorageKey);
+        idempotencyStorageKey = null;
+
+        if (typeof swapSubmitted.balance === "number") {
+          setCreditBalance(swapSubmitted.balance);
+          cacheCreditBalance(swapSubmitted.balance);
+        }
+
+        if (swapSubmitted.status === "failed") {
+          throw new Error(swapSubmitted.failureReason ? localizeStudioError(swapSubmitted.failureReason) : copy.stageFailed);
+        }
+
+        if (swapSubmitted.transport === "mock") {
+          await new Promise((resolve) => setTimeout(resolve, 600));
+          swappedFrameUrl = selectedTemplate.coverUrl;
+        } else {
+          const maxSwapAttempts = frontendPollAttempts("image", PET_SCENE_SWAP_PROVIDER);
+          let swapFailure: string | null = null;
+          for (let attempt = 0; attempt < maxSwapAttempts; attempt += 1) {
+            await new Promise((resolve) => setTimeout(resolve, 1500));
+            const statusRes = await fetch(
+              `/api/generate/status?taskId=${encodeURIComponent(swapSubmitted.taskId)}&statusUrl=${encodeURIComponent(swapSubmitted.statusUrl || "")}&responseUrl=${encodeURIComponent(swapSubmitted.responseUrl || "")}`,
+              { headers: { Authorization: `Bearer ${liveToken}` } }
+            );
+            if (!statusRes.ok) continue;
+            const statusPayload = (await statusRes.json()) as {
+              status?: string;
+              result?: unknown;
+              balance?: number | null;
+              failureReason?: string;
+            };
+            if (typeof statusPayload.balance === "number") {
+              setCreditBalance(statusPayload.balance);
+              cacheCreditBalance(statusPayload.balance);
+            }
+            const rawStatus = (statusPayload.status || "").toUpperCase();
+            if (rawStatus === "COMPLETED") {
+              swappedFrameUrl = pickImageOutputUrls(statusPayload.result)[0] || pickMediaUrl(statusPayload.result);
+              break;
+            }
+            if (["FAILED", "CANCELED", "ERROR"].includes(rawStatus)) {
+              swapFailure = statusPayload.failureReason || copy.stageFailed;
+              break;
+            }
+          }
+          if (swapFailure || !swappedFrameUrl) {
+            throw new Error(swapFailure ? localizeStudioError(swapFailure) : copy.stageFailed);
+          }
+        }
+
+        if (swapCacheKey && swappedFrameUrl && !unmountedRef.current) {
+          setSwappedFrameCache((prev) => ({ ...prev, [swapCacheKey]: swappedFrameUrl! }));
+        }
+      }
+
+      if (!unmountedRef.current) {
+        setSwappedPreviewUrl(swappedFrameUrl);
+        setPipelineStage("animating");
+        setStatusMessage(copy.stageSceneReady);
+      }
+
+      // Step 2/2: Animate the composited pet-in-scene first frame into a singing/dancing video
+      const videoPrompt = buildPetVideoAnimationPrompt(selectedTemplate, customPrompt);
+      const requestPayload = {
+        mode: "video" as const,
+        videoWorkflow: "image-to-video" as const,
+        provider,
+        ratio,
+        duration: resolvedDuration,
+        resolution: resolvedResolution,
+        generateAudio: true,
+        prompt: videoPrompt,
+        imageUrls: [swappedFrameUrl],
+        expectedCredits: videoCredits
+      };
+
+      const fingerprint = createIdempotencyFingerprint({
+        ...requestPayload,
+        studioApp: PET_APP_ID,
+        stage: "video",
+        templateId: selectedTemplate.id
+      });
+      const idempotency = getPersistentIdempotency(effectiveUserId, fingerprint);
+      idempotencyStorageKey = idempotency.storageKey;
+
+      const uploadedUrls = [swappedFrameUrl];
 
       const response = await fetch("/api/generate", {
         method: "POST",
@@ -525,10 +698,10 @@ function PetSingDanceWorkbench({ model }: { model: StudioController }) {
               : payload.status === "failed"
                 ? "Failed"
                 : "Queued",
-        cost: typeof payload.estimatedCredits === "number" ? payload.estimatedCredits : estimatedCredits,
+        cost: typeof payload.estimatedCredits === "number" ? payload.estimatedCredits + sceneSwapCredits : estimatedCredits,
         title: `${copy.petAppTitle} · ${copy.templates[selectedTemplate.id].title}`,
         provider,
-        prompt: selectedTemplate.prompt,
+        prompt: videoPrompt,
         ratio,
         transport: payload.transport,
         createdAt: new Date().toISOString(),
@@ -537,6 +710,7 @@ function PetSingDanceWorkbench({ model }: { model: StudioController }) {
         settings: {
           ...requestPayload,
           imageUrls: uploadedUrls,
+          originalPetUrl: uploadedUrl,
           studioApp: PET_APP_ID,
           studioAppTemplate: selectedTemplate.id
         },
@@ -566,7 +740,10 @@ function PetSingDanceWorkbench({ model }: { model: StudioController }) {
       );
 
       submitLockRef.current = false;
-      if (!unmountedRef.current) setIsSubmitting(false);
+      if (!unmountedRef.current) {
+        setIsSubmitting(false);
+        setPipelineStage("idle");
+      }
 
       if (payload.status === "failed") {
         if (!unmountedRef.current) setErrorMessage(payload.failureReason ? localizeStudioError(payload.failureReason) : copy.stageFailed);
@@ -668,21 +845,28 @@ function PetSingDanceWorkbench({ model }: { model: StudioController }) {
     } finally {
       if (submitLockRef.current) {
         submitLockRef.current = false;
-        if (!unmountedRef.current) setIsSubmitting(false);
+        if (!unmountedRef.current) {
+          setIsSubmitting(false);
+          setPipelineStage("idle");
+        }
       }
     }
   }, [
     accessToken,
     cacheCreditBalance,
+    cachedSwappedFrameUrl,
     cloudMediaEnabled,
     copy.petAppTitle,
     copy.stageCompleted,
     copy.stageFailed,
     copy.stageQueued,
     copy.stageRunning,
+    copy.stageSceneReady,
+    copy.stageSceneSwap,
     copy.templates,
     copy.uploadRequired,
     creditBalance,
+    customPrompt,
     estimatedCredits,
     localizeStudioError,
     onboardingCopy.authBadge,
@@ -694,6 +878,7 @@ function PetSingDanceWorkbench({ model }: { model: StudioController }) {
     refreshLiveAccessToken,
     resolvedDuration,
     resolvedResolution,
+    sceneSwapCredits,
     selectedTemplate,
     setBillingGenerationContext,
     setBillingModalOpen,
@@ -701,16 +886,22 @@ function PetSingDanceWorkbench({ model }: { model: StudioController }) {
     setPricingTime,
     setTasks,
     st,
-    userId
+    swapCacheKey,
+    userId,
+    videoCredits
   ]);
 
   const templateCopy = copy.templates[selectedTemplate.id];
   const isTaskActive = activeTask && (activeTask.status === "Queued" || activeTask.status === "Running");
   const isTaskCompleted = activeTask?.status === "Completed" && Boolean(activeTask.mediaUrl);
   const activeTaskThumb =
+    (isSubmitting && swappedPreviewUrl ? swappedPreviewUrl : null) ||
     (Array.isArray(activeTask?.settings?.imageUrls) && typeof activeTask?.settings?.imageUrls[0] === "string"
       ? activeTask.settings.imageUrls[0]
-      : null) || petPhoto?.dataUrl || selectedTemplate.coverUrl;
+      : null) ||
+    cachedSwappedFrameUrl ||
+    petPhoto?.dataUrl ||
+    selectedTemplate.coverUrl;
 
   return (
     <div className="df-apps-shell" data-pet-sing-dance-workbench>
@@ -866,14 +1057,31 @@ function PetSingDanceWorkbench({ model }: { model: StudioController }) {
               />
             </div>
 
-            <details className="df-pet-prompt-details">
-              <summary>
-                <span>{copy.promptDetailsLabel}</span>
-                <StudioIcon name="chevron-down" className="h-3.5 w-3.5" />
-              </summary>
-              <p className="text-[11px] text-[var(--df-muted)]">{copy.promptDetailsHint}</p>
-              <p>{selectedTemplate.prompt}</p>
-            </details>
+            <div className="df-pet-prompt-box">
+              <div className="df-pet-prompt-header">
+                <label htmlFor="df-pet-prompt-input">{copy.promptDetailsLabel}</label>
+                {customPrompt.trim() !== selectedTemplate.prompt.trim() ? (
+                  <button
+                    type="button"
+                    className="df-pet-prompt-reset"
+                    onClick={() => setCustomPrompt(selectedTemplate.prompt)}
+                  >
+                    {copy.promptReset}
+                  </button>
+                ) : null}
+              </div>
+              <textarea
+                id="df-pet-prompt-input"
+                dir="auto"
+                rows={4}
+                className="df-pet-prompt-textarea"
+                data-pet-prompt-input
+                value={customPrompt}
+                placeholder={selectedTemplate.prompt}
+                onChange={(event) => setCustomPrompt(event.target.value)}
+              />
+              <p className="df-pet-prompt-hint">{copy.promptDetailsHint}</p>
+            </div>
           </div>
 
           {errorMessage ? (
@@ -1019,7 +1227,13 @@ function PetSingDanceWorkbench({ model }: { model: StudioController }) {
                           <div className="df-pet-stage-loading" role="status" aria-live="polite">
                             <div className="df-pet-spinner" aria-hidden="true" />
                             <strong className="text-sm font-semibold">
-                              {activeTask?.status === "Running" ? copy.stageRunning : copy.stageQueued}
+                              {pipelineStage === "swapping"
+                                ? copy.stageSceneSwap
+                                : pipelineStage === "animating"
+                                  ? copy.stageSceneReady
+                                  : activeTask?.status === "Running"
+                                    ? copy.stageRunning
+                                    : copy.stageQueued}
                             </strong>
                             <span className="text-xs text-[var(--df-stage-muted)]">
                               {templateCopy.title} · {resolvedDuration} · {resolvedResolution.toUpperCase()}

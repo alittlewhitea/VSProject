@@ -163,6 +163,15 @@ export function TopNav({ compact = false }: { compact?: boolean }) {
                             [t("nav.textToVideo"), t("nav.textToVideoDescription"), "/studio?mode=video&workflow=text-to-video"],
                             [t("nav.imageToVideo"), t("nav.imageToVideoDescription"), "/studio?mode=video&workflow=image-to-video"],
                             [t("nav.textToAudio"), t("nav.textToAudioDescription"), "/studio?mode=audio&workflow=text-to-audio&provider=elevenlabs-tts"],
+                            [
+                              locale === "zh-CN" ? "HappyWan · 45秒视频" : locale === "zh-TW" ? "HappyWan · 45秒影片" : "HappyWan · 45s Video",
+                              locale === "zh-CN"
+                                ? "阿里 ATH 最长 45 秒视频直出，原生音画同步 · 首发限时 5 折"
+                                : locale === "zh-TW"
+                                  ? "阿里 ATH 最長 45 秒影片直出，原生影音同步 · 首發限時 5 折"
+                                  : "Alibaba ATH up to 45s single-pass video with native audio · 50% OFF",
+                              locale === defaultLocale ? "/video/happy-wan" : `/${locale}/video/happy-wan`
+                            ],
                             ["AI Video Translator", "Dub videos into 30 languages with Seed Audio 1.5", "/video/seed-audio-1-5"]
                           ].map(([title, body, href]) => (
                             <Link key={title} href={href} prefetch={false} className="block rounded-2xl px-4 py-3 transition hover:bg-[#f7fbff]">

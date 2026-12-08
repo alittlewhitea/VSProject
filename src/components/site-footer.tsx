@@ -54,6 +54,7 @@ export async function SiteFooter() {
     { href: lp("/video/gemini-omni"), label: "Gemini Omni" },
     { href: lp("/video/seedance-2"), label: "Seedance 2.0" },
     { href: lp("/video/seedance-2-5-flash"), label: t("footer.links.seedanceFlashGuide") },
+    { href: lp("/video/happy-wan"), label: "HappyWan" },
     { href: lp("/video/seed-audio-1-5"), label: t("footer.links.seedAudioTranslation") }
   ];
 
