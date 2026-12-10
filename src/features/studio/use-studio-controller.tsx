@@ -460,7 +460,7 @@ export function useStudioController({ initialLocale, initialMessages, initialVie
       const ratioParam = sp.get("ratio");
       if (ratioParam) setRatio(ratioParam);
       const imageResolutionParam = sp.get("imageResolution");
-      if (imageResolutionParam && ["1K", "2K", "4K"].includes(imageResolutionParam)) setEditResolution(imageResolutionParam);
+      if (imageResolutionParam && ["1K", "2K", "4K", "8K"].includes(imageResolutionParam)) setEditResolution(imageResolutionParam);
       const qualityParam = sp.get("quality");
       if (qualityParam) setImageQuality(isGptImageProvider(providerParam) ? gptImageQuality(qualityParam) : (qualityParam as GptImageQuality));
       const numImagesParam = Number.parseInt(sp.get("numImages") || "", 10);
@@ -1376,6 +1376,7 @@ export function useStudioController({ initialLocale, initialMessages, initialVie
         quality: mode === "image" && !isPromptlessImageWorkflow ? imageQuality : undefined,
         ...(mode==="image"&&isGptImageProvider(provider)?{...gptRequestOptions,enableSafetyChecker:gptImageOptions.enableSafetyChecker}:{}),
         ...(mode === "image" && provider === SEEDREAM_55_PROVIDER ? {imageWidth:gptImageOptions.width,imageHeight:gptImageOptions.height,background:gptImageOptions.background} : {}),
+        ...(mode === "image" && (provider === "nano-banana-image" || provider === "nano-banana-edit") ? { background: gptImageOptions.background } : {}),
         numImages: mode === "image" && !isPromptlessImageWorkflow ? numImages : undefined,
         guidanceScale: mode === "image" && !isPromptlessImageWorkflow ? guidanceScale : undefined,
         numInferenceSteps: mode === "image" && !isPromptlessImageWorkflow ? numInferenceSteps : undefined,

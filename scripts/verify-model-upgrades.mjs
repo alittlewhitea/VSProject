@@ -74,7 +74,13 @@ for(const provider of ['nano-banana-image','nano-banana-edit']) {
  const input={mode:'image',provider,resolution:'1K'};
  assert.equal(estimate(input),7);
  assert.equal(estimate({...input,numImages:4}),28);
- assert.ok(estimate({...input,resolution:'4K'})>estimate(input));
+ const c2k=estimate({...input,resolution:'2K'});
+ const c4k=estimate({...input,resolution:'4K'});
+ const c8k=estimate({...input,resolution:'8K'});
+ assert.equal(c2k,seedPricing.seedModelCreditsFromCostUsd(pricing.estimateGenerationCostUsd({...input,resolution:'2K'})));
+ assert.equal(c4k,seedPricing.seedModelCreditsFromCostUsd(pricing.estimateGenerationCostUsd({...input,resolution:'4K'})));
+ assert.equal(c8k,seedPricing.seedModelCreditsFromCostUsd(pricing.estimateGenerationCostUsd({...input,resolution:'8K'})));
+ assert.ok(c2k>estimate(input) && c4k>c2k && c8k>c4k && c8k>=100);
  assert.ok(estimate({...input,hasReferences:true,referenceCount:14})>estimate(input));
  assert.ok(estimate({...input,thinkingLevel:'high'})>estimate(input));
 }
@@ -82,11 +88,14 @@ const route=readFileSync('src/app/api/generate/route.ts','utf8');
 const start=route.indexOf('  if (body.provider === "nano-banana-edit" ||');
 const end=route.indexOf('  if (body.provider === "flux-image"',start);
 const segment=ts.transpileModule(route.slice(start,route.indexOf("  if (isGptImageProvider(body.provider)) {",start)) + route.slice(route.indexOf('  if (body.provider === "nano-banana-image" || body.provider === "nano-banana-pro" ||',start),end),{compilerOptions:{target:ts.ScriptTarget.ES2022}}).outputText;
-const build=new Function('body','prompt','hasReferenceImages','EDIT_ASPECT_RATIOS','OUTPUT_FORMATS','SAFETY_TOLERANCES','EDIT_RESOLUTIONS','THINKING_LEVELS','NANO_21_THINKING_LEVELS','clampInt','optionalSeed','cleanSystemPrompt',segment);
+const build=new Function('body','prompt','hasReferenceImages','EDIT_ASPECT_RATIOS','OUTPUT_FORMATS','SAFETY_TOLERANCES','EDIT_RESOLUTIONS','NANO_3_RESOLUTIONS','THINKING_LEVELS','NANO_21_THINKING_LEVELS','clampInt','optionalSeed','cleanSystemPrompt',segment);
 for(const provider of ['nano-banana-image','nano-banana-edit']) for(const refs of [[],['https://example.com/image.png']]) {
- const input=build({provider,imageUrls:refs,resolution:'0.5K',thinkingLevel:'medium'},'edit image',b=>b.imageUrls.length>0,new Set(['auto']),new Set(['png']),new Set(['4']),new Set(['1K','2K','4K']),new Set(['minimal','high']),new Set(['minimal','medium','high']),(v,min,max,fallback)=>v??fallback,()=>undefined,()=>undefined);
- assert.equal(input.resolution,'1K');assert.equal(input.thinking_level,'medium');assert.equal(input.num_images,1);
+ const input=build({provider,imageUrls:refs,resolution:'0.5K',thinkingLevel:'medium'},'edit image',b=>b.imageUrls.length>0,new Set(['auto']),new Set(['png','jpeg','webp']),new Set(['4']),new Set(['1K','2K','4K']),new Set(['1K','2K','4K','8K']),new Set(['minimal','high']),new Set(['minimal','medium','high']),(v,min,max,fallback)=>v??fallback,()=>undefined,()=>undefined);
+ assert.equal(input.resolution,'1K');assert.equal(input.thinking_level,'medium');assert.equal(input.num_images,1);assert.equal(input.background,'auto');
  if(refs.length||provider==='nano-banana-edit') assert.deepEqual(input.image_urls,refs);
+ const input8k=build({provider,imageUrls:refs,resolution:'8K',background:'transparent',outputFormat:'jpeg',thinkingLevel:'high'},'edit image',b=>b.imageUrls.length>0,new Set(['auto']),new Set(['png','jpeg','webp']),new Set(['4']),new Set(['1K','2K','4K']),new Set(['1K','2K','4K','8K']),new Set(['minimal','high']),new Set(['minimal','medium','high']),(v,min,max,fallback)=>v??fallback,()=>undefined,()=>undefined);
+ assert.equal(input8k.resolution,'8K');assert.equal(input8k.background,'transparent');assert.equal(input8k.output_format,'png');assert.equal(input8k.thinking_level,'high');
 }
-assert.doesNotMatch(route,/fal-ai\/nano-banana-2|eleven-v3/);
-console.log('Model upgrades passed: TTS pricing, Nano token estimates, text/edit payloads, medium default and stale 0.5K normalization. No paid API calls.');
+assert.doesNotMatch(route,/google\/nano-banana-2\.1|fal-ai\/nano-banana-2|eleven-v3/);
+assert.match(route,/google\/nano-banana-3\/edit/);
+console.log('Model upgrades passed: TTS pricing, Nano Banana 3 (1K entry + 2K/4K/8K margin), transparent PNG, text/edit payloads, medium default and stale 0.5K normalization. No paid API calls.');

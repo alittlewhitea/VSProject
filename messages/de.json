@@ -198,7 +198,7 @@
       },
       "models": {
         "question": "Welche KI-Modelle kann ich verwenden?",
-        "answer": "Die Verfügbarkeit hängt vom Workflow ab. Aktuelle Optionen sind GPT Image 2.5, Nano Banana 2.1, FLUX und Topaz für Bilder; Seedance 2, Kling v3, Veo 3.1, Grok Imagine Video und Happy Horse 1.1 für Videos; sowie ElevenLabs Eleven v4 Turbo und MiniMax Music 2.6 für Audio."
+        "answer": "Die Verfügbarkeit hängt vom Workflow ab. Aktuelle Optionen sind GPT Image 2.5, Nano Banana 3, FLUX und Topaz für Bilder; Seedance 2, Kling v3, Veo 3.1, Grok Imagine Video und Happy Horse 1.1 für Videos; sowie ElevenLabs Eleven v4 Turbo und MiniMax Music 2.6 für Audio."
       },
       "videoTiming": {
         "question": "Wie lange dauert die Erstellung eines KI-Videos?",

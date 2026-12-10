@@ -41,11 +41,14 @@ export function useStudioImageState({ mode, provider, imageWorkflow, setRatio }:
       if (!["png", "jpeg", "webp"].includes(outputFormat)) setOutputFormat("png");
       if (numImages > (provider === SEEDREAM_55_PROVIDER ? 6 : 4)) setNumImages(provider === SEEDREAM_55_PROVIDER ? 6 : 4);
       if (provider === SEEDREAM_55_PROVIDER && outputFormat === "webp") setOutputFormat("png");
+      if ((provider === "nano-banana-image" || provider === "nano-banana-edit") && gptImageOptions.background === "transparent" && outputFormat !== "png") {
+        setOutputFormat("png");
+      }
     } else {
       if (imageWorkflow === "image-to-image" && outputFormat === "svg") setOutputFormat("png");
       if (outputFormat === "svg" && numImages !== 1) setNumImages(1);
     }
-  }, [mode, provider, imageWorkflow, outputFormat, numImages]);
+  }, [mode, provider, imageWorkflow, outputFormat, numImages, gptImageOptions.background]);
 
   useEffect(() => {
     if (mode !== "image") return;
@@ -60,8 +63,11 @@ export function useStudioImageState({ mode, provider, imageWorkflow, setRatio }:
       setNumInferenceSteps(28);
       setOutputFormat((current) => (current === "webp" ? "jpeg" : current));
     }
-    if (provider === "nano-banana-image" || provider === "nano-banana-edit" || provider === "nano-banana-pro" || provider === "nano-banana-2-lite") {
+    if (provider === "nano-banana-image" || provider === "nano-banana-edit") {
       setEditResolution((current) => (current === "0.5K" ? "1K" : current));
+    }
+    if (provider === "nano-banana-pro" || provider === "nano-banana-2-lite") {
+      setEditResolution((current) => (current === "0.5K" || current === "8K" ? "1K" : current));
     }
   }, [mode, provider, setRatio]);
 

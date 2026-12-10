@@ -182,6 +182,7 @@ export function ImageSettings({
   const isUtility = utilityWorkflow !== null;
   const isFlux = provider === "flux-image" || provider === "flux-dev";
   const isSeedream = provider === SEEDREAM_55_PROVIDER;
+  const isNano3 = provider === "nano-banana-image" || provider === "nano-banana-edit";
   const [moreSettingsOpen, setMoreSettingsOpen] = useState(false);
   const [gptGuideBusy,setGptGuideBusy]=useState(false);
 
@@ -222,9 +223,26 @@ export function ImageSettings({
           <GptImageControls options={gptOptions} onChange={onGptOptionsChange} imageSize={imageSize} imageQuality={imageQuality} onQualityChange={onImageQualityChange} outputFormat={outputFormat} onFormatChange={onOutputFormatChange} numImages={numImages} onCountChange={onNumImagesChange} isEdit={isImageToImage} references={referenceImageUrls} translate={translate} onBusyChange={setGptGuideBusy} />
         ) : null}
 
-        {(provider === "nano-banana-image" || provider === "nano-banana-edit" || provider === "nano-banana-pro") ? (
+        {(isNano3 || provider === "nano-banana-pro") ? (
           <SettingCard label={translate("studio.field.resolution")} value={editResolution}>
-            <ChoiceButtons values={["1K", "2K", "4K"].map((value) => ({ value }))} selected={editResolution} columns={4} onChange={onEditResolutionChange} />
+            <ChoiceButtons values={(isNano3 ? ["1K", "2K", "4K", "8K"] : ["1K", "2K", "4K"]).map((value) => ({ value }))} selected={editResolution} columns={isNano3 ? 4 : 3} onChange={onEditResolutionChange} />
+          </SettingCard>
+        ) : null}
+
+        {isNano3 ? (
+          <SettingCard label={translate("studio.seedream.background")} value={translate(`studio.seedream.background.${gptOptions.background}`)}>
+            <ChoiceButtons
+              values={["auto", "opaque", "transparent"].map((value) => ({
+                value,
+                label: translate(`studio.seedream.background.${value}`)
+              }))}
+              selected={gptOptions.background}
+              columns={3}
+              onChange={(value) => {
+                onGptOptionsChange({ ...gptOptions, background: value as "auto" | "opaque" | "transparent" });
+                if (value === "transparent") onOutputFormatChange("png");
+              }}
+            />
           </SettingCard>
         ) : null}
 
@@ -240,7 +258,7 @@ export function ImageSettings({
         ) : null}
 
         {!isGptImageProvider(provider)?<SettingCard label={translate("studio.field.output")} value={translate("studio.field.outputFormat")}>
-          <ChoiceButtons values={(isSeedream && gptOptions.background === "transparent" ? ["png"] : isFlux || isSeedream ? ["jpeg", "png"] : ["png", "jpeg", "webp"]).map((value) => ({ value }))} selected={outputFormat} columns={3} uppercase onChange={onOutputFormatChange} />
+          <ChoiceButtons values={((isSeedream || isNano3) && gptOptions.background === "transparent" ? ["png"] : isFlux || isSeedream ? ["jpeg", "png"] : ["png", "jpeg", "webp"]).map((value) => ({ value }))} selected={outputFormat} columns={3} uppercase onChange={onOutputFormatChange} />
         </SettingCard>:null}
         {!isGptImageProvider(provider)?<SettingCard label={translate("studio.field.count")} value={translate("studio.textImage.images")}>
           <ChoiceButtons values={(isSeedream?[1,2,3,4,5,6]:[1, 2, 3, 4]).map((value) => ({ value: String(value) }))} selected={String(numImages)} columns={isSeedream?6:4} onChange={(value) => onNumImagesChange(Number(value))} />

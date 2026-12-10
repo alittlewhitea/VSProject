@@ -59,6 +59,10 @@ test("unsupported resolutions are billed at the resolution actually generated", 
   assert.equal(normalized(video("flux-3-max-video", "5s", "480p")).resolution, "720p");
   assert.equal(normalized(video("kling-video", "5s", "480p")).resolution, undefined);
   assert.equal(normalized({ mode: "image", provider: "nano-banana-pro", duration: "", ratio: "1:1", resolution: "4k" }).resolution, "1K");
+  assert.equal(normalized({ mode: "image", provider: "nano-banana-pro", duration: "", ratio: "1:1", resolution: "8K" }).resolution, "1K");
+  assert.equal(normalized({ mode: "image", provider: "nano-banana-image", duration: "", ratio: "1:1", resolution: "0.5K" }).resolution, "1K");
+  assert.equal(normalized({ mode: "image", provider: "nano-banana-image", duration: "", ratio: "1:1", resolution: "8K" }).resolution, "8K");
+  assert.equal(normalized({ mode: "image", provider: "nano-banana-image", duration: "", ratio: "1:1", resolution: "16K" }).resolution, "1K");
 });
 
 test("valid requests from the studio keep exactly the same price", () => {
@@ -71,6 +75,8 @@ test("valid requests from the studio keep exactly the same price", () => {
     video("minimax-h3-max-video", "10s", "768p"), video("minimax-h3-max-turbo-video", "5s", "480p"),
     video("flux-3-max-video", "12s", "1080p"),
     { mode: "image", provider: "nano-banana-image", duration: "", ratio: "1:1", resolution: "2K" },
+    { mode: "image", provider: "nano-banana-image", duration: "", ratio: "1:1", resolution: "4K" },
+    { mode: "image", provider: "nano-banana-image", duration: "", ratio: "1:1", resolution: "8K" },
     { mode: "image", provider: "flux-dev", duration: "", ratio: "16:9", imageSize: "landscape_16_9" }
   ];
   for (const body of valid) {

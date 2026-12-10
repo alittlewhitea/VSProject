@@ -13,6 +13,7 @@ export const IMAGE_SIZE_PRESETS = new Set([
   "landscape_16_9"
 ]);
 export const EDIT_RESOLUTIONS = new Set(["1K", "2K", "4K"]);
+export const NANO_3_RESOLUTIONS = new Set(["1K", "2K", "4K", "8K"]);
 export const MINIMAX_H3_MAX_VIDEO_RESOLUTIONS = new Set(["480p", "768p", "1080p"]);
 export const GROK_VIDEO_RESOLUTIONS = new Set(["480p", "720p", "1080p"]);
 export const SEEDANCE_VIDEO_RESOLUTIONS = new Set(["480p", "720p", "1080p", "4k"]);
@@ -84,7 +85,9 @@ export function normalizeBillableRequest<T extends BillableRequest>(body: T): T 
   } else if (video && p === "flux-3-max-video") {
     body.duration = `${wholeSeconds(body.duration, 5, 20, 5)}s`;
     body.resolution = body.resolution === "1080p" ? "1080p" : "720p";
-  } else if (body.mode === "image" && (p === "nano-banana-image" || p === "nano-banana-edit" || p === "nano-banana-pro")) {
+  } else if (body.mode === "image" && (p === "nano-banana-image" || p === "nano-banana-edit")) {
+    body.resolution = pick(body.resolution, NANO_3_RESOLUTIONS, "1K");
+  } else if (body.mode === "image" && p === "nano-banana-pro") {
     body.resolution = pick(body.resolution, EDIT_RESOLUTIONS, "1K");
   } else if (body.mode === "image" && (p === "flux-image" || p === "flux-dev")) {
     body.imageSize = getFalImageSize(body.ratio, body.imageSize);

@@ -198,7 +198,7 @@
       },
       "models": {
         "question": "Which AI models can I use?",
-        "answer": "Model availability depends on the workflow. Current options include GPT Image 2.5, Nano Banana 2.1, FLUX, and Topaz for images; Seedance 2, Kling v3, Veo 3.1, Grok Imagine Video, and Happy Horse 1.1 for video; and ElevenLabs Eleven v4 Turbo and MiniMax Music 2.6 for audio."
+        "answer": "Model availability depends on the workflow. Current options include GPT Image 2.5, Nano Banana 3, FLUX, and Topaz for images; Seedance 2, Kling v3, Veo 3.1, Grok Imagine Video, and Happy Horse 1.1 for video; and ElevenLabs Eleven v4 Turbo and MiniMax Music 2.6 for audio."
       },
       "videoTiming": {
         "question": "How long does it take to generate an AI video?",

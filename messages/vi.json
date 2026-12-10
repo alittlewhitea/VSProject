@@ -198,7 +198,7 @@
       },
       "models": {
         "question": "Có thể dùng mô hình AI nào?",
-        "answer": "Khả dụng tùy theo quy trình. Hiện có GPT Image 2.5, Nano Banana 2.1, FLUX và Topaz cho ảnh; Seedance 2, Kling v3, Veo 3.1, Grok Imagine Video và Happy Horse 1.1 cho video; ElevenLabs Eleven v4 Turbo và MiniMax Music 2.6 cho âm thanh."
+        "answer": "Khả dụng tùy theo quy trình. Hiện có GPT Image 2.5, Nano Banana 3, FLUX và Topaz cho ảnh; Seedance 2, Kling v3, Veo 3.1, Grok Imagine Video và Happy Horse 1.1 cho video; ElevenLabs Eleven v4 Turbo và MiniMax Music 2.6 cho âm thanh."
       },
       "videoTiming": {
         "question": "Tạo video AI mất bao lâu?",

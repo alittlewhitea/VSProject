@@ -198,7 +198,7 @@
       },
       "models": {
         "question": "Какие AI-модели доступны?",
-        "answer": "Доступность зависит от процесса. Сейчас для изображений доступны GPT Image 2.5, Nano Banana 2.1, FLUX и Topaz; для видео — Seedance 2, Kling v3, Veo 3.1, Grok Imagine Video и Happy Horse 1.1; для аудио — ElevenLabs Eleven v4 Turbo и MiniMax Music 2.6."
+        "answer": "Доступность зависит от процесса. Сейчас для изображений доступны GPT Image 2.5, Nano Banana 3, FLUX и Topaz; для видео — Seedance 2, Kling v3, Veo 3.1, Grok Imagine Video и Happy Horse 1.1; для аудио — ElevenLabs Eleven v4 Turbo и MiniMax Music 2.6."
       },
       "videoTiming": {
         "question": "Сколько времени занимает генерация видео?",

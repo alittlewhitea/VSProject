@@ -205,11 +205,11 @@ export const PROVIDER_META: Record<
     bestFor: "Precision editing, intricate layouts and typography"
   },
   "nano-banana-image": {
-    label: "Nano Banana 2.1",
-    shortLabel: "Nano Banana 2.1",
+    label: "Nano Banana 3",
+    shortLabel: "Nano Banana 3",
     speed: "Fast",
-    quality: "Strong editing",
-    bestFor: "Reference edits, character/product continuity, image remixing"
+    quality: "Up to 8K & transparent PNG",
+    bestFor: "Reference edits, transparent backgrounds, sharp typography, and up to 8K output"
   },
   "nano-banana-pro": {
     label: "Nano Banana Pro",
@@ -621,5 +621,6 @@ export function providerForWorkflow(workflow: StudioWorkflow, requestedProvider?
 export function frontendPollAttempts(mode: "image" | "video" | "audio", provider: string) {
   if (provider === "seed-audio-1.5-video-translation") return 320;
   if (mode === "video" || isAvatarProvider(provider)) return 240;
+  if (provider === "nano-banana-image" || provider === "nano-banana-edit") return 180;
   return 100;
 }

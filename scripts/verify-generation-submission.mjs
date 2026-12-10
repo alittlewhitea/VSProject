@@ -30,7 +30,7 @@ const load=projectLoader({
 });
 const {providerTracking,submitTrackedFal,SubmissionNotStarted}=load('src/lib/generation-submission.ts');
 const configured=load('src/lib/model-pricing.ts').MODEL_PRICING_ROWS.map(row=>row.endpointId);
-const endpoints=[...new Set([...configured,'google/nano-banana-2.1','google/nano-banana-2.1/edit',
+const endpoints=[...new Set([...configured,'google/nano-banana-3','google/nano-banana-3/edit','google/nano-banana-2.1','google/nano-banana-2.1/edit',
   'fal-ai/veo3.1','fal-ai/minimax-music/v2.6','bytedance/seedance-2.0/text-to-video',
   'xai/grok-imagine-video/v1.5/lite/text-to-video'])];
 for(const endpoint of endpoints) {

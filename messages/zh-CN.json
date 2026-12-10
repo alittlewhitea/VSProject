@@ -198,7 +198,7 @@
       },
       "models": {
         "question": "可以使用哪些 AI 模型？",
-        "answer": "可用模型取决于工作流。目前图片方向包括 GPT Image 2.5、Nano Banana 2.1、FLUX 和 Topaz；视频方向包括 Seedance 2、Kling v3、Veo 3.1、Grok Imagine Video 和 Happy Horse 1.1；音频方向包括 ElevenLabs Eleven v4 Turbo 和 MiniMax Music 2.6。"
+        "answer": "可用模型取决于工作流。目前图片方向包括 GPT Image 2.5、Nano Banana 3、FLUX 和 Topaz；视频方向包括 Seedance 2、Kling v3、Veo 3.1、Grok Imagine Video 和 Happy Horse 1.1；音频方向包括 ElevenLabs Eleven v4 Turbo 和 MiniMax Music 2.6。"
       },
       "videoTiming": {
         "question": "生成 AI 视频需要多久？",

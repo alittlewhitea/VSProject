@@ -89,8 +89,8 @@ function pickMediaUrl(result: unknown): string | null {
 function providerLabel(provider?: string) {
   const labels: Record<string, string> = {
     "chatgpt-image": "OpenAI GPT-Image-2",
-    "nano-banana-image": "Nano Banana 2.1",
-    "nano-banana-edit": "Nano Banana 2.1 Edit",
+    "nano-banana-image": "Nano Banana 3",
+    "nano-banana-edit": "Nano Banana 3 Edit",
     "flux-image": "FLUX Schnell",
     "flux-dev": "FLUX Dev",
     "topaz-image": "Topaz Upscale",

@@ -37,6 +37,7 @@ import {
   GROK_VIDEO_RESOLUTIONS,
   HAPPY_HORSE_VIDEO_RESOLUTIONS,
   MINIMAX_H3_MAX_VIDEO_RESOLUTIONS,
+  NANO_3_RESOLUTIONS,
   SEEDANCE_MINI_VIDEO_RESOLUTIONS,
   SEEDANCE_VIDEO_RESOLUTIONS,
   getFalImageSize,
@@ -203,8 +204,8 @@ function getModelId(mode: StoredGenerateMode, provider: string, editImage = fals
     [SEED_AUDIO_TRANSLATION_PROVIDER]: SEED_AUDIO_TRANSLATION_ENDPOINT,
     "bria-background-remove": process.env.FAL_MODEL_IMAGE_BRIA_BACKGROUND_REMOVE || "fal-ai/bria/background/remove",
     "nano-banana-image": editImage
-      ? "google/nano-banana-2.1/edit"
-      : "google/nano-banana-2.1",
+      ? "google/nano-banana-3/edit"
+      : "google/nano-banana-3",
     "nano-banana-pro": editImage
       ? process.env.FAL_MODEL_IMAGE_NANO_BANANA_PRO_EDIT || "fal-ai/nano-banana-pro/edit"
       : process.env.FAL_MODEL_IMAGE_NANO_BANANA_PRO || "fal-ai/nano-banana-pro",
@@ -212,7 +213,7 @@ function getModelId(mode: StoredGenerateMode, provider: string, editImage = fals
       ? process.env.FAL_MODEL_IMAGE_NANO_BANANA_LITE_EDIT || "google/nano-banana-lite/edit"
       : process.env.FAL_MODEL_IMAGE_NANO_BANANA_LITE || "google/nano-banana-lite",
     "nano-banana-2-lite": process.env.FAL_MODEL_IMAGE_NANO_BANANA_2_LITE || "google/nano-banana-2-lite",
-    "nano-banana-edit": "google/nano-banana-2.1/edit",
+    "nano-banana-edit": "google/nano-banana-3/edit",
     "recraft-image": process.env.FAL_MODEL_IMAGE_RECRAFT,
     "seedance-video": editImage
       ? process.env.FAL_MODEL_VIDEO_SEEDANCE_I2V || "bytedance/seedance-2.0/image-to-video"
@@ -576,11 +577,13 @@ function buildFalInput(body: GenerateRequest, prompt: string, endUserId?: string
   }
 
   if (body.provider === "nano-banana-edit" || (["nano-banana-image", "nano-banana-pro", "nano-banana-lite"].includes(body.provider) && hasReferenceImages(body))) {
+    const isNano3 = body.provider === "nano-banana-image" || body.provider === "nano-banana-edit";
+    const nano3Background = isNano3 && body.background && ["auto", "transparent", "opaque"].includes(body.background) ? body.background : "auto";
     const input: Record<string, unknown> = {
       prompt,
       image_urls: Array.isArray(body.imageUrls) ? body.imageUrls.slice(0, 14) : [],
       aspect_ratio: EDIT_ASPECT_RATIOS.has(body.ratio) ? body.ratio : "auto",
-      output_format: body.outputFormat && OUTPUT_FORMATS.has(body.outputFormat) ? body.outputFormat : "png",
+      output_format: isNano3 && nano3Background === "transparent" ? "png" : body.outputFormat && OUTPUT_FORMATS.has(body.outputFormat) ? body.outputFormat : "png",
       num_images: clampInt(body.numImages, 1, 4, 1),
       safety_tolerance: body.safetyTolerance && SAFETY_TOLERANCES.has(body.safetyTolerance) ? body.safetyTolerance : "4",
       limit_generations: body.limitGenerations !== false
@@ -589,15 +592,16 @@ function buildFalInput(body: GenerateRequest, prompt: string, endUserId?: string
     const systemPrompt = cleanSystemPrompt(body.systemPrompt);
     if (seed !== undefined) input.seed = seed;
     if (systemPrompt) input.system_prompt = systemPrompt;
-    if (body.provider === "nano-banana-image" || body.provider === "nano-banana-edit" || body.provider === "nano-banana-pro") {
+    if (isNano3) {
+      input.resolution = body.resolution && NANO_3_RESOLUTIONS.has(body.resolution) ? body.resolution : "1K";
+      input.enable_web_search = Boolean(body.enableWebSearch);
+      input.background = nano3Background;
+      input.thinking_level = body.thinkingLevel && NANO_21_THINKING_LEVELS.has(body.thinkingLevel) ? body.thinkingLevel : "medium";
+    } else if (body.provider === "nano-banana-pro") {
       input.resolution = body.resolution && EDIT_RESOLUTIONS.has(body.resolution) ? body.resolution : "1K";
       input.enable_web_search = Boolean(body.enableWebSearch);
-    }
-    if ((body.provider === "nano-banana-image" || body.provider === "nano-banana-lite") && body.thinkingLevel && THINKING_LEVELS.has(body.thinkingLevel)) {
+    } else if (body.provider === "nano-banana-lite" && body.thinkingLevel && THINKING_LEVELS.has(body.thinkingLevel)) {
       input.thinking_level = body.thinkingLevel;
-    }
-    if (body.provider === "nano-banana-image" || body.provider === "nano-banana-edit") {
-      input.thinking_level = body.thinkingLevel && NANO_21_THINKING_LEVELS.has(body.thinkingLevel) ? body.thinkingLevel : "medium";
     }
     return input;
   }
@@ -607,10 +611,12 @@ function buildFalInput(body: GenerateRequest, prompt: string, endUserId?: string
   }
 
   if (body.provider === "nano-banana-image" || body.provider === "nano-banana-pro" || body.provider === "nano-banana-lite" || body.provider === "nano-banana-2-lite") {
+    const isNano3 = body.provider === "nano-banana-image";
+    const nano3Background = isNano3 && body.background && ["auto", "transparent", "opaque"].includes(body.background) ? body.background : "auto";
     const input: Record<string, unknown> = {
       prompt,
       aspect_ratio: EDIT_ASPECT_RATIOS.has(body.ratio) ? body.ratio : "auto",
-      output_format: body.outputFormat && OUTPUT_FORMATS.has(body.outputFormat) ? body.outputFormat : "png",
+      output_format: isNano3 && nano3Background === "transparent" ? "png" : body.outputFormat && OUTPUT_FORMATS.has(body.outputFormat) ? body.outputFormat : "png",
       num_images: clampInt(body.numImages, 1, 4, 1),
       safety_tolerance: body.safetyTolerance && SAFETY_TOLERANCES.has(body.safetyTolerance) ? body.safetyTolerance : "4",
       limit_generations: body.limitGenerations !== false
@@ -619,15 +625,16 @@ function buildFalInput(body: GenerateRequest, prompt: string, endUserId?: string
     const systemPrompt = cleanSystemPrompt(body.systemPrompt);
     if (seed !== undefined) input.seed = seed;
     if (systemPrompt) input.system_prompt = systemPrompt;
-    if (body.provider === "nano-banana-image" || body.provider === "nano-banana-pro") {
+    if (isNano3) {
+      input.resolution = body.resolution && NANO_3_RESOLUTIONS.has(body.resolution) ? body.resolution : "1K";
+      input.enable_web_search = Boolean(body.enableWebSearch);
+      input.background = nano3Background;
+      input.thinking_level = body.thinkingLevel && NANO_21_THINKING_LEVELS.has(body.thinkingLevel) ? body.thinkingLevel : "medium";
+    } else if (body.provider === "nano-banana-pro") {
       input.resolution = body.resolution && EDIT_RESOLUTIONS.has(body.resolution) ? body.resolution : "1K";
       input.enable_web_search = Boolean(body.enableWebSearch);
-    }
-    if ((body.provider === "nano-banana-image" || body.provider === "nano-banana-lite" || body.provider === "nano-banana-2-lite") && body.thinkingLevel && THINKING_LEVELS.has(body.thinkingLevel)) {
+    } else if ((body.provider === "nano-banana-lite" || body.provider === "nano-banana-2-lite") && body.thinkingLevel && THINKING_LEVELS.has(body.thinkingLevel)) {
       input.thinking_level = body.thinkingLevel;
-    }
-    if (body.provider === "nano-banana-image") {
-      input.thinking_level = body.thinkingLevel && NANO_21_THINKING_LEVELS.has(body.thinkingLevel) ? body.thinkingLevel : "medium";
     }
     return input;
   }
@@ -679,6 +686,7 @@ function buildRequestSettings(body: GenerateRequest, modelId: string | null) {
     image_size: body.imageSize || null,
     image_urls: imageUrls,
     ...(body.provider === SEEDREAM_55_PROVIDER ? { image_width: body.imageWidth ?? null, image_height: body.imageHeight ?? null, background: body.background || "auto" } : {}),
+    ...(body.provider === "nano-banana-image" || body.provider === "nano-banana-edit" ? { background: body.background || "auto" } : {}),
     ...(body.provider === SEEDANCE_FLASH_PROVIDER ? { audio_urls: body.audioUrls || [], seedance_task: body.seedanceTask || "reference", bitrate_mode: body.bitrateMode || "standard", codec: body.codec || "auto" } : {}),
     ...(body.provider === HAPPY_WAN_PROVIDER && body.videoWorkflow === "reference-to-video" ? { audio_urls: body.audioUrls?.map(url => url.trim()) || [] } : {}),
     ...(isGptImageProvider(body.provider) ? {image_width:body.imageWidth ?? null,image_height:body.imageHeight ?? null,background:body.background || "auto",reasoning_effort:body.imageReasoningEffort || "low",output_compression:body.outputCompression ?? null,frame_count:body.frameCount ?? null,frame_duration_ms:body.frameDurationMs ?? null,svg_model:body.svgModel || null,mask_url:body.maskUrl || null,markup_image_url:body.markupImageUrl || null} : {}),

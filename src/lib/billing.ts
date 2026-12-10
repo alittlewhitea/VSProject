@@ -152,7 +152,7 @@ export function cheapestCreditUsageCapacity(credits: number) {
 function creditPackExamples(credits: number): CreditPack["examples"] {
   const samples = [
     {label: "GPT Image 2.6 Flare", input: {mode:"image",provider:"chatgpt-image",quality:"low"}, note:"Low quality image allowance; prompt and reference costs vary"},
-    {label: "Nano Banana 2.1", input: {mode:"image",provider:"nano-banana-image",resolution:"1K"}, note:"1K image allowance; token costs vary"},
+    {label: "Nano Banana 3", input: {mode:"image",provider:"nano-banana-image",resolution:"1K"}, note:"1K image allowance; 2K, 4K & 8K also available"},
     {label: "Nano Banana Pro", input: {mode:"image",provider:"nano-banana-pro",resolution:"1K"}, note:"1K images"},
     {label: "FLUX Schnell", input: {mode:"image",provider:"flux-image",imageSize:"landscape_16_9"}, note:"1024 × 576 image drafts"},
     {label: "Topaz Upscale", input: {mode:"image",provider:"topaz-image"}, note:"image enhancement allowance"},

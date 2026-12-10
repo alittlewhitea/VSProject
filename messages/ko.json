@@ -198,7 +198,7 @@
       },
       "models": {
         "question": "어떤 AI 모델을 사용할 수 있나요?",
-        "answer": "모델 제공 여부는 워크플로에 따라 달라집니다. 현재 이미지에는 GPT Image 2.5, Nano Banana 2.1, FLUX, Topaz가 있고, 비디오에는 Seedance 2, Kling v3, Veo 3.1, Grok Imagine Video, Happy Horse 1.1이 있으며, 오디오에는 ElevenLabs Eleven v4 Turbo와 MiniMax Music 2.6이 있습니다."
+        "answer": "모델 제공 여부는 워크플로에 따라 달라집니다. 현재 이미지에는 GPT Image 2.5, Nano Banana 3, FLUX, Topaz가 있고, 비디오에는 Seedance 2, Kling v3, Veo 3.1, Grok Imagine Video, Happy Horse 1.1이 있으며, 오디오에는 ElevenLabs Eleven v4 Turbo와 MiniMax Music 2.6이 있습니다."
       },
       "videoTiming": {
         "question": "AI 영상을 제작하는데 얼마나 걸리나요?",

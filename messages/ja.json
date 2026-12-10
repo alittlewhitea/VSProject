@@ -198,7 +198,7 @@
       },
       "models": {
         "question": "どの AI モデルを使用できますか?",
-        "answer": "利用可能なモデルはワークフローによって異なります。現在、画像向けに GPT Image 2.5、Nano Banana 2.1、FLUX、Topaz、動画向けに Seedance 2、Kling v3、Veo 3.1、Grok Imagine Video、Happy Horse 1.1、音声向けに ElevenLabs Eleven v4 Turbo と MiniMax Music 2.6 を利用できます。"
+        "answer": "利用可能なモデルはワークフローによって異なります。現在、画像向けに GPT Image 2.5、Nano Banana 3、FLUX、Topaz、動画向けに Seedance 2、Kling v3、Veo 3.1、Grok Imagine Video、Happy Horse 1.1、音声向けに ElevenLabs Eleven v4 Turbo と MiniMax Music 2.6 を利用できます。"
       },
       "videoTiming": {
         "question": "AIビデオの生成にはどのくらい時間がかかりますか?",

@@ -198,7 +198,7 @@
       },
       "models": {
         "question": "באילו דגמי AI אני יכול להשתמש?",
-        "answer": "זמינות המודלים תלויה בתהליך העבודה. האפשרויות הנוכחיות כוללות GPT Image 2.5, Nano Banana 2.1, FLUX ו-Topaz לתמונות; Seedance 2, Kling v3, Veo 3.1, Grok Imagine Video ו-Happy Horse 1.1 לווידאו; ו-ElevenLabs Eleven v4 Turbo ו-MiniMax Music 2.6 לאודיו."
+        "answer": "זמינות המודלים תלויה בתהליך העבודה. האפשרויות הנוכחיות כוללות GPT Image 2.5, Nano Banana 3, FLUX ו-Topaz לתמונות; Seedance 2, Kling v3, Veo 3.1, Grok Imagine Video ו-Happy Horse 1.1 לווידאו; ו-ElevenLabs Eleven v4 Turbo ו-MiniMax Music 2.6 לאודיו."
       },
       "videoTiming": {
         "question": "כמה זמן לוקח ליצור סרטון AI?",

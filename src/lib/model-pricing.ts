@@ -206,7 +206,7 @@ export function estimateGenerationCostUsd(input: GenerationEstimateInput): numbe
     let cost: number;
     if (isGptImageProvider(input.provider)) cost = estimateGptImageUsd(input);
     else if (["nano-banana-image", "nano-banana-edit"].includes(input.provider)) {
-      const outputTokens = resolution === "4k" ? 2520 : resolution === "2k" ? 1680 : 1120;
+      const outputTokens = resolution === "8k" ? 11340 : resolution === "4k" ? 3780 : resolution === "2k" ? 1680 : 1120;
       const promptTokens = Math.ceil(new TextEncoder().encode(input.promptText || "").length / 3);
       const references = input.hasReferences ? Math.min(14, Math.max(1, input.referenceCount || 1)) : 0;
       const thinkingTokens = input.thinkingLevel === "high" ? 1024 : input.thinkingLevel === "minimal" ? 0 : 256;
@@ -294,6 +294,16 @@ export function happyWanCredits(input: GenerationEstimateInput) {
   return seedModelCreditsFromCostUsd(costUsd);
 }
 
+export function nanoBanana3Credits(input: GenerationEstimateInput) {
+  const costUsd = estimateGenerationCostUsd(input);
+  const resolution = input.resolution?.toLowerCase();
+  // 1K uses low-price entry tier; 2K/4K/8K use the 20% net margin tier to cover high token outputs safely.
+  if (resolution === "2k" || resolution === "4k" || resolution === "8k") {
+    return seedModelCreditsFromCostUsd(costUsd);
+  }
+  return creditsFromFalUsd(costUsd, 1, 1);
+}
+
 export function estimateGenerationCredits(input: GenerationEstimateInput) {
   if(input.mode==="audio"&&input.provider===HEYGEN_VOICE_PROVIDER&&isHeygenVoiceFree(input.pricingTime))return 0;
   // Each output image is quoted individually; batches do not change per-image pricing.
@@ -304,6 +314,9 @@ export function estimateGenerationCredits(input: GenerationEstimateInput) {
   }
   if (input.mode === "image" && isGptImageProvider(input.provider)) {
     return gptImageCreditsFromCostUsd(estimateGenerationCostUsd(unitInput)) * count;
+  }
+  if (unitInput.mode === "image" && ["nano-banana-image", "nano-banana-edit"].includes(unitInput.provider)) {
+    return nanoBanana3Credits(unitInput) * count;
   }
   if (unitInput.mode === "video" && unitInput.provider === "grok-video") {
     return grokVideoCredits(unitInput);
@@ -444,11 +457,11 @@ export const MODEL_PRICING_ROWS: ModelPricingRow[] = [
   }))),
   {
     provider: "nano-banana-image",
-    label: "Nano Banana 2.1",
+    label: "Nano Banana 3",
     mode: "image",
     workflow: "Text / Image edit",
-    endpointId: "google/nano-banana-2.1",
-    falBasis: "Token billed: text/image input $1.764/M, text/thinking output $8.823/M, image output $35.294/M. Credits are estimates and vary with resolution, prompt, references and reasoning.",
+    endpointId: "google/nano-banana-3",
+    falBasis: "Token billed: text/image input $1.764/M, text/thinking output $8.823/M, image output $35.294/M (1K/2K/4K/8K). 1K uses entry-tier pricing; 2K/4K/8K use the 20% margin tier.",
     typicalCredits: estimateGenerationCredits({ mode: "image", provider: "nano-banana-image", resolution: "1K" }),
     unitNote: "Estimated credits depend on the selected model and settings; check Generate"
   },
