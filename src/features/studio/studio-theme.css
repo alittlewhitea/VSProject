@@ -39,7 +39,7 @@
   border: 1px solid var(--studio-border); background: var(--studio-panel); color: var(--studio-muted);
 }
 .studio-theme-toggle:hover { background: var(--studio-surface); color: var(--studio-text); }
-.studio-home { max-width: 1500px; margin: 0 auto; padding: 12px 0 24px; }
+.studio-home { max-width: 1360px; margin: 0 auto; padding: 12px 0 24px; }
 .studio-home-intro { max-width: 790px; margin: 20px auto 36px; text-align: center; }
 .studio-home-intro h2 { font-size: clamp(28px, 3vw, 46px); line-height: 1.2; font-weight: 600; letter-spacing: -.04em; text-wrap: balance; }
 .studio-home-intro > p { color: var(--studio-muted); font-size: 14px; line-height: 1.7; margin: 12px auto 24px; max-width: 620px; }

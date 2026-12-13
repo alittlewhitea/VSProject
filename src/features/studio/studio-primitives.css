@@ -137,10 +137,10 @@
 .df-segmented button:hover { color: var(--df-ink); }
 .df-segmented button[aria-pressed="true"] { background: var(--df-surface); color: var(--df-ink); font-weight: 600; border-color: var(--df-border); box-shadow: var(--df-pill-shadow); }
 .df-eyebrow { display: block; font-size: 11px; line-height: 18px; letter-spacing: .1em; text-transform: uppercase; font-weight: 500; color: var(--df-muted); }
-.df-home-masthead { margin: 0 0 20px; display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
+.df-home-masthead { margin: 0 auto 20px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 10px; }
 .df-home-masthead h2 { font-size: 40px; line-height: 48px; letter-spacing: -.035em; font-weight: 600; max-width: 720px; text-wrap: balance; }
 .df-home-masthead > p { max-width: 650px; color: var(--df-muted); font-size: 14px; line-height: 22px; }
-.df-home-create { background: var(--df-surface); padding: 28px; border: 1px solid var(--df-border); border-radius: var(--df-radius-panel); margin-bottom: 36px; }
+.df-home-create { width: 100%; max-width: 1080px; margin: 0 auto 36px; background: var(--df-surface); padding: 28px; border: 1px solid var(--df-border); border-radius: var(--df-radius-panel); }
 .df-home-create .studio-composer { max-width: none; padding: 16px 20px; background: var(--df-surface); border-radius: var(--df-radius-input); }
 .df-home-create .studio-composer textarea { min-height: 60px; font-size: 16px; line-height: 24px; resize: vertical; }
 .df-home-create .studio-composer-actions { margin-top: 8px; }

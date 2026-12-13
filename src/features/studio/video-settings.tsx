@@ -205,7 +205,7 @@ export function VideoSettings({
                 <span className="inline-flex shrink-0 items-center rounded-full bg-gradient-to-r from-orange-500/20 to-sky-500/20 px-2 py-0.5 text-[10.5px] font-bold tracking-wide text-orange-600 dark:text-orange-300">
                   {translate(happyWanPromoActive ? "studio.happyWan.bannerPromoBadge" : "studio.happyWan.bannerBadge")}
                 </span>
-                <span className="truncate font-medium text-[var(--studio-text)]">
+                <span className="leading-snug font-medium text-[var(--studio-text)] sm:truncate">
                   {translate("studio.happyWan.bannerCopy")}
                 </span>
               </div>

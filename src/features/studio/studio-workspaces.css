@@ -1,4 +1,4 @@
-.df-unified-workspace { width: 100%; max-width: 880px; min-width: 0; margin-inline: auto; }
+.df-unified-workspace { width: 100%; max-width: 1080px; min-width: 0; margin-inline: auto; }
 .df-avatar-composer { scroll-margin-top: calc(var(--df-sticky-header-height,72px) + 16px); }
 .df-avatar-composer .df-unified-inspector { padding: 28px; }
 .df-avatar-script-label { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; font-size: 12px; color: var(--df-muted); }
@@ -51,6 +51,7 @@
 .df-unified-inspector button { transition-duration: 160ms; }
 .df-unified-inspector .df-generate-button { min-height: 48px; height: auto; flex-wrap: wrap; padding: 12px; gap: 8px; background: var(--df-primary); color: #fff; border-radius: var(--df-radius-button); font-size: 14px; }
 .df-unified-inspector .df-generate-button:hover:not(:disabled) { background: var(--df-primary-hover); transform: none; }
+.df-projects { width: 100%; max-width: 1360px; margin-inline: auto; }
 .df-projects > section, .df-projects aside, .df-projects article { border-radius: var(--df-radius-panel); }
 .df-projects :is(.font-bold,.font-black) { font-weight: 500; }
 .df-projects .df-project-status-strip { display: flex; justify-content: flex-start; gap: 24px; padding: 14px 20px; }

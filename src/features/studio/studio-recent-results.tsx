@@ -36,7 +36,7 @@ export const StudioRecentResults = memo(function StudioRecentResults({
   providerLabel,
   onPreview
 }: StudioRecentResultsProps) {
-  const [collapsed, setCollapsed] = useState(false);
+  const [collapsed, setCollapsed] = useState(true);
   const [selectedTaskId, setSelectedTaskId] = useState<string | null>(null);
   const [expandedCardId, setExpandedCardId] = useState<string | null>(null);
   const modeTasks = useMemo(
@@ -57,6 +57,7 @@ export const StudioRecentResults = memo(function StudioRecentResults({
   }, [activeCount]);
 
   useEffect(() => {
+    setCollapsed(true);
     setExpandedCardId(null);
     setSelectedTaskId(null);
   }, [mode]);

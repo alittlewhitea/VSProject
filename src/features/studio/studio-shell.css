@@ -14,7 +14,7 @@ body:has(.creative-studio) { overflow-x: clip; overflow-y: visible; }
 .df-workbench-content > .studio-topbar.df-app-header { padding-inline: var(--df-workbench-gutter); }
 .df-workbench-canvas {
   width: 100%;
-  max-width: 1120px;
+  max-width: calc(1360px + 2 * var(--df-workbench-gutter));
   min-width: 0;
   margin-inline: auto;
   padding-inline: var(--df-workbench-gutter);
@@ -241,7 +241,7 @@ body:has(.creative-studio) { overflow-x: clip; overflow-y: visible; }
   border-radius: 10px;
   background: var(--df-surface);
 }
-.studio-home { padding-top: 0; max-width: 1440px; }
+.studio-home { padding-top: 0; max-width: 1360px; }
 .creative-studio .studio-theme-toggle { border-color: var(--df-border); color: var(--df-muted); border-radius: 10px; }
 .creative-studio [data-video-action-bar] { scroll-margin-block: 120px; }
 .studio-overlay > section { box-shadow: var(--df-shadow-overlay); border-radius: var(--df-radius-panel); }

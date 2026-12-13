@@ -103,3 +103,10 @@
 .previewSecondary { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; padding: 0 14px; border: 1px solid var(--df-border); border-radius: 12px; background: var(--df-surface-soft); color: var(--df-ink); font-size: 13px; font-weight: 600; }
 .previewSecondary[aria-pressed="true"] { border-color: var(--df-primary-border); background: var(--df-primary-soft); color: var(--df-accent); }
 .previewSecondary svg { width: 16px; height: 16px; }
+@media(max-width:599px) {
+  .previewBackdrop { align-items: end; padding: 12px 12px calc(12px + env(safe-area-inset-bottom)); }
+  .previewDialog { max-height: 86dvh; border-radius: 18px; }
+  .previewStage { aspect-ratio: 4/3; max-height: 46dvh; }
+  .previewBody { gap: 12px; padding: 14px 16px 16px; }
+  .previewPrimary { min-width: 0; }
+}
