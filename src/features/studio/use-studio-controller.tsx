@@ -502,16 +502,19 @@ export function useStudioController({ initialLocale, initialMessages, initialVie
 
   const isH3MaxAvatar = isAvatarWorkflow && isH3MaxProvider(provider);
   const isHeygenAvatar = isAvatarWorkflow && provider === "heygen-video";
+  const isGrokAvatar = isAvatarWorkflow && provider === "grok-video";
+  const isNativeTalkingAvatar = isHeygenAvatar || isGrokAvatar;
   const heygenTiming = heygenAvatarTiming(prompt);
+  const grokAvatarTiming = heygenAvatarTiming(prompt, 4);
   const avatarScriptSeconds = isAvatarWorkflow ? estimateAvatarScriptSeconds(prompt) : 0;
   const avatarOutputSeconds = isAvatarWorkflow ? avatarScriptSeconds + (AVATAR_KLING_BUFFER_SECONDS) : 0;
   const isDefaultAvatarScript = isAvatarWorkflow && prompt.trim() === KLING_AVATAR_DEFAULT_SCRIPT;
-  const avatarDuration = isHeygenAvatar ? duration : isAvatarWorkflow
+  const avatarDuration = isNativeTalkingAvatar ? duration : isAvatarWorkflow
     ? isH3MaxAvatar
       ? duration
       : avatarDurationFromPrompt(prompt)
     : duration;
-  const avatarScriptTooLong = isHeygenAvatar ? heygenTiming.tooLong : isAvatarWorkflow && !isH3MaxAvatar && !isDefaultAvatarScript && avatarOutputSeconds > AVATAR_MAX_SECONDS;
+  const avatarScriptTooLong = isHeygenAvatar ? heygenTiming.tooLong : isGrokAvatar ? grokAvatarTiming.tooLong : isAvatarWorkflow && !isH3MaxAvatar && !isDefaultAvatarScript && avatarOutputSeconds > AVATAR_MAX_SECONDS;
   const verifiedAvatarAudio = useVerifiedAvatarAudio(accessToken, avatarAudioUrl, isAvatarWorkflow && isAvatarProvider(provider));
   useEffect(()=>{
     if(!isAvatarWorkflow||!avatarAudioUrl.trim()||isSubmitting)return;
@@ -723,7 +726,7 @@ export function useStudioController({ initialLocale, initialMessages, initialVie
   };
   const selectedVideoModelConfig = videoModelConfig(provider);
   const configuredVideoWorkflow = videoWorkflow === "reference-to-video" ? "reference-to-video" : videoWorkflow === "image-to-video" ? "image-to-video" : "text-to-video";
-  const videoRatioOptions = isAvatarProvider(provider) || isH3MaxAvatar || isHeygenAvatar
+  const videoRatioOptions = isAvatarProvider(provider) || isH3MaxAvatar || isNativeTalkingAvatar
     ? ["source"]
     : videoModelRatios(provider, configuredVideoWorkflow, videoResolution);
   const videoDurationOptions = isAvatarProvider(provider)
@@ -731,7 +734,7 @@ export function useStudioController({ initialLocale, initialMessages, initialVie
     : videoModelDurations(provider, videoWorkflow === "image-to-video" ? referenceImageUrls.length : 0);
   const videoResolutionOptions = videoModelResolutions(provider);
 
-  const showVideoResolutionControl = (mode === "video" || isH3MaxAvatar || isHeygenAvatar) && Boolean(selectedVideoModelConfig?.showResolutionControl);
+  const showVideoResolutionControl = (mode === "video" || isH3MaxAvatar || isNativeTalkingAvatar) && Boolean(selectedVideoModelConfig?.showResolutionControl);
   const showVideoAudioControl = mode === "video" && !isAvatarProvider(provider) && Boolean(selectedVideoModelConfig?.showAudioControl);
   const showTextToImageTemplates = !isAppsHome && !isProjectsView && !isBillingView && mode === "image" && imageWorkflow === "text-to-image";
   const showImageToImageRedesign = !isAppsHome && !isProjectsView && !isBillingView && mode === "image" && imageWorkflow === "image-to-image";
@@ -758,7 +761,7 @@ export function useStudioController({ initialLocale, initialMessages, initialVie
           : mode === "audio"
             ? `${prompt.trim().length || 0} / ${ttsVoice} / ${ttsStability.toFixed(2)}`
           : isAvatarWorkflow
-            ? isH3MaxAvatar
+            ? isH3MaxAvatar || isNativeTalkingAvatar
                 ? `${videoResolution} / ${avatarDuration}`
               : `${avatarDuration} / ${ttsVoice}`
             : `${videoResolution} / ${duration}${showVideoAudioControl ? generateAudio ? " / ON" : " / OFF" : ""}`;
@@ -773,7 +776,7 @@ export function useStudioController({ initialLocale, initialMessages, initialVie
   }, [avatarAudioTrimSeconds, avatarAudioUrl, avatarSelectedSeconds, isAvatarWorkflow]);
 
   useEffect(() => {
-    if (mode !== "video" && !isH3MaxAvatar) return;
+    if (mode !== "video" && !isH3MaxAvatar && !isNativeTalkingAvatar) return;
     if (!videoRatioOptions.includes(ratio)) {
       setRatio(provider === "heygen-video" && heygenRequiresHdAspectRatio(configuredVideoWorkflow, videoResolution)
         ? preferredHeygenHdRatio(ratio)
@@ -785,7 +788,7 @@ export function useStudioController({ initialLocale, initialMessages, initialVie
     if (showVideoResolutionControl && !videoResolutionOptions.includes(videoResolution)) {
       setVideoResolution(defaultVideoResolutionForProvider(provider));
     }
-  }, [configuredVideoWorkflow, duration, isH3MaxAvatar, mode, provider, ratio, showVideoResolutionControl, videoDurationOptions, videoRatioOptions, videoResolution, videoResolutionOptions]);
+  }, [configuredVideoWorkflow, duration, isH3MaxAvatar, isNativeTalkingAvatar, mode, provider, ratio, showVideoResolutionControl, videoDurationOptions, videoRatioOptions, videoResolution, videoResolutionOptions]);
 
   useEffect(() => {
     if (!hasCompletedCreation || isH3VideoProvider(provider)) return;
@@ -962,7 +965,7 @@ export function useStudioController({ initialLocale, initialMessages, initialVie
       const nextRatioOptions = videoModelRatios(nextProvider, nextConfiguredWorkflow, nextResolution);
       const requestedRatio = videoOverrides?.ratio || ratio;
       const nextRatio =
-        isAvatarProvider(nextProvider) || (mode === "avatar" && isH3MaxProvider(nextProvider))
+        mode === "avatar" || isAvatarProvider(nextProvider)
           ? "source"
         : nextRatioOptions.includes(requestedRatio)
           ? requestedRatio
@@ -976,7 +979,7 @@ export function useStudioController({ initialLocale, initialMessages, initialVie
       const nextDuration = nextDurationOptions.includes(requestedDuration)
         ? requestedDuration
         : videoModelDefaultDuration(nextProvider);
-      if (mode !== "avatar") {
+      if (mode !== "avatar" || nextProvider === "grok-video" || nextProvider === "heygen-video" || isH3MaxProvider(nextProvider)) {
         setDuration(nextDuration);
       }
       setVideoResolution(nextResolution);
@@ -1366,7 +1369,7 @@ export function useStudioController({ initialLocale, initialMessages, initialVie
         resolution:
           mode === "image"
             ? editResolution
-            : (mode === "video" || isH3MaxAvatar || isHeygenAvatar) && (provider === SEEDANCE_FLASH_PROVIDER || provider === HAPPY_WAN_PROVIDER || provider === "heygen-video" || provider === "flux-3-max-video" || provider === MISCHIEF_PROVIDER || isH3VideoProvider(provider) || provider === "grok-video" || provider === "gemini-omni-flash-video" || provider === "seedance-video" || provider === "seedance-mini-video" || provider === "happy-horse-video")
+            : (mode === "video" || isH3MaxAvatar || isNativeTalkingAvatar) && (provider === SEEDANCE_FLASH_PROVIDER || provider === HAPPY_WAN_PROVIDER || provider === "heygen-video" || provider === "flux-3-max-video" || provider === MISCHIEF_PROVIDER || isH3VideoProvider(provider) || provider === "grok-video" || provider === "gemini-omni-flash-video" || provider === "seedance-video" || provider === "seedance-mini-video" || provider === "happy-horse-video")
               ? videoResolution
               : undefined,
         generateAudio: provider === MISCHIEF_PROVIDER ? false : mode === "video" || isHeygenAvatar ? provider === "heygen-video" || provider === "gemini-omni-flash-video" || generateAudio : undefined,
@@ -1380,7 +1383,7 @@ export function useStudioController({ initialLocale, initialMessages, initialVie
         numImages: mode === "image" && !isPromptlessImageWorkflow ? numImages : undefined,
         guidanceScale: mode === "image" && !isPromptlessImageWorkflow ? guidanceScale : undefined,
         numInferenceSteps: mode === "image" && !isPromptlessImageWorkflow ? numInferenceSteps : undefined,
-        enableSafetyChecker: mode==="image"&&isGptImageProvider(provider)?gptImageOptions.enableSafetyChecker:(mode === "image" && !isPromptlessImageWorkflow) || ((mode === "video" || isHeygenAvatar) && (provider === "heygen-video" || provider === "happy-horse-video" || provider === "grok-video")) ? enableSafetyChecker : undefined,
+        enableSafetyChecker: mode==="image"&&isGptImageProvider(provider)?gptImageOptions.enableSafetyChecker:(mode === "image" && !isPromptlessImageWorkflow) || ((mode === "video" || isNativeTalkingAvatar) && (provider === "heygen-video" || provider === "happy-horse-video" || provider === "grok-video")) ? enableSafetyChecker : undefined,
         acceleration: mode === "image" && !isPromptlessImageWorkflow ? acceleration : undefined,
         limitGenerations: mode === "image" && !isPromptlessImageWorkflow ? limitGenerations : undefined,
         seed: Number.isSafeInteger(parsedSeed) && (mode === "image" || provider === SEEDANCE_FLASH_PROVIDER && videoWorkflow === "reference-to-video" || provider === "heygen-video" || provider === "flux-3-max-video" || provider === MISCHIEF_PROVIDER || isH3VideoProvider(provider) || provider === "seedance-video" || provider === "seedance-mini-video" || provider === "happy-horse-video") ? parsedSeed : undefined,
@@ -1809,6 +1812,8 @@ export function useStudioController({ initialLocale, initialMessages, initialVie
     isHeygenVoice,
     isH3MaxAvatar,
     isHeygenAvatar,
+    isGrokAvatar,
+    isNativeTalkingAvatar,
     isInstrumental,
     isMiniMaxMusic,
     isProjectsView,

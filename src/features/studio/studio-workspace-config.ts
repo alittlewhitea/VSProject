@@ -323,8 +323,8 @@ export const WORKFLOW_META: Record<
   "avatar-video": {
     label: "AI Talking",
     description: "Upload one image, type what it should say, and create a talking video.",
-    recommendedProvider: "heygen-video",
-    providers: ["heygen-video", "minimax-h3-max-turbo-video", "minimax-h3-max-video", "kling-avatar-standard", "kling-avatar-pro"]
+    recommendedProvider: "grok-video",
+    providers: ["grok-video", "heygen-video", "minimax-h3-max-turbo-video", "minimax-h3-max-video", "kling-avatar-standard", "kling-avatar-pro"]
   },
   "text-to-video": {
     label: "Text to Video",
@@ -363,7 +363,7 @@ export const WORKFLOW_META: Record<
 
 export function lastModelStorageKey(workflow: StudioWorkflow) {
   // Introduce updated defaults once, then continue remembering explicit choices.
-  return `${LAST_MODEL_STORAGE_PREFIX}:${workflow}${["text-to-video", "image-to-video", "text-to-audio"].includes(workflow) ? ":v2" : ""}`;
+  return `${LAST_MODEL_STORAGE_PREFIX}:${workflow}${["text-to-video", "image-to-video", "text-to-audio", "avatar-video"].includes(workflow) ? ":v2" : ""}`;
 }
 
 export function readRememberedModel(workflow: StudioWorkflow) {
@@ -596,7 +596,7 @@ export function isProviderAllowedForMode(provider: string | null, mode: StudioMo
 
   if (mode === "image") return [SEEDREAM_55_PROVIDER, "gpt-image-2.6-sunburst", "chatgpt-image", "nano-banana-image", "nano-banana-pro", "nano-banana-lite", "nano-banana-2-lite", "flux-image", "flux-dev", "nano-banana-edit", "recraft-image", "topaz-image", "bria-background-remove"].includes(provider);
   if (mode === "audio") return [GEMINI_TTS_PROVIDER, HEYGEN_VOICE_PROVIDER, "minimax-music-2.6", "elevenlabs-tts"].includes(provider);
-  if (mode === "avatar") return ["heygen-video", "minimax-h3-max-turbo-video", "minimax-h3-max-video", "kling-avatar-standard", "kling-avatar-pro"].includes(provider);
+  if (mode === "avatar") return ["grok-video", "heygen-video", "minimax-h3-max-turbo-video", "minimax-h3-max-video", "kling-avatar-standard", "kling-avatar-pro"].includes(provider);
   return provider === "topaz-video" || provider === "seed-audio-1.5-video-translation" || Boolean(videoModelConfig(provider)) || isAvatarProvider(provider);
 }
 

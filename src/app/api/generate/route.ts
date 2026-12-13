@@ -554,12 +554,12 @@ function buildFalInput(body: GenerateRequest, prompt: string, endUserId?: string
     };
   }
 
-  if (body.mode === "video" && body.provider === "grok-video" && hasInputImages(body)) {
+  if ((body.mode === "video" || body.mode === "avatar") && body.provider === "grok-video" && hasInputImages(body)) {
     const duration = Number.parseInt(body.duration, 10);
     return {
       prompt,
       image_url: firstInputImage(body),
-      duration: Number.isInteger(duration) && duration > 0 && duration <= 15 ? duration : 5,
+      duration: Number.isInteger(duration) && duration >= 4 && duration <= 15 ? duration : 4,
       resolution: body.resolution && GROK_VIDEO_RESOLUTIONS.has(body.resolution) ? body.resolution : "480p",
       enable_safety_checker: body.enableSafetyChecker === true
     };
@@ -569,7 +569,7 @@ function buildFalInput(body: GenerateRequest, prompt: string, endUserId?: string
     const duration = Number.parseInt(body.duration, 10);
     return {
       prompt,
-      duration: Number.isInteger(duration) && duration > 0 && duration <= 15 ? duration : 5,
+      duration: Number.isInteger(duration) && duration >= 4 && duration <= 15 ? duration : 4,
       aspect_ratio: VIDEO_ASPECT_RATIOS.has(body.ratio) ? body.ratio : "16:9",
       resolution: body.resolution && GROK_VIDEO_RESOLUTIONS.has(body.resolution) ? body.resolution : "480p",
       enable_safety_checker: body.enableSafetyChecker === true
@@ -1040,6 +1040,7 @@ export async function POST(request: Request) {
       body.generateAudio = true;
     }
     const isHeygenAvatar = body.mode === "avatar" && body.provider === "heygen-video";
+    const isGrokAvatar = body.mode === "avatar" && body.provider === "grok-video";
     if (isHeygenAvatar) {
       if (body.videoWorkflow !== "avatar-video" || imageUrls.length !== 1 || body.audioUrl || body.videoUrls?.length) return NextResponse.json({error:"HeyGen Avatar requires one image and a spoken script."},{status:400});
       const timing=heygenAvatarTiming(prompt);
@@ -1047,6 +1048,19 @@ export async function POST(request: Request) {
       // Duration is an explicit user choice. Validation and credit estimation
       // below use this same selected duration before any charge or submission.
       body.ratio="source";
+    }
+    if (isGrokAvatar) {
+      if (body.videoWorkflow !== "avatar-video" || imageUrls.length !== 1 || body.audioUrl || body.videoUrls?.length) return NextResponse.json({error:"Grok Avatar requires one image and a spoken script."},{status:400});
+      const timing=heygenAvatarTiming(prompt, 4);
+      if (timing.tooLong) return NextResponse.json({error:"Shorten the spoken script to fit a video of up to 15 seconds.",code:"avatar_script_too_long"},{status:400});
+      if (!/^(?:[4-9]|1[0-5])s$/.test(body.duration)) {
+        return NextResponse.json({ error: "Grok Avatar supports durations from 4 to 15 seconds." }, { status: 400 });
+      }
+      if (body.resolution && !GROK_VIDEO_RESOLUTIONS.has(body.resolution)) {
+        return NextResponse.json({ error: "Grok Video supports 480p, 720p, and 1080p." }, { status: 400 });
+      }
+      body.ratio = "source";
+      body.resolution ||= "480p";
     }
     if (body.provider === "heygen-video") {
       if (!isHeygenAvatar && (body.mode !== "video" || !["text-to-video", "image-to-video", "reference-to-video"].includes(body.videoWorkflow || ""))) {
@@ -1175,7 +1189,7 @@ export async function POST(request: Request) {
     if ((!falKey || !modelId) && (process.env.NODE_ENV === "production" || process.env.ALLOW_MOCK_GENERATION !== "true")) {
       return NextResponse.json({ error: "This generation model is unavailable. No credits were charged.", code: "provider_not_configured" }, { status: 503 });
     }
-    const submittedPrompt = isHeygenAvatar ? heygenAvatarPrompt(prompt) : body.mode === "video" && body.provider === "heygen-video" ? heygenVideoSpokenPrompt(promptForProvider) : prompt;
+    const submittedPrompt = isHeygenAvatar || isGrokAvatar ? heygenAvatarPrompt(prompt) : body.mode === "video" && body.provider === "heygen-video" ? heygenVideoSpokenPrompt(promptForProvider) : prompt;
     if (body.provider === "heygen-video" && body.videoWorkflow === "reference-to-video" && submittedPrompt.length > HEYGEN_REFERENCE_PROMPT_LIMIT) return NextResponse.json({error:"Shorten the prompt so the submitted instructions fit within 32,000 characters."},{status:400});
 
     const creditAccount = await ensureRequestCreditAccount(admin, user.id, request);

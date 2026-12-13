@@ -1,7 +1,7 @@
 "use client";
 import { SEEDANCE_FLASH_PROVIDER, SEEDANCE_FLASH_GUIDE_PATH, parseReferenceMediaUrls, seedanceFlashNoticeKeys, type SeedanceFlashOptions } from "../../lib/seedance-flash";
-import { HAPPY_WAN_GUIDE_PATH, HAPPY_WAN_PROVIDER, isHappyWanPromotion } from "../../lib/happy-wan";
-import { defaultLocale, type Locale } from "../../i18n/routing";
+import { HAPPY_WAN_PROVIDER, isHappyWanPromotion } from "../../lib/happy-wan";
+import { type Locale } from "../../i18n/routing";
 import { SeedanceReferencePanel } from "./seedance-reference-panel";
 import { HappyWanReferencePanel } from "./happy-wan-reference-panel";
 import { ReferencePromptEditor } from "./reference-prompt-editor";
@@ -17,7 +17,7 @@ import { videoSupportsEndFrame } from "../../lib/video-keyframes";
 import { StudioVideoReferencePanel } from "./studio-video-reference-panel";
 import { StudioImagePreview, StudioImageUpload } from "./studio-image-upload";
 import type { ReferenceMediaUpload } from "./studio-reference-file-upload";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { StudioComposerGenerate } from "./studio-composer-controls";
 import { GenerationCostSummary } from "./generation-cost-summary";
 import type { StudioVideoWorkflow } from "./video-models";
@@ -98,11 +98,13 @@ const PRESETS = [
   { id: "minimal", label: "Minimal", icon: "\u2728", ratio: "16:9", showcaseIndex: 0, title: "Nature Escape", prompt: "A quiet mountain landscape with a lone figure, clean composition, slow aerial drift, soft clouds, muted color palette, minimal framing, serene mood, highly realistic environmental detail." }
 ] as const;
 
+const HAPPY_WAN_BANNER_DISMISSED_KEY = "dreamface_happy_wan_banner_dismissed";
+
 export function VideoSettings({
   heygenReferenceOptions = DEFAULT_HEYGEN_REFERENCE_OPTIONS, onHeygenReferenceOptionsChange, heygenValidationError,
   seedanceOptions, onSeedanceOptionsChange, seedanceValidationError,
   happyWanAudioUrls, onHappyWanAudioUrlsChange, happyWanValidationError,
-  locale = defaultLocale, pricingTime,
+  pricingTime,
   dailyFreeLabel, workflowTabs, statusMessage, statusTone,
   promptAI, workflow, onUseReference, prompt, referenceImageUrls, referenceVideoUrl, shortsTemplate, onReferenceVideoUrlChange, onMediaUpload, provider, providerOptions, duration, durationOptions, ratio, ratioOptions,
   ratioDisabled, showResolutionControl, resolution, resolutionOptions, showAudioControl, generateAudio, seed,
@@ -116,7 +118,19 @@ export function VideoSettings({
   const [moreSettingsOpen, setMoreSettingsOpen] = useState(false);
   const [referenceNotice, setReferenceNotice] = useState("");
   const [happyWanBannerDismissed, setHappyWanBannerDismissed] = useState(false);
-  const happyWanGuideHref = locale === defaultLocale ? HAPPY_WAN_GUIDE_PATH : `/${locale}${HAPPY_WAN_GUIDE_PATH}`;
+  useEffect(() => {
+    try {
+      if (window.localStorage.getItem(HAPPY_WAN_BANNER_DISMISSED_KEY) === "1") {
+        setHappyWanBannerDismissed(true);
+      }
+    } catch {}
+  }, []);
+  const dismissHappyWanBanner = () => {
+    setHappyWanBannerDismissed(true);
+    try {
+      window.localStorage.setItem(HAPPY_WAN_BANNER_DISMISSED_KEY, "1");
+    } catch {}
+  };
   const happyWanPromoActive = isHappyWanPromotion(pricingTime);
   const supportsEndFrame = videoSupportsEndFrame(provider);
   const showSeedanceNotices = provider === SEEDANCE_FLASH_PROVIDER && workflow === "reference-to-video";
@@ -182,7 +196,7 @@ export function VideoSettings({
     >
       <fieldset disabled={isSubmitting || promptAI.busy} className={styles.formGrid}>
           <div className={styles.content} data-video-prompt-section>
-          {!happyWanBannerDismissed ? (
+          {provider !== HAPPY_WAN_PROVIDER && !happyWanBannerDismissed ? (
             <div
               data-happy-wan-promo-banner
               className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-sky-400/25 bg-gradient-to-r from-sky-500/[0.08] via-cyan-500/[0.05] to-orange-500/[0.08] px-3 py-2 text-xs"
@@ -196,30 +210,18 @@ export function VideoSettings({
                 </span>
               </div>
               <div className="flex shrink-0 items-center gap-2">
-                {provider !== HAPPY_WAN_PROVIDER ? (
-                  <button
-                    type="button"
-                    data-happy-wan-switch
-                    onClick={() => onProviderChange(HAPPY_WAN_PROVIDER)}
-                    className="inline-flex min-h-7 items-center rounded-lg bg-[var(--studio-primary)] px-2.5 text-[11.5px] font-semibold text-white transition hover:opacity-90"
-                  >
-                    {translate("studio.happyWan.bannerTry")}
-                  </button>
-                ) : null}
-                <a
-                  href={happyWanGuideHref}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  data-happy-wan-learn
-                  className="inline-flex min-h-7 items-center gap-1 rounded-lg border border-[var(--studio-border)] bg-[var(--studio-panel)] px-2.5 text-[11.5px] font-semibold text-[var(--studio-text)] transition hover:border-sky-400/50"
+                <button
+                  type="button"
+                  data-happy-wan-switch
+                  onClick={() => onProviderChange(HAPPY_WAN_PROVIDER)}
+                  className="inline-flex min-h-7 items-center rounded-lg bg-[var(--studio-primary)] px-2.5 text-[11.5px] font-semibold text-white transition hover:opacity-90"
                 >
-                  <span>{translate("studio.happyWan.bannerLearn")}</span>
-                  <span aria-hidden="true">↗</span>
-                </a>
+                  {translate("studio.happyWan.bannerTry")}
+                </button>
                 <button
                   type="button"
                   aria-label={translate("studio.mention.close")}
-                  onClick={() => setHappyWanBannerDismissed(true)}
+                  onClick={dismissHappyWanBanner}
                   className="inline-flex h-6 w-6 items-center justify-center rounded-md text-[var(--studio-muted)] transition hover:bg-black/5 hover:text-[var(--studio-text)] dark:hover:bg-white/10"
                 >
                   <StudioIcon name="x" className="h-3.5 w-3.5" />
@@ -321,7 +323,6 @@ export function VideoSettings({
           </p> : null}
           {showSeedanceNotices && seedanceValidationError ? <p data-seedance-validation role={flashNeedsInput ? "status" : "alert"} className={`mt-2 text-xs ${flashNeedsInput ? "text-[var(--studio-muted)]" : "text-red-600"}`}>{translate(seedanceValidationError)}</p> : null}
           {isHappyWanReference && referenceVideos.length ? <p data-happy-wan-quote className="mt-2 text-xs leading-5 text-[var(--studio-muted)]">{translate("studio.happyWan.videoQuote")}</p> : null}
-          {provider === HAPPY_WAN_PROVIDER ? <a data-happy-wan-guide href={happyWanGuideHref} target="_blank" rel="noopener noreferrer" className="mt-2 inline-flex min-h-9 items-center gap-1 rounded-lg text-xs font-medium text-[var(--studio-accent)] underline underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2">{translate("studio.happyWan.guide")}<span aria-hidden="true">↗</span></a> : null}
           {provider === HAPPY_WAN_PROVIDER && happyWanValidationError && happyWanValidationError !== "studio.mention.missing" ? <p data-happy-wan-validation role={happyWanNeedsInput ? "status" : "alert"} className={`mt-2 text-xs ${happyWanNeedsInput ? "text-[var(--studio-muted)]" : "text-red-600"}`}>{translate(happyWanValidationError)}</p> : null}
           {provider === "mischief-video" ? <p data-mischief-notice className="mt-2 text-xs leading-5 text-[var(--studio-muted)]">{translate("studio.model.mischief-video")}</p> : null}
 

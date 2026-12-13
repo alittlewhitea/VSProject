@@ -1,0 +1,91 @@
+name: Sync Avatar Preview Videos to R2
+
+on:
+  schedule:
+    # Daily at 04:00 Asia/Shanghai (20:00 UTC)
+    - cron: '0 20 * * *'
+  workflow_dispatch:
+    inputs:
+      max_new:
+        description: 'Max newly transcoded videos per run (0 = unlimited)'
+        required: false
+        default: '120'
+        type: string
+      include_looks:
+        description: 'Also sync individual look preview videos'
+        required: false
+        default: true
+        type: boolean
+      force:
+        description: 'Re-transcode and overwrite existing R2 preview videos'
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sync-avatar-previews
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Check required secrets
+        shell: bash
+        env:
+          HEYGEN_API_KEY: ${{ secrets.HEYGEN_API_KEY }}
+          R2_MEDIA_ACCOUNT_ID: ${{ secrets.R2_MEDIA_ACCOUNT_ID }}
+          R2_MEDIA_BUCKET_NAME: ${{ secrets.R2_MEDIA_BUCKET_NAME }}
+          R2_MEDIA_ACCESS_KEY_ID: ${{ secrets.R2_MEDIA_ACCESS_KEY_ID }}
+          R2_MEDIA_SECRET_ACCESS_KEY: ${{ secrets.R2_MEDIA_SECRET_ACCESS_KEY }}
+        run: |
+          missing=()
+          for key in HEYGEN_API_KEY R2_MEDIA_ACCOUNT_ID R2_MEDIA_BUCKET_NAME R2_MEDIA_ACCESS_KEY_ID R2_MEDIA_SECRET_ACCESS_KEY; do
+            if [ -z "${!key}" ]; then
+              missing+=("$key")
+            fi
+          done
+          if [ "${#missing[@]}" -gt 0 ]; then
+            echo "::error::Missing required repository secrets: ${missing[*]}"
+            exit 1
+          fi
+
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install ffmpeg
+        run: sudo apt-get update && sudo apt-get install --no-install-recommends -y ffmpeg
+
+      - name: Sync HeyGen public avatar previews to R2
+        env:
+          HEYGEN_API_KEY: ${{ secrets.HEYGEN_API_KEY }}
+          R2_MEDIA_ACCOUNT_ID: ${{ secrets.R2_MEDIA_ACCOUNT_ID }}
+          R2_MEDIA_BUCKET_NAME: ${{ secrets.R2_MEDIA_BUCKET_NAME }}
+          R2_MEDIA_ACCESS_KEY_ID: ${{ secrets.R2_MEDIA_ACCESS_KEY_ID }}
+          R2_MEDIA_SECRET_ACCESS_KEY: ${{ secrets.R2_MEDIA_SECRET_ACCESS_KEY }}
+        run: |
+          args=(--concurrency=4)
+          max_new="${{ inputs.max_new || '120' }}"
+          args+=("--max-new=${max_new}")
+          if [ "${{ inputs.include_looks }}" = "false" ]; then
+            args+=(--no-looks)
+          else
+            args+=(--include-looks)
+          fi
+          if [ "${{ inputs.force }}" = "true" ]; then
+            args+=(--force)
+          fi
+          node scripts/sync-avatar-preview-videos.mjs "${args[@]}"

@@ -75,7 +75,7 @@ export function normalizeBillableRequest<T extends BillableRequest>(body: T): T 
     body.duration = body.duration === "auto" ? "auto" : `${wholeSeconds(body.duration, 2, 45, 4)}s`;
     body.resolution = pick(body.resolution, GROK_VIDEO_RESOLUTIONS, "480p");
   } else if (video && p === "grok-video") {
-    body.duration = `${wholeSeconds(body.duration, 1, 15, 5)}s`;
+    body.duration = `${wholeSeconds(body.duration, 4, 15, 4)}s`;
     body.resolution = pick(body.resolution, GROK_VIDEO_RESOLUTIONS, "480p");
   } else if (video && (p === "minimax-h3-max-video" || p === "minimax-h3-max-turbo-video")) {
     // The H3 payload clamps (20s -> 15s) rather than falling back.

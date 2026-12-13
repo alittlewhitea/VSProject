@@ -208,7 +208,7 @@ export const VIDEO_MODEL_CONFIGS: Record<string, VideoModelConfig> = {
     meta: { label: "Grok Imagine Video 1.5 Lite", shortLabel: "Grok 1.5 Lite", speed: "Fast", quality: "Expressive", bestFor: "Fast text-to-video and image-to-video ideas with 480p/720p/1080p output" },
     group: "freeDraft",
     workflows: { "text-to-video": { ratios: GROK_TEXT_RATIOS }, "image-to-video": { ratios: ["source"] } },
-    durations: ["1s", "2s", ...VIDEO_DURATION_OPTIONS],
+    durations: VIDEO_DURATION_OPTIONS.filter((item) => Number.parseInt(item, 10) >= 4),
     resolutions: ["480p", "720p", "1080p"],
     defaultDuration: "4s",
     defaultResolution: "480p",

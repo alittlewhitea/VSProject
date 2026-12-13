@@ -88,7 +88,7 @@ export default function StudioCreationWorkspace({ model }: { model: StudioContro
     isElevenLabsAudio,
     isGeminiTts,
     isH3MaxAvatar,
-    isHeygenAvatar,
+    isNativeTalkingAvatar,
     isHeygenVoice,
     isInstrumental,
     isMiniMaxMusic,
@@ -427,7 +427,7 @@ export default function StudioCreationWorkspace({ model }: { model: StudioContro
                 prompt={prompt}
                 referenceImagesText={referenceImagesText}
                 referenceImageUrls={referenceImageUrls}
-                isH3MaxAvatar={isH3MaxAvatar || isHeygenAvatar}
+                isH3MaxAvatar={isH3MaxAvatar || isNativeTalkingAvatar}
                 avatarScriptTooLong={avatarScriptTooLong}
                 avatarScriptMeta={avatarScriptMeta}
                 avatarDuration={avatarDuration}
@@ -462,7 +462,7 @@ export default function StudioCreationWorkspace({ model }: { model: StudioContro
             settings={
               <AvatarSettings
                 compact
-                isHeygenAvatar={isHeygenAvatar}
+                isHeygenAvatar={isNativeTalkingAvatar}
                 dailyFreeLabel={h3FreeLabel}
                 isH3MaxAvatar={isH3MaxAvatar}
                 duration={duration}

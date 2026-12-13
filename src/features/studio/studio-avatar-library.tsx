@@ -32,7 +32,7 @@ let previewManifestPromise: Promise<AvatarPreviewManifest> | null = null;
 function loadAvatarPreviewManifest(): Promise<AvatarPreviewManifest> {
   if (previewManifestCache) return Promise.resolve(previewManifestCache);
   if (previewManifestPromise) return previewManifestPromise;
-  previewManifestPromise = fetch("/data/avatar-preview-videos.json")
+  previewManifestPromise = fetch("/api/avatars/preview-manifest")
     .then(async (response) => {
       if (!response.ok) return { baseUrl: "", items: {} };
       const data = (await response.json()) as Partial<AvatarPreviewManifest>;
@@ -190,11 +190,10 @@ function Heart({filled=false}:{filled?:boolean}) {
   return <svg aria-hidden="true" viewBox="0 0 24 24" fill={filled?"currentColor":"none"} stroke="currentColor" strokeWidth="1.7"><path d="M20.8 4.8a5.5 5.5 0 0 0-7.8 0L12 5.9l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.4a5.5 5.5 0 0 0 0-7.8Z"/></svg>;
 }
 
-function AvatarCard({item,saved,busy,onFavorite,onOpen,onCreate,prompt,copy,mobile,autoPreview,onPreview,optimizedVideoUrl}:{item:HeygenAvatar;saved:boolean;busy:boolean;onFavorite:()=>void;onOpen:(item:HeygenAvatar)=>void;onCreate:(imageUrl:string)=>void;prompt:string;copy:ReturnType<typeof avatarLibraryCopy>;mobile:boolean;autoPreview:boolean;onPreview:(key:string)=>void;optimizedVideoUrl:string|null}) {
+function AvatarCard({item,saved,busy,onFavorite,onOpen,onSelectLook,onCreate,prompt,copy,mobile,autoPreview,optimizedVideoUrl}:{item:HeygenAvatar;saved:boolean;busy:boolean;onFavorite:()=>void;onOpen:(item:HeygenAvatar)=>void;onSelectLook:(item:HeygenAvatar, imageUrl:string | null, videoUrl:string | null)=>void;onCreate:(imageUrl:string)=>void;prompt:string;copy:ReturnType<typeof avatarLibraryCopy>;mobile:boolean;autoPreview:boolean;optimizedVideoUrl:string|null}) {
   const card=useRef<HTMLElement|null>(null),video=useRef<HTMLVideoElement|null>(null);
   const pointerInside=useRef(false);
   const [looks,setLooks]=useState<HeygenAvatar[]>([]),[looksLoaded,setLooksLoaded]=useState(false),[hovering,setHovering]=useState(false),[warmMounted,setWarmMounted]=useState(false),[ready,setReady]=useState(false),[buffering,setBuffering]=useState(false),[optimizedFailed,setOptimizedFailed]=useState(false),[videoFailed,setVideoFailed]=useState(false),[imageFailed,setImageFailed]=useState(false);
-  const [paused,setPaused]=useState(false);
   const cardKey=favoriteKey(item);
   const imageUrl=item.previewImageUrl||looks.find(look=>look.previewImageUrl)?.previewImageUrl;
   const fallbackVideoUrl=item.previewVideoUrl||looks.find(look=>look.previewVideoUrl)?.previewVideoUrl;
@@ -207,10 +206,9 @@ function AvatarCard({item,saved,busy,onFavorite,onOpen,onCreate,prompt,copy,mobi
     setBuffering(false);
     if(activeHoverVideoKey===cardKey) setHoverBandwidthPriority(null);
   };
-  const playing = mobile ? autoPreview && !paused : hovering && Boolean(videoUrl);
+  const playing = mobile ? autoPreview : hovering && Boolean(videoUrl);
   const shouldMountVideo = Boolean(videoUrl && !videoFailed && (playing || (!mobile && warmMounted)));
 
-  useEffect(()=>{if(!autoPreview)setPaused(false);},[autoPreview]);
   useEffect(()=>{if(videoUrl)preconnectMediaOrigin(videoUrl);},[videoUrl]);
 
   useEffect(()=>{
@@ -318,7 +316,7 @@ function AvatarCard({item,saved,busy,onFavorite,onOpen,onCreate,prompt,copy,mobi
   // previews. Honor an existing hover once that URL becomes available.
   useEffect(()=>{if(pointerInside.current&&!mobile&&videoUrl)start();},[videoUrl,mobile]);
   const createImage=imageFailed?null:imageUrl;
-  const href=createImage?`/studio?${new URLSearchParams({mode:"avatar",workflow:"avatar-video",provider:"heygen-video",reference:createImage,...(prompt.trim()?{prompt}:{})})}`:null;
+  const href=createImage?`/studio?${new URLSearchParams({mode:"avatar",workflow:"avatar-video",reference:createImage,...(prompt.trim()?{prompt}:{})})}`:null;
   const awaitingGroupVideo = item.kind === "group" && !looksLoaded && !videoUrl;
   const waitingForVideo = !mobile && hovering && !videoFailed && (awaitingGroupVideo || buffering || (playing && !ready));
   return <article ref={card} className={styles.card} data-avatar-card={item.id} data-avatar-preview-key={cardKey} data-avatar-preview-available={Boolean(videoUrl&&!videoFailed)} data-avatar-preview-optimized={usingOptimizedVideo} onPointerEnter={event=>{if(!mobile&&event.pointerType==="mouse"){pointerInside.current=true;start();}}} onPointerLeave={()=>{pointerInside.current=false;if(!mobile)stop();}}>
@@ -329,10 +327,10 @@ function AvatarCard({item,saved,busy,onFavorite,onOpen,onCreate,prompt,copy,mobi
         {waitingForVideo?<span className={styles.previewLoading} aria-hidden="true"><span className={styles.previewSpinner}/></span>:null}
       </div>
       {item.kind==="group"&&sides.length===2?<div className={styles.side} aria-hidden="true">{sides.map(look=><GalleryImage key={look.id} src={look.previewImageUrl!} alt="" width={320} height={180} sizes="(min-width:1100px) 11vw, (min-width:600px) 17vw, 33vw"/>)}</div>:null}
-      <button type="button" className={styles.open} aria-label={item.name} onClick={()=>{if(item.kind==="group"){stop();onOpen(item);}else if(mobile){if(playing&&ready){setPaused(true);setReady(false);}else{setPaused(false);onPreview(favoriteKey(item));if(video.current)void video.current.play().catch(()=>undefined);}}else if(hovering)stop();else start();}}/>
+      <button type="button" className={styles.open} aria-label={item.name} onClick={()=>{if(item.kind==="group"){stop();onOpen(item);}else{stop();onSelectLook(item, createImage || null, videoFailed ? null : (videoUrl || null));}}}/>
       {item.kind==="look"?<span className={styles.lookName} dir="auto">{item.name}</span>:null}
       <div className={styles.actions}>
-        {href?<Link href={href} aria-label={`${copy.create}: ${item.name}`} title={copy.create} onClick={event=>{if(event.button===0&&!event.metaKey&&!event.ctrlKey&&!event.shiftKey&&!event.altKey){stop();onCreate(createImage!);}}}><StudioIcon name="sparkles"/><span>{copy.create}</span></Link>:null}
+        {href?<Link href={href} aria-label={`${copy.create}: ${item.name}`} title={copy.create} onClick={event=>{if(event.button===0&&!event.metaKey&&!event.ctrlKey&&!event.shiftKey&&!event.altKey){event.preventDefault();stop();onCreate(createImage!);}}}><StudioIcon name="sparkles"/><span>{copy.create}</span></Link>:null}
         <button type="button" aria-pressed={saved} aria-label={`${saved?copy.saved:copy.save}: ${item.name}`} title={saved?copy.saved:copy.save} disabled={busy} onClick={onFavorite}><Heart filled={saved}/></button>
       </div>
     </div>
@@ -351,8 +349,15 @@ export default function StudioAvatarLibrary({locale,userId,accessToken,onLogin,o
     return()=>{active=false;};
   },[]);
   const [tab,setTab]=useState<"public"|"mine">("public"),[group,setGroup]=useState<HeygenAvatar|null>(null),[query,setQuery]=useState(""),[filter,setFilter]=useState<AvatarCategory>("all"),[revision,setRevision]=useState(0);
+  const [selectedLook,setSelectedLook]=useState<{item:HeygenAvatar;imageUrl:string | null;videoUrl:string | null}|null>(null);
   const [filters,setFilters]=useState<AvatarFilters>(emptyAvatarFilters);
   const [filterOpen,setFilterOpen]=useState(false);
+  useEffect(()=>{
+    if(!selectedLook)return;
+    const onKeyDown=(event:KeyboardEvent)=>{if(event.key==="Escape")setSelectedLook(null);};
+    window.addEventListener("keydown",onKeyDown);
+    return()=>window.removeEventListener("keydown",onKeyDown);
+  },[selectedLook]);
   const catalog=useAvatarPages(group?.id,revision);
   const [favorites,setFavorites]=useState<{owner:string|null;items:HeygenAvatar[];loading:boolean;error:boolean}>({owner:null,items:[],loading:false,error:false});
   const [saving,setSaving]=useState<Set<string>>(()=>new Set()),[saveError,setSaveError]=useState(false);
@@ -396,11 +401,21 @@ export default function StudioAvatarLibrary({locale,userId,accessToken,onLogin,o
   const loading=group||tab==="public"?catalog.loading:favorites.loading;
   const error=group||tab==="public"?catalog.error:favorites.error?"favorites_unavailable":null;
   const selectGroup=(item:HeygenAvatar)=>{setGroup(item);setQuery("");setFilter("all");setFilters(emptyAvatarFilters());setFilterOpen(false);section.current?.scrollIntoView({block:"start",behavior:"instant"});};
+  const groupCreateImage=group?(group.previewImageUrl||catalog.items.find(item=>item.previewImageUrl)?.previewImageUrl||null):null;
+  const selectedLookKey=selectedLook?favoriteKey(selectedLook.item):null;
+  const selectedLookSaved=selectedLookKey?favoriteIds.has(selectedLookKey):false;
+  const selectedLookBusy=selectedLookKey?saving.has(selectedLookKey)||Boolean(accessToken&&(favorites.loading||favorites.error)):false;
   return <section ref={section} className={styles.library} data-avatar-library aria-label={copy.public}>
     <div className={styles.tabs} role="tablist" aria-label={copy.public}>
       {(["mine","public"] as const).map(value=><button key={value} type="button" role="tab" aria-selected={tab===value} onClick={()=>{setTab(value);setGroup(null);setQuery("");setFilter("all");setFilters(emptyAvatarFilters());setFilterOpen(false);}}>{copy[value]}</button>)}
     </div>
-    {group?<div className={styles.detailHeader}><button type="button" aria-label={copy.back} onClick={()=>{setGroup(null);setQuery("");setFilter("all");setFilters(emptyAvatarFilters());setFilterOpen(false);}}><StudioIcon name="chevron-left" className="h-5 w-5 rtl:rotate-180"/></button>{group.previewImageUrl?<img src={group.previewImageUrl} alt=""/>:null}<h2 dir="auto">{group.name}</h2>{group.looksCount!==null?<span>{group.looksCount} {copy.looks}</span>:null}</div>:null}
+    {group?<div className={styles.detailHeader}>
+      <button type="button" aria-label={copy.back} onClick={()=>{setGroup(null);setQuery("");setFilter("all");setFilters(emptyAvatarFilters());setFilterOpen(false);}}><StudioIcon name="chevron-left" className="h-5 w-5 rtl:rotate-180"/></button>
+      {group.previewImageUrl?<img src={group.previewImageUrl} alt=""/>:null}
+      <h2 dir="auto">{group.name}</h2>
+      {group.looksCount!==null?<span>{group.looksCount} {copy.looks}</span>:null}
+      {groupCreateImage?<button type="button" data-avatar-group-create className={styles.detailCreate} onClick={()=>onCreate(groupCreateImage)}><StudioIcon name="sparkles"/><span>{copy.createInStudio}</span></button>:null}
+    </div>:null}
     <div className={styles.toolbar}><label className={styles.search}><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7"><circle cx="10" cy="10" r="7"/><path d="m16 16 5 5"/></svg><input aria-label={copy.search} placeholder={copy.search} value={query} onChange={event=>setQuery(event.target.value)}/></label>
       <button type="button" className={styles.filterTrigger} aria-haspopup="dialog" aria-expanded={filterOpen} onClick={event=>{if(!filterOpen)event.currentTarget.parentElement?.scrollIntoView({block:"start",behavior:"instant"});setFilterOpen(value=>!value);}}><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7"><path d="M3 4h18l-7 8v7l-4 2v-9Z"/></svg>{copy.filters}{filterCount?<span>{filterCount}</span>:null}</button>
       {filterOpen?<AvatarFiltersPanel value={filters} available={filterAvailability} copy={copy} onClose={()=>setFilterOpen(false)} onApply={value=>{setFilters(value);setFilterOpen(false);}}/>:null}
@@ -410,10 +425,28 @@ export default function StudioAvatarLibrary({locale,userId,accessToken,onLogin,o
     {error?<div className={styles.notice} role="status"><p>{error==="heygen_not_configured"?copy.closed:copy.error}</p><button type="button" onClick={()=>setRevision(value=>value+1)}>{copy.retry}</button></div>:null}
     {saveError||favorites.error?<div role="status" className={styles.notice}><p>{copy.saveError}</p><button type="button" onClick={()=>setRevision(value=>value+1)}>{copy.retry}</button></div>:null}
     <div className={`${styles.grid} ${group?styles.looksGrid:""}`} aria-busy={loading}>
-      {visible.map(item=><AvatarCard key={favoriteKey(item)} item={item} copy={copy} prompt={prompt} mobile={mobilePreviews.mobile} autoPreview={mobilePreviews.keys.includes(favoriteKey(item))} onPreview={mobilePreviews.requestPreview} optimizedVideoUrl={optimizedPreviewVideoUrl(previewManifest, item.id)} saved={favoriteIds.has(favoriteKey(item))} busy={saving.has(favoriteKey(item))||Boolean(accessToken&&(favorites.loading||favorites.error))} onFavorite={()=>void toggleFavorite(item)} onOpen={selectGroup} onCreate={onCreate}/>)}
+      {visible.map(item=><AvatarCard key={favoriteKey(item)} item={item} copy={copy} prompt={prompt} mobile={mobilePreviews.mobile} autoPreview={mobilePreviews.keys.includes(favoriteKey(item))} optimizedVideoUrl={optimizedPreviewVideoUrl(previewManifest, item.id)} saved={favoriteIds.has(favoriteKey(item))} busy={saving.has(favoriteKey(item))||Boolean(accessToken&&(favorites.loading||favorites.error))} onFavorite={()=>void toggleFavorite(item)} onOpen={selectGroup} onSelectLook={(look, imageUrl, videoUrl)=>setSelectedLook({item:look, imageUrl, videoUrl})} onCreate={onCreate}/>)}
       {loading&&!source.length?Array.from({length:6},(_,i)=><div key={i} className={styles.skeleton} aria-hidden="true"/>):null}
     </div>
     {!loading&&!error&&!visible.length&&(tab==="public"||Boolean(accessToken))?<p className={styles.notice}>{copy.empty}</p>:null}
     {(group||tab==="public")&&catalog.token?<button type="button" className={styles.more} onClick={catalog.more} disabled={catalog.loading}>{catalog.loading?copy.loading:copy.more}</button>:null}
+    {selectedLook?<div className={styles.previewBackdrop} role="dialog" aria-modal="true" aria-label={selectedLook.item.name} data-avatar-preview-modal onClick={event=>{if(event.target===event.currentTarget)setSelectedLook(null);}}>
+      <div className={styles.previewDialog}>
+        <button type="button" className={styles.previewClose} aria-label={copy.close} onClick={()=>setSelectedLook(null)}><StudioIcon name="x" className="h-4 w-4"/></button>
+        <div className={styles.previewStage}>
+          {selectedLook.videoUrl?<video src={selectedLook.videoUrl} poster={selectedLook.imageUrl||undefined} autoPlay loop playsInline controls/>:selectedLook.imageUrl?<img src={selectedLook.imageUrl} alt={selectedLook.item.name}/>:<span className={styles.emptyMedia}>{copy.noPreview}</span>}
+        </div>
+        <div className={styles.previewBody}>
+          <div className={styles.previewMeta}>
+            <h3 dir="auto">{selectedLook.item.name}</h3>
+            {selectedLook.item.tags.length?<div className={styles.previewTags}>{selectedLook.item.tags.slice(0,5).map(tag=><span key={tag}>{tag}</span>)}</div>:null}
+          </div>
+          <div className={styles.previewActions}>
+            {selectedLook.imageUrl?<button type="button" data-avatar-modal-create className={styles.previewPrimary} onClick={()=>{const imageUrl=selectedLook.imageUrl!;setSelectedLook(null);onCreate(imageUrl);}}><StudioIcon name="sparkles"/><span>{copy.createInStudio}</span></button>:null}
+            <button type="button" className={styles.previewSecondary} aria-pressed={selectedLookSaved} disabled={selectedLookBusy} onClick={()=>void toggleFavorite(selectedLook.item)}><Heart filled={selectedLookSaved}/><span>{selectedLookSaved?copy.saved:copy.save}</span></button>
+          </div>
+        </div>
+      </div>
+    </div>:null}
   </section>;
 }

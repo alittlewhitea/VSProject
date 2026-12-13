@@ -3,7 +3,7 @@ import { existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } 
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { promisify } from "node:util";
-import { HeadObjectCommand, PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
+import { GetObjectCommand, HeadObjectCommand, PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
 
 const execFileAsync = promisify(execFile);
 
@@ -26,8 +26,10 @@ function loadEnvFile(filePath) {
 
 function parseArgs(argv) {
   const args = {
-    limit: 200,
-    concurrency: 3,
+    limit: 0, // 0 = all public groups
+    includeLooks: true,
+    maxNew: 120, // cap newly transcoded videos per run (0 = unlimited)
+    concurrency: 4,
     seconds: 5,
     width: 480,
     baseUrl: "https://media.dreamface.io/avatar-previews",
@@ -41,8 +43,15 @@ function parseArgs(argv) {
     const arg = argv[i];
     if (arg === "--write-manifest") args.writeManifest = true;
     else if (arg === "--force") args.force = true;
-    else if (arg.startsWith("--limit=")) args.limit = Math.max(1, Number.parseInt(arg.slice(8), 10) || 200);
-    else if (arg.startsWith("--concurrency=")) args.concurrency = Math.min(8, Math.max(1, Number.parseInt(arg.slice(14), 10) || 3));
+    else if (arg === "--no-looks") args.includeLooks = false;
+    else if (arg === "--include-looks") args.includeLooks = true;
+    else if (arg.startsWith("--limit=")) {
+      const parsed = Number.parseInt(arg.slice(8), 10);
+      args.limit = Number.isFinite(parsed) && parsed > 0 ? parsed : 0;
+    } else if (arg.startsWith("--max-new=")) {
+      const parsed = Number.parseInt(arg.slice(10), 10);
+      args.maxNew = Number.isFinite(parsed) && parsed >= 0 ? parsed : 120;
+    } else if (arg.startsWith("--concurrency=")) args.concurrency = Math.min(8, Math.max(1, Number.parseInt(arg.slice(14), 10) || 4));
     else if (arg.startsWith("--seconds=")) args.seconds = Math.min(10, Math.max(2, Number.parseInt(arg.slice(10), 10) || 5));
     else if (arg.startsWith("--width=")) args.width = Math.min(720, Math.max(240, Number.parseInt(arg.slice(8), 10) || 480));
     else if (arg.startsWith("--base-url=")) args.baseUrl = arg.slice(11).replace(/\/+$/, "");
@@ -70,28 +79,47 @@ function createR2Client() {
   return { client, bucket };
 }
 
-async function fetchFirstLookPreviewVideoUrl(apiKey, groupId) {
-  const params = new URLSearchParams({ ownership: "public", limit: "3", group_id: groupId });
-  const response = await fetch(`https://api.heygen.com/v3/avatars/looks?${params}`, {
-    headers: { "X-Api-Key": apiKey, Accept: "application/json" },
-    signal: AbortSignal.timeout(15_000)
-  });
-  if (!response.ok) return null;
-  const payload = await response.json();
-  const rows = Array.isArray(payload?.data) ? payload.data : [];
-  for (const row of rows) {
-    if (typeof row?.preview_video_url === "string" && row.preview_video_url.startsWith("https://")) {
-      return row.preview_video_url;
+async function fetchGroupLooks(apiKey, groupId, limit = 50) {
+  const looks = [];
+  const seen = new Set();
+  let token = null;
+  while (looks.length < limit) {
+    const params = new URLSearchParams({ ownership: "public", limit: String(Math.min(50, limit - looks.length)), group_id: groupId });
+    if (token) params.set("token", token);
+    const response = await fetch(`https://api.heygen.com/v3/avatars/looks?${params}`, {
+      headers: { "X-Api-Key": apiKey, Accept: "application/json" },
+      signal: AbortSignal.timeout(15_000)
+    });
+    if (!response.ok) break;
+    const payload = await response.json();
+    const rows = Array.isArray(payload?.data) ? payload.data : [];
+    for (const row of rows) {
+      if (!row?.id || seen.has(row.id)) continue;
+      seen.add(row.id);
+      const previewVideoUrl = typeof row.preview_video_url === "string" && row.preview_video_url.startsWith("https://")
+        ? row.preview_video_url
+        : null;
+      if (previewVideoUrl) {
+        looks.push({
+          id: String(row.id),
+          name: String(row.name || row.id),
+          previewVideoUrl
+        });
+      }
+      if (looks.length >= limit) break;
     }
+    if (!payload?.has_more || !payload?.next_token || payload.next_token === token) break;
+    token = payload.next_token;
   }
-  return null;
+  return looks;
 }
 
 async function fetchPublicAvatarGroups(apiKey, limit) {
   const groups = [];
   const seen = new Set();
   let token = null;
-  while (groups.length < limit) {
+  const cap = limit > 0 ? limit : Number.POSITIVE_INFINITY;
+  while (groups.length < cap) {
     const params = new URLSearchParams({ ownership: "public", limit: "50" });
     if (token) params.set("token", token);
     const response = await fetch(`https://api.heygen.com/v3/avatars?${params}`, {
@@ -111,7 +139,7 @@ async function fetchPublicAvatarGroups(apiKey, limit) {
           ? row.preview_video_url
           : null
       });
-      if (groups.length >= limit) break;
+      if (groups.length >= cap) break;
     }
     if (!payload?.has_more || !payload?.next_token || payload.next_token === token) break;
     token = payload.next_token;
@@ -160,6 +188,18 @@ async function transcodePreview(ffmpegPath, sourceUrl, outputPath, { seconds, wi
   }
 }
 
+async function readManifestFromR2(r2, key) {
+  try {
+    const response = await r2.client.send(new GetObjectCommand({ Bucket: r2.bucket, Key: key }));
+    const text = await response.Body?.transformToString();
+    if (!text) return null;
+    const parsed = JSON.parse(text);
+    return parsed && typeof parsed === "object" && parsed.items && typeof parsed.items === "object" ? parsed : null;
+  } catch {
+    return null;
+  }
+}
+
 async function existsInR2(r2, key) {
   try {
     await r2.client.send(new HeadObjectCommand({ Bucket: r2.bucket, Key: key }));
@@ -183,6 +223,20 @@ async function uploadToR2(r2, key, filePath) {
   return body.length;
 }
 
+async function uploadManifestToR2(r2, key, manifest) {
+  const body = Buffer.from(JSON.stringify(manifest, null, 2) + "\n", "utf8");
+  await r2.client.send(
+    new PutObjectCommand({
+      Bucket: r2.bucket,
+      Key: key,
+      Body: body,
+      ContentType: "application/json; charset=utf-8",
+      CacheControl: "public, max-age=300, stale-while-revalidate=3600"
+    })
+  );
+  return body.length;
+}
+
 async function main() {
   const root = process.cwd();
   loadEnvFile(join(root, ".env.local"));
@@ -198,31 +252,58 @@ async function main() {
     );
   }
 
-  console.log(`Fetching up to ${args.limit} public HeyGen avatar groups...`);
+  const manifestFile = resolve(root, args.manifestPath);
+  const manifestR2Key = `${args.prefix}/manifest.json`;
+  const localManifest = existsSync(manifestFile)
+    ? JSON.parse(readFileSync(manifestFile, "utf8"))
+    : { version: 1, baseUrl: args.baseUrl, items: {} };
+  const remoteManifest = r2 ? await readManifestFromR2(r2, manifestR2Key) : null;
+  const items = {
+    ...(localManifest.items || {}),
+    ...(remoteManifest?.items || {})
+  };
+  console.log(`Loaded existing manifest entries: local=${Object.keys(localManifest.items || {}).length}, r2=${Object.keys(remoteManifest?.items || {}).length}, merged=${Object.keys(items).length}`);
+
+  console.log(`Fetching ${args.limit > 0 ? `up to ${args.limit}` : "all"} public HeyGen avatar groups...`);
   const groups = await fetchPublicAvatarGroups(apiKey, args.limit);
-  const missingVideoGroups = groups.filter((group) => !group.previewVideoUrl);
-  if (missingVideoGroups.length > 0) {
-    console.log(`Resolving first look previewVideoUrl for ${missingVideoGroups.length} groups without group-level video...`);
+
+  const lookTargets = [];
+  const needLooks = args.includeLooks ? groups : groups.filter((group) => !group.previewVideoUrl);
+  if (needLooks.length > 0) {
+    console.log(`Fetching looks for ${needLooks.length} groups (includeLooks=${args.includeLooks})...`);
     let lookCursor = 0;
-    await Promise.all(Array.from({ length: Math.min(6, missingVideoGroups.length) }, async () => {
-      while (lookCursor < missingVideoGroups.length) {
-        const group = missingVideoGroups[lookCursor++];
+    await Promise.all(Array.from({ length: Math.min(6, needLooks.length) }, async () => {
+      while (lookCursor < needLooks.length) {
+        const group = needLooks[lookCursor++];
         try {
-          group.previewVideoUrl = await fetchFirstLookPreviewVideoUrl(apiKey, group.id);
+          const looks = await fetchGroupLooks(apiKey, group.id, args.includeLooks ? 50 : 3);
+          if (!group.previewVideoUrl && looks[0]?.previewVideoUrl) {
+            group.previewVideoUrl = looks[0].previewVideoUrl;
+          }
+          if (args.includeLooks) {
+            for (const look of looks) lookTargets.push(look);
+          }
         } catch {
-          group.previewVideoUrl = null;
+          // Ignore individual group lookup failures so one transient error never aborts the whole sync.
         }
       }
     }));
   }
-  const targets = groups.filter((group) => Boolean(group.previewVideoUrl));
-  console.log(`Found ${groups.length} groups (${targets.length} with previewVideoUrl).`);
 
-  const manifestFile = resolve(root, args.manifestPath);
-  const existingManifest = existsSync(manifestFile)
-    ? JSON.parse(readFileSync(manifestFile, "utf8"))
-    : { version: 1, baseUrl: args.baseUrl, items: {} };
-  const items = { ...(existingManifest.items || {}) };
+  const targetMap = new Map();
+  // Prioritize groups first so top-level avatar library cards always warm up first.
+  for (const group of groups) {
+    if (group.previewVideoUrl && !targetMap.has(group.id)) {
+      targetMap.set(group.id, { id: group.id, name: group.name, previewVideoUrl: group.previewVideoUrl });
+    }
+  }
+  for (const look of lookTargets) {
+    if (look.previewVideoUrl && !targetMap.has(look.id)) {
+      targetMap.set(look.id, look);
+    }
+  }
+  const targets = [...targetMap.values()];
+  console.log(`Discovered ${groups.length} groups and ${lookTargets.length} looks -> ${targets.length} unique preview targets.`);
 
   const workDir = args.outDir ? resolve(root, args.outDir, args.prefix) : join(tmpdir(), `dreamface-avatar-previews-${Date.now()}`);
   mkdirSync(workDir, { recursive: true });
@@ -230,6 +311,7 @@ async function main() {
   let cursor = 0;
   let uploaded = 0;
   let skipped = 0;
+  let deferred = 0;
   let failed = 0;
   let totalBytes = 0;
 
@@ -243,10 +325,18 @@ async function main() {
 
       try {
         if (r2) {
+          if (!args.force && items[target.id] === fileName) {
+            skipped++;
+            continue;
+          }
           if (!args.force && await existsInR2(r2, r2Key)) {
             items[target.id] = fileName;
             skipped++;
-            console.log(`[${index + 1}/${targets.length}] SKIP (R2 exists) ${target.name} (${target.id})`);
+            console.log(`[${index + 1}/${targets.length}] INDEXED (R2 exists) ${target.name} (${target.id})`);
+            continue;
+          }
+          if (args.maxNew > 0 && uploaded >= args.maxNew) {
+            deferred++;
             continue;
           }
           const bytes = await transcodePreview(ffmpegPath, target.previewVideoUrl, localPath, args);
@@ -262,7 +352,10 @@ async function main() {
             items[target.id] = fileName;
             skipped++;
             totalBytes += bytes;
-            console.log(`[${index + 1}/${targets.length}] SKIP (local exists) ${target.name}: ${(bytes / 1024).toFixed(1)} KB`);
+            continue;
+          }
+          if (args.maxNew > 0 && uploaded >= args.maxNew) {
+            deferred++;
             continue;
           }
           const bytes = await transcodePreview(ffmpegPath, target.previewVideoUrl, localPath, args);
@@ -283,17 +376,27 @@ async function main() {
   if (!args.outDir) rmSync(workDir, { recursive: true, force: true });
 
   const sortedItems = Object.fromEntries(Object.entries(items).sort(([a], [b]) => a.localeCompare(b, "en")));
-  const nextManifest = { version: 1, baseUrl: args.baseUrl, items: sortedItems };
+  const nextManifest = {
+    version: 1,
+    updatedAt: new Date().toISOString(),
+    baseUrl: args.baseUrl,
+    items: sortedItems
+  };
 
-  if (r2 || args.writeManifest) {
+  if (r2) {
+    const manifestBytes = await uploadManifestToR2(r2, manifestR2Key, nextManifest);
+    console.log(`Published dynamic manifest to R2: ${args.baseUrl}/manifest.json (${Object.keys(sortedItems).length} entries, ${(manifestBytes / 1024).toFixed(1)} KB)`);
+  }
+
+  if (args.writeManifest) {
     mkdirSync(dirname(manifestFile), { recursive: true });
     writeFileSync(manifestFile, JSON.stringify(nextManifest, null, 2) + "\n", "utf8");
-    console.log(`Updated manifest: ${manifestFile} (${Object.keys(sortedItems).length} entries)`);
-  } else {
+    console.log(`Updated local manifest: ${manifestFile} (${Object.keys(sortedItems).length} entries)`);
+  } else if (!r2) {
     console.log(`Local export complete in ${workDir}. Upload the '${args.prefix}' folder to ${args.baseUrl}, then re-run with --write-manifest (or upload directly with R2 credentials).`);
   }
 
-  console.log(`Summary: processed=${uploaded}, skipped=${skipped}, failed=${failed}, totalSize=${(totalBytes / (1024 * 1024)).toFixed(2)} MB`);
+  console.log(`Summary: uploaded=${uploaded}, skipped=${skipped}, deferred=${deferred}, failed=${failed}, manifestTotal=${Object.keys(sortedItems).length}, uploadedSize=${(totalBytes / (1024 * 1024)).toFixed(2)} MB`);
   if (failed > 0 && uploaded === 0 && skipped === 0) process.exitCode = 1;
 }
 

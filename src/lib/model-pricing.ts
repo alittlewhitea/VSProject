@@ -244,7 +244,7 @@ export function estimateGenerationCostUsd(input: GenerationEstimateInput): numbe
   if (input.provider === "kling-video") return seconds * (input.generateAudio ? 0.168 : 0.112);
   if (input.provider === "kling-avatar-standard") return seconds * 0.0562;
   if (input.provider === "kling-avatar-pro") return seconds * 0.115;
-  if (input.provider === "grok-video") return ((seconds <= 15 ? seconds : 5) * (resolution === "1080p" ? 14 : resolution === "720p" ? 3 : 2) + (input.hasReferences ? 1 : 0)) / 100;
+  if (input.provider === "grok-video") return (((seconds >= 4 && seconds <= 15 ? seconds : 4) * (resolution === "1080p" ? 14 : resolution === "720p" ? 3 : 2)) + (input.hasReferences ? 1 : 0)) / 100;
   if (input.provider === "veo-video") return seconds * (resolution === "4k" ? (input.generateAudio ? 0.6 : 0.4) : (input.generateAudio ? 0.4 : 0.2));
   // Legacy channel is disabled before billing; retain historical display compatibility.
 
@@ -277,7 +277,7 @@ export function grok480pEntryCreditsFromCostUsd(costUsd: number) {
 export function grokVideoCredits(input: GenerationEstimateInput) {
   const resolution = input.resolution?.toLowerCase() || "480p";
   const seconds = secondsFromDuration(input.duration);
-  const effectiveSeconds = seconds <= 15 ? seconds : 5;
+  const effectiveSeconds = seconds >= 4 && seconds <= 15 ? seconds : 4;
   const costUsd = estimateGenerationCostUsd(input);
   if (resolution === "480p") {
     if (effectiveSeconds === 4) return 15;

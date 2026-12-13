@@ -40,7 +40,7 @@ assert.deepEqual(videos.videoModelDurations('flux-3-max-video'),Array.from({leng
 // Grok Lite quotes: 4s 480p = 15 credits, other 480p = 10% net margin on Starter pack, 720p/1080p = 20% net margin on Pro pack.
 const seedPricing=load('src/lib/seed-model-pricing.ts');
 for (const [resolution,centsPerSecond] of [['480p',2],['720p',3],['1080p',14]]) {
- for(let seconds=1;seconds<=15;seconds++) for(const hasReferences of [false,true]) {
+ for(let seconds=4;seconds<=15;seconds++) for(const hasReferences of [false,true]) {
   const input={mode:'video',provider:'grok-video',duration:seconds+'s',resolution,hasReferences};
   const costUsd=(seconds*centsPerSecond+(hasReferences?1:0))/100;
   const expected=resolution==='480p'?(seconds===4?15:pricing.grok480pEntryCreditsFromCostUsd(costUsd)):seedPricing.seedModelCreditsFromCostUsd(costUsd);
@@ -50,9 +50,13 @@ for (const [resolution,centsPerSecond] of [['480p',2],['720p',3],['1080p',14]]) 
 }
 assert.deepEqual(videos.VIDEO_MODEL_CONFIGS['grok-video'].resolutions,['480p','720p','1080p']);
 assert.equal(videos.VIDEO_MODEL_CONFIGS['grok-video'].defaultDuration,'4s');
+assert.equal(videos.VIDEO_MODEL_CONFIGS['grok-video'].durations[0],'4s');
 assert.equal(videos.VIDEO_MODEL_CONFIGS['grok-video'].group,'freeDraft');
 for(const workflow of ['text-to-video','image-to-video'])assert.equal(videos.VIDEO_PROVIDERS_BY_WORKFLOW[workflow][0],'grok-video');
 assert.deepEqual(videos.VIDEO_MODEL_CONFIGS['grok-video'].workflows['image-to-video'].ratios,['source']);
+const workspaceConfig=load('src/features/studio/studio-workspace-config.ts');
+assert.equal(workspaceConfig.WORKFLOW_META['avatar-video'].recommendedProvider,'grok-video');
+assert.equal(workspaceConfig.WORKFLOW_META['avatar-video'].providers[0],'grok-video');
 // All four H3 endpoints share the same resolution-dependent estimate. Use fixed promotional rates even if live pricing changes.
 for (const [provider,expected] of [
  ['minimax-h3-max-video',{'480p':[25,49,74],'768p':[47,94,141],'1080p':[94,188,281]}],
