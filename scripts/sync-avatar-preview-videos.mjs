@@ -309,6 +309,7 @@ async function main() {
   mkdirSync(workDir, { recursive: true });
 
   let cursor = 0;
+  let started = 0;
   let uploaded = 0;
   let skipped = 0;
   let deferred = 0;
@@ -329,16 +330,21 @@ async function main() {
             skipped++;
             continue;
           }
+          if (args.maxNew > 0 && started >= args.maxNew) {
+            deferred++;
+            continue;
+          }
           if (!args.force && await existsInR2(r2, r2Key)) {
             items[target.id] = fileName;
             skipped++;
             console.log(`[${index + 1}/${targets.length}] INDEXED (R2 exists) ${target.name} (${target.id})`);
             continue;
           }
-          if (args.maxNew > 0 && uploaded >= args.maxNew) {
+          if (args.maxNew > 0 && started >= args.maxNew) {
             deferred++;
             continue;
           }
+          started++;
           const bytes = await transcodePreview(ffmpegPath, target.previewVideoUrl, localPath, args);
           await uploadToR2(r2, r2Key, localPath);
           if (!args.outDir) rmSync(localPath, { force: true });
@@ -354,10 +360,11 @@ async function main() {
             totalBytes += bytes;
             continue;
           }
-          if (args.maxNew > 0 && uploaded >= args.maxNew) {
+          if (args.maxNew > 0 && started >= args.maxNew) {
             deferred++;
             continue;
           }
+          started++;
           const bytes = await transcodePreview(ffmpegPath, target.previewVideoUrl, localPath, args);
           items[target.id] = fileName;
           uploaded++;
