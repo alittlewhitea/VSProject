@@ -20,8 +20,10 @@ export type SignInRequest = {
 };
 
 /** Both Google entry points open during the user's click, before async work. */
-export function openGoogleSignInPopup(next: string) {
-  const url = `/api/auth/google/start?${new URLSearchParams({ next: authReturnPath(next), popup: "1" })}`;
+export function openGoogleSignInPopup(next: string, marketingOptIn = false) {
+  const params = new URLSearchParams({ next: authReturnPath(next), popup: "1" });
+  if (marketingOptIn) params.set("marketing_opt_in", "1");
+  const url = `/api/auth/google/start?${params}`;
   const width = 500, height = 680;
   return window.open(url, "dreamface-google-login", `popup=yes,width=${width},height=${height},left=${Math.max(0, window.screenX + (window.outerWidth - width) / 2)},top=${Math.max(0, window.screenY + (window.outerHeight - height) / 2)}`);
 }

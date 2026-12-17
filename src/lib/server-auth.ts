@@ -57,16 +57,28 @@ export async function getUserIdsForAuthUser(user: AuthUser) {
   return Array.from(ids);
 }
 
-export async function upsertEmailUser(email: string, options: { countryCode?: string | null } = {}) {
+export async function upsertEmailUser(email: string, options: { countryCode?: string | null; marketingOptIn?: boolean } = {}) {
   const normalized = email.trim().toLowerCase();
   const existing = await getUserByEmail(normalized);
   const countryCode = options.countryCode?.trim().toUpperCase() || null;
+  const marketingOptIn = options.marketingOptIn === true;
+  const optInAt = marketingOptIn ? new Date().toISOString() : null;
   if (existing) {
     const now = toMysqlDate(new Date());
+    const metaPairs: string[] = [];
+    const metaParams: unknown[] = [];
     if (countryCode) {
+      metaPairs.push("'$.countryCode', ?");
+      metaParams.push(countryCode);
+    }
+    if (marketingOptIn && optInAt) {
+      metaPairs.push("'$.marketingOptIn', true, '$.marketingOptInAt', ?");
+      metaParams.push(optInAt);
+    }
+    if (metaPairs.length > 0) {
       await mysqlExecute(
-        "update users set updated_at = ?, last_sign_in_at = ?, provider = coalesce(provider, 'email'), raw_user_meta_data = json_set(coalesce(raw_user_meta_data, json_object()), '$.countryCode', ?) where id = ?",
-        [now, now, countryCode, existing.id]
+        `update users set updated_at = ?, last_sign_in_at = ?, provider = coalesce(provider, 'email'), raw_user_meta_data = json_set(coalesce(raw_user_meta_data, json_object()), ${metaPairs.join(", ")}) where id = ?`,
+        [now, now, ...metaParams, existing.id]
       );
     } else {
       await mysqlExecute(
@@ -79,6 +91,10 @@ export async function upsertEmailUser(email: string, options: { countryCode?: st
 
   const id = randomUUID();
   const now = toMysqlDate(new Date());
+  const initialMeta: Record<string, unknown> = {
+    ...(countryCode ? { countryCode } : {}),
+    ...(marketingOptIn && optInAt ? { marketingOptIn: true, marketingOptInAt: optInAt } : {})
+  };
   await mysqlExecute(
     "insert into users (id, email, created_at, updated_at, last_sign_in_at, provider, raw_app_meta_data, raw_user_meta_data) values (?, ?, ?, ?, ?, 'email', ?, ?)",
     [
@@ -88,7 +104,7 @@ export async function upsertEmailUser(email: string, options: { countryCode?: st
       now,
       now,
       JSON.stringify({ provider: "email", providers: ["email"] }),
-      JSON.stringify(countryCode ? { countryCode } : {})
+      JSON.stringify(initialMeta)
     ]
   );
   await mysqlExecute(
@@ -104,6 +120,7 @@ export async function upsertGoogleUser(input: {
   fullName?: string | null;
   avatarUrl?: string | null;
   countryCode?: string | null;
+  marketingOptIn?: boolean;
   raw?: unknown;
 }) {
   const now = toMysqlDate(new Date());
@@ -113,6 +130,8 @@ export async function upsertGoogleUser(input: {
   );
   const normalizedEmail = input.email?.trim().toLowerCase() || null;
   const countryCode = input.countryCode?.trim().toUpperCase() || null;
+  const marketingOptIn = input.marketingOptIn === true;
+  const optInAt = marketingOptIn ? new Date().toISOString() : null;
   let userId = identityRows[0]?.user_id ? String(identityRows[0].user_id) : null;
   let isNew = false;
   if (!userId && normalizedEmail) {
@@ -134,14 +153,28 @@ export async function upsertGoogleUser(input: {
         input.avatarUrl || null,
         input.fullName || null,
         JSON.stringify({ provider: "google", providers: ["google"] }),
-        JSON.stringify({ ...(input.raw && typeof input.raw === "object" ? input.raw : {}), ...(countryCode ? { countryCode } : {}) })
+        JSON.stringify({
+          ...(input.raw && typeof input.raw === "object" ? input.raw : {}),
+          ...(countryCode ? { countryCode } : {}),
+          ...(marketingOptIn && optInAt ? { marketingOptIn: true, marketingOptInAt: optInAt } : {})
+        })
       ]
     );
   } else {
+    const metaPairs: string[] = [];
+    const metaParams: unknown[] = [];
     if (countryCode) {
+      metaPairs.push("'$.countryCode', ?");
+      metaParams.push(countryCode);
+    }
+    if (marketingOptIn && optInAt) {
+      metaPairs.push("'$.marketingOptIn', true, '$.marketingOptInAt', ?");
+      metaParams.push(optInAt);
+    }
+    if (metaPairs.length > 0) {
       await mysqlExecute(
-        "update users set email = coalesce(?, email), updated_at = ?, last_sign_in_at = ?, provider = 'google', google_sub = ?, avatar_url = coalesce(?, avatar_url), full_name = coalesce(?, full_name), raw_user_meta_data = json_set(coalesce(raw_user_meta_data, json_object()), '$.countryCode', ?) where id = ?",
-        [normalizedEmail, now, now, input.googleSub, input.avatarUrl || null, input.fullName || null, countryCode, userId]
+        `update users set email = coalesce(?, email), updated_at = ?, last_sign_in_at = ?, provider = 'google', google_sub = ?, avatar_url = coalesce(?, avatar_url), full_name = coalesce(?, full_name), raw_user_meta_data = json_set(coalesce(raw_user_meta_data, json_object()), ${metaPairs.join(", ")}) where id = ?`,
+        [normalizedEmail, now, now, input.googleSub, input.avatarUrl || null, input.fullName || null, ...metaParams, userId]
       );
     } else {
       await mysqlExecute(

@@ -24,6 +24,7 @@ export default function AuthDialog({ request, onClose }: { request: SignInReques
   const [readyToShow, setReadyToShow] = useState(() => hasResolvedAuthSession() && !getCachedAuthSession());
   const [error, setError] = useState("");
   const [blocked, setBlocked] = useState(request.googlePopup === null);
+  const [marketingOptIn, setMarketingOptIn] = useState(false);
   const dialog = useRef<HTMLDivElement>(null);
   const popup = useRef<Window | null>(request.googlePopup || null);
   const popupCloseTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -31,7 +32,7 @@ export default function AuthDialog({ request, onClose }: { request: SignInReques
   const latest = useRef({ request, onClose });
   latest.current = { request, onClose };
   const next = authReturnPath(request.next);
-  const emailSignIn = useEmailCodeSignIn({ next, surface: "dialog" });
+  const emailSignIn = useEmailCodeSignIn({ next, surface: "dialog", marketingOptIn });
   const { email, code, sent, remaining } = emailSignIn;
   const busy = googleBusy || emailSignIn.busy !== null;
   useStudioDialog(readyToShow, dialog, { onClose });
@@ -87,7 +88,7 @@ export default function AuthDialog({ request, onClose }: { request: SignInReques
   function google() {
     setError(""); setBlocked(false);
     // Open directly from the click, before any async work, to avoid popup blocking.
-    popup.current = openGoogleSignInPopup(next);
+    popup.current = openGoogleSignInPopup(next, marketingOptIn);
     if (!popup.current) { setBlocked(true); setGoogleBusy(false); return; }
     setGoogleBusy(true);
     trackEvent("login_started", { method: "google", surface: "dialog", next });
@@ -95,7 +96,9 @@ export default function AuthDialog({ request, onClose }: { request: SignInReques
 
   function redirectGoogle() {
     if (request.onBeforeRedirect?.() === false) { setError(copy.error); return; }
-    window.location.assign(`/api/auth/google/start?${new URLSearchParams({ next })}`);
+    const params = new URLSearchParams({ next });
+    if (marketingOptIn) params.set("marketing_opt_in", "1");
+    window.location.assign(`/api/auth/google/start?${params}`);
   }
 
   if (!readyToShow) return null;
@@ -124,6 +127,10 @@ export default function AuthDialog({ request, onClose }: { request: SignInReques
         <form onSubmit={event => { event.preventDefault(); setError(""); setBlocked(false); void emailSignIn.send(); }}>
           <label className={styles.label} htmlFor="auth-dialog-email">{copy.email}</label>
           <input id="auth-dialog-email" name="email" type="email" autoComplete="email" inputMode="email" placeholder="you@example.com" value={email} onChange={event => emailSignIn.changeEmail(event.target.value)} required disabled={busy} dir="ltr" className={styles.input} />
+          <label className={styles.optIn} htmlFor="auth-dialog-marketing-opt-in">
+            <input id="auth-dialog-marketing-opt-in" name="marketingOptIn" type="checkbox" checked={marketingOptIn} onChange={event => setMarketingOptIn(event.target.checked)} disabled={busy} />
+            <span>{copy.marketingOptIn}</span>
+          </label>
           <button type="submit" className={styles.primary} disabled={!email.trim() || busy || remaining > 0}>{emailSignIn.busy === "send" ? copy.waiting : copy.continue}{remaining > 0 ? ` (${remaining}s)` : ""}</button>
         </form>
         <ReferralSignup compact initial={request.referral || null} />

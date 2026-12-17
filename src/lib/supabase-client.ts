@@ -33,7 +33,7 @@ export function hasResolvedAuthSession(): boolean {
   return cachedSession !== undefined;
 }
 
-async function submitEmailCredential(credential?: { email: string; code: string }) {
+async function submitEmailCredential(credential?: { email: string; code: string; marketingOptIn?: boolean }) {
   const response = await fetch("/api/auth/verify", {
     method: "POST", credentials: "include", cache: "no-store",
     ...(credential ? { headers: { "Content-Type": "application/json" }, body: JSON.stringify(credential) } : {})
@@ -156,7 +156,7 @@ function makeClient() {
           codePending: payload?.codePending === true
         };
       },
-      async verifyEmailCode(input: { email: string; code: string }) {
+      async verifyEmailCode(input: { email: string; code: string; marketingOptIn?: boolean }) {
         const result = await submitEmailCredential(input);
         if (!result.ok) return result;
         await sessionRead?.catch(() => null);
@@ -164,10 +164,11 @@ function makeClient() {
         notifyAuthChange();
         return result;
       },
-      async signInWithOAuth(input: { provider: string; options?: { redirectTo?: string } }) {
+      async signInWithOAuth(input: { provider: string; options?: { redirectTo?: string; marketingOptIn?: boolean } }) {
         if (input.provider !== "google") return { error: new Error("Only Google sign-in is supported.") };
-        const next = encodeURIComponent(pathFromRedirect(input.options?.redirectTo));
-        window.location.href = authUrl(`/api/auth/google/start?next=${next}`);
+        const params = new URLSearchParams({ next: pathFromRedirect(input.options?.redirectTo) });
+        if (input.options?.marketingOptIn) params.set("marketing_opt_in", "1");
+        window.location.href = authUrl(`/api/auth/google/start?${params}`);
         return { error: null };
       },
       async refreshSession() {

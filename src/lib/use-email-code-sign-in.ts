@@ -14,7 +14,7 @@ const codeFailure = {
 } as const;
 type EmailError = (typeof codeFailure)[keyof typeof codeFailure] | "invalid" | "deliveryUnconfirmed" | "error";
 
-export function useEmailCodeSignIn({ next, surface, onVerified }: { next: string; surface: "dialog" | "page"; onVerified?: () => void }) {
+export function useEmailCodeSignIn({ next, surface, marketingOptIn, onVerified }: { next: string; surface: "dialog" | "page"; marketingOptIn?: boolean; onVerified?: () => void }) {
   const [email, setEmail] = useState("");
   const [code, setCode] = useState("");
   const [sent, setSent] = useState(false);
@@ -55,7 +55,7 @@ export function useEmailCodeSignIn({ next, surface, onVerified }: { next: string
     setBusy("verify");
     setError(null);
     try {
-      const result = await createBrowserSupabaseClient().auth.verifyEmailCode({ email, code });
+      const result = await createBrowserSupabaseClient().auth.verifyEmailCode({ email, code, marketingOptIn: marketingOptIn === true });
       if (result.ok) { onVerified?.(); return; }
       setError(codeFailure[result.error as keyof typeof codeFailure] || "error");
       trackEvent("login_failed", { method: "email", surface });

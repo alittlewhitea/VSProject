@@ -27,7 +27,8 @@ function AuthContent() {
   const providerParam = sp.get("provider");
   const [googleMessage, setGoogleMessage] = useState("");
   const [googleLoading, setGoogleLoading] = useState(false);
-  const emailSignIn = useEmailCodeSignIn({ next: nextPath, surface: "page", onVerified: () => router.replace(nextPath) });
+  const [marketingOptIn, setMarketingOptIn] = useState(false);
+  const emailSignIn = useEmailCodeSignIn({ next: nextPath, surface: "page", marketingOptIn, onVerified: () => router.replace(nextPath) });
   const { email, code, sent, remaining } = emailSignIn;
   const busy = googleLoading || emailSignIn.busy !== null;
   const supabase = useMemo(() => createBrowserSupabaseClient(), []);
@@ -45,7 +46,8 @@ function AuthContent() {
       const { error } = await supabase.auth.signInWithOAuth({
         provider: "google",
         options: {
-          redirectTo: `${window.location.origin}${nextPath}`
+          redirectTo: `${window.location.origin}${nextPath}`,
+          marketingOptIn
         }
       });
       if (error) {
@@ -145,6 +147,12 @@ function AuthContent() {
                 <label className="block text-sm font-bold text-[#4b5563]" htmlFor="auth-email-address">{t("auth.emailLabel")}</label>
                 <input id="auth-email-address" name="email" type="email" value={email} onChange={event => emailSignIn.changeEmail(event.target.value)}
                   dir="ltr" disabled={busy} required autoComplete="email" className={emailInputClass} placeholder={t("auth.emailPlaceholder")} />
+                <label htmlFor="auth-page-marketing-opt-in" className="mt-3 flex cursor-pointer items-start gap-2.5 text-xs leading-5 text-[#606676] select-none">
+                  <input id="auth-page-marketing-opt-in" name="marketingOptIn" type="checkbox" checked={marketingOptIn}
+                    onChange={event => setMarketingOptIn(event.target.checked)} disabled={busy}
+                    className="mt-0.5 h-4 w-4 shrink-0 cursor-pointer accent-[#08bdf2]" />
+                  <span>{copy.marketingOptIn}</span>
+                </label>
                 <AppButton type="submit" disabled={!email.trim() || busy || remaining > 0} className={emailSubmitClass}>
                   {emailSignIn.busy === "send" ? copy.waiting : copy.continue}{remaining > 0 ? ` (${remaining}s)` : ""}
                 </AppButton>

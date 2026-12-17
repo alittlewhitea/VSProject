@@ -18,11 +18,12 @@ export async function GET(request: NextRequest) {
   const next = request.nextUrl.searchParams.get("next") || "/studio";
   const safeNext = safeInternalPath(next);
   const popup = request.nextUrl.searchParams.get("popup") === "1";
+  const marketingOptIn = request.nextUrl.searchParams.get("marketing_opt_in") === "1";
   const clientId = process.env.GOOGLE_CLIENT_ID?.trim();
   if (!clientId) return NextResponse.redirect(new URL(popup ? authCompletionPath(safeNext, "google_not_configured") : "/auth?error=google_not_configured", request.url));
   const csrf = newAuthToken();
   await captureReferralAuth(csrf,request.headers);
-  const state = Buffer.from(JSON.stringify({ csrf, next: safeNext, popup })).toString("base64url");
+  const state = Buffer.from(JSON.stringify({ csrf, next: safeNext, popup, ...(marketingOptIn ? { marketingOptIn: true } : {}) })).toString("base64url");
   (await cookies()).set(STATE_COOKIE, csrf, {
     httpOnly: true,
     sameSite: "lax",

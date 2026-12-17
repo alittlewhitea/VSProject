@@ -27,9 +27,12 @@
 .legal{margin:16px 0 0;text-align:center;font-size:12px;line-height:1.55;color:#74777f}
 .legal a{color:inherit;text-decoration:underline;text-underline-offset:2px}
 .legal a:hover{color:#171719}
+.optIn{display:flex;align-items:flex-start;gap:10px;margin-top:14px;font-size:12px;line-height:1.5;color:#5c606b;cursor:pointer;user-select:none}
+.optIn input{margin-top:2px;width:15px;height:15px;flex:0 0 auto;accent-color:#7255ed;cursor:pointer}
 :global(body:has(.creative-studio)) .dialog { border-color: var(--df-border); background: var(--df-surface); color: var(--df-ink); color-scheme: var(--df-color-scheme); }
 :global(body:has(.creative-studio)) .dialog .badge { background: var(--df-accent-warm-soft); border-color: var(--df-accent-warm-border); color: var(--df-accent); }
-:global(body:has(.creative-studio)) .dialog :is(.description, .close, .divider, .legal) { color: var(--df-muted); }
+:global(body:has(.creative-studio)) .dialog :is(.description, .close, .divider, .legal, .optIn) { color: var(--df-muted); }
+:global(body:has(.creative-studio)) .dialog .optIn input { accent-color: var(--df-primary); }
 :global(body:has(.creative-studio)) .dialog .legal a:hover { color: var(--df-ink); }
 :global(body:has(.creative-studio)) .dialog :is(.input, .close:hover) { background: var(--df-surface-soft); color: var(--df-ink); }
 :global(body:has(.creative-studio)) .dialog :is(.label, .input) { color: var(--df-ink); }

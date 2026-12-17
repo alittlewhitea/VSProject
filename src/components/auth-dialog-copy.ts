@@ -77,6 +77,25 @@ const legalCopy: Record<Locale, [string, string, string, string]> = {
   ar: ["بالمتابعة فإنك توافق على", "شروط الاستخدام", "سياسة الخصوصية", "سياسة الاسترداد"]
 };
 
+const marketingOptInCopy: Record<Locale, string> = {
+  en: "I agree to receive marketing emails from DreamFace, including product updates and offers. I understand that I can unsubscribe at any time.",
+  "zh-CN": "我同意接收来自 DreamFace 的营销邮件，包括产品更新和优惠信息。我了解我可以随时退订。",
+  "zh-TW": "我同意接收來自 DreamFace 的行銷郵件，包括產品更新與優惠資訊。我了解我可以隨時取消訂閱。",
+  "pt-BR": "Concordo em receber e-mails de marketing da DreamFace, incluindo atualizações de produtos e ofertas. Entendo que posso cancelar a inscrição a qualquer momento.",
+  ru: "Я соглашаюсь получать маркетинговые письма от DreamFace, включая обновления продукта и предложения. Я понимаю, что могу отписаться в любое время.",
+  vi: "Tôi đồng ý nhận email tiếp thị từ DreamFace, bao gồm cập nhật sản phẩm và ưu đãi. Tôi hiểu rằng mình có thể hủy đăng ký bất cứ lúc nào.",
+  de: "Ich stimme zu, Marketing-E-Mails von DreamFace zu erhalten, einschließlich Produktupdates und Angebote. Mir ist bekannt, dass ich mich jederzeit abmelden kann.",
+  fr: "J’accepte de recevoir des e-mails marketing de DreamFace, y compris des mises à jour produits et des offres. Je comprends que je peux me désinscrire à tout moment.",
+  ja: "DreamFaceからの製品アップデートやお得な情報を含むマーケティングメールの受信に同意します。いつでも配信停止できることを理解しています。",
+  th: "ฉันตกลงรับอีเมลการตลาดจาก DreamFace รวมถึงการอัปเดตผลิตภัณฑ์และข้อเสนอต่างๆ โดยฉันเข้าใจว่าสามารถยกเลิกการรับข่าวสารได้ทุกเมื่อ",
+  nl: "Ik ga ermee akkoord om marketinge-mails van DreamFace te ontvangen, inclusief productupdates en aanbiedingen. Ik begrijp dat ik me op elk moment kan afmelden.",
+  he: "אני מסכים/ה לקבל הודעות אימייל שיווקיות מ-DreamFace, כולל עדכוני מוצר והצעות. אני מבין/ה שניתן לבטל את המנוי בכל עת.",
+  ko: "제품 업데이트 및 프로모션 혜택을 포함한 DreamFace의 마케팅 이메일 수신에 동의합니다. 언제든지 수신을 거부할 수 있음을 이해합니다.",
+  es: "Acepto recibir correos electrónicos de marketing de DreamFace, incluidas actualizaciones de productos y ofertas. Entiendo que puedo cancelar la suscripción en cualquier momento.",
+  it: "Accetto di ricevere email di marketing da DreamFace, inclusi aggiornamenti di prodotto e offerte. Comprendo di potermi disiscrivere in qualsiasi momento.",
+  ar: "أوافق على تلقي رسائل البريد الإلكتروني التسويقية من DreamFace، بما في ذلك تحديثات المنتجات والعروض. وأتفهم أنه يمكنني إلغاء الاشتراك في أي وقت."
+};
+
 export function authDialogCopy(locale: Locale) {
   const [expiredLink, usedLink, sessionMissing] = completionErrors[locale];
   const [legalPrefix, terms, privacy, refund] = legalCopy[locale] || legalCopy.en;
@@ -89,6 +108,7 @@ export function authDialogCopy(locale: Locale) {
     legalPrefix,
     terms,
     privacy,
-    refund
+    refund,
+    marketingOptIn: marketingOptInCopy[locale] || marketingOptInCopy.en
   };
 }

@@ -34,7 +34,7 @@ function redirectUrl(request: NextRequest, path: string) {
 function decodeState(value: string | null) {
   try {
     if (!value) return null;
-    return JSON.parse(Buffer.from(value, "base64url").toString("utf8")) as { csrf?: string; next?: string; popup?: boolean };
+    return JSON.parse(Buffer.from(value, "base64url").toString("utf8")) as { csrf?: string; next?: string; popup?: boolean; marketingOptIn?: boolean };
   } catch {
     return null;
   }
@@ -92,6 +92,7 @@ export async function GET(request: NextRequest) {
     fullName: profile.name || null,
     avatarUrl: profile.picture || null,
     countryCode: getRequestCountryCode(request.headers),
+    marketingOptIn: state.marketingOptIn === true,
     raw: profile
   });
   await recordSignupAttribution(user.id, user.isNew, cookieStore.get(GROWTH_COOKIE)?.value).catch(() => false);

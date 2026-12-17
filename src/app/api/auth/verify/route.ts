@@ -68,10 +68,12 @@ export async function POST(request: NextRequest) {
     const expired = isCode ? "expired_code" : "expired_link";
     const used = isCode ? "used_code" : "used_link";
     let email: string | undefined;
+    let marketingOptIn = false;
     let hash: string;
     if (isCode) {
       const payload = await readRequestJson(request, 4096);
       email = normalizeSignInEmail(payload?.email) ?? undefined;
+      marketingOptIn = payload?.marketingOptIn === true;
       const code = payload?.code;
       if (!email || typeof code !== "string" || code.length !== EMAIL_CODE_LENGTH || !/^\d+$/.test(code)) return fail("invalid_code", 400);
       stage = "limit_code_attempts";
@@ -106,7 +108,7 @@ export async function POST(request: NextRequest) {
     }
 
     stage = "upsert_user";
-    const user = await upsertEmailUser(String(row.email), { countryCode: getRequestCountryCode(request.headers) });
+    const user = await upsertEmailUser(String(row.email), { countryCode: getRequestCountryCode(request.headers), marketingOptIn });
     await recordSignupAttribution(user.id, user.isNew, cookieStore.get(GROWTH_COOKIE)?.value).catch(() => false);
     stage = "signup_credits";
     const existingDeviceId = readSignedSignupDeviceId(cookieStore.get(SIGNUP_DEVICE_COOKIE)?.value);
