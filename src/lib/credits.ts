@@ -1,5 +1,6 @@
 import { createHmac } from "node:crypto";
 import { canonicalizeSignupEmail, evaluateSignupBonusPolicy } from "./signup-abuse-guard";
+import { updateBrevoContactCreditsByUserId } from "./brevo-marketing";
 
 export const SIGNUP_BONUS_CREDITS = 100;
 export const LIMITED_REGION_SIGNUP_BONUS_CREDITS = 15;
@@ -437,6 +438,10 @@ async function addCreditsLegacy(admin: any, userId: string, amount: number, reas
   return nextBalance;
 }
 
+function isPaidCreditReason(reason: string) {
+  return /purchase|paypal|stripe|dodo|subscription|pack|checkout|topup|top_up/i.test(reason);
+}
+
 export async function addCredits(admin: any, userId: string, amount: number, reason: string, referenceId?: string) {
   await ensureCreditAccount(admin, userId);
 
@@ -445,6 +450,7 @@ export async function addCredits(admin: any, userId: string, amount: number, rea
   }
 
   const result = await applyCreditLedgerOnce(admin, userId, amount, reason, referenceId || null);
+  void updateBrevoContactCreditsByUserId(userId, result.balance, { isPaid: isPaidCreditReason(reason) });
   return result.balance;
 }
 
@@ -521,6 +527,10 @@ export async function spendCredits(admin: any, userId: string, amount: number, r
       ok: false as const,
       balance: result.balance
     };
+  }
+
+  if (result.applied) {
+    void updateBrevoContactCreditsByUserId(userId, result.balance);
   }
 
   return {

@@ -13,6 +13,7 @@ import { completeReferralAuth } from "../../../../../lib/referrals";
 import { authCompletionPath } from "../../../../../lib/auth-navigation";
 import { setLoginSuccessReceipt } from "../../../../../lib/login-success-receipt";
 import { GROWTH_COOKIE, recordSignupAttribution } from "../../../../../lib/growth-attribution";
+import { syncOptedInContactToBrevo } from "../../../../../lib/brevo-marketing";
 
 const STATE_COOKIE = "dreamface_google_state";
 
@@ -101,11 +102,21 @@ export async function GET(request: NextRequest) {
   const signupDeviceId = existingDeviceId || issuedDevice!.id;
   const isTestInvalidEmail = Boolean(user.email?.toLowerCase().endsWith(".invalid"));
   const admin = createSupabaseAdminClient();
+  let creditBalance = 100;
   if (admin) {
-    await ensureSignupCreditAccount(admin, user.id, request.headers, {
+    const account = await ensureSignupCreditAccount(admin, user.id, request.headers, {
       email: user.email,
       provider: "google",
       deviceId: isTestInvalidEmail ? null : signupDeviceId
+    });
+    if (typeof account?.balance === "number") creditBalance = account.balance;
+  }
+  if (state.marketingOptIn === true && user.email) {
+    void syncOptedInContactToBrevo({
+      email: user.email,
+      credits: creditBalance,
+      countryCode: getRequestCountryCode(request.headers),
+      isPaid: false
     });
   }
   const session = await createSession(user);

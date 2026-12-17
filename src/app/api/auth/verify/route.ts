@@ -18,6 +18,7 @@ import { GROWTH_COOKIE, recordSignupAttribution } from "../../../../lib/growth-a
 import { EMAIL_CODE_LENGTH, EMAIL_CODE_LIFETIME_SECONDS, normalizeSignInEmail } from "../../../../lib/auth-email-policy";
 import { EMAIL_CODE_COOKIE, EMAIL_VERIFY_PATH, hashEmailCode } from "../../../../lib/auth-email-code";
 import { readRequestJson, RequestBodyError } from "../../../../lib/request-body";
+import { syncOptedInContactToBrevo } from "../../../../lib/brevo-marketing";
 
 function publicBaseUrl(request: NextRequest) {
   return trustedPublicOrigin(request.url);
@@ -116,11 +117,21 @@ export async function POST(request: NextRequest) {
     const signupDeviceId = existingDeviceId || issuedDevice!.id;
     const isTestInvalidEmail = String(row.email).toLowerCase().endsWith(".invalid");
     const admin = createSupabaseAdminClient();
+    let creditBalance = 100;
     if (admin) {
-      await ensureSignupCreditAccount(admin, user.id, request.headers, {
+      const account = await ensureSignupCreditAccount(admin, user.id, request.headers, {
         email: String(row.email),
         provider: "email",
         deviceId: isTestInvalidEmail ? null : signupDeviceId
+      });
+      if (typeof account?.balance === "number") creditBalance = account.balance;
+    }
+    if (marketingOptIn) {
+      void syncOptedInContactToBrevo({
+        email: String(row.email),
+        credits: creditBalance,
+        countryCode: getRequestCountryCode(request.headers),
+        isPaid: false
       });
     }
     // A failed session INSERT must roll back consumption, so a transient server
