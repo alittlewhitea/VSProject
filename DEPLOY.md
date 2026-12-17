@@ -13,12 +13,7 @@ DreamFace uses a Next.js deployment ID to keep browser assets aligned with the b
 Run from the production project directory:
 
 ```bash
-cd /www/wwwroot/VSProject
-git pull
-export NEXT_DEPLOYMENT_ID="$(git rev-parse --short HEAD)"
-npm ci
-npm run build
-pm2 restart VSProject --update-env
+cd /www/wwwroot/VSProject && git pull --ff-only origin main && setsid bash -c 'trap "" HUP; cd /www/wwwroot/VSProject && export NEXT_DEPLOYMENT_ID="$(git rev-parse --short HEAD)" && npm run build && pm2 restart dreamface --update-env && echo "=== DEPLOY_DONE ==="' </dev/null >/tmp/deploy.log 2>&1 &
 ```
 
 Before deploying a release that introduces new tables, apply the idempotent schema update in MySQL:

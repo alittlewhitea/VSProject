@@ -42,7 +42,7 @@ const securityHeaders = [
       "object-src 'none'",
       "frame-ancestors 'none'",
       "form-action 'self'",
-      `script-src 'self' 'unsafe-inline'${isProduction ? "" : " 'unsafe-eval'"} https://www.googletagmanager.com https://www.paypal.com https://www.sandbox.paypal.com https://*.paypalobjects.com https://pay.google.com https://applepay.cdn-apple.com`,
+      `script-src 'self' 'unsafe-inline'${isProduction ? "" : " 'unsafe-eval'"} https://www.googletagmanager.com https://googleads.g.doubleclick.net https://www.googleadservices.com https://bzrcdn.openai.com https://static.cloudflareinsights.com https://www.paypal.com https://www.sandbox.paypal.com https://*.paypalobjects.com https://pay.google.com https://applepay.cdn-apple.com`,
       "style-src 'self' 'unsafe-inline'",
       "img-src 'self' data: blob: https:",
       "media-src 'self' blob: https:",
