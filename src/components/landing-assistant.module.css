@@ -93,7 +93,7 @@
 .composerHint { display:flex; align-items:center; gap:4px; margin-top:9px; padding:0 1px; color:#81738c; font-size:10px; line-height:15px; }
 .composerHint svg { width:11px; height:11px; }.composerHint > span:last-child { margin-left:auto; }
 .mobileHandle { display:none; }
-.workspaceWidget .launcher { right:84px; }
+.workspaceWidget .launcher { right: auto; inset-inline-end: 84px; bottom: max(22px, calc(env(safe-area-inset-bottom) + 14px)); }
 :global(body:has([data-mention-popup])) .workspaceWidget .launcher { visibility:hidden; }
 .workspaceWidget .panel { height:664px; }
 .workspaceWidget .welcomeMark { display:none; }
@@ -156,7 +156,8 @@
 .requestFailure > span { flex:1; }.requestFailure button { border:0; background:transparent; color:#7958a2; font:inherit; cursor:pointer; text-decoration:underline; text-underline-offset:3px; }
 :global(body:has([aria-modal="true"]:not([data-assistant-panel]))) .workspaceWidget { visibility:hidden; }
 @media(max-width:767px) {
-  .workspaceWidget .launcher { right: auto; inset-inline-end: 76px; bottom: calc(max(20px, env(safe-area-inset-bottom) + 12px) + var(--df-mobile-nav-height, 0px)); }
+  .workspaceWidget .launcher { right: auto; inset-inline-end: 72px; bottom: calc(max(16px, env(safe-area-inset-bottom) + 12px) + var(--df-mobile-nav-height, 0px)); transition: transform .18s, bottom .2s ease; }
+  :global(body:has(.df-guest-nudge)) .workspaceWidget .launcher { bottom: calc(max(16px, env(safe-area-inset-bottom) + 12px) + var(--df-mobile-nav-height, 0px) + 76px); }
 }
 .backdrop { position:fixed; inset:0; z-index:0; border:0; background:#211a3836; backdrop-filter:blur(3px); }
 @keyframes enter { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:translateY(0); } }

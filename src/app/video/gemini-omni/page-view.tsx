@@ -147,29 +147,32 @@ export function GeminiOmniPageContent({ locale: rawLocale }: { locale?: string |
   ];
 
   return (
-    <main dir={isRtlLocale(locale) ? "rtl" : "ltr"} className="min-h-screen bg-[#f8faff] text-[#1f2430]">
+    <main dir={isRtlLocale(locale) ? "rtl" : "ltr"} className="bg-grid min-h-screen pb-14 text-[var(--ob-fg)]">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(schema).replace(/</g, "\\u003c") }}
       />
-      <div className="mx-auto max-w-7xl px-5 sm:px-8">
+      <div className="mx-auto max-w-7xl px-5 pt-4 sm:px-8 md:pt-5">
         <TopNav />
-        <section className="rounded-3xl bg-[#14142d] px-6 py-14 text-white sm:px-12 md:py-20">
-          <p className="text-xs font-bold uppercase tracking-widest text-[#b9a5ff]">{copy.heroEyebrow}</p>
-          <h1 className="mt-5 max-w-4xl text-4xl font-black leading-tight sm:text-5xl md:text-6xl">{copy.heroTitle}</h1>
-          <p className="mt-6 max-w-3xl text-lg leading-8 text-[#d5d0e7]">{copy.heroSubtitle}</p>
+        <section
+          className="rounded-3xl border border-[#e9c46a]/25 px-6 py-14 text-[#faf3e1] shadow-[var(--ob-shadow)] sm:px-12 md:py-20"
+          style={{ background: "var(--ob-seed-bg)" }}
+        >
+          <p className="text-xs font-bold uppercase tracking-widest text-[#e9c46a]">{copy.heroEyebrow}</p>
+          <h1 className="mt-5 max-w-4xl text-4xl font-black leading-tight text-[#faf3e1] sm:text-5xl md:text-6xl">{copy.heroTitle}</h1>
+          <p className="mt-6 max-w-3xl text-lg leading-8 text-[#faf3e1]/80">{copy.heroSubtitle}</p>
           <div className="mt-8 flex flex-wrap gap-4">
             <Link
               href={`${studio}&workflow=text-to-video`}
               data-growth-cta="hero-text"
-              className="inline-flex min-h-12 items-center rounded-xl bg-[#8b68ff] px-6 py-4 font-bold"
+              className="inline-flex min-h-12 items-center rounded-full bg-[#e9c46a] px-6 py-3.5 font-bold text-[#0f1c22] shadow-[0_12px_28px_rgba(233,196,106,0.28)] transition hover:bg-[#f0d285]"
             >
               {copy.ctaText}
             </Link>
             <Link
               href={`${studio}&workflow=image-to-video`}
               data-growth-cta="hero-image"
-              className="inline-flex min-h-12 items-center rounded-xl border border-white/30 px-6 py-4 font-bold"
+              className="inline-flex min-h-12 items-center rounded-full border border-[#faf3e1]/30 bg-[#0f1c22]/30 px-6 py-3.5 font-bold text-[#faf3e1] transition hover:bg-[#faf3e1]/10"
             >
               {copy.ctaImage}
             </Link>
@@ -178,20 +181,20 @@ export function GeminiOmniPageContent({ locale: rawLocale }: { locale?: string |
 
         <section className="grid gap-5 py-14 md:grid-cols-3">
           {copy.featureCards.map(([heading, text]) => (
-            <article key={heading} className="rounded-2xl border border-[#e8e6f0] bg-white p-6">
-              <h2 className="text-xl font-bold">{heading}</h2>
-              <p className="mt-3 text-sm leading-7 text-[#596579]">{text}</p>
+            <article key={heading} className="card rounded-2xl p-6">
+              <h2 className="text-xl font-bold text-[var(--ob-fg)]">{heading}</h2>
+              <p className="mt-3 text-sm leading-7 text-[var(--ob-mute)]">{text}</p>
             </article>
           ))}
         </section>
 
-        <section className="border-t border-[#e8e6f0] py-14">
-          <h2 className="text-3xl font-bold">{copy.creditsTitle}</h2>
-          <p className="mt-4 max-w-3xl leading-8 text-[#596579]">{copy.creditsDescription}</p>
-          <div className="mt-6 overflow-x-auto rounded-2xl border border-[#e8e6f0] bg-white">
+        <section className="border-t border-[var(--ob-line)] py-14">
+          <h2 className="text-3xl font-bold text-[var(--ob-fg)]">{copy.creditsTitle}</h2>
+          <p className="mt-4 max-w-3xl leading-8 text-[var(--ob-mute)]">{copy.creditsDescription}</p>
+          <div className="card mt-6 overflow-x-auto rounded-2xl">
             <table className="w-full min-w-[420px] text-left text-sm">
               <thead>
-                <tr className="border-b">
+                <tr className="border-b border-[var(--ob-line)] bg-[var(--ob-surface)] text-[var(--ob-fg)]">
                   <th className="p-4">{copy.tableResolution}</th>
                   <th className="p-4">{copy.tableDuration}</th>
                   <th className="p-4">{copy.tableCredits}</th>
@@ -199,10 +202,10 @@ export function GeminiOmniPageContent({ locale: rawLocale }: { locale?: string |
               </thead>
               <tbody>
                 {GEMINI_OMNI_RESOLUTIONS.map((resolution) => (
-                  <tr key={resolution} className="border-b">
-                    <td className="p-4">{resolution === "4k" ? "4K" : resolution}</td>
-                    <td className="p-4">{copy.durationEightSeconds}</td>
-                    <td className="p-4">
+                  <tr key={resolution} className="border-b border-[var(--ob-line)] last:border-b-0">
+                    <td className="p-4 font-semibold text-[var(--ob-fg)]">{resolution === "4k" ? "4K" : resolution}</td>
+                    <td className="p-4 text-[var(--ob-mute)]">{copy.durationEightSeconds}</td>
+                    <td className="p-4 font-semibold text-[var(--ob-accent-gold)]">
                       {estimateGenerationCredits({
                         mode: "video",
                         provider: "gemini-omni-flash-video",
@@ -215,55 +218,55 @@ export function GeminiOmniPageContent({ locale: rawLocale }: { locale?: string |
               </tbody>
             </table>
           </div>
-          <p className="mt-4 text-xs leading-6 text-[#667084]">
+          <p className="mt-4 text-xs leading-6 text-[var(--ob-mute)]">
             Reviewed {CONTENT_REVIEWED_AT}. {copy.reviewedNote}
           </p>
-          <Link href={priceHref} className="mt-3 inline-block min-h-11 py-3 font-semibold text-[#6548d0] underline">
+          <Link href={priceHref} className="mt-3 inline-block min-h-11 py-3 font-semibold text-[var(--ob-accent-gold)] underline transition hover:text-[var(--ob-accent-teal)]">
             {copy.compareCreditPacks}
           </Link>
         </section>
 
-        <section className="border-t border-[#e8e6f0] py-14">
-          <h2 className="text-3xl font-bold">{copy.workflowTitle}</h2>
+        <section className="border-t border-[var(--ob-line)] py-14">
+          <h2 className="text-3xl font-bold text-[var(--ob-fg)]">{copy.workflowTitle}</h2>
           <div className="mt-6 grid gap-5 md:grid-cols-2">
-            <article className="rounded-2xl bg-[#efebff] p-6">
-              <h3 className="text-xl font-bold">{copy.t2vCardTitle}</h3>
-              <p className="mt-3 leading-7">{copy.t2vPrompt}</p>
+            <article className="card tone-mint rounded-2xl p-6">
+              <h3 className="text-xl font-bold text-[var(--ob-fg)]">{copy.t2vCardTitle}</h3>
+              <p className="mt-3 leading-7 text-[var(--ob-mute)]">{copy.t2vPrompt}</p>
               <Link
                 href={`${studio}&workflow=text-to-video&prompt=${encodeURIComponent(copy.t2vPrompt)}`}
                 data-growth-cta="prompt"
-                className="mt-4 inline-flex min-h-11 items-center font-bold text-[#6548d0] underline"
+                className="mt-4 inline-flex min-h-11 items-center font-bold text-[var(--ob-accent-gold)] underline transition hover:text-[var(--ob-accent-teal)]"
               >
                 {copy.t2vCta}
               </Link>
             </article>
-            <article className="rounded-2xl border border-[#e8e6f0] bg-white p-6">
-              <h3 className="text-xl font-bold">{copy.i2vCardTitle}</h3>
-              <p className="mt-3 leading-7 text-[#596579]">{copy.i2vCardBody}</p>
-              <Link href={examplesHref} className="mt-4 inline-flex min-h-11 items-center font-bold text-[#6548d0] underline">
+            <article className="card rounded-2xl p-6">
+              <h3 className="text-xl font-bold text-[var(--ob-fg)]">{copy.i2vCardTitle}</h3>
+              <p className="mt-3 leading-7 text-[var(--ob-mute)]">{copy.i2vCardBody}</p>
+              <Link href={examplesHref} className="mt-4 inline-flex min-h-11 items-center font-bold text-[var(--ob-accent-gold)] underline transition hover:text-[var(--ob-accent-teal)]">
                 {copy.i2vCta}
               </Link>
             </article>
           </div>
         </section>
 
-        <section className="border-t border-[#e8e6f0] py-14">
-          <h2 className="text-3xl font-bold">{copy.faqTitle}</h2>
+        <section className="border-t border-[var(--ob-line)] py-14">
+          <h2 className="text-3xl font-bold text-[var(--ob-fg)]">{copy.faqTitle}</h2>
           <div className="mt-7 grid gap-4 md:grid-cols-2">
             {faqs.map(([question, answer]) => (
-              <article key={question} className="rounded-2xl border border-[#e8e6f0] bg-white p-6">
-                <h3 className="text-lg font-bold">{question}</h3>
-                <p className="mt-3 text-sm leading-7 text-[#596579]">{answer}</p>
+              <article key={question} className="card rounded-2xl p-6">
+                <h3 className="text-lg font-bold text-[var(--ob-fg)]">{question}</h3>
+                <p className="mt-3 text-sm leading-7 text-[var(--ob-mute)]">{answer}</p>
               </article>
             ))}
           </div>
-          <p className="mt-6 text-sm leading-7 text-[#667084]">
+          <p className="mt-6 text-sm leading-7 text-[var(--ob-mute)]">
             {copy.sourcesPrefix}{" "}
-            <a href="https://fal.ai/models/google/gemini-omni-flash/v1.2/text-to-video/api" className="underline">
+            <a href="https://fal.ai/models/google/gemini-omni-flash/v1.2/text-to-video/api" className="text-[var(--ob-accent-gold)] underline">
               {copy.sourcesT2vApi}
             </a>{" "}
             {copy.sourcesAnd}{" "}
-            <a href="https://fal.ai/models/google/gemini-omni-flash/v1.2/image-to-video/api" className="underline">
+            <a href="https://fal.ai/models/google/gemini-omni-flash/v1.2/image-to-video/api" className="text-[var(--ob-accent-gold)] underline">
               {copy.sourcesI2vApi}
             </a>
             , {copy.sourcesPlus}{" "}
@@ -271,7 +274,7 @@ export function GeminiOmniPageContent({ locale: rawLocale }: { locale?: string |
               href="https://openrouter.ai/google/gemini-omni-1.2-flash"
               target="_blank"
               rel="noopener noreferrer"
-              className="underline"
+              className="text-[var(--ob-accent-gold)] underline"
             >
               {copy.sourcesOpenRouter}
             </a>{" "}

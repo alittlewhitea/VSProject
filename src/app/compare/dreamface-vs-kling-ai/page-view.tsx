@@ -57,8 +57,8 @@ export function buildKlingAiMetadata(rawLocale?: string | null): Metadata {
 }
 
 const tableClass = "w-full min-w-[760px] border-collapse text-left text-sm";
-const thClass = "border-b border-black/15 bg-[#f3f8fb] px-4 py-4 font-black text-[#20242b]";
-const tdClass = "border-b border-black/10 px-4 py-4 align-top font-medium leading-6 text-[#505c6d]";
+const thClass = "border-b border-[var(--ob-line)] bg-[var(--ob-surface)] px-4 py-4 font-black text-[var(--ob-fg)]";
+const tdClass = "border-b border-[var(--ob-line)] px-4 py-4 align-top font-medium leading-6 text-[var(--ob-mute)]";
 
 export function DreamFaceVsKlingAiPageContent({ locale: rawLocale }: { locale?: string | null }) {
   const { locale, dir, copy } = getCompareCopy(rawLocale);
@@ -125,25 +125,25 @@ export function DreamFaceVsKlingAiPageContent({ locale: rawLocale }: { locale?: 
     <ComparisonPageShell structuredData={structuredData} dir={dir}>
         <article className="comparison-article">
           <header className="comparison-hero px-1 pb-12 pt-9 md:px-4 md:pb-16 md:pt-16">
-            <nav aria-label="Breadcrumb" className="text-xs font-bold text-[#6b7280]">
-              <Link href={compareHref} className="hover:text-[#111]">{ch.comparisons}</Link> / {copy.hub.cards["kling-ai"].title}
+            <nav aria-label="Breadcrumb" className="text-xs font-bold text-[var(--ob-mute)]">
+              <Link href={compareHref} className="hover:text-[var(--ob-fg)]">{ch.comparisons}</Link> / {copy.hub.cards["kling-ai"].title}
             </nav>
-            <p className="mt-7 text-xs font-black uppercase tracking-[0.16em] text-[#087ea4]">{ch.eyebrow}</p>
+            <p className="mt-7 text-xs font-black uppercase tracking-[0.16em] text-[var(--ob-accent-teal)]">{ch.eyebrow}</p>
             <h1 className="mt-4 max-w-5xl text-4xl font-black leading-[1.08] tracking-normal md:text-6xl">
               {c.h1}
             </h1>
-            <p className="mt-6 max-w-4xl text-base font-medium leading-8 text-[#536071] md:text-lg">
+            <p className="mt-6 max-w-4xl text-base font-medium leading-8 text-[var(--ob-mute)] md:text-lg">
               {c.summary}
             </p>
-            <div className="mt-7 flex flex-wrap items-center gap-3 text-xs font-bold text-[#667084]">
-              <span className="rounded-full border border-black/10 bg-white px-4 py-2">{ch.updatedLabel}</span>
-              <span className="rounded-full border border-black/10 bg-white px-4 py-2">{ch.pricesUsd}</span>
+            <div className="mt-7 flex flex-wrap items-center gap-3 text-xs font-bold text-[var(--ob-mute)]">
+              <span className="rounded-full border border-[var(--ob-line)] bg-[var(--ob-chip-bg)] px-4 py-2 text-[var(--ob-fg)]">{ch.updatedLabel}</span>
+              <span className="rounded-full border border-[var(--ob-line)] bg-[var(--ob-chip-bg)] px-4 py-2 text-[var(--ob-fg)]">{ch.pricesUsd}</span>
             </div>
           </header>
 
-          <section className="comparison-verdict border-y border-black/10 bg-white/70 px-5 py-8 md:px-8">
-            <p className="text-xs font-black uppercase tracking-[0.14em] text-[#087ea4]">{ch.verdictLabel}</p>
-            <p className="mt-3 max-w-5xl text-xl font-black leading-8 md:text-2xl">
+          <section className="comparison-verdict px-5 py-8 md:px-8">
+            <p className="text-xs font-black uppercase tracking-[0.14em] text-[var(--ob-accent-teal)]">{ch.verdictLabel}</p>
+            <p className="mt-3 max-w-5xl text-xl font-black leading-8 !text-[var(--ob-fg)] md:text-2xl">
               {c.verdict}
             </p>
           </section>
@@ -151,16 +151,16 @@ export function DreamFaceVsKlingAiPageContent({ locale: rawLocale }: { locale?: 
           <section className="comparison-section py-12 md:py-16" aria-labelledby="pricing-quick-answer">
             <h2 id="pricing-quick-answer" className="text-3xl font-black tracking-normal md:text-4xl">Kling AI pricing and plans at a glance</h2>
             <div className="mt-7 grid gap-5 md:grid-cols-2">
-              <div className="comparison-card rounded-lg border border-black/10 bg-white p-6">
+              <div className="comparison-card rounded-lg border p-6">
                 <h3 className="text-xl font-black">Kling AI pricing</h3>
-                <p className="mt-3 text-sm font-medium leading-7 text-[#526071]">Kling AI offers memberships and credits. Monthly and annual prices, credit allowances, and promotions can vary by region and account; check the current in-product plan and checkout before purchasing.</p>
-                <a href="https://kling.ai/app/" target="_blank" rel="noopener noreferrer nofollow" className="mt-3 inline-block text-sm font-black text-[#087ea4] underline">{ch.checkOfficialPricing}</a>
+                <p className="mt-3 text-sm font-medium leading-7 text-[var(--ob-mute)]">Kling AI offers memberships and credits. Monthly and annual prices, credit allowances, and promotions can vary by region and account; check the current in-product plan and checkout before purchasing.</p>
+                <a href="https://kling.ai/app/" target="_blank" rel="noopener noreferrer nofollow" className="mt-3 inline-block text-sm font-black text-[var(--ob-accent-teal)] underline">{ch.checkOfficialPricing}</a>
               </div>
-              <div className="comparison-card comparison-card-primary rounded-lg border border-[#9bdffc] bg-[#f1fbff] p-6">
+              <div className="comparison-card comparison-card-primary rounded-lg p-6">
                 <h3 className="text-xl font-black">{ch.dreamfaceCreditPacksHeading}</h3>
-                <p className="mt-3 text-sm font-medium leading-7 text-[#526071]">{DREAMFACE_CREDIT_SUMMARY}</p>
-                <p className="mt-3 text-sm font-medium leading-7 text-[#526071]">Each platform uses its own credit system; credits and generation costs are not directly interchangeable.</p>
-                <Link href={priceHref} className="mt-3 inline-block text-sm font-black text-[#087ea4] underline">{ch.seeDreamfacePricing}</Link>
+                <p className="mt-3 text-sm font-medium leading-7 text-[var(--ob-mute)]">{DREAMFACE_CREDIT_SUMMARY}</p>
+                <p className="mt-3 text-sm font-medium leading-7 text-[var(--ob-mute)]">Each platform uses its own credit system; credits and generation costs are not directly interchangeable.</p>
+                <Link href={priceHref} className="mt-3 inline-block text-sm font-black text-[var(--ob-accent-teal)] underline">{ch.seeDreamfacePricing}</Link>
               </div>
             </div>
           </section>
@@ -168,85 +168,85 @@ export function DreamFaceVsKlingAiPageContent({ locale: rawLocale }: { locale?: 
           <section className="comparison-section py-12 md:py-16">
             <h2 className="text-3xl font-black tracking-normal md:text-4xl">{ch.productOverview}</h2>
             <div className="mt-7 grid gap-5 md:grid-cols-2">
-              <div className="comparison-card comparison-card-primary rounded-lg border border-[#9bdffc] bg-[#f1fbff] p-6">
+              <div className="comparison-card comparison-card-primary rounded-lg p-6">
                 <h3 className="text-2xl font-black">DreamFace</h3>
-                <p className="mt-3 text-sm font-medium leading-7 text-[#526071]">An all-in-one multimodal platform with text-to-video, image-to-video, talking avatars, AI voice and TTS, image creation and editing, and curated prompts and creative examples.</p>
+                <p className="mt-3 text-sm font-medium leading-7 text-[var(--ob-mute)]">An all-in-one multimodal platform with text-to-video, image-to-video, talking avatars, AI voice and TTS, image creation and editing, and curated prompts and creative examples.</p>
               </div>
-              <div className="comparison-card rounded-lg border border-black/10 bg-white p-6">
+              <div className="comparison-card rounded-lg border p-6">
                 <h3 className="text-2xl font-black">Kling AI</h3>
-                <p className="mt-3 text-sm font-medium leading-7 text-[#526071]">A creative platform centered on Kling's image and video models, with text-to-video, image-to-video, native audio, multi-shot direction, element references, motion control, avatars, and Canvas workflows.</p>
+                <p className="mt-3 text-sm font-medium leading-7 text-[var(--ob-mute)]">A creative platform centered on Kling's image and video models, with text-to-video, image-to-video, native audio, multi-shot direction, element references, motion control, avatars, and Canvas workflows.</p>
               </div>
             </div>
           </section>
 
           <section className="comparison-section pb-12 md:pb-16">
             <h2 className="text-3xl font-black tracking-normal md:text-4xl">{ch.featureMatrix}</h2>
-            <div className="comparison-table-frame mt-7 overflow-x-auto rounded-lg border border-black/10 bg-white">
+            <div className="comparison-table-frame mt-7 overflow-x-auto rounded-lg border">
               <table className={tableClass}>
                 <thead><tr><th className={thClass}>{ch.featureCol}</th><th className={thClass}>DreamFace</th><th className={thClass}>Kling AI</th></tr></thead>
                 <tbody>{featureRows.map(([feature, dreamface, kling]) => (
-                  <tr key={feature}><td className={`${tdClass} font-black text-[#20242b]`}>{feature}</td><td className={tdClass}>{dreamface}</td><td className={tdClass}>{kling}</td></tr>
+                  <tr key={feature}><td className={`${tdClass} font-black !text-[var(--ob-fg)]`}>{feature}</td><td className={tdClass}>{dreamface}</td><td className={tdClass}>{kling}</td></tr>
                 ))}</tbody>
               </table>
             </div>
           </section>
 
-          <section className="comparison-section comparison-panel border-y border-black/10 py-12 md:py-16">
+          <section className="comparison-section comparison-panel py-12 md:py-16">
             <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
               <div>
-                <p className="text-xs font-black uppercase tracking-[0.14em] text-[#087ea4]">{ch.purchaseComparison}</p>
+                <p className="text-xs font-black uppercase tracking-[0.14em] text-[var(--ob-accent-teal)]">{ch.purchaseComparison}</p>
                 <h2 className="mt-3 text-3xl font-black tracking-normal md:text-4xl">{ch.pricingBillingHeading}</h2>
               </div>
-              <p className="max-w-xl text-sm font-medium leading-6 text-[#5b6677]">Competitor pricing and available plans can change by region and account. Confirm current terms before purchasing.</p>
+              <p className="max-w-xl text-sm font-medium leading-6 text-[var(--ob-mute)]">Competitor pricing and available plans can change by region and account. Confirm current terms before purchasing.</p>
             </div>
 
             <h3 className="mt-9 text-xl font-black">{ch.dreamfaceCreditPacksHeading}</h3>
 <DreamfaceCreditPacks />
 
             <h3 className="mt-9 text-xl font-black">Kling AI current plans</h3>
-            <p className="mt-4 text-sm font-medium leading-7 text-[#526071]">Kling AI offers memberships and credits. Monthly and annual prices, credit allowances, and promotions can vary by region and account; check the current in-product plan and checkout before purchasing. <a href="https://kling.ai/app/" target="_blank" rel="noopener noreferrer nofollow" className="font-black underline">Check official pricing and terms</a>.</p>
+            <p className="mt-4 text-sm font-medium leading-7 text-[var(--ob-mute)]">Kling AI offers memberships and credits. Monthly and annual prices, credit allowances, and promotions can vary by region and account; check the current in-product plan and checkout before purchasing. <a href="https://kling.ai/app/" target="_blank" rel="noopener noreferrer nofollow" className="font-black underline">Check official pricing and terms</a>.</p>
           </section>
 
           <section className="comparison-section py-12 md:py-16">
             <h2 className="text-3xl font-black tracking-normal md:text-4xl">{ch.useCaseMatrix}</h2>
-            <div className="comparison-table-frame mt-7 overflow-x-auto rounded-lg border border-black/10 bg-white">
+            <div className="comparison-table-frame mt-7 overflow-x-auto rounded-lg border">
               <table className={tableClass}>
                 <thead><tr><th className={thClass}>{ch.scenarioCol}</th><th className={thClass}>{ch.bestFitCol}</th><th className={thClass}>{ch.reasonCol}</th></tr></thead>
                 <tbody>{useCaseRows.map(([scenario, fit, reason]) => (
-                  <tr key={scenario}><td className={`${tdClass} font-black text-[#20242b]`}>{scenario}</td><td className={tdClass}>{fit}</td><td className={tdClass}>{reason}</td></tr>
+                  <tr key={scenario}><td className={`${tdClass} font-black !text-[var(--ob-fg)]`}>{scenario}</td><td className={tdClass}>{fit}</td><td className={tdClass}>{reason}</td></tr>
                 ))}</tbody>
               </table>
             </div>
           </section>
 
-          <section className="comparison-section comparison-panel border-y border-black/10 py-12 md:py-16">
+          <section className="comparison-section comparison-panel py-12 md:py-16">
             <h2 className="text-3xl font-black tracking-normal md:text-4xl">{ch.featureAnalysis}</h2>
             <div className="comparison-analysis-grid mt-8 grid gap-9 md:grid-cols-3">
-              <div><h3 className="text-xl font-black">Video generation</h3><p className="mt-3 text-sm font-medium leading-7 text-[#586477]">Kling AI provides the most direct route to Kling's newest native capabilities. Its Video 3.0 documentation highlights native audio, flexible multi-shot direction, element references, and up to 15-second output. DreamFace is broader: it lets creators compare supported providers from one Studio and combine video with image, avatar, and voice workflows.</p></div>
-              <div><h3 className="text-xl font-black">Avatars and marketing</h3><p className="mt-3 text-sm font-medium leading-7 text-[#586477]">DreamFace exposes talking avatars, multilingual voice generation, and curated prompts and creative examples as dedicated creation paths. Kling AI offers avatar, lip-sync, Canvas, image, and audio capabilities, but its clearest differentiator remains the Kling model ecosystem rather than a template-led campaign workflow.</p></div>
-              <div><h3 className="text-xl font-black">Pricing and credits</h3><p className="mt-3 text-sm font-medium leading-7 text-[#586477]">DreamFace offers one-time credit packs without automatic renewal. Kling AI offers membership options with different credit allowances; check its current prices and plan terms. Credit counts are not directly interchangeable because each platform and model uses different generation costs.</p></div>
+              <div><h3 className="text-xl font-black">Video generation</h3><p className="mt-3 text-sm font-medium leading-7 text-[var(--ob-mute)]">Kling AI provides the most direct route to Kling's newest native capabilities. Its Video 3.0 documentation highlights native audio, flexible multi-shot direction, element references, and up to 15-second output. DreamFace is broader: it lets creators compare supported providers from one Studio and combine video with image, avatar, and voice workflows.</p></div>
+              <div><h3 className="text-xl font-black">Avatars and marketing</h3><p className="mt-3 text-sm font-medium leading-7 text-[var(--ob-mute)]">DreamFace exposes talking avatars, multilingual voice generation, and curated prompts and creative examples as dedicated creation paths. Kling AI offers avatar, lip-sync, Canvas, image, and audio capabilities, but its clearest differentiator remains the Kling model ecosystem rather than a template-led campaign workflow.</p></div>
+              <div><h3 className="text-xl font-black">Pricing and credits</h3><p className="mt-3 text-sm font-medium leading-7 text-[var(--ob-mute)]">DreamFace offers one-time credit packs without automatic renewal. Kling AI offers membership options with different credit allowances; check its current prices and plan terms. Credit counts are not directly interchangeable because each platform and model uses different generation costs.</p></div>
             </div>
           </section>
 
           <section className="comparison-section py-12 md:py-16">
             <h2 className="text-3xl font-black tracking-normal md:text-4xl">{ch.faqHeading}</h2>
-            <div className="comparison-faq-list mt-7 divide-y divide-black/10 border-y border-black/10">
+            <div className="comparison-faq-list mt-7 divide-y divide-[var(--ob-line)]">
               {faqs.map((faq) => (
                 <details key={faq.question} className="group py-5">
-                  <summary className="cursor-pointer list-none pr-6 text-lg font-black">{faq.question}</summary>
-                  <p className="mt-3 max-w-4xl text-sm font-medium leading-7 text-[#586477]">{faq.answer}</p>
+                  <summary className="cursor-pointer list-none pr-6 text-lg font-black text-[var(--ob-fg)]">{faq.question}</summary>
+                  <p className="mt-3 max-w-4xl text-sm font-medium leading-7 text-[var(--ob-mute)]">{faq.answer}</p>
                 </details>
               ))}
             </div>
           </section>
 
-          <section className="comparison-cta rounded-lg bg-[#111318] px-6 py-9 text-white md:flex md:items-center md:justify-between md:px-9">
-            <div><p className="text-xs font-black uppercase tracking-[0.14em] text-[#72d9ff]">{c.ctaEyebrow}</p><DreamfacePricingCtaCopy /></div>
-            <Link href={priceHref} className="mt-6 inline-flex rounded-lg bg-[#10bff3] px-6 py-3 text-sm font-black text-[#06151b] md:mt-0">{c.ctaButton}</Link>
+          <section className="comparison-cta px-6 py-9 text-[#faf3e1] md:flex md:items-center md:justify-between md:px-9">
+            <div><p className="text-xs font-black uppercase tracking-[0.14em] !text-[#e9c46a]">{c.ctaEyebrow}</p><DreamfacePricingCtaCopy /></div>
+            <Link href={priceHref} className="mt-6 inline-flex rounded-full bg-[#e9c46a] px-6 py-3 text-sm font-black text-[#0f1c22] md:mt-0">{c.ctaButton}</Link>
           </section>
 
-          <section className="comparison-sources py-10 text-xs font-medium leading-6 text-[#667084]">
-            <h2 className="font-black uppercase tracking-[0.12em] text-[#3f4856]">{ch.sourcesHeading}</h2>
+          <section className="comparison-sources py-10 text-xs font-medium leading-6 text-[var(--ob-mute)]">
+            <h2 className="font-black uppercase tracking-[0.12em] text-[var(--ob-fg)]">{ch.sourcesHeading}</h2>
             <p className="mt-3 max-w-5xl">DreamFace credit-pack prices are sourced from the product configuration. This page was updated October 27, 2026. Competitor plans, prices, availability, taxes, and features can change; confirm current terms using the official sources below. Earlier feature comparisons were checked July 10, 2026.</p>
             <div className="mt-3 flex flex-wrap gap-x-5 gap-y-2">
               <Link href={priceHref} className="font-bold underline">DreamFace pricing</Link>

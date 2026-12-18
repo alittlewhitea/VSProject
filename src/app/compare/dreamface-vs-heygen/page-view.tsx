@@ -62,8 +62,8 @@ export function buildHeyGenMetadata(rawLocale?: string | null): Metadata {
 }
 
 const tableClass = "w-full min-w-[760px] border-collapse text-left text-sm";
-const thClass = "border-b border-black/15 bg-[#f3f8fb] px-4 py-4 font-black text-[#20242b]";
-const tdClass = "border-b border-black/10 px-4 py-4 align-top font-medium leading-6 text-[#505c6d]";
+const thClass = "border-b border-[var(--ob-line)] bg-[var(--ob-surface)] px-4 py-4 font-black text-[var(--ob-fg)]";
+const tdClass = "border-b border-[var(--ob-line)] px-4 py-4 align-top font-medium leading-6 text-[var(--ob-mute)]";
 
 export function DreamFaceVsHeyGenPageContent({ locale: rawLocale }: { locale?: string | null }) {
   const { locale, dir, copy } = getCompareCopy(rawLocale);
@@ -130,25 +130,25 @@ export function DreamFaceVsHeyGenPageContent({ locale: rawLocale }: { locale?: s
     <ComparisonPageShell structuredData={structuredData} dir={dir}>
       <article className="comparison-article">
         <header className="comparison-hero px-1 pb-12 pt-9 md:px-4 md:pb-16 md:pt-16">
-          <nav aria-label="Breadcrumb" className="text-xs font-bold text-[#6b7280]">
-            <Link href={compareHref} className="hover:text-[#111]">{ch.comparisons}</Link> / {copy.hub.cards["heygen"].title}
+          <nav aria-label="Breadcrumb" className="text-xs font-bold text-[var(--ob-mute)]">
+            <Link href={compareHref} className="hover:text-[var(--ob-fg)]">{ch.comparisons}</Link> / {copy.hub.cards["heygen"].title}
           </nav>
-          <p className="mt-7 text-xs font-black uppercase tracking-[0.16em] text-[#087ea4]">{ch.eyebrow}</p>
+          <p className="mt-7 text-xs font-black uppercase tracking-[0.16em] text-[var(--ob-accent-teal)]">{ch.eyebrow}</p>
           <h1 className="mt-4 max-w-5xl text-4xl font-black leading-[1.08] tracking-normal md:text-6xl">
             {c.h1}
           </h1>
-          <p className="mt-6 max-w-4xl text-base font-medium leading-8 text-[#536071] md:text-lg">
+          <p className="mt-6 max-w-4xl text-base font-medium leading-8 text-[var(--ob-mute)] md:text-lg">
             {c.summary}
           </p>
-          <div className="mt-7 flex flex-wrap items-center gap-3 text-xs font-bold text-[#667084]">
-            <span className="rounded-full border border-black/10 bg-white px-4 py-2">HeyGen pricing checked October 27, 2026</span>
-            <span className="rounded-full border border-black/10 bg-white px-4 py-2">{ch.pricesUsd}</span>
+          <div className="mt-7 flex flex-wrap items-center gap-3 text-xs font-bold text-[var(--ob-mute)]">
+            <span className="rounded-full border border-[var(--ob-line)] bg-[var(--ob-chip-bg)] px-4 py-2 text-[var(--ob-fg)]">HeyGen pricing checked October 27, 2026</span>
+            <span className="rounded-full border border-[var(--ob-line)] bg-[var(--ob-chip-bg)] px-4 py-2 text-[var(--ob-fg)]">{ch.pricesUsd}</span>
           </div>
         </header>
 
-        <section className="comparison-verdict border-y border-black/10 bg-white/70 px-5 py-8 md:px-8">
-          <p className="text-xs font-black uppercase tracking-[0.14em] text-[#087ea4]">{ch.verdictLabel}</p>
-          <p className="mt-3 max-w-5xl text-xl font-black leading-8 md:text-2xl">
+        <section className="comparison-verdict px-5 py-8 md:px-8">
+          <p className="text-xs font-black uppercase tracking-[0.14em] text-[var(--ob-accent-teal)]">{ch.verdictLabel}</p>
+          <p className="mt-3 max-w-5xl text-xl font-black leading-8 !text-[var(--ob-fg)] md:text-2xl">
             {c.verdict}
           </p>
         </section>
@@ -156,16 +156,16 @@ export function DreamFaceVsHeyGenPageContent({ locale: rawLocale }: { locale?: s
         <section className="comparison-section py-12 md:py-16" aria-labelledby="pricing-quick-answer">
           <h2 id="pricing-quick-answer" className="text-3xl font-black tracking-normal md:text-4xl">HeyGen pricing and annual plans at a glance</h2>
           <div className="mt-7 grid gap-5 md:grid-cols-2">
-            <div className="comparison-card rounded-lg border border-black/10 bg-white p-6">
+            <div className="comparison-card rounded-lg border p-6">
               <h3 className="text-xl font-black">HeyGen: subscription plans</h3>
-              <p className="mt-3 text-sm font-medium leading-7 text-[#526071]">Creator costs $29 per month, or $24 per month equivalent billed annually ($288 per year), and includes 600 credits per month. Pro starts at $49 per month and Business at $149 per month with monthly billing. Annual rates for other plans and any taxes should be confirmed at checkout.</p>
-              <p className="mt-3 text-sm font-medium leading-7 text-[#526071]">Annual subscribers receive credits monthly; unused credits accumulate until renewal. Monthly subscribers can roll unused credits over for one additional billing cycle.</p>
+              <p className="mt-3 text-sm font-medium leading-7 text-[var(--ob-mute)]">Creator costs $29 per month, or $24 per month equivalent billed annually ($288 per year), and includes 600 credits per month. Pro starts at $49 per month and Business at $149 per month with monthly billing. Annual rates for other plans and any taxes should be confirmed at checkout.</p>
+              <p className="mt-3 text-sm font-medium leading-7 text-[var(--ob-mute)]">Annual subscribers receive credits monthly; unused credits accumulate until renewal. Monthly subscribers can roll unused credits over for one additional billing cycle.</p>
             </div>
-            <div className="comparison-card comparison-card-primary rounded-lg border border-[#9bdffc] bg-[#f1fbff] p-6">
+            <div className="comparison-card comparison-card-primary rounded-lg p-6">
               <h3 className="text-xl font-black">DreamFace: one-time credit packs</h3>
-              <p className="mt-3 text-sm font-medium leading-7 text-[#526071]">{DREAMFACE_CREDIT_SUMMARY}</p>
-              <p className="mt-3 text-sm font-medium leading-7 text-[#526071]">The two platforms use separate credit systems, so their credit balances and per-generation costs are not directly interchangeable.</p>
-              <Link href={priceHref} className="mt-3 inline-block text-sm font-black text-[#087ea4] underline">{ch.seeDreamfacePricing}</Link>
+              <p className="mt-3 text-sm font-medium leading-7 text-[var(--ob-mute)]">{DREAMFACE_CREDIT_SUMMARY}</p>
+              <p className="mt-3 text-sm font-medium leading-7 text-[var(--ob-mute)]">The two platforms use separate credit systems, so their credit balances and per-generation costs are not directly interchangeable.</p>
+              <Link href={priceHref} className="mt-3 inline-block text-sm font-black text-[var(--ob-accent-teal)] underline">{ch.seeDreamfacePricing}</Link>
             </div>
           </div>
         </section>
@@ -173,96 +173,96 @@ export function DreamFaceVsHeyGenPageContent({ locale: rawLocale }: { locale?: s
         <section className="comparison-section py-12 md:py-16">
           <h2 className="text-3xl font-black tracking-normal md:text-4xl">{ch.productOverview}</h2>
           <div className="mt-7 grid gap-5 md:grid-cols-2">
-            <div className="comparison-card comparison-card-primary rounded-lg border border-[#9bdffc] bg-[#f1fbff] p-6">
+            <div className="comparison-card comparison-card-primary rounded-lg p-6">
               <h3 className="text-2xl font-black">DreamFace</h3>
-              <p className="mt-3 text-sm font-medium leading-7 text-[#526071]">An all-in-one multimodal creation platform with talking avatars, AI voice and TTS, image creation and editing, video generation, and curated prompts and creative examples.</p>
+              <p className="mt-3 text-sm font-medium leading-7 text-[var(--ob-mute)]">An all-in-one multimodal creation platform with talking avatars, AI voice and TTS, image creation and editing, video generation, and curated prompts and creative examples.</p>
             </div>
-            <div className="comparison-card rounded-lg border border-black/10 bg-white p-6">
+            <div className="comparison-card rounded-lg border p-6">
               <h3 className="text-2xl font-black">HeyGen</h3>
-              <p className="mt-3 text-sm font-medium leading-7 text-[#526071]">An avatar-first video platform with stock digital twins, custom avatars, voice cloning, Video Agent, lip-sync translation, brand controls, and business tools for training, collaboration, and localization.</p>
+              <p className="mt-3 text-sm font-medium leading-7 text-[var(--ob-mute)]">An avatar-first video platform with stock digital twins, custom avatars, voice cloning, Video Agent, lip-sync translation, brand controls, and business tools for training, collaboration, and localization.</p>
             </div>
           </div>
         </section>
 
         <section className="comparison-section pb-12 md:pb-16">
           <h2 className="text-3xl font-black tracking-normal md:text-4xl">{ch.featureMatrix}</h2>
-          <div className="comparison-table-frame mt-7 overflow-x-auto rounded-lg border border-black/10 bg-white">
+          <div className="comparison-table-frame mt-7 overflow-x-auto rounded-lg border">
             <table className={tableClass}>
               <thead><tr><th className={thClass}>{ch.featureCol}</th><th className={thClass}>DreamFace</th><th className={thClass}>HeyGen</th></tr></thead>
               <tbody>{featureRows.map(([feature, dreamface, heygen]) => (
-                <tr key={feature}><td className={`${tdClass} font-black text-[#20242b]`}>{feature}</td><td className={tdClass}>{dreamface}</td><td className={tdClass}>{heygen}</td></tr>
+                <tr key={feature}><td className={`${tdClass} font-black !text-[var(--ob-fg)]`}>{feature}</td><td className={tdClass}>{dreamface}</td><td className={tdClass}>{heygen}</td></tr>
               ))}</tbody>
             </table>
           </div>
         </section>
 
-        <section className="comparison-section comparison-panel border-y border-black/10 py-12 md:py-16">
+        <section className="comparison-section comparison-panel py-12 md:py-16">
           <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
             <div>
-              <p className="text-xs font-black uppercase tracking-[0.14em] text-[#087ea4]">{ch.purchaseComparison}</p>
+              <p className="text-xs font-black uppercase tracking-[0.14em] text-[var(--ob-accent-teal)]">{ch.purchaseComparison}</p>
               <h2 className="mt-3 text-3xl font-black tracking-normal md:text-4xl">{ch.pricingBillingHeading}</h2>
             </div>
-            <p className="max-w-xl text-sm font-medium leading-6 text-[#5b6677]">HeyGen Pro supports configurable credit tiers up to 100,000 credits per month. The table compares the publicly documented starting tiers.</p>
+            <p className="max-w-xl text-sm font-medium leading-6 text-[var(--ob-mute)]">HeyGen Pro supports configurable credit tiers up to 100,000 credits per month. The table compares the publicly documented starting tiers.</p>
           </div>
 
           <h3 className="mt-9 text-xl font-black">{ch.dreamfaceCreditPacksHeading}</h3>
 <DreamfaceCreditPacks />
 
           <h3 className="mt-9 text-xl font-black">HeyGen credit-based plans</h3>
-          <div className="comparison-table-frame mt-4 overflow-x-auto rounded-lg border border-black/10 bg-white">
+          <div className="comparison-table-frame mt-4 overflow-x-auto rounded-lg border">
             <table className={tableClass}>
               <thead><tr><th className={thClass}>{ch.planCol}</th><th className={thClass}>{ch.monthlyCol}</th><th className={thClass}>{ch.annualCol}</th><th className={thClass}>Included usage</th></tr></thead>
               <tbody>
-                <tr><td className={`${tdClass} font-black text-[#20242b]`}>Free</td><td className={tdClass}>$0</td><td className={tdClass}>$0</td><td className={tdClass}>Up to 3 videos per month; no paid-plan credit pool</td></tr>
-                <tr><td className={`${tdClass} font-black text-[#20242b]`}>Creator</td><td className={tdClass}>$29 / month</td><td className={tdClass}>$288 / year ($24/mo equivalent)</td><td className={tdClass}>600 credits / month; 1080p; videos up to 30 minutes</td></tr>
-                <tr><td className={`${tdClass} font-black text-[#20242b]`}>Pro</td><td className={tdClass}>From $49 / month</td><td className={tdClass}>Annual billing available; confirm live checkout rate</td><td className={tdClass}>From 1,000 credits / month; 4K; configurable up to 100,000 credits</td></tr>
-                <tr><td className={`${tdClass} font-black text-[#20242b]`}>Business</td><td className={tdClass}>$149 / month + $20 / additional seat</td><td className={tdClass}>Annual billing available; confirm live checkout rate</td><td className={tdClass}>1,500 shared credits / month; 4K; videos up to 60 minutes</td></tr>
+                <tr><td className={`${tdClass} font-black !text-[var(--ob-fg)]`}>Free</td><td className={tdClass}>$0</td><td className={tdClass}>$0</td><td className={tdClass}>Up to 3 videos per month; no paid-plan credit pool</td></tr>
+                <tr><td className={`${tdClass} font-black !text-[var(--ob-fg)]`}>Creator</td><td className={tdClass}>$29 / month</td><td className={tdClass}>$288 / year ($24/mo equivalent)</td><td className={tdClass}>600 credits / month; 1080p; videos up to 30 minutes</td></tr>
+                <tr><td className={`${tdClass} font-black !text-[var(--ob-fg)]`}>Pro</td><td className={tdClass}>From $49 / month</td><td className={tdClass}>Annual billing available; confirm live checkout rate</td><td className={tdClass}>From 1,000 credits / month; 4K; configurable up to 100,000 credits</td></tr>
+                <tr><td className={`${tdClass} font-black !text-[var(--ob-fg)]`}>Business</td><td className={tdClass}>$149 / month + $20 / additional seat</td><td className={tdClass}>Annual billing available; confirm live checkout rate</td><td className={tdClass}>1,500 shared credits / month; 4K; videos up to 60 minutes</td></tr>
               </tbody>
             </table>
           </div>
-          <p className="mt-4 text-xs font-medium leading-6 text-[#667084]">HeyGen credits cover avatar video, translation, Video Agent, model training, and generated assets at feature-specific rates. Creator and Pro do not support one-time credit packs. Business users can buy additional credits at $5 per 100 credits. Monthly rollover lasts one extra cycle; annual credits can accumulate until renewal.</p>
+          <p className="mt-4 text-xs font-medium leading-6 text-[var(--ob-mute)]">HeyGen credits cover avatar video, translation, Video Agent, model training, and generated assets at feature-specific rates. Creator and Pro do not support one-time credit packs. Business users can buy additional credits at $5 per 100 credits. Monthly rollover lasts one extra cycle; annual credits can accumulate until renewal.</p>
         </section>
 
         <section className="comparison-section py-12 md:py-16">
           <h2 className="text-3xl font-black tracking-normal md:text-4xl">{ch.useCaseMatrix}</h2>
-          <div className="comparison-table-frame mt-7 overflow-x-auto rounded-lg border border-black/10 bg-white">
+          <div className="comparison-table-frame mt-7 overflow-x-auto rounded-lg border">
             <table className={tableClass}>
               <thead><tr><th className={thClass}>{ch.scenarioCol}</th><th className={thClass}>{ch.bestFitCol}</th><th className={thClass}>{ch.reasonCol}</th></tr></thead>
               <tbody>{useCaseRows.map(([scenario, fit, reason]) => (
-                <tr key={scenario}><td className={`${tdClass} font-black text-[#20242b]`}>{scenario}</td><td className={tdClass}>{fit}</td><td className={tdClass}>{reason}</td></tr>
+                <tr key={scenario}><td className={`${tdClass} font-black !text-[var(--ob-fg)]`}>{scenario}</td><td className={tdClass}>{fit}</td><td className={tdClass}>{reason}</td></tr>
               ))}</tbody>
             </table>
           </div>
         </section>
 
-        <section className="comparison-section comparison-panel border-y border-black/10 py-12 md:py-16">
+        <section className="comparison-section comparison-panel py-12 md:py-16">
           <h2 className="text-3xl font-black tracking-normal md:text-4xl">{ch.featureAnalysis}</h2>
           <div className="comparison-analysis-grid mt-8 grid gap-9 md:grid-cols-3">
-            <div><h3 className="text-xl font-black">Avatars and digital twins</h3><p className="mt-3 text-sm font-medium leading-7 text-[#586477]">Both products support presenter-led video. HeyGen goes deeper with a large stock-avatar catalog, custom digital twins, Photo Looks, Avatar IV/V, expressive motion, avatar slots, and team controls. DreamFace keeps talking avatars inside a broader creative toolkit and is easier to enter for a short project.</p></div>
-            <div><h3 className="text-xl font-black">Voice and localization</h3><p className="mt-3 text-sm font-medium leading-7 text-[#586477]">DreamFace provides dedicated multilingual voice generation. HeyGen connects voice cloning to 175+ languages and dialects, then adds audio dubbing, lip-sync translation, precision modes, and translation-script editing. HeyGen is better suited to systematic localization; DreamFace is more direct for standalone voice and avatar assets.</p></div>
-            <div><h3 className="text-xl font-black">Broader creative work</h3><p className="mt-3 text-sm font-medium leading-7 text-[#586477]">DreamFace exposes image, video, audio, avatar, and marketing-template modes as first-class tools. HeyGen increasingly supports generated images, video assets, B-roll, Video Agent, and motion design, but those tools primarily serve avatar-led video production. The best choice depends on whether the avatar is the center of the workflow or one format among many.</p></div>
+            <div><h3 className="text-xl font-black">Avatars and digital twins</h3><p className="mt-3 text-sm font-medium leading-7 text-[var(--ob-mute)]">Both products support presenter-led video. HeyGen goes deeper with a large stock-avatar catalog, custom digital twins, Photo Looks, Avatar IV/V, expressive motion, avatar slots, and team controls. DreamFace keeps talking avatars inside a broader creative toolkit and is easier to enter for a short project.</p></div>
+            <div><h3 className="text-xl font-black">Voice and localization</h3><p className="mt-3 text-sm font-medium leading-7 text-[var(--ob-mute)]">DreamFace provides dedicated multilingual voice generation. HeyGen connects voice cloning to 175+ languages and dialects, then adds audio dubbing, lip-sync translation, precision modes, and translation-script editing. HeyGen is better suited to systematic localization; DreamFace is more direct for standalone voice and avatar assets.</p></div>
+            <div><h3 className="text-xl font-black">Broader creative work</h3><p className="mt-3 text-sm font-medium leading-7 text-[var(--ob-mute)]">DreamFace exposes image, video, audio, avatar, and marketing-template modes as first-class tools. HeyGen increasingly supports generated images, video assets, B-roll, Video Agent, and motion design, but those tools primarily serve avatar-led video production. The best choice depends on whether the avatar is the center of the workflow or one format among many.</p></div>
           </div>
         </section>
 
         <section className="comparison-section py-12 md:py-16">
           <h2 className="text-3xl font-black tracking-normal md:text-4xl">{ch.faqHeading}</h2>
-          <div className="comparison-faq-list mt-7 divide-y divide-black/10 border-y border-black/10">
+          <div className="comparison-faq-list mt-7 divide-y divide-[var(--ob-line)]">
             {faqs.map((faq) => (
               <details key={faq.question} className="group py-5">
-                <summary className="cursor-pointer list-none pr-6 text-lg font-black">{faq.question}</summary>
-                <p className="mt-3 max-w-4xl text-sm font-medium leading-7 text-[#586477]">{faq.answer}</p>
+                <summary className="cursor-pointer list-none pr-6 text-lg font-black text-[var(--ob-fg)]">{faq.question}</summary>
+                <p className="mt-3 max-w-4xl text-sm font-medium leading-7 text-[var(--ob-mute)]">{faq.answer}</p>
               </details>
             ))}
           </div>
         </section>
 
-        <section className="comparison-cta rounded-lg bg-[#111318] px-6 py-9 text-white md:flex md:items-center md:justify-between md:px-9">
-          <div><p className="text-xs font-black uppercase tracking-[0.14em] text-[#72d9ff]">{c.ctaEyebrow}</p><DreamfacePricingCtaCopy /></div>
-          <Link href={priceHref} className="mt-6 inline-flex rounded-lg bg-[#10bff3] px-6 py-3 text-sm font-black text-[#06151b] md:mt-0">{c.ctaButton}</Link>
+        <section className="comparison-cta px-6 py-9 text-[#faf3e1] md:flex md:items-center md:justify-between md:px-9">
+          <div><p className="text-xs font-black uppercase tracking-[0.14em] !text-[#e9c46a]">{c.ctaEyebrow}</p><DreamfacePricingCtaCopy /></div>
+          <Link href={priceHref} className="mt-6 inline-flex rounded-full bg-[#e9c46a] px-6 py-3 text-sm font-black text-[#0f1c22] md:mt-0">{c.ctaButton}</Link>
         </section>
 
-        <section className="comparison-sources py-10 text-xs font-medium leading-6 text-[#667084]">
-          <h2 className="font-black uppercase tracking-[0.12em] text-[#3f4856]">{ch.sourcesHeading}</h2>
+        <section className="comparison-sources py-10 text-xs font-medium leading-6 text-[var(--ob-mute)]">
+          <h2 className="font-black uppercase tracking-[0.12em] text-[var(--ob-fg)]">{ch.sourcesHeading}</h2>
           <p className="mt-3 max-w-5xl">DreamFace prices and credits are sourced from the product configuration. HeyGen pricing, included credits, and rollover rules were checked against its official pricing page and credit documentation on October 27, 2026. Other HeyGen feature comparisons were checked on July 10, 2026. Prices, features, regional availability, and taxes can change; confirm details with each provider.</p>
           <div className="mt-3 flex flex-wrap gap-x-5 gap-y-2">
             <Link href={priceHref} className="font-bold underline">DreamFace pricing</Link>

@@ -59,14 +59,17 @@ export default function AboutPage() {
       <div className="mx-auto max-w-[1540px] px-4 pt-4 md:px-8 md:pt-5">
         <TopNav />
 
-        <section className="rounded-[2rem] border border-black/5 bg-white/92 p-6 shadow-[0_24px_60px_rgba(13,18,35,0.08)] md:p-10">
+        <section
+          className="rounded-[2rem] border border-[var(--ob-line)] p-6 shadow-[var(--ob-shadow)] md:p-10"
+          style={{ background: "var(--ob-hero-bg)" }}
+        >
           <div className="grid gap-8 lg:grid-cols-[1.05fr_0.95fr] lg:items-end">
             <div>
-              <p className="text-xs uppercase tracking-[0.14em] text-[#6e6e73]">About Us</p>
-              <h1 className="mt-3 max-w-4xl text-5xl font-semibold leading-[0.98] tracking-tight md:text-7xl">
+              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--ob-accent-teal)]">About Us</p>
+              <h1 className="mt-3 max-w-4xl text-4xl font-semibold leading-[1.02] tracking-tight text-[var(--ob-fg)] sm:text-5xl md:text-7xl">
                 AI creation tools for teams that move fast.
               </h1>
-              <p className="mt-6 max-w-3xl text-base leading-8 text-[#53627b] md:text-lg">
+              <p className="mt-6 max-w-3xl text-base leading-8 text-[var(--ob-mute)] md:text-lg">
                 DreamFace helps creators and brands produce standout visual content with modern AI models, reusable prompt workflows, credit-based generation, and a growing library of creative references.
               </p>
               <div className="mt-7 flex flex-wrap gap-3">
@@ -76,23 +79,23 @@ export default function AboutPage() {
             </div>
 
             <div className="grid gap-3">
-              <div className="rounded-2xl border border-black/10 bg-[#f8fbff] p-5">
-                <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#667084]">Legal entity</p>
-                <p className="mt-2 text-3xl font-semibold tracking-tight text-[#1d1d1f]">Dreamface LTD</p>
-                <p className="mt-3 text-sm leading-6 text-[#5b6577]">
+              <div className="rounded-2xl border border-[var(--ob-line)] bg-[var(--ob-surface)] p-5">
+                <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--ob-mute)]">Legal entity</p>
+                <p className="mt-2 text-3xl font-semibold tracking-tight text-[var(--ob-fg)]">Dreamface LTD</p>
+                <p className="mt-3 text-sm leading-6 text-[var(--ob-mute)]">
                   UK company details for DreamFace account, billing, product, and business enquiries.
                 </p>
               </div>
               <div className="grid gap-3 sm:grid-cols-2">
-                <div className="rounded-2xl border border-black/10 bg-white p-5">
-                  <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#667084]">Registered office</p>
-                  <p className="mt-2 text-lg font-semibold leading-7 tracking-tight text-[#1d1d1f]">
+                <div className="rounded-2xl border border-[var(--ob-line)] bg-[var(--ob-card)] p-5">
+                  <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--ob-mute)]">Registered office</p>
+                  <p className="mt-2 text-lg font-semibold leading-7 tracking-tight text-[var(--ob-fg)]">
                     82A James Carter Road, Mildenhall, IP28 7DE
                   </p>
                 </div>
-                <div className="rounded-2xl border border-black/10 bg-white p-5">
-                  <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#667084]">Support</p>
-                  <a href="mailto:support@dreamface.io" className="mt-2 block text-lg font-semibold tracking-tight text-[#0071e3] hover:text-[#005bb8]">
+                <div className="rounded-2xl border border-[var(--ob-line)] bg-[var(--ob-card)] p-5">
+                  <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--ob-mute)]">Support</p>
+                  <a href="mailto:support@dreamface.io" className="mt-2 block break-all text-lg font-semibold tracking-tight text-[var(--ob-accent-gold)] transition hover:underline">
                     support@dreamface.io
                   </a>
                 </div>
@@ -109,9 +112,9 @@ export default function AboutPage() {
                 index === 0 ? "tone-blue" : index === 1 ? "tone-mint" : "tone-violet"
               }`}
             >
-              <p className="text-xs uppercase tracking-[0.14em] text-[#667084]">0{index + 1}</p>
-              <h2 className="mt-3 text-3xl font-semibold tracking-tight">{pillar.title}</h2>
-              <p className="mt-4 text-sm leading-7 text-[#536071]">{pillar.body}</p>
+              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--ob-accent-teal)]">0{index + 1}</p>
+              <h2 className="mt-3 text-3xl font-semibold tracking-tight text-[var(--ob-fg)]">{pillar.title}</h2>
+              <p className="mt-4 text-sm leading-7 text-[var(--ob-mute)]">{pillar.body}</p>
               <div className="mt-6">
                 <AppButton href={pillar.href} variant={index === 1 ? "dark" : "secondary"} size="md">
                   {pillar.cta}
@@ -121,11 +124,14 @@ export default function AboutPage() {
           ))}
         </section>
 
-        <section className="mt-8 rounded-[2rem] border border-black/5 bg-gradient-to-br from-[#eef7ff] via-white to-[#f5f0ff] p-6 shadow-[0_20px_50px_rgba(13,18,35,0.08)] md:p-9">
+        <section
+          className="mt-8 rounded-[2rem] border border-[var(--ob-line)] p-6 shadow-[var(--ob-shadow)] md:p-9"
+          style={{ background: "var(--ob-trial-bg)" }}
+        >
           <div className="grid gap-6 md:grid-cols-[0.9fr_1.1fr] md:items-center">
             <div>
-              <p className="text-xs uppercase tracking-[0.14em] text-[#6e6e73]">Why DreamFace</p>
-              <h2 className="mt-2 text-4xl font-semibold tracking-tight md:text-5xl">Built around creative momentum.</h2>
+              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--ob-accent-gold)]">Why DreamFace</p>
+              <h2 className="mt-2 text-3xl font-semibold tracking-tight text-[var(--ob-fg)] sm:text-4xl md:text-5xl">Built around creative momentum.</h2>
             </div>
             <div className="grid gap-3">
               {[
@@ -134,7 +140,7 @@ export default function AboutPage() {
                 "Use prompt galleries as starting points for faster iteration.",
                 "Keep commercial usage, copyright, and privacy terms visible from day one."
               ].map((item) => (
-                <div key={item} className="rounded-xl border border-black/10 bg-white/85 px-4 py-3 text-sm text-[#4e596b]">
+                <div key={item} className="rounded-xl border border-[var(--ob-line)] bg-[var(--ob-card)] px-4 py-3 text-sm text-[var(--ob-fg)]">
                   {item}
                 </div>
               ))}
@@ -144,13 +150,13 @@ export default function AboutPage() {
 
         <section
           id="contact"
-          className="mt-8 scroll-mt-24 rounded-[2rem] border border-black/5 bg-white/94 p-6 shadow-[0_22px_58px_rgba(13,18,35,0.08)] md:p-9"
+          className="card mt-8 scroll-mt-24 rounded-[2rem] p-6 md:p-9"
         >
           <div className="grid gap-8 lg:grid-cols-[0.86fr_1.14fr] lg:items-start">
             <div>
-              <p className="text-xs uppercase tracking-[0.14em] text-[#6e6e73]">Company & Contact</p>
-              <h2 className="mt-2 text-4xl font-semibold tracking-tight md:text-5xl">Professional support for your creative workflow.</h2>
-              <p className="mt-4 max-w-2xl text-sm leading-7 text-[#5b6577] md:text-base">
+              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--ob-accent-teal)]">Company & Contact</p>
+              <h2 className="mt-2 text-3xl font-semibold tracking-tight text-[var(--ob-fg)] sm:text-4xl md:text-5xl">Professional support for your creative workflow.</h2>
+              <p className="mt-4 max-w-2xl text-sm leading-7 text-[var(--ob-mute)] md:text-base">
                 DreamFace is operated by Dreamface LTD. For account, billing, product, or business enquiries, contact our support team and we will route your request to the right place.
               </p>
               <div className="mt-6">
@@ -162,14 +168,14 @@ export default function AboutPage() {
 
             <div className="grid gap-3">
               {companyDetails.map((item) => (
-                <div key={item.label} className="rounded-2xl border border-black/10 bg-[#f8fbff] p-5">
-                  <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#667084]">{item.label}</p>
+                <div key={item.label} className="rounded-2xl border border-[var(--ob-line)] bg-[var(--ob-surface)] p-5">
+                  <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--ob-mute)]">{item.label}</p>
                   {item.href ? (
-                    <a href={item.href} className="mt-2 block text-lg font-semibold tracking-tight text-[#0071e3] hover:text-[#005bb8]">
+                    <a href={item.href} className="mt-2 block break-words text-lg font-semibold tracking-tight text-[var(--ob-accent-gold)] transition hover:underline">
                       {item.value}
                     </a>
                   ) : (
-                    <p className="mt-2 text-lg font-semibold leading-7 tracking-tight text-[#1d1d1f]">{item.value}</p>
+                    <p className="mt-2 text-lg font-semibold leading-7 tracking-tight text-[var(--ob-fg)]">{item.value}</p>
                   )}
                 </div>
               ))}

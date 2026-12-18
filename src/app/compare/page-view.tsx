@@ -64,16 +64,16 @@ export function CompareHubPageContent({ locale: rawLocale }: { locale?: string |
         <TopNav />
 
         <section className="px-1 py-12 md:px-4 md:py-20">
-          <p className="text-xs font-black uppercase tracking-[0.16em] text-[#087ea4]">{copy.hub.eyebrow}</p>
-          <h1 className="mt-4 max-w-4xl text-4xl font-black leading-tight tracking-normal text-[#17191d] md:text-6xl">
+          <p className="text-xs font-black uppercase tracking-[0.16em] text-[var(--ob-accent-teal)]">{copy.hub.eyebrow}</p>
+          <h1 className="mt-4 max-w-4xl text-4xl font-black leading-tight tracking-normal text-[var(--ob-fg)] md:text-6xl">
             {copy.hub.title}
           </h1>
-          <p className="mt-5 max-w-3xl text-base font-medium leading-8 text-[#566172] md:text-lg">
+          <p className="mt-5 max-w-3xl text-base font-medium leading-8 text-[var(--ob-mute)] md:text-lg">
             {copy.hub.subtitle}
           </p>
         </section>
 
-        <section className="border-y border-black/10 py-8">
+        <section className="border-y border-[var(--ob-line)] py-8">
           <div className="grid gap-5">
             {COMPETITOR_SLUGS.map(({ key, path }) => {
               const card = copy.hub.cards[key];
@@ -82,14 +82,14 @@ export function CompareHubPageContent({ locale: rawLocale }: { locale?: string |
                 <Link
                   key={key}
                   href={href}
-                  className="grid gap-6 rounded-lg border border-black/10 bg-white p-6 transition hover:border-[#08bff1] hover:shadow-[0_16px_40px_rgba(8,191,241,0.12)] md:grid-cols-[1fr_auto] md:items-center md:p-8"
+                  className="card grid gap-6 rounded-2xl p-6 transition hover:-translate-y-0.5 hover:border-[#e9c46a]/55 md:grid-cols-[1fr_auto] md:items-center md:p-8"
                 >
                   <div>
-                    <p className="text-xs font-black uppercase tracking-[0.14em] text-[#667084]">{copy.hub.categoryLabel}</p>
-                    <h2 className="mt-3 text-3xl font-black tracking-normal">{card.title}</h2>
-                    <p className="mt-3 max-w-3xl text-sm font-medium leading-7 text-[#586477]">{card.description}</p>
+                    <p className="text-xs font-black uppercase tracking-[0.14em] text-[var(--ob-accent-teal)]">{copy.hub.categoryLabel}</p>
+                    <h2 className="mt-3 text-2xl font-black tracking-normal text-[var(--ob-fg)] md:text-3xl">{card.title}</h2>
+                    <p className="mt-3 max-w-3xl text-sm font-medium leading-7 text-[var(--ob-mute)]">{card.description}</p>
                   </div>
-                  <span className="text-sm font-black text-[#087ea4]">{copy.hub.readComparison}</span>
+                  <span className="text-sm font-black text-[var(--ob-accent-gold)]">{copy.hub.readComparison}</span>
                 </Link>
               );
             })}

@@ -50,32 +50,32 @@ export default function ImageToVideoPage() {
     "@context": "https://schema.org", "@type": "FAQPage", mainEntity: faqs.map(({ question, answer }) => ({ "@type": "Question", name: question, acceptedAnswer: { "@type": "Answer", text: answer } }))
   }];
   return (
-    <main className="min-h-screen bg-[#f8faff] text-[#1f2430]">
+    <main className="bg-grid min-h-screen pb-14 text-[var(--ob-fg)]">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema).replace(/</g, "\\u003c") }} />
-      <div className="mx-auto max-w-7xl px-5 sm:px-8">
+      <div className="mx-auto max-w-7xl px-4 pt-4 sm:px-8 md:pt-5">
         <TopNav />
-        <section className="py-16 md:py-24">
-          <p className="text-xs font-black uppercase tracking-[0.16em] text-[#7554df]">AI image to video</p>
-          <h1 className="mt-5 max-w-4xl text-4xl font-black leading-tight tracking-tight md:text-6xl">Turn an image into a video with AI</h1>
-          <p className="mt-6 max-w-3xl text-lg leading-8 text-[#596579]">Bring photos, illustrations, and product images to life. Upload an image, describe the motion, and create a short video with the model and settings that fit your idea.</p>
-          <div className="mt-8 flex flex-wrap gap-3"><Link href={studioHref} className="rounded-xl bg-[#7554df] px-6 py-4 text-sm font-bold text-white">Create image to video</Link><Link href="/price" className="rounded-xl border border-[#ddd6f5] bg-white px-6 py-4 text-sm font-bold text-[#5542a4]">See credit packs</Link></div>
-          <p className="mt-4 text-sm text-[#667084]">Review the estimated credit cost in Studio before you generate.</p>
+        <section className="py-12 md:py-20">
+          <p className="text-xs font-black uppercase tracking-[0.16em] text-[var(--ob-accent-gold)]">AI image to video</p>
+          <h1 className="mt-4 max-w-4xl text-3xl font-black leading-tight tracking-tight text-[var(--ob-fg)] sm:text-4xl md:text-6xl">Turn an image into a video with AI</h1>
+          <p className="mt-5 max-w-3xl text-base leading-7 text-[var(--ob-mute)] sm:text-lg sm:leading-8">Bring photos, illustrations, and product images to life. Upload an image, describe the motion, and create a short video with the model and settings that fit your idea.</p>
+          <div className="mt-7 flex flex-wrap gap-3"><Link href={studioHref} className="inline-flex items-center justify-center rounded-full bg-[#e9c46a] px-6 py-3.5 text-sm font-black text-[#0f1c22] shadow-[0_14px_30px_rgba(233,196,106,0.28)] transition hover:-translate-y-0.5 hover:bg-[#edd086]">Create image to video</Link><Link href="/price" className="ob-chip inline-flex items-center justify-center px-6 py-3.5 text-sm font-bold">See credit packs</Link></div>
+          <p className="mt-4 text-sm text-[var(--ob-mute)]">Review the estimated credit cost in Studio before you generate.</p>
         </section>
         <VideoEvidence workflow="image-to-video" />
-        <section className="border-t border-[#e8e6f0] py-14">
-          <h2 className="text-3xl font-black">How to animate an image</h2>
-          <div className="mt-7 grid gap-4 md:grid-cols-3">{steps.map(([number, name, detail]) => <div key={number} className="rounded-2xl border border-[#e8e6f0] bg-white p-6"><p className="text-sm font-black text-[#7554df]">{number}</p><h3 className="mt-3 text-xl font-bold">{name}</h3><p className="mt-3 text-sm leading-7 text-[#596579]">{detail}</p></div>)}</div>
+        <section className="border-t border-[var(--ob-line)] py-12 md:py-14">
+          <h2 className="text-2xl font-black text-[var(--ob-fg)] sm:text-3xl">How to animate an image</h2>
+          <div className="mt-7 grid gap-4 md:grid-cols-3">{steps.map(([number, name, detail]) => <div key={number} className="card rounded-2xl p-6"><p className="text-sm font-black text-[var(--ob-accent-gold)]">{number}</p><h3 className="mt-3 text-xl font-bold text-[var(--ob-fg)]">{name}</h3><p className="mt-3 text-sm leading-7 text-[var(--ob-mute)]">{detail}</p></div>)}</div>
         </section>
-        <section className="grid gap-8 border-t border-[#e8e6f0] py-14 md:grid-cols-2">
-          <div><h2 className="text-3xl font-black">Create from the images you already have</h2><p className="mt-4 leading-8 text-[#596579]">Explore motion for a product image, add atmosphere to an illustration, or turn a portrait into a short creative clip. Describe specific movement and camera direction for a clearer starting point.</p><p className="mt-4 text-sm leading-7 text-[#596579]">Example prompt: “Slowly move the camera toward the product while soft light shifts across the background. Keep the product centered.”</p></div>
-          <div className="rounded-2xl bg-[#f0edff] p-7"><h2 className="text-2xl font-black">Models, settings and credits</h2><p className="mt-4 text-sm leading-7 text-[#596579]">Select from the image-to-video models available in Studio. HeyGen Video defaults to 5 seconds at 768p and supports generated audio; other models have their own settings.</p><p className="mt-4 text-sm leading-7 text-[#596579]">{DREAMFACE_CREDIT_SUMMARY}</p><Link href="/price" className="mt-4 inline-block text-sm font-bold text-[#6548d0] underline">View current credit packs</Link></div>
+        <section className="grid gap-8 border-t border-[var(--ob-line)] py-12 md:grid-cols-2 md:py-14">
+          <div><h2 className="text-2xl font-black text-[var(--ob-fg)] sm:text-3xl">Create from the images you already have</h2><p className="mt-4 leading-8 text-[var(--ob-mute)]">Explore motion for a product image, add atmosphere to an illustration, or turn a portrait into a short creative clip. Describe specific movement and camera direction for a clearer starting point.</p><p className="mt-4 text-sm leading-7 text-[var(--ob-mute)]">Example prompt: “Slowly move the camera toward the product while soft light shifts across the background. Keep the product centered.”</p></div>
+          <div className="card tone-mint rounded-2xl p-7"><h2 className="text-2xl font-black text-[var(--ob-fg)]">Models, settings and credits</h2><p className="mt-4 text-sm leading-7 text-[var(--ob-mute)]">Select from the image-to-video models available in Studio. HeyGen Video defaults to 5 seconds at 768p and supports generated audio; other models have their own settings.</p><p className="mt-4 text-sm leading-7 text-[var(--ob-mute)]">{DREAMFACE_CREDIT_SUMMARY}</p><Link href="/price" className="mt-4 inline-block text-sm font-bold text-[var(--ob-accent-gold)] underline underline-offset-4">View current credit packs</Link></div>
         </section>
-        <section className="border-t border-[#e8e6f0] py-14">
-          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#637084]">Help and tips</p>
-          <h2 className="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl md:text-5xl">Frequently asked questions</h2>
-          <p className="mt-4 max-w-4xl text-base leading-8 text-[#586579]">Find answers about animating photos, model settings, credits and getting better results.</p>
-          <div className="mt-7 grid gap-3 lg:grid-cols-2">{faqs.map(({question, answer}, index) => <article key={question} className={`card motion-smooth lift-soft h-full rounded-2xl p-6 ${index % 3 === 0 ? "tone-blue" : index % 3 === 1 ? "tone-peach" : "tone-mint"}`}><h3 className="text-lg font-semibold tracking-tight">{question}</h3><p className="mt-2 text-sm leading-7 text-[#606676]">{answer}</p></article>)}</div>
-          <Link href={studioHref} className="mt-8 inline-block rounded-xl bg-[#7554df] px-6 py-4 text-sm font-bold text-white">Start creating</Link>
+        <section className="border-t border-[var(--ob-line)] py-12 md:py-14">
+          <p className="text-xs font-bold uppercase tracking-[0.16em] text-[var(--ob-accent-gold)]">Help and tips</p>
+          <h2 className="mt-3 text-3xl font-black tracking-tight text-[var(--ob-fg)] sm:text-4xl md:text-5xl">Frequently asked questions</h2>
+          <p className="mt-4 max-w-4xl text-base leading-8 text-[var(--ob-mute)]">Find answers about animating photos, model settings, credits and getting better results.</p>
+          <div className="mt-7 grid gap-3 lg:grid-cols-2">{faqs.map(({question, answer}, index) => <article key={question} className={`card motion-smooth lift-soft h-full rounded-2xl p-6 ${index % 3 === 0 ? "tone-blue" : index % 3 === 1 ? "tone-peach" : "tone-mint"}`}><h3 className="text-lg font-bold tracking-tight text-[var(--ob-fg)]">{question}</h3><p className="mt-2 text-sm leading-7 text-[var(--ob-mute)]">{answer}</p></article>)}</div>
+          <Link href={studioHref} className="mt-8 inline-flex items-center justify-center rounded-full bg-[#e9c46a] px-6 py-3.5 text-sm font-black text-[#0f1c22] shadow-[0_14px_30px_rgba(233,196,106,0.28)] transition hover:-translate-y-0.5 hover:bg-[#edd086]">Start creating</Link>
         </section>
         <SiteFooter />
       </div>

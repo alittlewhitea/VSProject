@@ -87,7 +87,7 @@ export function GalleryDetailClient({ itemId, footer }: { itemId: string; footer
         <TopNav />
 
         <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-          <Link href="/gallery" className="text-sm font-semibold text-[#34506f]">
+          <Link href="/gallery" className="text-sm font-semibold text-[var(--ob-accent-teal)] transition hover:text-[var(--ob-accent-gold)]">
             &lt;- Back to Gallery
           </Link>
           {item ? (
@@ -95,7 +95,7 @@ export function GalleryDetailClient({ itemId, footer }: { itemId: string; footer
               <button
                 type="button"
                 onClick={copyPrompt}
-                className="inline-flex items-center justify-center rounded-full border border-black/10 bg-white px-5 py-2.5 text-sm font-semibold text-[#1d1d1f] shadow-sm"
+                className="inline-flex items-center justify-center rounded-full border border-[var(--ob-line)] bg-[var(--ob-chip-bg)] px-5 py-2.5 text-sm font-semibold text-[var(--ob-fg)] shadow-sm transition hover:border-[#e9c46a]/60"
               >
                 {copied ? "Copied" : "Copy Prompt"}
               </button>
@@ -106,7 +106,7 @@ export function GalleryDetailClient({ itemId, footer }: { itemId: string; footer
                 href={item.sourceUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center justify-center rounded-full border border-black/10 bg-white px-5 py-2.5 text-sm font-semibold text-[#1d1d1f] shadow-sm"
+                className="inline-flex items-center justify-center rounded-full border border-[var(--ob-line)] bg-[var(--ob-chip-bg)] px-5 py-2.5 text-sm font-semibold text-[var(--ob-fg)] shadow-sm transition hover:border-[#e9c46a]/60"
               >
                 Original Source
               </a>
@@ -115,68 +115,68 @@ export function GalleryDetailClient({ itemId, footer }: { itemId: string; footer
         </div>
 
         {loading ? (
-          <section className="rounded-2xl border border-black/10 bg-white p-8 text-sm text-[#667084]">Loading gallery item...</section>
+          <section className="card rounded-2xl p-8 text-sm text-[var(--ob-mute)]">Loading gallery item...</section>
         ) : error || !item ? (
-          <section className="rounded-2xl border border-black/10 bg-white p-8">
-            <h1 className="text-2xl font-semibold tracking-tight">Item unavailable</h1>
-            <p className="mt-3 text-sm text-[#667084]">{error || "Gallery item could not be loaded."}</p>
+          <section className="card rounded-2xl p-8">
+            <h1 className="text-2xl font-semibold tracking-tight text-[var(--ob-fg)]">Item unavailable</h1>
+            <p className="mt-3 text-sm text-[var(--ob-mute)]">{error || "Gallery item could not be loaded."}</p>
           </section>
         ) : (
           <>
             <section className="grid gap-6 lg:grid-cols-[minmax(0,1.2fr)_420px]">
-              <article className="overflow-hidden rounded-[1.75rem] border border-black/10 bg-[#f3f6fb] p-2 shadow-[0_18px_46px_rgba(13,18,35,0.08)]">
-                <div className="flex min-h-[58vh] items-center justify-center rounded-[1.35rem] bg-white">
+              <article className="overflow-hidden rounded-[1.75rem] border border-[var(--ob-line)] bg-[var(--ob-surface)] p-2 shadow-[var(--ob-shadow)]">
+                <div className="flex min-h-[50vh] items-center justify-center rounded-[1.35rem] bg-[var(--ob-media-bg)] md:min-h-[58vh]">
                   <img src={item.imageUrl} alt={item.title} className="max-h-[82vh] w-full rounded-[1.35rem] object-contain" />
                 </div>
               </article>
 
               <aside className="space-y-5">
-                <article className="rounded-3xl border border-black/10 bg-white p-6 shadow-[0_14px_36px_rgba(13,18,35,0.07)]">
+                <article className="card rounded-3xl p-6">
                   <div className="flex flex-wrap gap-2">
-                    <span className="rounded-full border border-black/10 bg-[#f8fbff] px-3 py-1 text-xs font-semibold text-[#4c5a70]">
+                    <span className="rounded-full border border-[var(--ob-line)] bg-[var(--ob-surface)] px-3 py-1 text-xs font-semibold text-[var(--ob-accent-teal)]">
                       {item.category}
                     </span>
                     {item.isFeatured ? (
-                      <span className="rounded-full border border-black/10 bg-[#fff8df] px-3 py-1 text-xs font-semibold text-[#705d1d]">
+                      <span className="rounded-full border border-[#e9c46a]/40 bg-[#e9c46a]/15 px-3 py-1 text-xs font-semibold text-[var(--ob-accent-gold)]">
                         Featured
                       </span>
                     ) : null}
                   </div>
-                  <h1 className="mt-4 text-3xl font-semibold tracking-tight">{item.title}</h1>
-                  <p className="mt-3 text-sm leading-6 text-[#667084]">
+                  <h1 className="mt-4 text-3xl font-semibold tracking-tight text-[var(--ob-fg)]">{item.title}</h1>
+                  <p className="mt-3 text-sm leading-6 text-[var(--ob-mute)]">
                     Curated from {sourceHandle()}. The prompt below is preserved from the source or the provided original text.
                   </p>
                   <div className="mt-5 grid grid-cols-2 gap-3">
                     <button
                       type="button"
                       onClick={copyPrompt}
-                      className="rounded-2xl bg-[#1d1d1f] px-4 py-3 text-sm font-semibold text-white shadow-sm"
+                      className="rounded-2xl bg-[#e9c46a] px-4 py-3 text-sm font-semibold text-[#0f1c22] shadow-sm transition hover:bg-[#f0d285]"
                     >
                       {copied ? "Copied" : "Copy Prompt"}
                     </button>
                     <Link
                       href={`/studio?mode=image&workflow=text-to-image&prompt=${encodeURIComponent(item.prompt)}`}
-                      className="rounded-2xl border border-black/10 bg-white px-4 py-3 text-center text-sm font-semibold text-[#1d1d1f] shadow-sm"
+                      className="rounded-2xl border border-[var(--ob-line)] bg-[var(--ob-surface)] px-4 py-3 text-center text-sm font-semibold text-[var(--ob-fg)] shadow-sm transition hover:border-[#e9c46a]/60"
                     >
                       Use in Studio
                     </Link>
                   </div>
                   <dl className="mt-5 grid gap-3 text-sm">
-                    <div className="rounded-xl border border-black/10 bg-white/80 p-3">
-                      <dt className="text-[11px] uppercase tracking-[0.12em] text-[#778194]">Model</dt>
-                      <dd className="mt-1 font-semibold text-[#1d1d1f]">{item.model}</dd>
+                    <div className="rounded-xl border border-[var(--ob-line)] bg-[var(--ob-surface)] p-3">
+                      <dt className="text-[11px] uppercase tracking-[0.12em] text-[var(--ob-mute)]">Model</dt>
+                      <dd className="mt-1 font-semibold text-[var(--ob-fg)]">{item.model}</dd>
                     </div>
-                    <div className="rounded-xl border border-black/10 bg-white/80 p-3">
-                      <dt className="text-[11px] uppercase tracking-[0.12em] text-[#778194]">Source</dt>
-                      <dd className="mt-1 break-words font-semibold text-[#1d1d1f]">
-                        <a href={item.sourceUrl} target="_blank" rel="noreferrer" className="underline decoration-black/20 underline-offset-4">
+                    <div className="rounded-xl border border-[var(--ob-line)] bg-[var(--ob-surface)] p-3">
+                      <dt className="text-[11px] uppercase tracking-[0.12em] text-[var(--ob-mute)]">Source</dt>
+                      <dd className="mt-1 break-words font-semibold text-[var(--ob-fg)]">
+                        <a href={item.sourceUrl} target="_blank" rel="noreferrer" className="text-[var(--ob-accent-gold)] underline decoration-[var(--ob-line)] underline-offset-4 hover:decoration-[#e9c46a]">
                           {sourceName(item)}
                         </a>
                       </dd>
                     </div>
-                    <div className="rounded-xl border border-black/10 bg-white/80 p-3">
-                      <dt className="text-[11px] uppercase tracking-[0.12em] text-[#778194]">Format</dt>
-                      <dd className="mt-1 font-semibold text-[#1d1d1f]">
+                    <div className="rounded-xl border border-[var(--ob-line)] bg-[var(--ob-surface)] p-3">
+                      <dt className="text-[11px] uppercase tracking-[0.12em] text-[var(--ob-mute)]">Format</dt>
+                      <dd className="mt-1 font-semibold text-[var(--ob-fg)]">
                         {[item.aspectRatio, item.width && item.height ? `${item.width}x${item.height}` : null]
                           .filter(Boolean)
                           .join(" / ") || "Not specified"}
@@ -185,21 +185,21 @@ export function GalleryDetailClient({ itemId, footer }: { itemId: string; footer
                   </dl>
                 </article>
 
-                <article className="rounded-3xl border border-black/10 bg-white p-6 shadow-[0_14px_36px_rgba(13,18,35,0.07)]">
+                <article className="card rounded-3xl p-6">
                   <div className="flex items-center justify-between gap-3">
-                    <p className="text-xs uppercase tracking-[0.14em] text-[#667487]">Prompt</p>
+                    <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--ob-accent-teal)]">Prompt</p>
                     <button
                       type="button"
                       onClick={copyPrompt}
-                      className="rounded-full border border-black/10 bg-white px-3 py-1.5 text-xs font-semibold text-[#1d1d1f] shadow-sm"
+                      className="rounded-full border border-[var(--ob-line)] bg-[var(--ob-surface)] px-3 py-1.5 text-xs font-semibold text-[var(--ob-fg)] shadow-sm transition hover:border-[#e9c46a]/60"
                     >
                       {copied ? "Copied" : "Copy"}
                     </button>
                   </div>
-                  <p className="mt-3 whitespace-pre-wrap text-sm leading-7 text-[#343d4d]">{item.prompt}</p>
+                  <p className="mt-3 whitespace-pre-wrap text-sm leading-7 text-[var(--ob-fg)]/90">{item.prompt}</p>
                 </article>
 
-                <article className="rounded-3xl border border-black/10 bg-white/70 p-5 text-xs leading-6 text-[#6b7587]">
+                <article className="rounded-3xl border border-[var(--ob-line)] bg-[var(--ob-surface)] p-5 text-xs leading-6 text-[var(--ob-mute)]">
                   Images and prompts are curated from public source posts for attribution and reference. Check the original source for creator context and usage rights.
                 </article>
               </aside>
@@ -209,17 +209,17 @@ export function GalleryDetailClient({ itemId, footer }: { itemId: string; footer
               <section className="mt-10">
                 <div className="mb-4 flex items-end justify-between gap-3">
                   <div>
-                    <p className="text-xs uppercase tracking-[0.14em] text-[#778194]">More Like This</p>
-                    <h2 className="mt-1 text-2xl font-semibold tracking-tight">Related {item.category} prompts</h2>
+                    <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--ob-accent-teal)]">More Like This</p>
+                    <h2 className="mt-1 text-2xl font-semibold tracking-tight text-[var(--ob-fg)]">Related {item.category} prompts</h2>
                   </div>
-                  <Link href={`/gallery?category=${encodeURIComponent(item.category)}`} className="text-sm font-semibold text-[#1d1d1f]">
+                  <Link href={`/gallery?category=${encodeURIComponent(item.category)}`} className="text-sm font-semibold text-[var(--ob-accent-gold)] hover:underline">
                     View category -&gt;
                   </Link>
                 </div>
                 <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                   {relatedItems.map((related) => (
-                    <Link key={related.id} href={galleryItemPath(related)} className="card group overflow-hidden rounded-2xl bg-white">
-                      <div className="relative aspect-[4/5] overflow-hidden bg-[#eef2f7]">
+                    <Link key={related.id} href={galleryItemPath(related)} className="card group overflow-hidden rounded-2xl transition hover:-translate-y-1">
+                      <div className="relative aspect-[4/5] overflow-hidden bg-[var(--ob-media-bg)]">
                         <GalleryImage
                           src={related.thumbnailUrl || related.imageUrl}
                           alt={related.title}
@@ -229,9 +229,9 @@ export function GalleryDetailClient({ itemId, footer }: { itemId: string; footer
                         />
                       </div>
                       <div className="p-4">
-                        <p className="text-[11px] font-semibold text-[#4c5a70]">{related.category}</p>
-                        <h3 className="mt-2 line-clamp-2 text-sm font-semibold tracking-tight">{related.title}</h3>
-                        <p className="mt-2 line-clamp-2 text-xs leading-5 text-[#667084]">{related.prompt}</p>
+                        <p className="text-[11px] font-semibold text-[var(--ob-accent-teal)]">{related.category}</p>
+                        <h3 className="mt-2 line-clamp-2 text-sm font-semibold tracking-tight text-[var(--ob-fg)]">{related.title}</h3>
+                        <p className="mt-2 line-clamp-2 text-xs leading-5 text-[var(--ob-mute)]">{related.prompt}</p>
                       </div>
                     </Link>
                   ))}

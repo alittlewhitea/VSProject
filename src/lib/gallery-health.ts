@@ -2,6 +2,11 @@ import type { GalleryRow } from "./gallery";
 
 const DEAD_IMAGE_STATUSES = new Set([403, 404, 410, 451]);
 const IMAGE_CHECK_TIMEOUT_MS = 2500;
+const PROBE_CACHE_TTL_MS = 10 * 60 * 1000;
+const PROBE_CACHE_MAX_ENTRIES = 1000;
+const PROBE_CONCURRENCY = 8;
+
+const probeCache = new Map<string, { ok: boolean; expiresAt: number }>();
 
 export type ImageProbeFetch = (
   input: string,
@@ -12,6 +17,24 @@ function primaryImageUrl(row: GalleryRow) {
   return (row.thumbnail_url || row.image_url || "").trim();
 }
 
+function getCachedProbe(url: string): boolean | null {
+  const cached = probeCache.get(url);
+  if (!cached) return null;
+  if (cached.expiresAt <= Date.now()) {
+    probeCache.delete(url);
+    return null;
+  }
+  return cached.ok;
+}
+
+function setCachedProbe(url: string, ok: boolean) {
+  if (probeCache.size >= PROBE_CACHE_MAX_ENTRIES) {
+    const oldestKey = probeCache.keys().next().value;
+    if (oldestKey !== undefined) probeCache.delete(oldestKey);
+  }
+  probeCache.set(url, { ok, expiresAt: Date.now() + PROBE_CACHE_TTL_MS });
+}
+
 export async function isGalleryImageReachable(
   url: string,
   probeFetch: ImageProbeFetch = fetch
@@ -20,14 +43,21 @@ export async function isGalleryImageReachable(
   if (url.startsWith("/")) return true;
   if (!/^https?:\/\//i.test(url)) return true;
 
+  const useCache = probeFetch === fetch;
+  if (useCache) {
+    const cached = getCachedProbe(url);
+    if (cached !== null) return cached;
+  }
+
   try {
     const response = await probeFetch(url, {
       method: "HEAD",
       redirect: "follow",
       signal: AbortSignal.timeout(IMAGE_CHECK_TIMEOUT_MS)
     });
-    if (DEAD_IMAGE_STATUSES.has(response.status)) return false;
-    return true;
+    const ok = !DEAD_IMAGE_STATUSES.has(response.status);
+    if (useCache) setCachedProbe(url, ok);
+    return ok;
   } catch {
     // Fail open on transient network timeouts so healthy rows are not dropped during upstream blips.
     return true;
@@ -41,15 +71,34 @@ export async function filterReachableGalleryRows(
   const { limit = rows.length, probeFetch = fetch } = options;
   if (!rows.length || limit <= 0) return [];
 
-  const results = await Promise.all(
-    rows.map(async (row) => ({
-      row,
-      ok: await isGalleryImageReachable(primaryImageUrl(row), probeFetch)
-    }))
-  );
+  const resolved: Array<GalleryRow | null> = new Array(rows.length).fill(null);
+  let cursor = 0;
 
-  return results
-    .filter((entry) => entry.ok)
-    .map((entry) => entry.row)
+  const worker = async () => {
+    while (cursor < rows.length) {
+      const index = cursor++;
+      const row = rows[index];
+      const primary = primaryImageUrl(row);
+      const primaryOk = await isGalleryImageReachable(primary, probeFetch);
+      if (primaryOk) {
+        resolved[index] = row;
+        continue;
+      }
+      // If a separate thumbnail URL is dead (e.g. 403/404) but the original image_url is reachable, fall back cleanly.
+      const fallback = (row.image_url || "").trim();
+      if (row.thumbnail_url && fallback && fallback !== primary) {
+        const fallbackOk = await isGalleryImageReachable(fallback, probeFetch);
+        if (fallbackOk) {
+          resolved[index] = { ...row, thumbnail_url: null };
+        }
+      }
+    }
+  };
+
+  const workerCount = Math.min(PROBE_CONCURRENCY, rows.length);
+  await Promise.all(Array.from({ length: workerCount }, () => worker()));
+
+  return resolved
+    .filter((row): row is GalleryRow => row !== null)
     .slice(0, limit);
 }

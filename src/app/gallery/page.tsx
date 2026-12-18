@@ -4,7 +4,8 @@ import { absoluteUrl, siteUrl } from "../../lib/site-url";
 import { SiteFooter } from "../../components/site-footer";
 import GalleryPageClient from "./gallery-client";
 import { listPublishedGalleryRows } from "../../lib/gallery-db";
-import { isGalleryCategory, mapGalleryRow, toDbGalleryCategory } from "../../lib/gallery";
+import { filterReachableGalleryRows } from "../../lib/gallery-health";
+import { isGalleryCategory, mapGalleryRow, toDbGalleryCategory, type GalleryRow } from "../../lib/gallery";
 
 export async function generateMetadata({ searchParams }: { searchParams: Promise<SearchParameters> }): Promise<Metadata> {
   const params = await searchParams;
@@ -25,8 +26,9 @@ export default async function GalleryPage({ searchParams }: { searchParams: Prom
   const query = typeof params.q === "string" ? params.q.trim().slice(0, 300) : "";
   const initialKey = JSON.stringify([category, sort, query]);
   try {
-    const rows = await listPublishedGalleryRows({ category: toDbGalleryCategory(category), sort, query, limit: 80 });
-    return <GalleryPageClient initialItems={rows.map(mapGalleryRow)} initialLoaded initialKey={initialKey} footer={<SiteFooter />} />;
+    const rows = (await listPublishedGalleryRows({ category: toDbGalleryCategory(category), sort, query, limit: 80 })) as GalleryRow[];
+    const healthyRows = await filterReachableGalleryRows(rows, { limit: 80 });
+    return <GalleryPageClient initialItems={healthyRows.map(mapGalleryRow)} initialLoaded initialKey={initialKey} footer={<SiteFooter />} />;
   } catch {
     return <GalleryPageClient initialItems={[]} initialLoaded={false} initialKey={initialKey} footer={<SiteFooter />} />;
   }

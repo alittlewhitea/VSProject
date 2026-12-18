@@ -9,9 +9,9 @@ function cn(...parts: Array<string | undefined | false>) {
 }
 
 const variantMap: Record<Variant, string> = {
-  primary: "bg-[#0071e3] text-white shadow-md shadow-blue-200",
-  secondary: "border border-black/10 bg-white text-[#1d1d1f] shadow-sm",
-  dark: "bg-[#1d1d1f] text-white shadow-md"
+  primary: "bg-[#e9c46a] text-[#0f1c22] shadow-[0_14px_30px_rgba(233,196,106,0.28)] hover:bg-[#edd086]",
+  secondary: "border border-[var(--ob-line)] bg-[var(--ob-chip-bg)] text-[var(--ob-fg)] hover:border-[#e9c46a]",
+  dark: "bg-[#2a9d8f] text-[#081f1d] shadow-[0_12px_26px_rgba(42,157,143,0.24)] hover:bg-[#3acbba]"
 };
 
 const sizeMap: Record<Size, string> = {

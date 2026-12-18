@@ -43,24 +43,27 @@
 .studio-home-intro { max-width: 790px; margin: 20px auto 36px; text-align: center; }
 .studio-home-intro h2 { font-size: clamp(28px, 3vw, 46px); line-height: 1.2; font-weight: 600; letter-spacing: -.04em; text-wrap: balance; }
 .studio-home-intro > p { color: var(--studio-muted); font-size: 14px; line-height: 1.7; margin: 12px auto 24px; max-width: 620px; }
-.studio-composer { background: var(--df-surface-glass); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border: 1px solid var(--df-border-hi); box-shadow: inset 0 1px 0 var(--df-rim), var(--df-shadow-card); border-radius: 18px; padding: 16px; text-align: start; }
-.studio-composer:focus-within { border-color: var(--df-accent-warm-border); }
+.studio-composer { background: var(--df-surface-glass); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border: 1px solid var(--df-border-hi); box-shadow: inset 0 1px 0 var(--df-rim), var(--df-shadow-card); border-radius: 20px; padding: 16px; text-align: start; transition: border-color var(--df-transition), box-shadow 220ms ease; }
+.studio-composer:focus-within { border-color: var(--df-accent-warm-border); box-shadow: inset 0 1px 0 var(--df-rim), var(--df-focus-ring); }
 .studio-composer textarea { width: 100%; min-height: 74px; resize: vertical; background: transparent; font-size: 16px; line-height: 1.6; outline: none; }
 .studio-composer-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
-.studio-composer-tabs { display: flex; gap: 4px; }
-.studio-composer-tabs button, .studio-upload-link { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 40px; border-radius: 999px; padding: 8px 12px; color: var(--studio-muted); font-size: 13px; }
-.studio-upload-link { border: 1px solid var(--studio-border); }
-.studio-composer-tabs button[aria-pressed="true"] { background: var(--df-accent-warm-soft); color: var(--df-accent); }
-.studio-start { display: inline-flex; align-items: center; justify-content: center; gap: 9px; min-height: 42px; border-radius: 999px; padding: 10px 20px; background: var(--df-cta-bg); color: var(--df-cta-fg); box-shadow: var(--df-cta-glow); font-size: 13px; font-weight: 700; margin-inline-start: auto; }
-.studio-start:hover { background: var(--df-cta-hover); filter: none; }
+.studio-composer-tabs { display: flex; gap: 4px; max-width: 100%; }
+.studio-composer-tabs button, .studio-upload-link { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 40px; border: 1px solid transparent; border-radius: 999px; padding: 8px 12px; color: var(--studio-muted); font-size: 13px; transition: background var(--df-transition), color var(--df-transition), border-color var(--df-transition); }
+.studio-composer-tabs button:hover, .studio-upload-link:hover { background: var(--df-surface-soft); color: var(--df-ink); }
+.studio-upload-link { border-color: var(--studio-border); }
+.studio-composer-tabs button[aria-pressed="true"] { background: var(--df-accent-warm-soft); border-color: var(--df-accent-warm-border); color: var(--df-accent); font-weight: 600; }
+.studio-start { display: inline-flex; align-items: center; justify-content: center; gap: 9px; min-height: 42px; border-radius: 999px; padding: 10px 20px; background: var(--df-cta-bg); color: var(--df-cta-fg); box-shadow: var(--df-cta-glow); font-size: 13px; font-weight: 700; margin-inline-start: auto; transition: transform var(--df-transition), background var(--df-transition), box-shadow var(--df-transition); }
+.studio-start:hover { background: var(--df-cta-hover); transform: translateY(-1px); filter: none; }
 .studio-section-heading { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 16px; }
 .studio-section-heading h2 { font-size: 18px; font-weight: 600; letter-spacing: -.02em; }
 .studio-section-heading a { display: flex; align-items: center; gap: 6px; color: var(--studio-muted); font-size: 12px; flex-shrink: 0; min-height: 40px; }
 @media(max-width:767px) {
   .studio-home-intro { margin: 12px auto 26px; }
   .studio-composer { padding: 12px; }
-  .studio-composer-tabs button { padding: 8px; font-size: 12px; }
-  .studio-start { width: 100%; margin-top: 4px; }
+  .studio-composer-tabs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .studio-composer-tabs::-webkit-scrollbar { display: none; }
+  .studio-composer-tabs button { flex: 0 0 auto; white-space: nowrap; padding: 8px 10px; font-size: 12px; }
+  .studio-start { width: 100%; margin-top: 4px; min-height: 44px; }
   .studio-section-heading { gap: 8px; }
   .studio-section-heading h2 { font-size: 16px; }
   .studio-topbar { gap: 8px; }

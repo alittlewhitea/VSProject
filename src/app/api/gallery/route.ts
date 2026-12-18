@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
-import { isGalleryCategory, mapGalleryRow, toDbGalleryCategory } from "../../../lib/gallery";
+import { isGalleryCategory, mapGalleryRow, toDbGalleryCategory, type GalleryRow } from "../../../lib/gallery";
 import { listPublishedGalleryRows } from "../../../lib/gallery-db";
+import { filterReachableGalleryRows } from "../../../lib/gallery-health";
 
 export async function GET(request: Request) {
   try {
@@ -21,7 +22,8 @@ export async function GET(request: Request) {
       offset
     });
     const hasMore = rows.length > limit;
-    return NextResponse.json({ items: rows.slice(0, limit).map(mapGalleryRow), hasMore, nextOffset: hasMore ? offset + limit : null });
+    const healthyRows = await filterReachableGalleryRows(rows.slice(0, limit) as GalleryRow[], { limit });
+    return NextResponse.json({ items: healthyRows.map(mapGalleryRow), hasMore, nextOffset: hasMore ? offset + limit : null });
   } catch (error) {
     return NextResponse.json({
       items: [],

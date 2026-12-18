@@ -27,19 +27,33 @@ const labels: Record<string, [string, string]> = {
 export function StudioThemeToggle({ locale, showLabel = false }: { locale: string; showLabel?: boolean }) {
   const [theme, setTheme] = useState<Theme>("dark");
   useEffect(() => {
+    const resolve = (value: string | null): Theme => {
+      if (value === "light" || value === "dark") return value;
+      const attr = document.documentElement.dataset.studioTheme;
+      if (attr === "light" || attr === "dark") return attr;
+      return window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+    };
     const apply = (value: string | null) => {
-      const next = value === "light" ? "light" : "dark";
-      document.documentElement.dataset.studioTheme = next;
+      const next = resolve(value);
+      if (value === "light" || value === "dark") {
+        document.documentElement.dataset.studioTheme = value;
+      }
       setTheme(next);
     };
-    try { apply(localStorage.getItem(STORAGE_KEY)); } catch { apply(document.documentElement.dataset.studioTheme || "dark"); }
+    try { apply(localStorage.getItem(STORAGE_KEY)); } catch { apply(document.documentElement.dataset.studioTheme || null); }
+    const mq = window.matchMedia("(prefers-color-scheme: light)");
+    const onMedia = () => {
+      if (!document.documentElement.dataset.studioTheme) setTheme(mq.matches ? "light" : "dark");
+    };
     const sync = (event: StorageEvent) => {
       if (event.key === STORAGE_KEY || event.key === null) apply(event.newValue);
     };
-    const syncCurrentWindow = () => setTheme(document.documentElement.dataset.studioTheme === "light" ? "light" : "dark");
+    const syncCurrentWindow = () => setTheme(resolve(null));
+    mq.addEventListener("change", onMedia);
     window.addEventListener("storage", sync);
     window.addEventListener("dreamface:studio-appearance", syncCurrentWindow);
     return () => {
+      mq.removeEventListener("change", onMedia);
       window.removeEventListener("storage", sync);
       window.removeEventListener("dreamface:studio-appearance", syncCurrentWindow);
     };

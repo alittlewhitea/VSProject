@@ -62,3 +62,18 @@ test("filterReachableGalleryRows fails open on transient network errors", async 
   });
   assert.deepEqual(kept.map((item) => item.id), ["timeout-1"]);
 });
+
+test("filterReachableGalleryRows falls back to image_url when thumbnail_url returns 403", async () => {
+  const brokenThumbRow: GalleryRow = {
+    ...row("fallback-1", "https://pbs.twimg.com/media/healthy.jpg"),
+    thumbnail_url: "https://pbs.twimg.com/media/dead-thumb.jpg"
+  };
+  const kept = await filterReachableGalleryRows([brokenThumbRow], {
+    limit: 5,
+    probeFetch: async (url) => ({ status: url.includes("dead-thumb") ? 403 : 200 })
+  });
+  assert.equal(kept.length, 1);
+  assert.equal(kept[0].id, "fallback-1");
+  assert.equal(kept[0].thumbnail_url, null);
+  assert.equal(kept[0].image_url, "https://pbs.twimg.com/media/healthy.jpg");
+});

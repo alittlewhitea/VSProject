@@ -6,12 +6,14 @@ import {BrandMark} from "./brand-mark";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
+import { HomeThemeToggle } from "./home-theme-toggle";
 import { LanguageSwitcher } from "./language-switcher";
 import { defaultLocale, getLocaleFromPathname, localizeMarketingHref, stripLocaleFromPathname } from "../i18n/routing";
 import { trackEvent } from "../lib/analytics";
 import { createBrowserSupabaseClient } from "../lib/supabase-client";
 
-export function TopNav({ compact = false }: { compact?: boolean }) {
+export function TopNav({ compact = false, theme = "obsidian" }: { compact?: boolean; theme?: "default" | "obsidian" }) {
+  const isObsidian = theme === "obsidian";
   const t = useTranslations();
   const pathname = usePathname();
   const cleanPathname = stripLocaleFromPathname(pathname || "/");
@@ -91,18 +93,24 @@ export function TopNav({ compact = false }: { compact?: boolean }) {
 
   return (
     <header
-      className={`sticky top-2 z-20 mb-5 rounded-[1.5rem] border px-3 py-3 transition-all duration-300 sm:top-4 sm:mb-8 sm:rounded-[2rem] sm:px-6 sm:py-4 md:px-8 ${
-        scrolled
-          ? "border-[#b6c8ff] bg-white/94 shadow-xl shadow-black/10 backdrop-blur"
-          : "border-[#a8d8ff] bg-white/86 shadow-lg shadow-black/5"
+      className={`sticky top-2 z-20 mb-4 rounded-[1.35rem] border px-3 py-2.5 transition-all duration-300 sm:top-4 sm:mb-8 sm:rounded-[2rem] sm:px-6 sm:py-4 md:px-8 ${
+        isObsidian
+          ? scrolled
+            ? "border-[#e9c46a]/40 bg-[var(--ob-nav-bg-scrolled)] text-[var(--ob-fg)] shadow-[var(--ob-shadow)] backdrop-blur-md"
+            : "border-[var(--ob-line)] bg-[var(--ob-nav-bg)] text-[var(--ob-fg)] shadow-[var(--ob-shadow)] backdrop-blur-md"
+          : scrolled
+            ? "border-[#b6c8ff] bg-white/94 shadow-xl shadow-black/10 backdrop-blur"
+            : "border-[#a8d8ff] bg-white/86 shadow-lg shadow-black/5"
       }`}
     >
-      <div className="flex items-center justify-between gap-3 sm:gap-5">
-        <div className={`flex min-w-0 items-center gap-5 ${compact ? "xl:gap-6" : "lg:gap-10"}`}>
+      <div className="flex items-center justify-between gap-2 sm:gap-5">
+        <div className={`flex min-w-0 items-center gap-3 sm:gap-5 ${compact ? "xl:gap-6" : "lg:gap-10"}`}>
           <Link
             href={localizedHref("/")}
             onClick={() => trackEvent("nav_clicked", { item: "logo", target: "/" })}
-            className="flex shrink-0 items-center gap-2 text-xl font-black leading-none tracking-tight sm:gap-2.5 sm:text-3xl"
+            className={`flex shrink-0 items-center gap-2 font-black leading-none tracking-tight sm:gap-2.5 sm:text-3xl ${
+              isObsidian ? "text-lg text-[var(--ob-fg)]" : "text-xl"
+            }`}
           >
             <BrandMark
               sizes="(min-width: 640px) 40px, 32px"
@@ -113,12 +121,16 @@ export function TopNav({ compact = false }: { compact?: boolean }) {
             />
             <span className={compact ? "max-[479px]:sr-only" : undefined}>{t("nav.logo")}</span>
           </Link>
-          <span className={`hidden h-7 w-px bg-black/12 ${compact ? "xl:block" : "lg:block"}`} />
-          <nav className={`hidden gap-7 whitespace-nowrap text-base font-bold text-[#2f2f32] ${compact ? "xl:flex" : "lg:flex"}`}>
+          <span className={`hidden h-7 w-px ${isObsidian ? "bg-[var(--ob-line)]" : "bg-black/12"} ${compact ? "xl:block" : "lg:block"}`} />
+          <nav className={`hidden gap-7 whitespace-nowrap text-base font-bold ${isObsidian ? "text-[var(--ob-mute)]" : "text-[#2f2f32]"} ${compact ? "xl:flex" : "lg:flex"}`}>
             <div onMouseEnter={openPlatformMenu} onMouseLeave={schedulePlatformMenuClose}>
               <a
                 onClick={() => trackEvent("nav_clicked", { item: "platform", target: "/#platform" })}
-                className={`rounded-full px-4 py-2 transition ${platformMenuOpen ? "bg-[#e8f7ff]" : ""} ${cleanPathname === "/" && active === "platform" ? "text-[#111]" : ""}`}
+                className={`rounded-full px-4 py-2 transition ${
+                  isObsidian
+                    ? `${platformMenuOpen ? "bg-[var(--ob-surface)] text-[var(--ob-accent-gold)]" : "hover:text-[var(--ob-fg)]"} ${cleanPathname === "/" && active === "platform" ? "text-[var(--ob-fg)]" : ""}`
+                    : `${platformMenuOpen ? "bg-[#e8f7ff]" : ""} ${cleanPathname === "/" && active === "platform" ? "text-[#111]" : ""}`
+                }`}
                 href={localizedHref("/#platform")}
               >
                 {t("nav.platform")}
@@ -129,15 +141,29 @@ export function TopNav({ compact = false }: { compact?: boolean }) {
                   onMouseLeave={schedulePlatformMenuClose}
                   className="pointer-events-auto absolute left-6 right-6 top-full z-50 pt-2 opacity-100 transition duration-150"
                 >
-                  <div className="overflow-hidden rounded-[2rem] border border-[#08bff1] bg-white shadow-[0_28px_90px_rgba(15,23,42,0.16)]">
+                  <div
+                    className={`overflow-hidden rounded-[2rem] border ${
+                      isObsidian
+                        ? "border-[#e9c46a]/40 bg-[var(--ob-nav-menu-bg)] shadow-[var(--ob-shadow)]"
+                        : "border-[#08bff1] bg-white shadow-[0_28px_90px_rgba(15,23,42,0.16)]"
+                    }`}
+                  >
                     <div className="grid gap-10 px-8 py-8 xl:grid-cols-[0.8fr_1.2fr]">
                       <div>
-                        <p className="text-xs font-black uppercase tracking-[0.16em] text-[#303238]">{t("nav.products")}</p>
-                        <div className="mt-6 space-y-5 border-t border-[#1dc9ff] pt-5">
-                          <Link href="/studio?view=home" prefetch={false} className="block rounded-2xl bg-[linear-gradient(120deg,#10bff3,#a3adff_58%,#f29df7)] px-5 py-4 text-white shadow-[0_18px_38px_rgba(16,191,243,0.24)]">
-                            <span className="rounded-full border border-white/35 bg-white/15 px-3 py-1 text-[11px] font-black uppercase tracking-[0.12em]">{t("nav.featured")}</span>
-                            <span className="mt-3 block text-xl font-black">{t("nav.creativeToolkit")}</span>
-                            <span className="mt-1 block text-sm font-semibold text-white/86">{t("nav.creativeToolkitDescription")}</span>
+                        <p className={`text-xs font-black uppercase tracking-[0.16em] ${isObsidian ? "text-[var(--ob-accent-gold)]" : "text-[#303238]"}`}>{t("nav.products")}</p>
+                        <div className={`mt-6 space-y-5 border-t pt-5 ${isObsidian ? "border-[var(--ob-line)]" : "border-[#1dc9ff]"}`}>
+                          <Link
+                            href="/studio?view=home"
+                            prefetch={false}
+                            className={`block rounded-2xl px-5 py-4 text-white ${
+                              isObsidian
+                                ? "bg-gradient-to-br from-[#264653] via-[#195e56] to-[#a43316] shadow-[0_18px_38px_rgba(8,14,17,0.28)]"
+                                : "bg-[linear-gradient(120deg,#10bff3,#a3adff_58%,#f29df7)] shadow-[0_18px_38px_rgba(16,191,243,0.24)]"
+                            }`}
+                          >
+                            <span className={`rounded-full px-3 py-1 text-[11px] font-black uppercase tracking-[0.12em] ${isObsidian ? "bg-[#e9c46a] text-[#0f1c22]" : "border border-white/35 bg-white/15"}`}>{t("nav.featured")}</span>
+                            <span className="mt-3 block text-xl font-black text-[#faf3e1]">{t("nav.creativeToolkit")}</span>
+                            <span className="mt-1 block text-sm font-semibold text-[#faf3e1]/85">{t("nav.creativeToolkitDescription")}</span>
                           </Link>
                           {[
                             [t("nav.imageStudio"), t("nav.imageStudioDescription"), "/studio?mode=image&workflow=text-to-image"],
@@ -145,16 +171,16 @@ export function TopNav({ compact = false }: { compact?: boolean }) {
                             [t("nav.audioGenerator"), t("nav.audioGeneratorDescription"), "/studio?mode=audio&workflow=text-to-music&provider=minimax-music-2.6"],
                             [t("nav.projects"), t("nav.projectsDescription"), "/studio?view=projects"]
                           ].map(([title, body, href]) => (
-                            <Link key={title} href={href} prefetch={false} className="block rounded-2xl px-4 py-2 transition hover:bg-[#f3f8ff]">
-                              <span className="block text-lg font-black text-[#202124]">{title}</span>
-                              <span className="mt-1 block text-sm font-semibold text-[#6b7280]">{body}</span>
+                            <Link key={title} href={href} prefetch={false} className={`block rounded-2xl px-4 py-2 transition ${isObsidian ? "hover:bg-[var(--ob-surface)]" : "hover:bg-[#f3f8ff]"}`}>
+                              <span className={`block text-lg font-black ${isObsidian ? "text-[var(--ob-fg)]" : "text-[#202124]"}`}>{title}</span>
+                              <span className={`mt-1 block text-sm font-semibold ${isObsidian ? "text-[var(--ob-mute)]" : "text-[#6b7280]"}`}>{body}</span>
                             </Link>
                           ))}
                         </div>
                       </div>
                       <div>
-                        <p className="text-xs font-black uppercase tracking-[0.16em] text-[#303238]">{t("nav.create")}</p>
-                        <div className="mt-6 grid gap-x-10 gap-y-5 border-t border-[#1dc9ff] pt-7 md:grid-cols-2">
+                        <p className={`text-xs font-black uppercase tracking-[0.16em] ${isObsidian ? "text-[var(--ob-accent-gold)]" : "text-[#303238]"}`}>{t("nav.create")}</p>
+                        <div className={`mt-6 grid gap-x-10 gap-y-5 border-t pt-7 md:grid-cols-2 ${isObsidian ? "border-[var(--ob-line)]" : "border-[#1dc9ff]"}`}>
                           {[
                             [t("nav.textToImage"), t("nav.textToImageDescription"), "/studio?mode=image&workflow=text-to-image"],
                             [t("nav.imageToImage"), t("nav.imageToImageDescription"), "/studio?mode=image&workflow=image-to-image&provider=nano-banana-image"],
@@ -174,17 +200,25 @@ export function TopNav({ compact = false }: { compact?: boolean }) {
                             ],
                             ["AI Video Translator", "Dub videos into 30 languages with Seed Audio 1.5", "/video/seed-audio-1-5"]
                           ].map(([title, body, href]) => (
-                            <Link key={title} href={href} prefetch={false} className="block rounded-2xl px-4 py-3 transition hover:bg-[#f7fbff]">
-                              <span className="block text-lg font-black text-[#202124]">{title}</span>
-                              <span className="mt-1 block text-sm font-semibold text-[#6b7280]">{body}</span>
+                            <Link key={title} href={href} prefetch={false} className={`block rounded-2xl px-4 py-3 transition ${isObsidian ? "hover:bg-[var(--ob-surface)]" : "hover:bg-[#f7fbff]"}`}>
+                              <span className={`block text-lg font-black ${isObsidian ? "text-[var(--ob-fg)]" : "text-[#202124]"}`}>{title}</span>
+                              <span className={`mt-1 block text-sm font-semibold ${isObsidian ? "text-[var(--ob-mute)]" : "text-[#6b7280]"}`}>{body}</span>
                             </Link>
                           ))}
                         </div>
                       </div>
                     </div>
-                    <Link href={localizedHref("/price")} prefetch={false} className="flex items-center justify-between bg-[linear-gradient(90deg,#10bff3,#9cb3ff_58%,#f29df7)] px-8 py-5 text-white">
+                    <Link
+                      href={localizedHref("/price")}
+                      prefetch={false}
+                      className={`flex items-center justify-between px-8 py-5 ${
+                        isObsidian
+                          ? "bg-gradient-to-r from-[#2a9d8f] via-[#e9c46a] to-[#f4a261] text-[#0f1c22]"
+                          : "bg-[linear-gradient(90deg,#10bff3,#9cb3ff_58%,#f29df7)] text-white"
+                      }`}
+                    >
                       <span>
-                        <span className="rounded-full border border-white/40 bg-white/15 px-4 py-1 text-xs font-black uppercase tracking-[0.14em]">{t("nav.payAsYouGo")}</span>
+                        <span className={`rounded-full px-4 py-1 text-xs font-black uppercase tracking-[0.14em] ${isObsidian ? "bg-[#0f1c22]/15 text-[#0f1c22]" : "border border-white/40 bg-white/15"}`}>{t("nav.payAsYouGo")}</span>
                         <span className="ml-5 text-xl font-black">{t("nav.creditPacksForIndividuals")}</span>
                       </span>
                       <span className="text-2xl font-black">-&gt;</span>
@@ -193,43 +227,83 @@ export function TopNav({ compact = false }: { compact?: boolean }) {
                 </div>
               ) : null}
             </div>
-            <a onClick={() => trackEvent("nav_clicked", { item: "providers", target: "/#providers" })} className={cleanPathname === "/" && active === "providers" ? "text-[#111]" : ""} href={localizedHref("/#providers")}>{t("nav.providers")}</a>
-            <Link prefetch={false} onClick={() => trackEvent("nav_clicked", { item: "gallery", target: "/gallery" })} className={pathname?.startsWith("/gallery") ? "text-[#111]" : ""} href="/gallery">{t("nav.gallery")}</Link>
-            <Link onClick={() => trackEvent("nav_clicked", { item: "pricing", target: "/price" })} className={cleanPathname.startsWith("/price") || cleanPathname.startsWith("/billing") || (cleanPathname === "/" && active === "pricing") ? "text-[#111]" : ""} href={localizedHref("/price")}>{t("nav.pricing")}</Link>
+            <a onClick={() => trackEvent("nav_clicked", { item: "providers", target: "/#providers" })} className={isObsidian ? (cleanPathname === "/" && active === "providers" ? "text-[var(--ob-accent-gold)]" : "transition hover:text-[var(--ob-fg)]") : cleanPathname === "/" && active === "providers" ? "text-[#111]" : ""} href={localizedHref("/#providers")}>{t("nav.providers")}</a>
+            <Link prefetch={false} onClick={() => trackEvent("nav_clicked", { item: "gallery", target: "/gallery" })} className={isObsidian ? (pathname?.startsWith("/gallery") ? "text-[var(--ob-accent-gold)]" : "transition hover:text-[var(--ob-fg)]") : pathname?.startsWith("/gallery") ? "text-[#111]" : ""} href="/gallery">{t("nav.gallery")}</Link>
+            <Link onClick={() => trackEvent("nav_clicked", { item: "pricing", target: "/price" })} className={isObsidian ? (cleanPathname.startsWith("/price") || cleanPathname.startsWith("/billing") || (cleanPathname === "/" && active === "pricing") ? "text-[var(--ob-accent-gold)]" : "transition hover:text-[var(--ob-fg)]") : cleanPathname.startsWith("/price") || cleanPathname.startsWith("/billing") || (cleanPathname === "/" && active === "pricing") ? "text-[#111]" : ""} href={localizedHref("/price")}>{t("nav.pricing")}</Link>
           </nav>
         </div>
-        <div className="flex shrink-0 items-center gap-2 sm:gap-3">
+        <div className="flex shrink-0 items-center gap-1.5 sm:gap-3">
           {email ? (
             <>
-              {!compact ? <p className="hidden max-w-[160px] truncate text-xs font-semibold text-[#5f6779] 2xl:block">{email}</p> : null}
+              {!compact ? <p className={`hidden max-w-[160px] truncate text-xs font-semibold 2xl:block ${isObsidian ? "text-[var(--ob-mute)]" : "text-[#5f6779]"}`}>{email}</p> : null}
               <button
                 onClick={async () => {
                   const supabase = createBrowserSupabaseClient();
                   await supabase.auth.signOut();
                 }}
-                className="hidden rounded-full border border-black/10 px-4 py-2 text-sm font-bold text-[#1d1d1f] sm:inline-flex"
+                className={`hidden rounded-full border px-4 py-2 text-sm font-bold sm:inline-flex ${
+                  isObsidian
+                    ? "border-[var(--ob-line)] text-[var(--ob-fg)] transition hover:border-[#e9c46a]"
+                    : "border-black/10 text-[#1d1d1f]"
+                }`}
               >
                 {t("nav.logout")}
               </button>
-              <Link href="/studio?view=projects" onClick={() => trackEvent("nav_clicked", { item: "projects", target: "/studio?view=projects" })} className="hidden rounded-full border border-black/10 px-4 py-2 text-sm font-bold text-[#1d1d1f] md:inline-flex">
+              <Link
+                href="/studio?view=projects"
+                onClick={() => trackEvent("nav_clicked", { item: "projects", target: "/studio?view=projects" })}
+                className={`hidden rounded-full border px-4 py-2 text-sm font-bold md:inline-flex ${
+                  isObsidian
+                    ? "border-[var(--ob-line)] text-[var(--ob-fg)] transition hover:border-[#e9c46a]"
+                    : "border-black/10 text-[#1d1d1f]"
+                }`}
+              >
                 {t("nav.projects")}
               </Link>
-              <LanguageSwitcher />
-              {!compact ? <Link href={localizedHref("/price")} onClick={() => trackEvent("nav_clicked", { item: "pricing", target: "/price" })} className="hidden rounded-full border border-black/10 px-4 py-2 text-sm font-bold text-[#1d1d1f] md:inline-flex lg:hidden">
+              {isObsidian ? <HomeThemeToggle locale={locale} /> : null}
+              <LanguageSwitcher theme={theme} />
+              {!compact ? <Link href={localizedHref("/price")} onClick={() => trackEvent("nav_clicked", { item: "pricing", target: "/price" })} className={`hidden rounded-full border px-4 py-2 text-sm font-bold md:inline-flex lg:hidden ${isObsidian ? "border-[var(--ob-line)] text-[var(--ob-fg)]" : "border-black/10 text-[#1d1d1f]"}`}>
                 {t("nav.pricing")}
               </Link> : null}
-              <Link href="/studio?view=home" onClick={() => trackEvent("nav_clicked", { item: "open_studio", target: "/studio?view=home" })} className="rounded-2xl bg-[#0b0b0d] px-4 py-2.5 text-xs font-black text-white transition-transform duration-150 active:scale-[0.97] sm:px-5 sm:text-sm">
+              <Link
+                href="/studio?view=home"
+                onClick={() => trackEvent("nav_clicked", { item: "open_studio", target: "/studio?view=home" })}
+                className={`px-3.5 py-2 text-xs font-black transition-transform duration-150 active:scale-[0.97] sm:px-5 sm:py-2.5 sm:text-sm ${
+                  isObsidian
+                    ? "rounded-full bg-[#e9c46a] text-[#0f1c22] shadow-[0_10px_24px_rgba(233,196,106,0.28)] hover:bg-[#edd086]"
+                    : "rounded-2xl bg-[#0b0b0d] text-white"
+                }`}
+              >
                 <span className="sm:hidden">{t("nav.studio")}</span>
                 <span className="hidden sm:inline">{t("nav.openStudio")}</span>
               </Link>
             </>
           ) : (
             <>
-              <LanguageSwitcher />
-              <AuthLink href={localizedHref("/auth?next=%2Fstudio%3Fview%3Dhome")} authOptions={{ redirectOnSuccess: cleanPathname === "/" }} onClick={() => trackEvent("nav_clicked", { item: "sign_in", target: "/auth" })} className="inline-flex rounded-full border border-black/10 px-3 py-2 text-xs font-bold text-[#1d1d1f] sm:px-4 sm:text-sm">
+              {isObsidian ? <HomeThemeToggle locale={locale} /> : null}
+              <LanguageSwitcher theme={theme} />
+              <AuthLink
+                href={localizedHref("/auth?next=%2Fstudio%3Fview%3Dhome")}
+                authOptions={{ redirectOnSuccess: cleanPathname === "/" }}
+                onClick={() => trackEvent("nav_clicked", { item: "sign_in", target: "/auth" })}
+                className={`inline-flex items-center justify-center rounded-full border px-2.5 py-1.5 text-xs font-bold sm:px-4 sm:py-2 sm:text-sm ${
+                  isObsidian
+                    ? "min-h-[36px] min-w-[44px] border-[var(--ob-line)] text-[var(--ob-fg)] transition hover:border-[#e9c46a] hover:text-[var(--ob-accent-gold)]"
+                    : "border-black/10 text-[#1d1d1f]"
+                }`}
+              >
                 {t("nav.login")}
               </AuthLink>
-              <Link href="/studio?view=home" prefetch={false} onClick={() => trackEvent("nav_clicked", { item: "open_studio", target: "/studio?view=home" })} className="inline-flex items-center gap-2 rounded-2xl bg-[#0b0b0d] px-4 py-2.5 text-xs font-black text-white transition-transform duration-150 active:scale-[0.97] sm:px-5 sm:text-sm">
+              <Link
+                href="/studio?view=home"
+                prefetch={false}
+                onClick={() => trackEvent("nav_clicked", { item: "open_studio", target: "/studio?view=home" })}
+                className={`inline-flex items-center gap-1.5 px-3 py-2 text-xs font-black transition-transform duration-150 active:scale-[0.97] sm:gap-2 sm:px-5 sm:py-2.5 sm:text-sm ${
+                  isObsidian
+                    ? "min-h-[36px] rounded-full bg-[#e9c46a] text-[#0f1c22] shadow-[0_10px_24px_rgba(233,196,106,0.28)] hover:bg-[#edd086]"
+                    : "rounded-2xl bg-[#0b0b0d] text-white"
+                }`}
+              >
                 <span className="sm:hidden">{t("nav.studio")}</span>
                 <span className="hidden sm:inline">{t("nav.openStudio")}</span>
                 <span aria-hidden="true" className="hidden sm:inline">-&gt;</span>
@@ -238,6 +312,52 @@ export function TopNav({ compact = false }: { compact?: boolean }) {
           )}
         </div>
       </div>
+
+      {isObsidian ? (
+        <nav
+          aria-label={t("nav.platform")}
+          className="ob-no-scrollbar mt-2.5 flex items-center gap-2 overflow-x-auto border-t border-[var(--ob-line)] pt-2.5 text-xs font-bold lg:hidden"
+        >
+          <a
+            href={localizedHref("/#platform")}
+            onClick={() => trackEvent("nav_clicked", { item: "platform", target: "/#platform" })}
+            className="ob-chip shrink-0 px-3 py-1.5 whitespace-nowrap"
+          >
+            {t("nav.platform")}
+          </a>
+          <a
+            href={localizedHref("/#providers")}
+            onClick={() => trackEvent("nav_clicked", { item: "providers", target: "/#providers" })}
+            className="ob-chip shrink-0 px-3 py-1.5 whitespace-nowrap"
+          >
+            {t("nav.providers")}
+          </a>
+          <Link
+            href="/gallery"
+            prefetch={false}
+            onClick={() => trackEvent("nav_clicked", { item: "gallery", target: "/gallery" })}
+            className="ob-chip shrink-0 px-3 py-1.5 whitespace-nowrap"
+          >
+            {t("nav.gallery")}
+          </Link>
+          <Link
+            href={localizedHref("/price")}
+            onClick={() => trackEvent("nav_clicked", { item: "pricing", target: "/price" })}
+            className="ob-chip shrink-0 px-3 py-1.5 whitespace-nowrap"
+          >
+            {t("nav.pricing")}
+          </Link>
+          {email ? (
+            <Link
+              href="/studio?view=projects"
+              onClick={() => trackEvent("nav_clicked", { item: "projects", target: "/studio?view=projects" })}
+              className="ob-chip shrink-0 px-3 py-1.5 whitespace-nowrap md:hidden"
+            >
+              {t("nav.projects")}
+            </Link>
+          ) : null}
+        </nav>
+      ) : null}
     </header>
   );
 }

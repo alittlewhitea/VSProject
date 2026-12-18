@@ -35,7 +35,8 @@ const SOCIAL_LINKS = [
   }
 ] as const;
 
-export async function SiteFooter() {
+export async function SiteFooter({ theme = "obsidian" }: { theme?: "default" | "obsidian" } = {}) {
+  const isObsidian = theme === "obsidian";
   const requestLocale = (await headers()).get("x-dreamface-locale");
   const locale = isLocale(requestLocale) ? requestLocale : defaultLocale;
   const t = await getTranslations({ locale });
@@ -67,9 +68,23 @@ export async function SiteFooter() {
     { href: lp("/compare/dreamface-vs-heygen"), label: "DreamFace vs HeyGen" }
   ];
 
+  const headingCls = isObsidian
+    ? "text-xs font-bold uppercase tracking-[0.12em] text-[var(--ob-accent-gold)]"
+    : "text-xs font-bold uppercase tracking-[0.12em] text-[#17191f]";
+  const linkCls = isObsidian
+    ? "block text-[13.5px] leading-5 text-[var(--ob-mute)] transition hover:text-[var(--ob-fg)]"
+    : "block text-[13.5px] leading-5 text-[#4f5a67] transition hover:text-[#111318]";
+
   return (
-    <footer className="mt-20 overflow-hidden rounded-[2rem] border border-black/[0.06] bg-gradient-to-br from-[#e5f5fb] via-[#effaff] to-[#f4f2ff] px-6 py-10 shadow-[0_18px_50px_rgba(15,23,42,0.05)] sm:px-10 sm:py-12">
-      <div className="grid gap-10 lg:grid-cols-[1.35fr_2.65fr] lg:gap-12">
+    <footer
+      style={isObsidian ? { background: "var(--ob-footer-bg)" } : undefined}
+      className={`overflow-hidden border ${
+        isObsidian
+          ? "mt-12 rounded-[1.5rem] border-[var(--ob-line)] px-5 py-8 shadow-[var(--ob-shadow)] sm:mt-20 sm:rounded-[2rem] sm:px-10 sm:py-12"
+          : "mt-20 rounded-[2rem] border-black/[0.06] bg-gradient-to-br from-[#e5f5fb] via-[#effaff] to-[#f4f2ff] px-6 py-10 shadow-[0_18px_50px_rgba(15,23,42,0.05)] sm:px-10 sm:py-12"
+      }`}
+    >
+      <div className="grid gap-8 lg:grid-cols-[1.35fr_2.65fr] lg:gap-12">
         <div className="flex flex-col justify-between">
           <div>
             <Link href={locale === defaultLocale ? "/" : `/${locale}`} className="inline-flex items-center gap-3">
@@ -80,9 +95,9 @@ export async function SiteFooter() {
                 height={48}
                 className="h-12 w-12 rounded-2xl object-cover shadow-[0_10px_24px_rgba(16,130,101,0.16)]"
               />
-              <span className="text-lg font-black tracking-[-0.03em] text-[#14171c]">DreamFace</span>
+              <span className={`text-lg font-black tracking-[-0.03em] ${isObsidian ? "text-[var(--ob-fg)]" : "text-[#14171c]"}`}>DreamFace</span>
             </Link>
-            <p className="mt-4 max-w-sm text-sm leading-6 text-[#506170]">{t("footer.description")}</p>
+            <p className={`mt-4 max-w-sm text-sm leading-6 ${isObsidian ? "text-[var(--ob-mute)]" : "text-[#506170]"}`}>{t("footer.description")}</p>
           </div>
 
           <div className="mt-6 flex flex-wrap gap-2">
@@ -92,7 +107,11 @@ export async function SiteFooter() {
                 href={item.href}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 rounded-full border border-black/10 bg-white/70 px-3.5 py-1.5 text-xs font-semibold text-[#3c4654] shadow-[0_2px_8px_rgba(15,23,42,0.04)] transition hover:-translate-y-0.5 hover:border-black/20 hover:bg-white hover:text-[#111318]"
+                className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-semibold transition hover:-translate-y-0.5 ${
+                  isObsidian
+                    ? "border-[var(--ob-line)] bg-[var(--ob-chip-bg)] text-[var(--ob-fg)] hover:border-[#e9c46a] hover:text-[var(--ob-accent-gold)]"
+                    : "border-black/10 bg-white/70 text-[#3c4654] shadow-[0_2px_8px_rgba(15,23,42,0.04)] hover:border-black/20 hover:bg-white hover:text-[#111318]"
+                }`}
               >
                 {item.icon}
                 <span>{item.name}</span>
@@ -101,13 +120,13 @@ export async function SiteFooter() {
           </div>
         </div>
 
-        <div className="grid grid-cols-2 gap-x-8 gap-y-9 sm:grid-cols-4">
+        <div className="grid grid-cols-2 gap-x-5 gap-y-7 sm:grid-cols-4 sm:gap-x-8 sm:gap-y-9">
           <div>
-            <p className="text-xs font-bold uppercase tracking-[0.12em] text-[#17191f]">{t("footer.create")}</p>
+            <p className={headingCls}>{t("footer.create")}</p>
             <ul className="mt-4 space-y-2.5">
               {createLinks.map((item) => (
                 <li key={item.href}>
-                  <Link href={item.href} className="block text-[13.5px] leading-5 text-[#4f5a67] transition hover:text-[#111318]">
+                  <Link href={item.href} className={linkCls}>
                     {item.label}
                   </Link>
                 </li>
@@ -116,13 +135,18 @@ export async function SiteFooter() {
           </div>
 
           <div>
-            <Link href={lp("/compare")} className="inline-block text-xs font-bold uppercase tracking-[0.12em] text-[#17191f] transition hover:text-[#0894c2]">
+            <Link
+              href={lp("/compare")}
+              className={`inline-block text-xs font-bold uppercase tracking-[0.12em] transition ${
+                isObsidian ? "text-[var(--ob-accent-gold)] hover:text-[var(--ob-fg)]" : "text-[#17191f] hover:text-[#0894c2]"
+              }`}
+            >
               {t("footer.compare")}
             </Link>
             <ul className="mt-4 space-y-2.5">
               {compareLinks.map((item) => (
                 <li key={item.href}>
-                  <Link href={item.href} className="block text-[13.5px] leading-5 text-[#4f5a67] transition hover:text-[#111318]">
+                  <Link href={item.href} className={linkCls}>
                     {item.label}
                   </Link>
                 </li>
@@ -131,20 +155,20 @@ export async function SiteFooter() {
           </div>
 
           <div>
-            <p className="text-xs font-bold uppercase tracking-[0.12em] text-[#17191f]">{t("footer.company")}</p>
+            <p className={headingCls}>{t("footer.company")}</p>
             <ul className="mt-4 space-y-2.5">
               <li>
-                <Link href="/about" className="block text-[13.5px] leading-5 text-[#4f5a67] transition hover:text-[#111318]">
+                <Link href="/about" className={linkCls}>
                   {t("footer.about")}
                 </Link>
               </li>
               <li>
-                <Link href={lp("/price")} className="block text-[13.5px] leading-5 text-[#4f5a67] transition hover:text-[#111318]">
+                <Link href={lp("/price")} className={linkCls}>
                   {t("nav.pricing")}
                 </Link>
               </li>
               <li>
-                <Link href="/about#contact" className="block text-[13.5px] leading-5 text-[#4f5a67] transition hover:text-[#111318]">
+                <Link href="/about#contact" className={linkCls}>
                   {t("footer.contact")}
                 </Link>
               </li>
@@ -152,14 +176,11 @@ export async function SiteFooter() {
           </div>
 
           <div>
-            <p className="text-xs font-bold uppercase tracking-[0.12em] text-[#17191f]">{t("footer.licenseTerms")}</p>
+            <p className={headingCls}>{t("footer.licenseTerms")}</p>
             <ul className="mt-4 space-y-2.5">
               {LEGAL_DOCUMENTS.map((document) => (
                 <li key={document.slug}>
-                  <Link
-                    href={`/legal/${document.slug}`}
-                    className="block text-[13.5px] leading-5 text-[#4f5a67] transition hover:text-[#111318]"
-                  >
+                  <Link href={`/legal/${document.slug}`} className={linkCls}>
                     {t(`footer.legal.${document.slug}`)}
                   </Link>
                 </li>
@@ -169,10 +190,14 @@ export async function SiteFooter() {
         </div>
       </div>
 
-      <div className="mt-10 flex flex-col gap-2 border-t border-black/[0.08] pt-6 text-xs text-[#667180] sm:flex-row sm:items-center sm:justify-between">
+      <div
+        className={`mt-10 flex flex-col gap-2 border-t pt-6 text-xs sm:flex-row sm:items-center sm:justify-between ${
+          isObsidian ? "border-[var(--ob-line)] text-[var(--ob-mute)]" : "border-black/[0.08] text-[#667180]"
+        }`}
+      >
         <p>{t("footer.copyright")}</p>
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 font-medium text-[#5a6675]">
-          <a href="mailto:support@dreamface.io" className="transition hover:text-[#111318]">
+        <div className={`flex flex-wrap items-center gap-x-4 gap-y-1 font-medium ${isObsidian ? "text-[var(--ob-mute)]" : "text-[#5a6675]"}`}>
+          <a href="mailto:support@dreamface.io" className={`transition ${isObsidian ? "hover:text-[var(--ob-accent-gold)]" : "hover:text-[#111318]"}`}>
             support@dreamface.io
           </a>
           <span>dreamface.io</span>

@@ -6,29 +6,85 @@
   font-display: swap;
 }
 
-/* PRISM 01 · Tuscan Ivory (Public /price & light fallback) */
+/* PRISM 01 · 曜石双主题（默认深色，自动跟随系统浅色或手动 data-studio-theme="light"） */
 :is(.store, .pricingPage, .modalBackdrop, .paymentBackdrop) {
-  --shop-bg: #faf6ec;
-  --shop-surface: rgb(255 253 248 / .92);
-  --shop-soft: #f2ebdc;
+  --shop-bg: var(--ob-bg, #13232b);
+  --shop-surface: var(--ob-card, #1c343e);
+  --shop-soft: var(--ob-surface, #24414d);
+  --shop-ink: var(--ob-fg, #faf3e1);
+  --shop-muted: var(--ob-mute, #a8cddb);
+  --shop-faint: #78a9bd;
+  --shop-border: var(--ob-line, rgb(202 222 231 / .20));
+  --shop-border-strong: rgb(202 222 231 / .28);
+  --shop-rim: inset 0 1px 0 rgb(250 243 225 / .14);
+  --shop-accent: var(--ob-accent-teal, #6cd8cb);
+  --shop-primary: #2a9d8f;
+  --shop-primary-hover: #3acbba;
+  --shop-accent-soft: rgb(42 157 143 / .18);
+  --shop-accent-border: rgb(58 203 186 / .38);
+  --shop-warm: var(--ob-accent-gold, #e9c46a);
+  --shop-warm-soft: rgb(233 196 106 / .16);
+  --shop-warm-border: rgb(233 196 106 / .44);
+  --shop-cta-bg: linear-gradient(135deg, #e9c46a 0%, #f4a261 58%, #e76f51 100%);
+  --shop-cta-hover: linear-gradient(135deg, #edd086 0%, #f6b681 58%, #ec8b73 100%);
+  --shop-cta-fg: #0f1c22;
+  --shop-cta-glow: 0 12px 28px -10px rgb(233 196 106 / .38);
+  --shop-warning: #f4a261;
+  --shop-warning-soft: rgb(244 162 97 / .16);
+  --shop-color-scheme: dark;
+}
+
+@media (prefers-color-scheme: light) {
+  :global(html:not([data-studio-theme="dark"])) :is(.store, .pricingPage, .modalBackdrop, .paymentBackdrop) {
+    --shop-bg: #faf3e1;
+    --shop-surface: rgb(255 253 246 / .96);
+    --shop-soft: #f3ead4;
+    --shop-ink: #0f1c22;
+    --shop-muted: #3f7489;
+    --shop-faint: #578ea3;
+    --shop-border: rgb(38 70 83 / .14);
+    --shop-border-strong: rgb(38 70 83 / .24);
+    --shop-rim: inset 0 1px 0 rgb(255 255 255 / .92);
+    --shop-accent: #195e56;
+    --shop-primary: #217e73;
+    --shop-primary-hover: #195e56;
+    --shop-accent-soft: rgb(42 157 143 / .12);
+    --shop-accent-border: rgb(42 157 143 / .34);
+    --shop-warm: #8c6610;
+    --shop-warm-soft: rgb(233 196 106 / .24);
+    --shop-warm-border: rgb(176 133 26 / .46);
+    --shop-cta-bg: linear-gradient(135deg, #e9c46a 0%, #f4a261 100%);
+    --shop-cta-hover: linear-gradient(135deg, #edd086 0%, #f6b681 100%);
+    --shop-cta-fg: #0f1c22;
+    --shop-cta-glow: 0 12px 26px -10px rgb(233 196 106 / .42);
+    --shop-warning: #9a4712;
+    --shop-warning-soft: rgb(244 162 97 / .18);
+    --shop-color-scheme: light;
+  }
+}
+
+:global(html[data-studio-theme="light"]) :is(.store, .pricingPage, .modalBackdrop, .paymentBackdrop) {
+  --shop-bg: #faf3e1;
+  --shop-surface: rgb(255 253 246 / .96);
+  --shop-soft: #f3ead4;
   --shop-ink: #0f1c22;
-  --shop-muted: #4b6570;
-  --shop-faint: #678390;
-  --shop-border: rgb(38 70 83 / .13);
+  --shop-muted: #3f7489;
+  --shop-faint: #578ea3;
+  --shop-border: rgb(38 70 83 / .14);
   --shop-border-strong: rgb(38 70 83 / .24);
   --shop-rim: inset 0 1px 0 rgb(255 255 255 / .92);
-  --shop-accent: #1d7a6e;
+  --shop-accent: #195e56;
   --shop-primary: #217e73;
   --shop-primary-hover: #195e56;
-  --shop-accent-soft: rgb(42 157 143 / .11);
+  --shop-accent-soft: rgb(42 157 143 / .12);
   --shop-accent-border: rgb(42 157 143 / .34);
-  --shop-warm: #b5521d;
+  --shop-warm: #8c6610;
   --shop-warm-soft: rgb(233 196 106 / .24);
-  --shop-warm-border: rgb(219 162 56 / .46);
-  --shop-cta-bg: linear-gradient(135deg, #264653 0%, #172b32 100%);
-  --shop-cta-hover: linear-gradient(135deg, #1f3943 0%, #0f1c22 100%);
-  --shop-cta-fg: #faf3e1;
-  --shop-cta-glow: 0 12px 26px -12px rgb(38 70 83 / .45);
+  --shop-warm-border: rgb(176 133 26 / .46);
+  --shop-cta-bg: linear-gradient(135deg, #e9c46a 0%, #f4a261 100%);
+  --shop-cta-hover: linear-gradient(135deg, #edd086 0%, #f6b681 100%);
+  --shop-cta-fg: #0f1c22;
+  --shop-cta-glow: 0 12px 26px -10px rgb(233 196 106 / .42);
   --shop-warning: #9a4712;
   --shop-warning-soft: rgb(244 162 97 / .18);
   --shop-color-scheme: light;

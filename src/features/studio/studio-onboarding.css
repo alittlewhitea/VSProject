@@ -2,11 +2,13 @@
 
 .df-guest-nudge {
   position: fixed;
-  bottom: 16px;
-  left: 50%;
-  transform: translateX(-50%);
+  bottom: 18px;
+  inset-inline-start: 92px;
+  inset-inline-end: 148px;
+  margin-inline: auto;
   z-index: 42;
-  width: min(740px, calc(100vw - 180px));
+  width: fit-content;
+  max-width: min(700px, calc(100vw - 240px));
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -20,7 +22,15 @@
   box-shadow: inset 0 1px 0 var(--df-rim), var(--df-shadow-overlay);
 }
 
+@media (min-width: 1280px) {
+  .creative-studio:has(.studio-sidebar[data-collapsed="false"]) .df-guest-nudge {
+    inset-inline-start: 256px;
+    max-width: min(720px, calc(100vw - 404px));
+  }
+}
+
 body:has([role="dialog"][aria-modal="true"]) .df-guest-nudge,
+body:has([data-assistant-panel]) .df-guest-nudge,
 body:has(:fullscreen) .df-guest-nudge {
   display: none;
 }
@@ -276,12 +286,20 @@ body:has(:fullscreen) .df-guest-nudge {
   background: var(--df-surface-soft);
 }
 
+.creative-studio:has(.df-guest-nudge) .studio-content {
+  padding-block-end: 84px;
+}
+
 @media (max-width: 767px) {
+  .creative-studio[data-mobile-studio-navigation]:has(.df-guest-nudge) .studio-content {
+    padding-block-end: calc(var(--df-mobile-nav-height, 64px) + env(safe-area-inset-bottom) + 92px);
+  }
+
   .df-guest-nudge {
-    left: 12px;
-    right: 12px;
+    inset-inline: 12px;
+    margin-inline: 0;
     width: auto;
-    transform: none;
+    max-width: none;
     bottom: calc(var(--df-mobile-nav-height, 64px) + env(safe-area-inset-bottom) + 10px);
     padding: 9px 11px;
     gap: 8px;

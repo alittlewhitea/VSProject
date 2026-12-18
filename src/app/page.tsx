@@ -1,16 +1,17 @@
 import Link from "next/link";
+import "../components/obsidian-home.css";
+import { HomeFaqAccordion } from "../components/home-faq-accordion";
 import { HomeGalleryGrid } from "../components/home-gallery-grid";
 import { headers } from "next/headers";
 import { getTranslations } from "next-intl/server";
 import { HomeHeroCarousel } from "../components/home-hero-carousel";
 import { HomeStudioShowcase } from "../components/home-studio-showcase";
 import { homeStudioShowcaseCopy } from "../components/home-studio-showcase-i18n";
+import { ObsidianHomeEffects } from "../components/obsidian-home-effects";
 import { ViewportVideo } from "../components/viewport-video";
 import { PageAnalytics } from "../components/page-analytics";
-import { Reveal } from "../components/reveal";
 import { SiteFooter } from "../components/site-footer";
 import { TopNav } from "../components/top-nav";
-import { AppButton } from "../components/ui/button";
 import { defaultLocale, isLocale } from "../i18n/routing";
 import { CREDIT_PACKS, formatUsd } from "../lib/billing";
 import { mapGalleryRow } from "../lib/gallery";
@@ -59,6 +60,7 @@ export default async function HomePage() {
   };
   const paidPlans = CREDIT_PACKS.map((pack) => ({
     id: pack.id,
+    recommended: pack.id === "creator",
     name: t(`pricing.creditPack.${pack.id === "pro-topup" ? "proTopup" : pack.id}.name`),
     price: formatUsd(pack.amountCents),
     note:
@@ -74,6 +76,43 @@ export default async function HomePage() {
     q: t(`home.faq.${key}.question`),
     a: t(`home.faq.${key}.answer`)
   }));
+  const marqueeLabels = [
+    t("nav.textToImage"),
+    t("nav.textToVideo"),
+    t("nav.imageToVideo"),
+    t("nav.imageEnhance"),
+    t("nav.backgroundRemove"),
+    t("nav.textToAudio"),
+    t("home.platform.card.productAds"),
+    t("home.platform.card.ugcAds")
+  ];
+  const platformCards = [
+    {
+      title: t("home.platform.card.textToVideo"),
+      href: "/studio?mode=video&workflow=text-to-video",
+      accent: "text-[var(--ob-accent-gold)] bg-[#e9c46a]/18 border-[#e9c46a]/40"
+    },
+    {
+      title: t("home.platform.card.photoToVideo"),
+      href: "/studio?mode=video&workflow=image-to-video",
+      accent: "text-[var(--ob-accent-teal)] bg-[#2a9d8f]/18 border-[#2a9d8f]/40"
+    },
+    {
+      title: t("home.platform.card.productAds"),
+      href: "/studio?mode=image&workflow=text-to-image",
+      accent: "text-[var(--ob-accent-sand)] bg-[#f4a261]/18 border-[#f4a261]/40"
+    },
+    {
+      title: t("home.platform.card.ugcAds"),
+      href: "/studio?mode=video&workflow=text-to-video",
+      accent: "text-[var(--ob-accent-peach)] bg-[#e76f51]/18 border-[#e76f51]/40"
+    },
+    {
+      title: t("home.platform.card.aiModels"),
+      href: "/studio?view=home",
+      accent: "text-[var(--ob-fg)] bg-[var(--ob-surface)] border-[var(--ob-line)]"
+    }
+  ];
   const baseUrl = siteUrl();
   const homeStructuredData = {
     "@context": "https://schema.org",
@@ -129,46 +168,66 @@ export default async function HomePage() {
   };
 
   return (
-    <main className="bg-grid pb-16">
+    <main className="obsidian-home relative pb-16">
+      <div className="ob-grain" aria-hidden="true" />
       <link rel="preload" as="image" href="/images/home-hero-poster.webp" type="image/webp" fetchPriority="high" />
       <PageAnalytics eventName="home_view" />
+      <ObsidianHomeEffects />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(homeStructuredData).replace(/</g, "\\u003c") }}
       />
-      <div className="mx-auto max-w-[1540px] px-3 pt-3 sm:px-4 sm:pt-4 md:px-8 md:pt-5">
-        <TopNav />
+      <div className="relative mx-auto max-w-[1440px] px-3 pt-3 sm:px-5 sm:pt-4 md:px-8 md:pt-5">
+        <TopNav theme="obsidian" />
 
         <HomeHeroCarousel />
 
+        <div className="ob-marquee-wrap mt-6 py-3 md:mt-14 md:py-4" dir="ltr" aria-hidden="true">
+          <div className="ob-marquee-track text-xs font-bold tracking-[0.06em] text-[var(--ob-mute)] uppercase sm:text-base">
+            {[0, 1].map((dup) => (
+              <div key={dup} className="flex items-center">
+                {marqueeLabels.map((label) => (
+                  <span key={`${dup}-${label}`} className="flex items-center whitespace-nowrap px-4 sm:px-7">
+                    <span>{label}</span>
+                    <span className="ml-8 inline-block h-1.5 w-1.5 rounded-full bg-[#e9c46a] sm:ml-14 sm:h-2 sm:w-2" />
+                  </span>
+                ))}
+              </div>
+            ))}
+          </div>
+        </div>
+
         <HomeStudioShowcase locale={locale} copy={homeStudioShowcaseCopy(locale)} />
 
-        <section className="section-shell mt-14 border-t border-black/10 pt-14 md:mt-20 md:pt-20" aria-labelledby="home-seed-audio-title">
-          <div className="relative overflow-hidden rounded-[2rem] border border-[#08bdf2]/25 bg-[linear-gradient(135deg,#0d1720_0%,#132531_52%,#163947_100%)] p-6 text-white shadow-[0_26px_70px_rgba(15,23,42,0.16)] sm:p-9 lg:p-11">
-            <div className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-[radial-gradient(circle,rgba(16,191,243,0.34),transparent_70%)] blur-2xl" />
-            <div className="relative grid items-center gap-8 lg:grid-cols-[1.1fr_0.9fr]">
+        <section className="ob-section-divider mt-10 pt-10 md:mt-20 md:pt-20" aria-labelledby="home-seed-audio-title">
+          <div
+            style={{ background: "var(--ob-seed-bg)" }}
+            className="ob-card relative overflow-hidden rounded-[1.6rem] border-[rgba(233,196,106,0.28)] p-5 text-[#faf3e1] shadow-[var(--ob-shadow)] sm:rounded-[2rem] sm:p-9 lg:p-11"
+          >
+            <div className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-[radial-gradient(circle,rgba(231,111,81,0.34),transparent_70%)] blur-2xl" />
+            <div className="relative grid items-center gap-6 lg:grid-cols-[1.1fr_0.9fr] lg:gap-8">
               <div>
-                <span className="inline-flex items-center gap-2 rounded-full border border-[#10bff3]/40 bg-[#10bff3]/15 px-3.5 py-1 text-[11px] font-black uppercase tracking-[0.14em] text-[#8ee7ff]">
+                <span className="inline-flex items-center gap-2 rounded-full border border-[#e9c46a]/45 bg-[#e9c46a]/18 px-3 py-1 text-[10px] font-black uppercase tracking-[0.14em] text-[#e9c46a] sm:px-3.5 sm:text-[11px]">
                   {t("home.seedAudio.badge")}
                 </span>
-                <h2 id="home-seed-audio-title" className="mt-4 text-3xl font-black tracking-[-0.04em] text-white sm:text-4xl md:text-5xl">
+                <h2 id="home-seed-audio-title" className="mt-3.5 text-2xl font-black leading-tight tracking-[-0.04em] text-[#faf3e1] sm:mt-4 sm:text-4xl md:text-5xl">
                   {t("home.seedAudio.title")}
                 </h2>
-                <p className="mt-4 max-w-2xl text-sm leading-7 text-white/80 sm:text-base">
+                <p className="mt-3 max-w-2xl text-sm leading-6 text-[#faf3e1]/86 sm:mt-4 sm:text-base sm:leading-7">
                   {t("home.seedAudio.description")}
                 </p>
-                <div className="mt-6 flex flex-wrap items-center gap-3">
+                <div className="mt-5 grid gap-2.5 sm:mt-6 sm:flex sm:flex-wrap sm:items-center sm:gap-3">
                   <Link
                     href="/studio?view=apps&app=video-translation"
                     data-growth-cta="home-seed-audio-translator"
-                    className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#10bff3] px-6 py-3.5 text-sm font-black text-[#071920] shadow-[0_14px_30px_rgba(16,191,243,0.28)] transition hover:-translate-y-0.5 hover:bg-[#19c9fa] sm:text-base"
+                    className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#e9c46a] px-6 py-3 text-sm font-black text-[#0f1c22] shadow-[0_14px_30px_rgba(233,196,106,0.28)] transition hover:-translate-y-0.5 hover:bg-[#edd086] sm:w-auto sm:py-3.5 sm:text-base"
                   >
                     {t("home.seedAudio.ctaTry")}
                     <span aria-hidden="true">→</span>
                   </Link>
                   <Link
                     href={locale === defaultLocale ? "/video/seed-audio-1-5" : `/${locale}/video/seed-audio-1-5`}
-                    className="inline-flex items-center justify-center gap-2 rounded-xl border border-white/20 bg-white/10 px-5 py-3.5 text-sm font-bold text-white transition hover:bg-white/15 sm:text-base"
+                    className="inline-flex w-full items-center justify-center gap-2 rounded-full border border-[rgba(250,243,225,0.32)] bg-[#0f1c22]/38 px-5 py-3 text-sm font-bold text-[#faf3e1] transition hover:border-[#e9c46a] hover:bg-[#0f1c22]/60 sm:w-auto sm:py-3.5 sm:text-base"
                   >
                     {t("home.seedAudio.ctaExplore")}
                     <span aria-hidden="true">↗</span>
@@ -176,16 +235,16 @@ export default async function HomePage() {
                 </div>
               </div>
 
-              <div className="grid gap-3 sm:grid-cols-2">
+              <div className="grid grid-cols-2 gap-2.5 sm:gap-3">
                 {[
                   ["30", t("home.seedAudio.statLanguages")],
                   ["4s–6m", t("home.seedAudio.statDuration")],
                   ["4 files", t("home.seedAudio.statOutputs")],
                   ["0 prompts", t("home.seedAudio.statZeroPrompts")]
                 ].map(([stat, desc]) => (
-                  <div key={stat} className="rounded-2xl border border-white/12 bg-white/[0.06] p-4">
-                    <strong className="block text-2xl font-black tracking-tight text-[#8ee7ff]">{stat}</strong>
-                    <span className="mt-1 block text-xs leading-5 text-white/75">{desc}</span>
+                  <div key={stat} className="rounded-2xl border border-[rgba(250,243,225,0.16)] bg-[#0f1c22]/38 p-3.5 backdrop-blur sm:p-4">
+                    <strong className="ob-grad-light block text-xl font-black tracking-tight sm:text-3xl">{stat}</strong>
+                    <span className="mt-1 block text-[11px] leading-4 text-[#cadee7] sm:text-xs sm:leading-5">{desc}</span>
                   </div>
                 ))}
               </div>
@@ -194,94 +253,103 @@ export default async function HomePage() {
         </section>
 
         {galleryItems.length ? (
-          <Reveal>
-            <section className="section-shell mt-14 border-t border-black/10 pt-14 md:mt-24 md:pt-24">
-              <div className="mb-7 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between md:mb-10">
-                <div>
-                  <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#637084]">{t("home.gallery.eyebrow")}</p>
-                  <h2 className="mt-3 text-3xl font-semibold tracking-tight text-[#171719] sm:text-4xl md:text-5xl">
-                    {t("home.gallery.title")}
-                  </h2>
-                  <p className="mt-3 max-w-2xl text-sm leading-7 text-[#5c6374] sm:text-base">
-                    {t("home.gallery.description")}
-                  </p>
-                </div>
-                <Link
-                  href="/gallery"
-                  className="inline-flex shrink-0 items-center justify-center rounded-xl bg-[#1d1d1f] px-5 py-3 text-sm font-black tracking-[-0.02em] text-white shadow-[0_14px_30px_rgba(13,18,35,0.16)] transition duration-200 hover:-translate-y-0.5 hover:bg-[#343438]"
-                >
-                  {t("home.gallery.cta")} <span className="ml-2">-&gt;</span>
-                </Link>
+          <section className="ob-section-divider mt-10 pt-10 md:mt-24 md:pt-24">
+            <div className="mb-6 flex flex-col gap-3.5 sm:mb-8 sm:flex-row sm:items-end sm:justify-between md:mb-10">
+              <div>
+                <p className="text-xs font-bold uppercase tracking-[0.16em] text-[var(--ob-accent-gold)]">{t("home.gallery.eyebrow")}</p>
+                <h2 className="mt-2.5 text-2xl font-black tracking-tight text-[var(--ob-fg)] sm:mt-3 sm:text-4xl md:text-5xl">
+                  {t("home.gallery.title")}
+                </h2>
+                <p className="mt-2.5 max-w-2xl text-sm leading-6 text-[var(--ob-mute)] sm:mt-3 sm:text-base sm:leading-7">
+                  {t("home.gallery.description")}
+                </p>
               </div>
-
-              <HomeGalleryGrid items={galleryItems} maxVisible={8} />
-            </section>
-          </Reveal>
-        ) : null}
-
-        <Reveal>
-          <section id="platform" className="section-shell mt-14 border-t border-black/10 pt-14 md:mt-24 md:pt-24">
-            <div className="mx-auto max-w-5xl text-center">
-              <h2 className="text-[clamp(2.55rem,12vw,4.8rem)] font-black leading-[0.96] tracking-[-0.055em] text-[#171719] md:text-[clamp(3rem,5.7vw,6.8rem)]">
-                {t("home.platform.titleLine1")}
-                <span className="block">{t("home.platform.titleLine2")}</span>
-              </h2>
-              <p className="mx-auto mt-5 max-w-3xl text-base font-medium leading-7 text-[#5c5f66] sm:text-lg md:mt-8 md:text-xl md:leading-8">
-                {t("home.platform.description")}
-              </p>
+              <Link
+                href="/gallery"
+                className="inline-flex w-full shrink-0 items-center justify-center rounded-full bg-[#e9c46a] px-6 py-3 text-sm font-black tracking-[-0.02em] text-[#0f1c22] shadow-[0_14px_30px_rgba(233,196,106,0.24)] transition duration-200 hover:-translate-y-0.5 hover:bg-[#edd086] sm:w-auto"
+              >
+                {t("home.gallery.cta")} <span className="ml-2">-&gt;</span>
+              </Link>
             </div>
 
-            <div className="mx-auto mt-10 grid max-w-[1260px] grid-cols-2 gap-3 sm:mt-16 sm:gap-5 lg:mt-24 lg:grid-cols-5">
-              {[
-                { title: t("home.platform.card.textToVideo"), href: "/studio?mode=video&workflow=text-to-video" },
-                { title: t("home.platform.card.photoToVideo"), href: "/studio?mode=video&workflow=image-to-video" },
-                { title: t("home.platform.card.productAds"), href: "/studio?mode=image&workflow=text-to-image" },
-                { title: t("home.platform.card.ugcAds"), href: "/studio?mode=video&workflow=text-to-video" },
-                { title: t("home.platform.card.aiModels"), href: "/studio?view=home" }
-              ].map((item) => (
+            <HomeGalleryGrid items={galleryItems} maxVisible={8} />
+          </section>
+        ) : null}
+
+        <section id="platform" className="ob-section-divider mt-10 pt-10 md:mt-24 md:pt-24">
+          <div className="mx-auto max-w-5xl text-center">
+            <h2 className="text-[clamp(1.95rem,8.4vw,3.6rem)] font-black leading-[1.05] tracking-[-0.04em] text-[var(--ob-fg)] md:text-[clamp(2.9rem,5.2vw,5.4rem)] md:leading-[1.02] md:tracking-[-0.045em]">
+              {t("home.platform.titleLine1")}
+              <span className="ob-grad block">{t("home.platform.titleLine2")}</span>
+            </h2>
+            <p className="mx-auto mt-3.5 max-w-3xl text-sm font-medium leading-6 text-[var(--ob-mute)] sm:mt-5 sm:text-lg sm:leading-7 md:mt-7 md:text-xl md:leading-8">
+              {t("home.platform.description")}
+            </p>
+          </div>
+
+          <div
+            data-ob-stack-grid
+            className="mx-auto mt-7 grid max-w-[1260px] grid-cols-2 gap-3 sm:mt-14 sm:gap-5 lg:mt-16 lg:grid-cols-5"
+          >
+            {platformCards.map((item, idx) => {
+              const isLast = idx === platformCards.length - 1;
+              return (
                 <Link
                   key={item.title}
                   href={item.href}
-                  className="group flex min-h-[112px] flex-col items-center justify-center rounded-[1.25rem] bg-[#f1f1f1] px-4 py-5 text-center transition duration-200 hover:-translate-y-1 hover:bg-white hover:shadow-[0_22px_55px_rgba(18,22,33,0.1)] sm:min-h-[138px] sm:rounded-[1.7rem] sm:px-5 sm:py-7"
+                  className={`ob-card ob-card-lift ob-stack-card group flex items-center justify-center px-3.5 py-5 text-center sm:px-5 sm:py-8 ${
+                    isLast
+                      ? "col-span-2 min-h-[82px] flex-row gap-3.5 lg:col-span-1 lg:min-h-[160px] lg:flex-col lg:gap-0"
+                      : "min-h-[116px] flex-col sm:min-h-[160px]"
+                  }`}
+                  style={{ zIndex: 10 - idx }}
                 >
-                  <svg aria-hidden="true" viewBox="0 0 24 24" className="mb-4 h-6 w-6 text-[#121214]" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                    <path d="M5 5.5h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-10a2 2 0 0 1 2-2Z" />
-                    <path d="m7 3 1.4 2.5M12 3l1.4 2.5M17 3l1.4 2.5" />
-                  </svg>
-                  <span className="text-base font-black tracking-[-0.04em] text-[#171719] sm:text-xl">{item.title}</span>
+                  <span
+                    className={`grid h-10 w-10 shrink-0 place-items-center rounded-2xl border sm:h-12 sm:w-12 ${item.accent} ${
+                      isLast ? "mb-0 lg:mb-4" : "mb-3 sm:mb-4"
+                    }`}
+                  >
+                    <svg aria-hidden="true" viewBox="0 0 24 24" className="h-5 w-5 sm:h-6 sm:w-6" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M5 5.5h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-10a2 2 0 0 1 2-2Z" />
+                      <path d="m7 3 1.4 2.5M12 3l1.4 2.5M17 3l1.4 2.5" />
+                    </svg>
+                  </span>
+                  <span className="text-sm font-black tracking-[-0.03em] text-[var(--ob-fg)] transition-colors group-hover:text-[var(--ob-accent-gold)] sm:text-lg">
+                    {item.title}
+                  </span>
                 </Link>
-              ))}
-            </div>
-          </section>
-        </Reveal>
+              );
+            })}
+          </div>
+        </section>
 
-        <Reveal>
-          <section className="section-shell mt-16 border-t border-black/10 pt-16 md:mt-28 md:pt-28">
-            <div className="grid items-center gap-9 lg:grid-cols-[0.86fr_1.14fr] lg:gap-14">
+        <div id="providers" className="ob-section-divider mt-10 space-y-5 pt-10 md:mt-24 md:space-y-10 md:pt-24">
+          <section className="ob-card p-4 sm:p-9 lg:p-11">
+            <div className="grid items-center gap-5 sm:gap-9 lg:grid-cols-[0.88fr_1.12fr] lg:gap-12">
               <div className="max-w-xl">
-                <p className="inline-flex items-center gap-2 text-xl font-black tracking-[-0.04em] text-[#11bff3] sm:text-2xl">
-                  <svg aria-hidden="true" viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                <p className="inline-flex items-center gap-2 rounded-full border border-[#2a9d8f]/40 bg-[#2a9d8f]/15 px-3 py-1 text-xs font-black tracking-wide text-[var(--ob-accent-teal)] sm:px-3.5 sm:text-sm">
+                  <svg aria-hidden="true" viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
                     <path d="M5 5.5h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-10a2 2 0 0 1 2-2Z" />
                     <path d="m7 3 1.4 2.5M12 3l1.4 2.5M17 3l1.4 2.5" />
                   </svg>
                   {t("home.textToVideo.eyebrow")}
                 </p>
-                <h3 className="mt-4 text-[clamp(2.35rem,10vw,3.8rem)] font-black leading-[1.02] tracking-[-0.055em] text-[#141416] md:text-[clamp(2.3rem,3.7vw,4.6rem)]">
+                <h3 className="mt-3.5 text-[clamp(1.7rem,7.2vw,3.4rem)] font-black leading-[1.06] tracking-[-0.04em] text-[var(--ob-fg)] sm:mt-5">
                   {t("home.textToVideo.title")}
                 </h3>
-                <p className="mt-5 text-base font-medium leading-7 text-[#292d35] sm:text-lg sm:leading-8 md:text-xl md:leading-9">
+                <p className="mt-3 text-sm font-medium leading-6 text-[var(--ob-mute)] sm:mt-4 sm:text-lg sm:leading-8">
                   {t("home.textToVideo.description")}
                 </p>
                 <Link
                   href="/studio?mode=video&workflow=text-to-video"
-                  className="mt-7 inline-flex w-full items-center justify-center rounded-xl bg-[#10bff3] px-6 py-4 text-base font-black tracking-[-0.04em] text-[#071116] shadow-[0_18px_36px_rgba(16,191,243,0.24)] transition duration-200 hover:-translate-y-0.5 hover:bg-[#00afe6] sm:w-auto sm:text-xl md:mt-10"
+                  className="mt-5 inline-flex w-full items-center justify-center rounded-full bg-[#e9c46a] px-6 py-3 text-sm font-black text-[#0f1c22] shadow-[0_16px_34px_rgba(233,196,106,0.24)] transition duration-200 hover:-translate-y-0.5 hover:bg-[#edd086] sm:mt-7 sm:w-auto sm:px-7 sm:py-3.5 sm:text-lg md:mt-9"
                 >
                   {t("home.textToVideo.cta")} <span className="ml-3">-&gt;</span>
                 </Link>
               </div>
 
               <div className="relative">
-                <div className="overflow-hidden rounded-[1.4rem] bg-white shadow-[0_22px_55px_rgba(16,27,48,0.14)] sm:rounded-[2rem] sm:shadow-[0_28px_80px_rgba(16,27,48,0.16)]">
+                <div className="overflow-hidden rounded-[1.2rem] border border-[var(--ob-line)] bg-[var(--ob-media-bg)] shadow-[var(--ob-shadow)] sm:rounded-[1.75rem]">
                   <ViewportVideo
                     src="https://media.dreamface.io/videos/Text_to_Video.webm"
                     poster="/images/home-t2v-poster.webp"
@@ -295,35 +363,11 @@ export default async function HomePage() {
               </div>
             </div>
           </section>
-        </Reveal>
 
-        <Reveal>
-          <section className="section-shell mt-16 border-t border-black/10 pt-16 md:mt-28 md:pt-28">
-            <div className="grid items-center gap-9 lg:grid-cols-[0.86fr_1.14fr] lg:gap-14">
-              <div className="max-w-xl">
-                <p className="inline-flex items-center gap-2 text-xl font-black tracking-[-0.04em] text-[#11bff3] sm:text-2xl">
-                  <svg aria-hidden="true" viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                    <path d="M5 5.5h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-10a2 2 0 0 1 2-2Z" />
-                    <path d="m7 3 1.4 2.5M12 3l1.4 2.5M17 3l1.4 2.5" />
-                  </svg>
-                  {t("home.photoToVideo.eyebrow")}
-                </p>
-                <h3 className="mt-4 text-[clamp(2.35rem,10vw,3.8rem)] font-black leading-[1.02] tracking-[-0.055em] text-[#141416] md:text-[clamp(2.3rem,3.7vw,4.6rem)]">
-                  {t("home.photoToVideo.title")}
-                </h3>
-                <p className="mt-5 text-base font-medium leading-7 text-[#292d35] sm:text-lg sm:leading-8 md:text-xl md:leading-9">
-                  {t("home.photoToVideo.description")}
-                </p>
-                <Link
-                  href="/studio?mode=video&workflow=image-to-video"
-                  className="mt-7 inline-flex w-full items-center justify-center rounded-xl bg-[#10bff3] px-6 py-4 text-base font-black tracking-[-0.04em] text-[#071116] shadow-[0_18px_36px_rgba(16,191,243,0.24)] transition duration-200 hover:-translate-y-0.5 hover:bg-[#00afe6] sm:w-auto sm:text-xl md:mt-10"
-                >
-                  {t("home.photoToVideo.cta")} <span className="ml-3">-&gt;</span>
-                </Link>
-              </div>
-
-              <div className="relative">
-                <div className="overflow-hidden rounded-[1.4rem] bg-white shadow-[0_22px_55px_rgba(16,27,48,0.14)] sm:rounded-[2rem] sm:shadow-[0_28px_80px_rgba(16,27,48,0.16)]">
+          <section className="ob-card p-4 sm:p-9 lg:p-11">
+            <div className="grid items-center gap-5 sm:gap-9 lg:grid-cols-[1.12fr_0.88fr] lg:gap-12">
+              <div className="relative order-2 lg:order-1">
+                <div className="overflow-hidden rounded-[1.2rem] border border-[var(--ob-line)] bg-[var(--ob-media-bg)] shadow-[var(--ob-shadow)] sm:rounded-[1.75rem]">
                   <ViewportVideo
                     src="https://media.dreamface.io/videos/Image_to_Video.mp4"
                     poster="/images/home-i2v-poster.webp"
@@ -335,87 +379,148 @@ export default async function HomePage() {
                   />
                 </div>
               </div>
+
+              <div className="order-1 max-w-xl lg:order-2">
+                <p className="inline-flex items-center gap-2 rounded-full border border-[#f4a261]/45 bg-[#f4a261]/15 px-3 py-1 text-xs font-black tracking-wide text-[var(--ob-accent-sand)] sm:px-3.5 sm:text-sm">
+                  <svg aria-hidden="true" viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M5 5.5h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-10a2 2 0 0 1 2-2Z" />
+                    <path d="m7 3 1.4 2.5M12 3l1.4 2.5M17 3l1.4 2.5" />
+                  </svg>
+                  {t("home.photoToVideo.eyebrow")}
+                </p>
+                <h3 className="mt-3.5 text-[clamp(1.7rem,7.2vw,3.4rem)] font-black leading-[1.06] tracking-[-0.04em] text-[var(--ob-fg)] sm:mt-5">
+                  {t("home.photoToVideo.title")}
+                </h3>
+                <p className="mt-3 text-sm font-medium leading-6 text-[var(--ob-mute)] sm:mt-4 sm:text-lg sm:leading-8">
+                  {t("home.photoToVideo.description")}
+                </p>
+                <Link
+                  href="/studio?mode=video&workflow=image-to-video"
+                  className="mt-5 inline-flex w-full items-center justify-center rounded-full bg-[#e9c46a] px-6 py-3 text-sm font-black text-[#0f1c22] shadow-[0_16px_34px_rgba(233,196,106,0.24)] transition duration-200 hover:-translate-y-0.5 hover:bg-[#edd086] sm:mt-7 sm:w-auto sm:px-7 sm:py-3.5 sm:text-lg md:mt-9"
+                >
+                  {t("home.photoToVideo.cta")} <span className="ml-3">-&gt;</span>
+                </Link>
+              </div>
             </div>
           </section>
-        </Reveal>
-        <section className="section-shell mt-14 md:mt-20" id="pricing">
-          <Reveal>
-            <div className="mb-6 flex items-end justify-between">
-              <h3 className="text-3xl font-semibold tracking-tight sm:text-4xl md:text-5xl">{t("home.pricing.title")}</h3>
-              <Link href={priceHref} className="text-sm font-semibold text-[#1d1d1f]">{t("home.pricing.cta")} -&gt;</Link>
+        </div>
+
+        <section className="ob-section-divider mt-10 pt-10 md:mt-24 md:pt-24" id="pricing">
+          <div className="mb-6 flex flex-wrap items-end justify-between gap-3 sm:mb-8 sm:gap-4">
+            <h3 className="text-2xl font-black tracking-tight text-[var(--ob-fg)] sm:text-4xl md:text-5xl">
+              {t("home.pricing.title")}
+            </h3>
+            <Link
+              href={priceHref}
+              className="ob-chip inline-flex items-center gap-2 px-4 py-2 text-xs font-bold text-[var(--ob-fg)] sm:text-sm"
+            >
+              {t("home.pricing.cta")} <span aria-hidden="true">-&gt;</span>
+            </Link>
+          </div>
+
+          <article
+            style={{ background: "var(--ob-trial-bg)" }}
+            className="ob-card mb-4 flex flex-col justify-between gap-4 border-[#2a9d8f]/40 p-5 sm:mb-6 sm:flex-row sm:items-center sm:p-7"
+          >
+            <div>
+              <p className="text-xs font-bold uppercase tracking-[0.12em] text-[var(--ob-accent-teal)]">{trialPlan.note}</p>
+              <div className="mt-2 flex flex-wrap items-baseline gap-2.5 sm:gap-3">
+                <h4 className="text-xl font-black tracking-tight text-[var(--ob-fg)] sm:text-3xl">{trialPlan.name}</h4>
+                <span className="ob-grad text-xl font-black tracking-tight sm:text-3xl">{trialPlan.price}</span>
+              </div>
+              <p className="mt-1.5 text-sm text-[var(--ob-mute)]">{trialPlan.credits}</p>
             </div>
-            <article className="card motion-smooth lift-soft tone-blue mb-5 flex flex-col justify-between gap-4 rounded-2xl p-6 sm:flex-row sm:items-center sm:p-7">
-              <div>
-                <p className="text-sm font-medium text-[#5a6070]">{trialPlan.note}</p>
-                <div className="mt-1 flex flex-wrap items-baseline gap-3">
-                  <h4 className="text-2xl font-semibold tracking-tight sm:text-3xl">{trialPlan.name}</h4>
-                  <span className="text-2xl font-semibold tracking-tight text-[#111318] sm:text-3xl">{trialPlan.price}</span>
+            <div className="shrink-0">
+              <Link
+                href={trialPlan.href}
+                className="inline-flex w-full items-center justify-center rounded-full bg-[#2a9d8f] px-6 py-3 text-sm font-black text-[#081f1d] transition hover:-translate-y-0.5 hover:bg-[#3acbba] sm:w-auto"
+              >
+                {t("home.pricing.getCredits")}
+              </Link>
+            </div>
+          </article>
+
+          <div className="grid gap-3.5 sm:grid-cols-2 sm:gap-5 lg:grid-cols-4">
+            {paidPlans.map((p) => (
+              <article
+                key={p.id}
+                className={`ob-card ob-card-lift flex flex-col justify-between p-5 sm:p-7 ${p.recommended ? "ob-plan-hot" : ""}`}
+              >
+                <div>
+                  <div className="flex items-center justify-between gap-2">
+                    <span
+                      className={`inline-block rounded-full px-3 py-1 text-xs font-bold ${
+                        p.recommended
+                          ? "bg-[#e9c46a] text-[#0f1c22]"
+                          : "border border-[var(--ob-line)] bg-[var(--ob-chip-bg)] text-[var(--ob-mute)]"
+                      }`}
+                    >
+                      {p.note}
+                    </span>
+                  </div>
+                  <h4 className="mt-3.5 text-xl font-black tracking-tight text-[var(--ob-fg)] sm:mt-4 sm:text-2xl">{p.name}</h4>
+                  <p className={`mt-3 text-3xl font-black tracking-tight sm:mt-4 sm:text-4xl ${p.recommended ? "ob-grad" : "text-[var(--ob-fg)]"}`}>
+                    {p.price}
+                  </p>
+                  <p className="mt-2.5 text-sm leading-6 text-[var(--ob-mute)] sm:mt-3">{p.credits}</p>
                 </div>
-                <p className="mt-1 text-sm text-[#5a6070]">{trialPlan.credits}</p>
-              </div>
-              <div className="shrink-0">
-                <AppButton href={trialPlan.href} variant="dark" size="md">{t("home.pricing.getCredits")}</AppButton>
-              </div>
-            </article>
-            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-              {paidPlans.map((p, i) => (
-                <article key={p.id} className={`card motion-smooth lift-soft flex flex-col justify-between rounded-2xl p-7 ${i % 2 === 0 ? "tone-violet" : "tone-pink"}`}>
-                  <div>
-                    <p className="text-sm font-semibold text-[#5a6070]">{p.note}</p>
-                    <h4 className="mt-2 text-3xl font-semibold tracking-tight">{p.name}</h4>
-                    <p className="mt-4 text-4xl font-semibold tracking-tight">{p.price}</p>
-                    <p className="mt-2 text-sm text-[#5a6070]">{p.credits}</p>
-                  </div>
-                  <div className="mt-6">
-                    <AppButton href={p.href} variant="dark" size="md">{t("home.pricing.getCredits")}</AppButton>
-                  </div>
-                </article>
-              ))}
-            </div>
-          </Reveal>
+                <div className="mt-5 sm:mt-7">
+                  <Link
+                    href={p.href}
+                    className={`inline-flex w-full items-center justify-center rounded-full px-5 py-3 text-sm font-black transition ${
+                      p.recommended
+                        ? "bg-[#e9c46a] text-[#0f1c22] shadow-[0_12px_28px_rgba(233,196,106,0.28)] hover:bg-[#edd086]"
+                        : "ob-chip text-[var(--ob-fg)] hover:border-[#e9c46a] hover:text-[var(--ob-accent-gold)]"
+                    }`}
+                  >
+                    {t("home.pricing.getCredits")}
+                  </Link>
+                </div>
+              </article>
+            ))}
+          </div>
         </section>
 
-        <section className="section-shell mt-14 md:mt-20" id="faq">
-          <Reveal>
-            <div className="max-w-4xl">
-              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#637084]">{t("home.faq.eyebrow")}</p>
-              <h3 className="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl md:text-5xl">{t("home.faq.title")}</h3>
-              <p className="mt-4 text-base leading-8 text-[#586579]">
-                {t("home.faq.description")}
-              </p>
-            </div>
-            <div className="mt-7 grid gap-3 lg:grid-cols-2">
-              {faqs.map((f, i) => (
-                <article key={f.q} className={`card motion-smooth lift-soft h-full rounded-2xl p-6 ${i % 3 === 0 ? "tone-blue" : i % 3 === 1 ? "tone-peach" : "tone-mint"}`}>
-                  <h4 className="text-lg font-semibold tracking-tight">{f.q}</h4>
-                  <p className="mt-2 text-sm leading-7 text-[#606676]">{f.a}</p>
-                </article>
-              ))}
-            </div>
-          </Reveal>
+        <section className="ob-section-divider mt-10 pt-10 md:mt-24 md:pt-24" id="faq">
+          <div className="max-w-4xl">
+            <p className="text-xs font-bold uppercase tracking-[0.16em] text-[var(--ob-accent-gold)]">{t("home.faq.eyebrow")}</p>
+            <h3 className="mt-2.5 text-2xl font-black tracking-tight text-[var(--ob-fg)] sm:mt-3 sm:text-4xl md:text-5xl">
+              {t("home.faq.title")}
+            </h3>
+            <p className="mt-3 text-sm leading-6 text-[var(--ob-mute)] sm:mt-4 sm:text-base sm:leading-8">{t("home.faq.description")}</p>
+          </div>
+          <HomeFaqAccordion faqs={faqs} />
         </section>
 
-        <section className="mt-14 md:mt-20">
-          <Reveal>
-            <div className="card hero-sheen relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#f3f7ff] via-white to-[#f5f0ff] px-7 py-10 text-center md:px-12">
-              <div className="orb -left-8 bottom-2 h-24 w-24 bg-[#ffd5b6]" />
-              <div className="orb right-0 top-0 h-28 w-28 bg-[#c6dbff]" />
-              <h3 className="text-3xl font-semibold tracking-tight sm:text-4xl md:text-6xl">{t("home.finalCta.title")}</h3>
-              <p className="mx-auto mt-4 max-w-3xl text-lg leading-8 text-[#6e6e73]">
-                {t("home.finalCta.description")}
-              </p>
-              <div className="mt-7 flex flex-wrap justify-center gap-3">
-                <AppButton href="/studio?mode=image&workflow=text-to-image" variant="primary">{t("home.finalCta.primary")}</AppButton>
-                <AppButton href="/about#contact" variant="secondary">{t("home.finalCta.secondary")}</AppButton>
-              </div>
+        <section className="mt-10 md:mt-24">
+          <div className="relative overflow-hidden rounded-[1.6rem] border border-[rgba(233,196,106,0.26)] bg-gradient-to-br from-[#264653] via-[#195e56] to-[#a43316] px-5 py-9 text-center shadow-[0_30px_80px_rgba(8,14,17,0.45)] sm:rounded-[2rem] sm:px-12 sm:py-16">
+            <div className="ob-sheen opacity-60" aria-hidden="true" />
+            <h3 className="relative mx-auto max-w-3xl text-2xl font-black leading-tight tracking-tight text-[#faf3e1] sm:text-4xl md:text-6xl">
+              {t("home.finalCta.title")}
+            </h3>
+            <p className="relative mx-auto mt-3 max-w-2xl text-sm leading-6 text-[#faf3e1]/86 sm:mt-4 sm:text-lg sm:leading-8">
+              {t("home.finalCta.description")}
+            </p>
+            <div className="relative mt-6 grid gap-2.5 sm:mt-8 sm:flex sm:flex-wrap sm:justify-center sm:gap-3">
+              <Link
+                href="/studio?mode=image&workflow=text-to-image"
+                className="inline-flex w-full items-center justify-center rounded-full bg-[#e9c46a] px-7 py-3.5 text-sm font-black text-[#0f1c22] shadow-[0_16px_34px_rgba(8,14,17,0.3)] transition hover:-translate-y-0.5 hover:bg-[#edd086] sm:w-auto sm:px-8 sm:text-base"
+              >
+                {t("home.finalCta.primary")}
+              </Link>
+              <Link
+                href="/about#contact"
+                className="inline-flex w-full items-center justify-center rounded-full border border-[rgba(250,243,225,0.34)] bg-[#0f1c22]/45 px-7 py-3.5 text-sm font-bold text-[#faf3e1] backdrop-blur transition hover:border-[#e9c46a] hover:bg-[#0f1c22]/65 sm:w-auto sm:text-base"
+              >
+                {t("home.finalCta.secondary")}
+              </Link>
             </div>
-          </Reveal>
+          </div>
         </section>
 
-        <SiteFooter />
+        <SiteFooter theme="obsidian" />
       </div>
       <LandingAssistantPreview locale={locale} />
     </main>
   );
 }
-

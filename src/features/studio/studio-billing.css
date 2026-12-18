@@ -13,7 +13,7 @@
     radial-gradient(420px 220px at 8% 100%, rgb(42 157 143 / .12), transparent 64%);
   border: 1px solid var(--df-border-strong);
   border-radius: var(--df-radius-panel);
-  box-shadow: var(--df-rim), var(--df-shadow-soft);
+  box-shadow: inset 0 1px 0 var(--df-rim), var(--df-shadow-soft);
   backdrop-filter: blur(22px);
   -webkit-backdrop-filter: blur(22px);
 }
@@ -26,7 +26,7 @@
   background: var(--df-surface-soft);
   border: 1px solid var(--df-accent-border);
   border-radius: 18px;
-  box-shadow: var(--df-rim);
+  box-shadow: inset 0 1px 0 var(--df-rim), var(--df-shadow-soft);
   padding: 20px;
 }
 .df-balance-head {
@@ -89,7 +89,7 @@
   border-radius: var(--df-radius-panel);
   border: 1px solid var(--df-border);
   background: var(--df-surface-glass);
-  box-shadow: var(--df-rim), var(--df-shadow-soft);
+  box-shadow: inset 0 1px 0 var(--df-rim), var(--df-shadow-soft);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
   padding: 22px 24px;

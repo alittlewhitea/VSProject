@@ -139,29 +139,32 @@ function GalleryContent({ initialItems = [], initialLoaded = false, initialKey, 
       <div className="mx-auto max-w-[1540px] px-4 pt-4 md:px-8 md:pt-5">
         <TopNav />
 
-        <section className="hero-sheen rounded-[2rem] border border-black/5 bg-gradient-to-b from-white to-[#f7f9fd] p-6 shadow-[0_24px_60px_rgba(13,18,35,0.08)] md:p-8">
+        <section
+          className="hero-sheen rounded-[2rem] border border-[var(--ob-line)] p-6 shadow-[var(--ob-shadow)] md:p-8"
+          style={{ background: "var(--ob-hero-bg)" }}
+        >
           <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
             <div>
-              <p className="text-xs uppercase tracking-[0.14em] text-[#6e6e73]">Curated GPT-image-2 Library</p>
-              <h1 className="mt-2 text-3xl font-semibold tracking-tight md:text-5xl">Gallery</h1>
-              <p className="mt-3 max-w-2xl text-sm leading-7 text-[#5c6374]">
+              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--ob-accent-teal)]">Curated GPT-image-2 Library</p>
+              <h1 className="mt-2 text-3xl font-semibold tracking-tight text-[var(--ob-fg)] md:text-5xl">Gallery</h1>
+              <p className="mt-3 max-w-2xl text-sm leading-7 text-[var(--ob-mute)]">
                 Hand-picked visual references with original source links, author attribution, model notes, and reusable prompts.
               </p>
             </div>
-            <div className="grid grid-cols-2 gap-3 rounded-2xl border border-black/10 bg-white/75 p-4 text-sm">
+            <div className="grid grid-cols-2 gap-3 rounded-2xl border border-[var(--ob-line)] bg-[var(--ob-surface)] p-4 text-sm">
               <div>
-                <p className="text-xs uppercase tracking-[0.12em] text-[#7a8494]">Items</p>
-                <p className="mt-1 text-2xl font-semibold">{visibleItems.length}</p>
+                <p className="text-xs uppercase tracking-[0.12em] text-[var(--ob-mute)]">Items</p>
+                <p className="mt-1 text-2xl font-semibold text-[var(--ob-fg)]">{visibleItems.length}</p>
               </div>
               <div>
-                <p className="text-xs uppercase tracking-[0.12em] text-[#7a8494]">Featured</p>
-                <p className="mt-1 text-2xl font-semibold">{featuredCount}</p>
+                <p className="text-xs uppercase tracking-[0.12em] text-[var(--ob-mute)]">Featured</p>
+                <p className="mt-1 text-2xl font-semibold text-[var(--ob-accent-gold)]">{featuredCount}</p>
               </div>
             </div>
           </div>
         </section>
 
-        <section className="mt-5 overflow-x-auto pb-1">
+        <section className="ob-no-scrollbar mt-5 overflow-x-auto pb-1">
           <div className="flex min-w-max gap-2">
             {GALLERY_CATEGORIES.map((category) => (
               <button
@@ -170,8 +173,8 @@ function GalleryContent({ initialItems = [], initialLoaded = false, initialKey, 
                 onClick={() => setCategory(category)}
                 className={`rounded-full border px-4 py-2 text-sm font-semibold transition ${
                   activeCategory === category
-                    ? "border-[#1d1d1f] bg-[#1d1d1f] text-white"
-                    : "border-black/10 bg-white/85 text-[#435064] hover:bg-[#f1f6ff]"
+                    ? "border-[#e9c46a] bg-[#e9c46a] text-[#0f1c22]"
+                    : "border-[var(--ob-line)] bg-[var(--ob-chip-bg)] text-[var(--ob-mute)] hover:border-[#2a9d8f]/50 hover:text-[var(--ob-fg)]"
                 }`}
               >
                 {category}
@@ -181,38 +184,40 @@ function GalleryContent({ initialItems = [], initialLoaded = false, initialKey, 
         </section>
 
         <section className="mt-4 flex flex-wrap items-center justify-between gap-3">
-          <div className="inline-flex rounded-full border border-black/10 bg-white p-1 shadow-sm">
+          <div className="inline-flex rounded-full border border-[var(--ob-line)] bg-[var(--ob-card)] p-1 shadow-sm">
             {(["featured", "latest"] as const).map((sort) => (
               <button
                 key={sort}
                 type="button"
                 onClick={() => setSort(sort)}
                 className={`rounded-full px-4 py-2 text-sm font-semibold capitalize transition ${
-                  activeSort === sort ? "bg-[#1d1d1f] text-white" : "text-[#4f596b] hover:bg-[#f1f6ff]"
+                  activeSort === sort
+                    ? "bg-[#e9c46a] text-[#0f1c22]"
+                    : "text-[var(--ob-mute)] hover:text-[var(--ob-fg)]"
                 }`}
               >
                 {sort === "featured" ? "Editor Picks" : "Latest"}
               </button>
             ))}
           </div>
-          <p className="text-xs text-[#7a8494]">
+          <p className="text-xs text-[var(--ob-mute)]">
             Original source and creator attribution are kept on every detail page.
           </p>
         </section>
 
-        <form onSubmit={submitSearch} className="mt-4 grid gap-3 rounded-2xl border border-black/10 bg-white/85 p-3 shadow-sm md:grid-cols-[1fr_auto_auto]">
+        <form onSubmit={submitSearch} className="mt-4 grid gap-3 rounded-2xl border border-[var(--ob-line)] bg-[var(--ob-card)] p-3 shadow-sm md:grid-cols-[1fr_auto_auto]">
           <label className="block">
             <span className="sr-only">Search gallery</span>
             <input
               value={searchInput}
               onChange={(event) => setSearchInput(event.target.value)}
-              className="w-full rounded-xl border border-black/10 bg-white px-4 py-3 text-sm outline-none focus:border-[#77a8e8]"
+              className="w-full rounded-xl border border-[var(--ob-line)] bg-[var(--ob-surface)] px-4 py-3 text-sm text-[var(--ob-fg)] placeholder:text-[var(--ob-placeholder)] outline-none focus:border-[#e9c46a]"
               placeholder="Search prompts, titles, creators, models..."
             />
           </label>
           <button
             type="submit"
-            className="rounded-xl bg-[#1d1d1f] px-5 py-3 text-sm font-semibold text-white transition active:scale-[0.98]"
+            className="rounded-xl bg-[#e9c46a] px-5 py-3 text-sm font-semibold text-[#0f1c22] transition hover:bg-[#f0d285] active:scale-[0.98]"
           >
             Search
           </button>
@@ -220,7 +225,7 @@ function GalleryContent({ initialItems = [], initialLoaded = false, initialKey, 
             <button
               type="button"
               onClick={clearSearch}
-              className="rounded-xl border border-black/10 bg-white px-5 py-3 text-sm font-semibold text-[#1d1d1f]"
+              className="rounded-xl border border-[var(--ob-line)] bg-[var(--ob-surface)] px-5 py-3 text-sm font-semibold text-[var(--ob-fg)] transition hover:border-[#e9c46a]/50"
             >
               Clear
             </button>
@@ -228,13 +233,13 @@ function GalleryContent({ initialItems = [], initialLoaded = false, initialKey, 
         </form>
 
         {activeQuery ? (
-          <p className="mt-3 text-sm text-[#667084]">
-            Showing results for <span className="font-semibold text-[#1d1d1f]">{activeQuery}</span>.
+          <p className="mt-3 text-sm text-[var(--ob-mute)]">
+            Showing results for <span className="font-semibold text-[var(--ob-fg)]">{activeQuery}</span>.
           </p>
         ) : null}
 
         {note ? (
-          <p className="mt-5 rounded-xl border border-[#d8b85d]/30 bg-[#fff8df] px-4 py-3 text-sm text-[#705d1d]">
+          <p className="mt-5 rounded-xl border border-[#e9c46a]/40 bg-[#e9c46a]/15 px-4 py-3 text-sm text-[var(--ob-accent-gold)]">
             {note}
           </p>
         ) : null}
@@ -244,7 +249,7 @@ function GalleryContent({ initialItems = [], initialLoaded = false, initialKey, 
             {Array.from({ length: 12 }).map((_, index) => (
               <div
                 key={index}
-                className="mb-4 h-72 break-inside-avoid rounded-2xl border border-black/10 bg-white/70 shadow-[0_14px_36px_rgba(13,18,35,0.07)]"
+                className="mb-4 h-72 break-inside-avoid rounded-2xl border border-[var(--ob-line)] bg-[var(--ob-card)] shadow-[var(--ob-shadow)]"
               />
             ))}
           </section>
@@ -254,12 +259,12 @@ function GalleryContent({ initialItems = [], initialLoaded = false, initialKey, 
               <Link
                 key={item.id}
                 href={item.id.startsWith("sample-") ? `/studio?mode=image&workflow=text-to-image&prompt=${encodeURIComponent(item.prompt)}` : galleryItemPath(item)}
-                className="group mb-4 block break-inside-avoid overflow-hidden rounded-2xl border border-black/10 bg-white shadow-[0_14px_36px_rgba(13,18,35,0.07)] transition hover:-translate-y-1 hover:shadow-[0_22px_48px_rgba(13,18,35,0.11)]"
+                className="card group mb-4 block break-inside-avoid overflow-hidden rounded-2xl transition hover:-translate-y-1 hover:border-[#e9c46a]/40"
               >
                 <GalleryImage
                   src={item.thumbnailUrl || item.imageUrl}
                   alt={item.title}
-                  className="max-h-[560px] w-full bg-[#eef2f7] object-cover"
+                  className="max-h-[560px] w-full bg-[var(--ob-media-bg)] object-cover"
                   width={item.width || 800}
                   height={item.height || 1000}
                   sizes="(min-width: 1540px) 350px, (min-width: 1280px) 25vw, (min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
@@ -269,32 +274,32 @@ function GalleryContent({ initialItems = [], initialLoaded = false, initialKey, 
                 />
                 <div className="p-4">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="rounded-full border border-black/10 bg-[#f8fbff] px-2.5 py-1 text-[11px] font-semibold text-[#4c5a70]">
+                    <span className="rounded-full border border-[var(--ob-line)] bg-[var(--ob-surface)] px-2.5 py-1 text-[11px] font-semibold text-[var(--ob-accent-teal)]">
                       {item.category}
                     </span>
-                    <span className="text-[11px] uppercase tracking-[0.12em] text-[#8792a5]">{item.model}</span>
+                    <span className="text-[11px] uppercase tracking-[0.12em] text-[var(--ob-mute)]">{item.model}</span>
                   </div>
-                  <h2 className="mt-3 text-base font-semibold tracking-tight text-[#1d1d1f]">{item.title}</h2>
-                  <p className="mt-2 line-clamp-3 text-xs leading-5 text-[#687386]">{item.prompt}</p>
+                  <h2 className="mt-3 text-base font-semibold tracking-tight text-[var(--ob-fg)]">{item.title}</h2>
+                  <p className="mt-2 line-clamp-3 text-xs leading-5 text-[var(--ob-mute)]">{item.prompt}</p>
                   <div className="mt-3 flex items-center justify-between gap-3">
                     <div className="min-w-0">
-                      <p className="truncate text-xs font-medium text-[#4b5d76]">{sourceLabel(item)}</p>
+                      <p className="truncate text-xs font-medium text-[var(--ob-fg)]/85">{sourceLabel(item)}</p>
                       {displayDate(item.publishedAt || item.createdAt) ? (
-                        <p className="mt-1 text-[11px] text-[#9aa3b2]">{displayDate(item.publishedAt || item.createdAt)}</p>
+                        <p className="mt-1 text-[11px] text-[var(--ob-mute)]">{displayDate(item.publishedAt || item.createdAt)}</p>
                       ) : null}
                     </div>
                     <div className="flex shrink-0 gap-2 opacity-100 md:opacity-0 md:transition md:group-hover:opacity-100">
                       <button
                         type="button"
                         onClick={(event) => copyPrompt(event, item)}
-                        className="rounded-full border border-black/10 bg-white px-3 py-1.5 text-[11px] font-semibold text-[#1d1d1f] shadow-sm hover:bg-[#f8fbff]"
+                        className="rounded-full border border-[var(--ob-line)] bg-[var(--ob-surface)] px-3 py-1.5 text-[11px] font-semibold text-[var(--ob-fg)] shadow-sm transition hover:border-[#e9c46a]/60"
                       >
                         {viewPromptLabel(item)}
                       </button>
                       {item.sourceUrl ? <button
                         type="button"
                         onClick={(event) => openSource(event, item.sourceUrl)}
-                        className="rounded-full border border-black/10 bg-white px-3 py-1.5 text-[11px] font-semibold text-[#1d1d1f] shadow-sm hover:bg-[#f8fbff]"
+                        className="rounded-full border border-[var(--ob-line)] bg-[var(--ob-surface)] px-3 py-1.5 text-[11px] font-semibold text-[var(--ob-fg)] shadow-sm transition hover:border-[#e9c46a]/60"
                       >
                         Source
                       </button> : null}
@@ -305,9 +310,9 @@ function GalleryContent({ initialItems = [], initialLoaded = false, initialKey, 
             ))}
           </section>
         ) : (
-          <section className="mt-6 rounded-2xl border border-black/10 bg-white p-8 text-center">
-            <h2 className="text-2xl font-semibold tracking-tight">No curated items yet</h2>
-            <p className="mx-auto mt-3 max-w-2xl text-sm leading-7 text-[#667084]">
+          <section className="card mt-6 rounded-2xl p-8 text-center">
+            <h2 className="text-2xl font-semibold tracking-tight text-[var(--ob-fg)]">No curated items yet</h2>
+            <p className="mx-auto mt-3 max-w-2xl text-sm leading-7 text-[var(--ob-mute)]">
               {activeQuery
                 ? "No items matched this search. Try a broader keyword or clear the search."
                 : "Add rows to the public gallery table and published items will appear here."}

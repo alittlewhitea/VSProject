@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useEffect, useRef } from "react";
 import { AuthLink } from "./auth-link";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -33,22 +34,93 @@ export function HomeHeroCarousel(_props: HomeHeroCarouselProps) {
   const locale = getLocaleFromPathname(pathname || "") || defaultLocale;
   const localizedHref = (href: string) => localizeMarketingHref(locale, href);
 
-  return (
-    <section className="relative overflow-hidden rounded-[1.75rem] bg-white sm:rounded-[2.5rem] lg:min-h-[760px]">
-      <div className="pointer-events-none absolute -right-24 top-24 h-[380px] w-[380px] rounded-full bg-[radial-gradient(circle,rgba(189,224,254,0.52),rgba(255,200,221,0.18)_46%,transparent_70%)] sm:h-[620px] sm:w-[620px] sm:blur-2xl" />
-      <div className="pointer-events-none absolute bottom-0 left-1/2 h-28 w-[420px] -translate-x-1/2 rounded-full bg-[#bde0fe]/20 sm:h-44 sm:w-[760px] sm:blur-3xl" />
+  const sectionRef = useRef<HTMLElement | null>(null);
+  const blobARef = useRef<HTMLDivElement | null>(null);
+  const blobBRef = useRef<HTMLDivElement | null>(null);
+  const frameRef = useRef<HTMLDivElement | null>(null);
+  const sideRef = useRef<HTMLDivElement | null>(null);
+  const hudRef = useRef<HTMLDivElement | null>(null);
 
-      <div className="relative grid items-center gap-7 px-4 py-8 sm:px-6 sm:py-10 lg:min-h-[760px] lg:grid-cols-[0.94fr_1.06fr] lg:px-0">
-        <div className="max-w-4xl pt-3 sm:pt-8 lg:pt-20">
-          <h1 className="text-[clamp(3.35rem,15vw,5.8rem)] font-black leading-[0.92] tracking-[-0.055em] text-[#2f2f32] lg:text-[clamp(4rem,7.1vw,8.2rem)]">
-            {t("hero.titleLine1")}
-            <span className="block text-[#11bff3]">{t("hero.titleLine2")}</span>
+  useEffect(() => {
+    const section = sectionRef.current;
+    if (!section) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (!window.matchMedia("(pointer: fine)").matches) return;
+
+    const transition = "transform 600ms cubic-bezier(0.22, 1, 0.36, 1)";
+    const targets = [blobARef.current, blobBRef.current, frameRef.current, sideRef.current, hudRef.current];
+    targets.forEach((el) => {
+      if (el) el.style.transition = transition;
+    });
+
+    const onMove = (event: PointerEvent) => {
+      const rect = section.getBoundingClientRect();
+      const nx = ((event.clientX - rect.left) / Math.max(rect.width, 1) - 0.5) * 2;
+      const ny = ((event.clientY - rect.top) / Math.max(rect.height, 1) - 0.5) * 2;
+
+      if (blobARef.current) {
+        blobARef.current.style.transform = `translate3d(${(nx * 26).toFixed(1)}px, ${(ny * 22).toFixed(1)}px, 0)`;
+      }
+      if (blobBRef.current) {
+        blobBRef.current.style.transform = `translate3d(${(-nx * 30).toFixed(1)}px, ${(-ny * 24).toFixed(1)}px, 0)`;
+      }
+      if (frameRef.current) {
+        frameRef.current.style.transform = `perspective(1000px) translate3d(${(nx * 9).toFixed(1)}px, ${(ny * 7).toFixed(1)}px, 0) rotateX(${(-ny * 2.8).toFixed(2)}deg) rotateY(${(nx * 3.6).toFixed(2)}deg)`;
+      }
+      if (sideRef.current) {
+        sideRef.current.style.transform = `translate3d(${(nx * 16).toFixed(1)}px, ${(ny * 14).toFixed(1)}px, 0) rotate(5deg)`;
+      }
+      if (hudRef.current) {
+        hudRef.current.style.transform = `translate3d(${(nx * 10).toFixed(1)}px, ${(ny * 8).toFixed(1)}px, 0)`;
+      }
+    };
+
+    const onLeave = () => {
+      if (blobARef.current) blobARef.current.style.transform = "translate3d(0, 0, 0)";
+      if (blobBRef.current) blobBRef.current.style.transform = "translate3d(0, 0, 0)";
+      if (frameRef.current) frameRef.current.style.transform = "perspective(1000px) translate3d(0, 0, 0) rotateX(0deg) rotateY(0deg)";
+      if (sideRef.current) sideRef.current.style.transform = "translate3d(0, 0, 0) rotate(5deg)";
+      if (hudRef.current) hudRef.current.style.transform = "translate3d(0, 0, 0)";
+    };
+
+    section.addEventListener("pointermove", onMove, { passive: true });
+    section.addEventListener("pointerleave", onLeave);
+    return () => {
+      section.removeEventListener("pointermove", onMove);
+      section.removeEventListener("pointerleave", onLeave);
+    };
+  }, []);
+
+  return (
+    <section
+      ref={sectionRef}
+      style={{ background: "var(--ob-hero-bg)" }}
+      className="relative overflow-hidden rounded-[2rem] border border-[var(--ob-line)] shadow-[var(--ob-shadow)] sm:rounded-[2.5rem]"
+    >
+      <div ref={blobARef} className="pointer-events-none absolute inset-0" aria-hidden="true">
+        <div className="ob-blob -left-24 top-8 h-72 w-72 bg-[#2a9d8f] sm:h-96 sm:w-96" />
+      </div>
+      <div ref={blobBRef} className="pointer-events-none absolute inset-0" aria-hidden="true">
+        <div className="ob-blob -bottom-16 right-4 h-72 w-72 bg-[#e76f51] sm:h-80 sm:w-80" style={{ animationDelay: "-6s" }} />
+      </div>
+
+      <div className="relative grid items-center gap-6 px-4 py-6 sm:gap-10 sm:px-8 sm:py-12 lg:grid-cols-[1.02fr_0.98fr] lg:gap-12 lg:px-12 lg:py-14">
+        <div className="max-w-2xl">
+          <div className="inline-flex items-center gap-2 rounded-full border border-[var(--ob-line)] bg-[var(--ob-chip-bg)] px-3 py-1 text-[11px] font-bold tracking-[0.12em] text-[var(--ob-accent-gold)] uppercase backdrop-blur sm:px-3.5 sm:py-1.5 sm:text-xs">
+            <span className="inline-block h-2 w-2 rounded-full bg-gradient-to-br from-[#e9c46a] to-[#e76f51]" aria-hidden="true" />
+            <span>{t("nav.creativeToolkit")}</span>
+          </div>
+
+          <h1 className="mt-4 text-[clamp(2.2rem,9.4vw,4.1rem)] font-black leading-[1.05] tracking-[-0.04em] text-[var(--ob-fg)] sm:mt-5 lg:text-[clamp(3.6rem,5.4vw,6.2rem)] lg:leading-[0.98] lg:tracking-[-0.045em]">
+            <span className="block">{t("hero.titleLine1")}</span>
+            <span className="ob-grad mt-1 block">{t("hero.titleLine2")}</span>
           </h1>
-          <p className="mt-6 max-w-2xl text-base font-medium leading-7 text-[#3f4148] sm:mt-9 sm:text-xl sm:leading-8">
+
+          <p className="mt-4 max-w-xl text-[15px] font-medium leading-6 text-[var(--ob-mute)] sm:mt-7 sm:text-lg sm:leading-8">
             {t("hero.subtitle")}
           </p>
 
-          <div className="mt-7 grid gap-3 sm:mt-8 sm:flex sm:flex-wrap sm:items-center sm:gap-4">
+          <div className="mt-6 grid gap-2.5 sm:mt-8 sm:flex sm:flex-wrap sm:items-center sm:gap-4">
             <AuthLink
               provider="google"
               authOptions={{ redirectOnSuccess: true }}
@@ -65,49 +137,97 @@ export function HomeHeroCarousel(_props: HomeHeroCarouselProps) {
               prefetch={false}
               data-home-try-studio
               onClick={() => trackEvent("hero_slide_clicked", { slide: "heygen_style_home", target: "/studio?view=home", item: "get_started" })}
-              className="inline-flex h-[52px] items-center justify-center gap-3 rounded-xl bg-[#08bdf2] px-7 py-3 text-sm font-black text-[#08232d] shadow-[0_18px_38px_rgba(8,189,242,0.22)] transition hover:-translate-y-0.5 hover:bg-[#15c8fa] sm:h-14 sm:justify-start sm:text-base"
+              className="inline-flex min-h-[50px] items-center justify-center gap-3 rounded-full bg-[#e9c46a] px-6 py-3 text-sm font-black text-[#0f1c22] shadow-[0_18px_38px_rgba(233,196,106,0.28)] transition hover:-translate-y-0.5 hover:bg-[#edd086] sm:px-7 sm:text-base"
             >
               {t("hero.ctaPrimary")}
               <ArrowIcon />
             </Link>
           </div>
+
+          <div className="ob-no-scrollbar mt-5 flex gap-2 overflow-x-auto pb-0.5 sm:mt-8 sm:flex-wrap sm:overflow-visible">
+            {[
+              { label: t("nav.textToImage"), href: "/studio?mode=image&workflow=text-to-image" },
+              { label: t("nav.textToVideo"), href: "/studio?mode=video&workflow=text-to-video" },
+              { label: t("nav.imageToVideo"), href: "/studio?mode=video&workflow=image-to-video" },
+              { label: t("nav.textToAudio"), href: "/studio?mode=audio&workflow=text-to-audio&provider=elevenlabs-tts" }
+            ].map((item) => (
+              <Link
+                key={item.href}
+                href={item.href}
+                prefetch={false}
+                className="ob-chip shrink-0 whitespace-nowrap px-3.5 py-1.5 text-xs font-semibold sm:text-sm"
+              >
+                {item.label}
+              </Link>
+            ))}
+          </div>
         </div>
 
-        <div className="relative min-h-[360px] sm:min-h-[520px] lg:min-h-[680px]">
-          <div className="pointer-events-none absolute left-[8%] top-[8%] h-[330px] w-[330px] rounded-[4.5rem] bg-[linear-gradient(135deg,rgba(125,255,193,0.35),rgba(56,189,248,0.20),rgba(244,194,255,0.28))] sm:h-[540px] sm:w-[540px] sm:rounded-[7rem] sm:blur-2xl" />
-          <div className="absolute left-[8%] top-[9%] h-[330px] w-[330px] rotate-[-16deg] overflow-hidden rounded-[4.5rem] border border-white/70 bg-white/30 shadow-[0_32px_70px_rgba(15,23,42,0.16)] sm:top-[11%] sm:h-[520px] sm:w-[520px] sm:rounded-[7.2rem] sm:backdrop-blur lg:h-[560px] lg:w-[560px]">
-            <div className="absolute inset-0 rounded-[inherit] bg-[linear-gradient(135deg,rgba(134,239,172,0.42),rgba(125,211,252,0.22),rgba(255,200,221,0.32))]" />
-            <div className="absolute inset-[12px] overflow-hidden rounded-[3.95rem] border border-white/70 bg-[#eaf8ff] shadow-[inset_0_0_46px_rgba(255,255,255,0.85)] sm:inset-[18px] sm:rounded-[6.3rem]">
-              <img
-                src={HERO_POSTER_SRC}
-                alt="DreamFace AI creative video preview"
-                width={720}
-                height={1280}
-                fetchPriority="high"
-                decoding="sync"
-                className="absolute inset-0 h-full w-full rotate-[16deg] scale-[1.32] object-cover"
-              />
-              <ViewportVideo
-                src={HERO_VIDEO_SRC}
-                deferUntilIdle
-                className="relative h-full w-full rotate-[16deg] scale-[1.32] object-cover"
-                muted
-                loop
-                playsInline
-              />
-              <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_15%,rgba(255,255,255,0.45),transparent_28%),linear-gradient(180deg,transparent_54%,rgba(255,255,255,0.18))]" />
+        <div className="relative mx-auto w-full max-w-[580px] py-1 lg:py-4">
+          <div
+            ref={frameRef}
+            className="relative aspect-[4/3] overflow-hidden rounded-[22px] border border-[var(--ob-line)] bg-[var(--ob-media-bg)] shadow-[var(--ob-shadow)] will-change-transform sm:aspect-[5/4] sm:rounded-[28px]"
+          >
+            <img
+              src={HERO_POSTER_SRC}
+              alt="DreamFace AI creative video preview"
+              width={720}
+              height={1280}
+              fetchPriority="high"
+              decoding="sync"
+              className="absolute inset-0 h-full w-full object-cover"
+            />
+            <ViewportVideo
+              src={HERO_VIDEO_SRC}
+              deferUntilIdle
+              className="relative h-full w-full object-cover"
+              muted
+              loop
+              playsInline
+            />
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgba(15,28,34,0.16)_0%,transparent_24%,transparent_72%,rgba(15,28,34,0.46)_100%)]"
+            />
+
+            <div className="pointer-events-none absolute inset-x-3 top-3 flex items-center justify-between gap-2 text-[11px] font-bold text-[#faf3e1] sm:inset-x-4 sm:top-4 sm:text-xs">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-[#0f1c22]/55 px-2.5 py-1 backdrop-blur sm:px-3">
+                <span className="h-2 w-2 rounded-full bg-[#2a9d8f]" />
+                {t("nav.videoStudio")}
+              </span>
+              <span className="rounded-full border border-white/20 bg-[#0f1c22]/55 px-2.5 py-1 font-mono text-[10px] tracking-wide text-[#e9c46a] backdrop-blur sm:px-3 sm:text-[11px]">
+                4K · AI
+              </span>
+            </div>
+
+            <div
+              ref={hudRef}
+              className="pointer-events-none absolute inset-x-3 bottom-3 rounded-xl border border-white/20 bg-[#0f1c22]/62 p-2.5 backdrop-blur-md sm:inset-x-4 sm:bottom-4 sm:rounded-2xl sm:p-3.5"
+            >
+              <div className="flex items-center justify-between gap-2 text-xs font-semibold text-[#faf3e1] sm:gap-3 sm:text-sm">
+                <span className="truncate">{t("nav.textToVideoDescription")}</span>
+                <span className="shrink-0 rounded-full bg-[#2a9d8f]/25 px-2 py-0.5 text-[10px] font-bold text-[#6cd8cb] sm:px-2.5 sm:text-[11px]">
+                  HD
+                </span>
+              </div>
+              <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-white/15 sm:mt-2.5">
+                <div className="h-full w-3/4 rounded-full bg-gradient-to-r from-[#2a9d8f] via-[#e9c46a] to-[#e76f51]" />
+              </div>
             </div>
           </div>
 
-          <div className="absolute right-[1%] top-[26%] h-[250px] w-[88px] rotate-[12deg] overflow-hidden rounded-[2rem] border border-white/70 bg-white/40 shadow-[0_24px_52px_rgba(15,23,42,0.14)] sm:h-[390px] sm:w-[136px] sm:rounded-[3rem] sm:backdrop-blur lg:h-[430px] lg:w-[150px]">
+          <div
+            ref={sideRef}
+            aria-hidden="true"
+            className="pointer-events-none absolute -right-2 top-8 hidden h-40 w-28 rotate-[5deg] overflow-hidden rounded-2xl border border-[#e9c46a]/45 bg-[#172b32] shadow-[0_24px_52px_rgba(8,14,17,0.58)] sm:block lg:-right-5 lg:h-48 lg:w-32"
+          >
             <img
               src={HERO_SIDE_POSTER_SRC}
               alt=""
-              aria-hidden="true"
               width={256}
               height={256}
               decoding="async"
-              className="h-full w-full scale-[1.55] object-cover"
+              className="h-full w-full scale-110 object-cover"
             />
           </div>
         </div>

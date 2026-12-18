@@ -1,0 +1,413 @@
+/* 曜石设计系统（仅作用域限定在首页 .obsidian-home，支持自动跟随系统 + 手动一键切换浅色/深色） */
+.obsidian-home {
+  /* 深色模式默认（提亮通透版，保留 5 色体系） */
+  --ob-bg: #13232b;
+  --ob-card: #1c343e;
+  --ob-surface: #24414d;
+  --ob-fg: #faf3e1;
+  --ob-mute: #a8cddb;
+  --ob-line: rgba(202, 222, 231, 0.2);
+  --ob-glow: rgba(233, 196, 106, 0.22);
+  --ob-verdigris: #2a9d8f;
+  --ob-sun: #e9c46a;
+  --ob-sand: #f4a261;
+  --ob-peach: #e76f51;
+  --ob-accent-gold: #e9c46a;
+  --ob-accent-teal: #6cd8cb;
+  --ob-accent-sand: #f4a261;
+  --ob-accent-peach: #ec8b73;
+  --ob-nav-bg: rgba(26, 49, 59, 0.86);
+  --ob-nav-bg-scrolled: rgba(19, 35, 43, 0.94);
+  --ob-nav-menu-bg: #1c343e;
+  --ob-chip-bg: rgba(19, 35, 43, 0.62);
+  --ob-hero-bg:
+    radial-gradient(52rem 30rem at 12% 12%, rgba(42, 157, 143, 0.26), transparent 62%),
+    radial-gradient(46rem 30rem at 88% 84%, rgba(231, 111, 81, 0.22), transparent 60%),
+    #182e37;
+  --ob-showcase-bg:
+    radial-gradient(640px 260px at 50% 0%, rgba(42, 157, 143, 0.26), transparent 72%),
+    radial-gradient(460px 240px at 88% 22%, rgba(231, 111, 81, 0.2), transparent 72%),
+    linear-gradient(180deg, #1d3640 0%, #172c34 100%);
+  --ob-composer-bg: rgba(16, 31, 38, 0.86);
+  --ob-composer-border: rgba(233, 196, 106, 0.34);
+  --ob-modes-bg: rgba(28, 52, 62, 0.92);
+  --ob-seed-bg: linear-gradient(135deg, #264653 0%, #1e6e64 52%, #1c343e 100%);
+  --ob-trial-bg: linear-gradient(120deg, rgba(42, 157, 143, 0.22), rgba(28, 52, 62, 0.96));
+  --ob-footer-bg: linear-gradient(135deg, #1c343e 0%, #162b33 55%, #13232b 100%);
+  --ob-media-bg: #0f1c22;
+  --ob-shadow: 0 24px 60px rgba(8, 14, 17, 0.42);
+  --ob-grad-bg: linear-gradient(100deg, #f4a261, #e76f51 54%, #e9c46a);
+  --ob-blob-opacity: 0.48;
+  --ob-grain-opacity: 0.05;
+  --ob-dot-idle: rgba(202, 222, 231, 0.3);
+  --ob-placeholder: #78a9bd;
+
+  background:
+    radial-gradient(60rem 32rem at 8% -4%, rgba(42, 157, 143, 0.22), transparent 56%),
+    radial-gradient(50rem 28rem at 92% 4%, rgba(231, 111, 81, 0.16), transparent 54%),
+    var(--ob-bg);
+  color: var(--ob-fg);
+  min-height: 100vh;
+  overflow-x: clip;
+  padding-bottom: max(3rem, env(safe-area-inset-bottom, 0px));
+  transition: background-color 0.28s ease, color 0.28s ease;
+}
+
+/* 跟随系统浅色模式（未被手动锁定为 dark 时生效） */
+@media (prefers-color-scheme: light) {
+  :root:not([data-studio-theme="dark"]) .obsidian-home {
+    --ob-bg: #faf3e1;
+    --ob-card: #fffdf6;
+    --ob-surface: #f4ecd7;
+    --ob-fg: #0f1c22;
+    --ob-mute: #3f7489;
+    --ob-line: rgba(38, 70, 83, 0.16);
+    --ob-glow: rgba(231, 111, 81, 0.15);
+    --ob-accent-gold: #8c6610;
+    --ob-accent-teal: #195e56;
+    --ob-accent-sand: #b8580d;
+    --ob-accent-peach: #b43c1e;
+    --ob-nav-bg: rgba(255, 253, 246, 0.88);
+    --ob-nav-bg-scrolled: rgba(255, 253, 246, 0.96);
+    --ob-nav-menu-bg: #fffdf6;
+    --ob-chip-bg: rgba(255, 253, 246, 0.9);
+    --ob-hero-bg:
+      radial-gradient(52rem 30rem at 12% 14%, rgba(42, 157, 143, 0.16), transparent 60%),
+      radial-gradient(46rem 28rem at 88% 82%, rgba(231, 111, 81, 0.16), transparent 58%),
+      #fffdf6;
+    --ob-showcase-bg:
+      radial-gradient(640px 260px at 50% 0%, rgba(42, 157, 143, 0.14), transparent 70%),
+      radial-gradient(460px 240px at 88% 20%, rgba(244, 162, 97, 0.2), transparent 70%),
+      linear-gradient(180deg, #fffdf6 0%, #f6eedb 100%);
+    --ob-composer-bg: rgba(255, 253, 246, 0.98);
+    --ob-composer-border: rgba(38, 70, 83, 0.22);
+    --ob-modes-bg: #f2e8d1;
+    --ob-seed-bg: linear-gradient(135deg, #264653 0%, #1e6e64 56%, #264653 100%);
+    --ob-trial-bg: linear-gradient(120deg, rgba(42, 157, 143, 0.14), #fffdf6);
+    --ob-footer-bg: linear-gradient(135deg, #f4ebd6 0%, #faf3e1 60%, #fffdf6 100%);
+    --ob-media-bg: #172b32;
+    --ob-shadow: 0 20px 50px rgba(38, 70, 83, 0.1);
+    --ob-grad-bg: linear-gradient(100deg, #c05e0d, #db441e 54%, #b0851a);
+    --ob-blob-opacity: 0.32;
+    --ob-grain-opacity: 0.04;
+    --ob-dot-idle: rgba(38, 70, 83, 0.24);
+    --ob-placeholder: #609db6;
+
+    background:
+      radial-gradient(60rem 32rem at 8% -4%, rgba(42, 157, 143, 0.14), transparent 56%),
+      radial-gradient(50rem 28rem at 92% 4%, rgba(244, 162, 97, 0.16), transparent 54%),
+      var(--ob-bg);
+  }
+}
+
+/* 手动切换为浅色模式（优先级高于系统深色） */
+:root[data-studio-theme="light"] .obsidian-home {
+  --ob-bg: #faf3e1;
+  --ob-card: #fffdf6;
+  --ob-surface: #f4ecd7;
+  --ob-fg: #0f1c22;
+  --ob-mute: #3f7489;
+  --ob-line: rgba(38, 70, 83, 0.16);
+  --ob-glow: rgba(231, 111, 81, 0.15);
+  --ob-accent-gold: #8c6610;
+  --ob-accent-teal: #195e56;
+  --ob-accent-sand: #b8580d;
+  --ob-accent-peach: #b43c1e;
+  --ob-nav-bg: rgba(255, 253, 246, 0.88);
+  --ob-nav-bg-scrolled: rgba(255, 253, 246, 0.96);
+  --ob-nav-menu-bg: #fffdf6;
+  --ob-chip-bg: rgba(255, 253, 246, 0.9);
+  --ob-hero-bg:
+    radial-gradient(52rem 30rem at 12% 14%, rgba(42, 157, 143, 0.16), transparent 60%),
+    radial-gradient(46rem 28rem at 88% 82%, rgba(231, 111, 81, 0.16), transparent 58%),
+    #fffdf6;
+  --ob-showcase-bg:
+    radial-gradient(640px 260px at 50% 0%, rgba(42, 157, 143, 0.14), transparent 70%),
+    radial-gradient(460px 240px at 88% 20%, rgba(244, 162, 97, 0.2), transparent 70%),
+    linear-gradient(180deg, #fffdf6 0%, #f6eedb 100%);
+  --ob-composer-bg: rgba(255, 253, 246, 0.98);
+  --ob-composer-border: rgba(38, 70, 83, 0.22);
+  --ob-modes-bg: #f2e8d1;
+  --ob-seed-bg: linear-gradient(135deg, #264653 0%, #1e6e64 56%, #264653 100%);
+  --ob-trial-bg: linear-gradient(120deg, rgba(42, 157, 143, 0.14), #fffdf6);
+  --ob-footer-bg: linear-gradient(135deg, #f4ebd6 0%, #faf3e1 60%, #fffdf6 100%);
+  --ob-media-bg: #172b32;
+  --ob-shadow: 0 20px 50px rgba(38, 70, 83, 0.1);
+  --ob-grad-bg: linear-gradient(100deg, #c05e0d, #db441e 54%, #b0851a);
+  --ob-blob-opacity: 0.32;
+  --ob-grain-opacity: 0.04;
+  --ob-dot-idle: rgba(38, 70, 83, 0.24);
+  --ob-placeholder: #609db6;
+
+  background:
+    radial-gradient(60rem 32rem at 8% -4%, rgba(42, 157, 143, 0.14), transparent 56%),
+    radial-gradient(50rem 28rem at 92% 4%, rgba(244, 162, 97, 0.16), transparent 54%),
+    var(--ob-bg);
+}
+
+.obsidian-home :focus-visible {
+  outline: 3px solid var(--ob-sun);
+  outline-offset: 2px;
+}
+
+.ob-grain {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 40;
+  opacity: var(--ob-grain-opacity);
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+.ob-blob {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(84px);
+  opacity: var(--ob-blob-opacity);
+  pointer-events: none;
+  animation: ob-drift 18s ease-in-out infinite alternate;
+}
+
+@keyframes ob-drift {
+  to {
+    transform: translate3d(54px, -36px, 0) scale(1.16);
+  }
+}
+
+.ob-grad {
+  background: var(--ob-grad-bg);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.ob-grad-light {
+  background: linear-gradient(100deg, #f4a261, #e76f51 54%, #e9c46a);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.ob-card {
+  position: relative;
+  background: var(--ob-card);
+  border: 1px solid var(--ob-line);
+  border-radius: 24px;
+  overflow: hidden;
+  isolation: isolate;
+  box-shadow: var(--ob-shadow);
+  transition:
+    transform 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.3s ease,
+    box-shadow 0.4s ease;
+}
+
+.ob-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+  background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), var(--ob-glow), transparent 62%);
+}
+
+.ob-card:hover::before {
+  opacity: 1;
+}
+
+.ob-card-lift:hover {
+  transform: translateY(-4px);
+  border-color: rgba(233, 196, 106, 0.65);
+}
+
+.ob-plan-hot {
+  border: 2px solid var(--ob-sun);
+  background:
+    radial-gradient(420px 240px at 50% 0%, rgba(233, 196, 106, 0.16), transparent 72%),
+    var(--ob-card);
+  box-shadow: 0 24px 58px -20px rgba(233, 196, 106, 0.32);
+}
+
+.ob-chip {
+  border: 1px solid var(--ob-line);
+  border-radius: 999px;
+  background: var(--ob-chip-bg);
+  color: var(--ob-fg);
+  transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+}
+
+.ob-chip:hover {
+  border-color: var(--ob-sun);
+}
+
+.ob-chip[aria-pressed="true"] {
+  background: var(--ob-sun);
+  border-color: var(--ob-sun);
+  color: #0f1c22;
+}
+
+.ob-marquee-wrap {
+  border-top: 1px solid var(--ob-line);
+  border-bottom: 1px solid var(--ob-line);
+  overflow: hidden;
+  mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+}
+
+.ob-marquee-track {
+  display: flex;
+  width: max-content;
+  animation: ob-mq 34s linear infinite;
+}
+
+.ob-marquee-wrap:hover .ob-marquee-track {
+  animation-play-state: paused;
+}
+
+@keyframes ob-mq {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.ob-sheen {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.ob-sheen::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 200%;
+  background: linear-gradient(110deg, transparent 35%, rgba(250, 243, 225, 0.24) 50%, transparent 65%);
+  animation: ob-sh 4.2s linear infinite;
+}
+
+@keyframes ob-sh {
+  from {
+    transform: translateX(-50%);
+  }
+  to {
+    transform: translateX(25%);
+  }
+}
+
+.ob-stack-card {
+  transform-origin: 50% 0%;
+  transition:
+    transform 0.68s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.3s ease,
+    box-shadow 0.4s ease;
+}
+
+[data-ob-stack-grid][data-ob-armed="true"]:not([data-ob-revealed="true"]) .ob-stack-card {
+  transform: translate3d(0, var(--ob-stack-y, -48px), 0) scale(var(--ob-stack-s, 0.94));
+}
+
+[data-ob-stack-grid][data-ob-revealed="true"] .ob-stack-card {
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
+.ob-gallery-item {
+  break-inside: avoid;
+  margin-bottom: 0.75rem;
+}
+
+@media (min-width: 640px) {
+  .ob-gallery-item {
+    margin-bottom: 1rem;
+  }
+}
+
+.ob-no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.ob-no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+dialog.ob-lb {
+  margin: auto;
+  padding: 0;
+  border: 1px solid var(--ob-line);
+  border-radius: 22px;
+  background: var(--ob-card);
+  color: var(--ob-fg);
+  width: min(94vw, 900px);
+  max-height: 88dvh;
+  overflow: auto;
+  box-shadow: 0 28px 80px rgba(8, 14, 17, 0.55);
+}
+
+@media (min-width: 640px) {
+  dialog.ob-lb {
+    border-radius: 28px;
+    width: min(92vw, 900px);
+    max-height: 90vh;
+  }
+}
+
+dialog.ob-lb::backdrop {
+  background: rgba(8, 14, 17, 0.72);
+  backdrop-filter: blur(8px);
+}
+
+.ob-faq-body {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ob-faq-body[data-open="true"] {
+  grid-template-rows: 1fr;
+}
+
+.ob-faq-inner {
+  overflow: hidden;
+  visibility: hidden;
+  transition: visibility 0s linear 0.45s;
+}
+
+.ob-faq-body[data-open="true"] .ob-faq-inner {
+  visibility: visible;
+  transition-delay: 0s;
+}
+
+.ob-faq-icon {
+  transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ob-faq-btn[aria-expanded="true"] .ob-faq-icon {
+  transform: rotate(45deg);
+}
+
+.ob-section-divider {
+  border-top: 1px solid var(--ob-line);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ob-blob,
+  .ob-marquee-track,
+  .ob-sheen::after {
+    animation: none !important;
+  }
+
+  .ob-card,
+  .ob-stack-card,
+  .ob-faq-body,
+  .ob-faq-icon,
+  .ob-faq-inner {
+    transition: none !important;
+  }
+
+  [data-ob-stack-grid] .ob-stack-card {
+    transform: none !important;
+  }
+}

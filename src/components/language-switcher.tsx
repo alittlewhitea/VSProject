@@ -14,7 +14,7 @@ import {
   withLocalePrefix
 } from "../i18n/routing";
 
-export function LanguageSwitcher() {
+export function LanguageSwitcher({ theme = "obsidian" }: { theme?: "default" | "obsidian" }) {
   const pathname = usePathname() || "/";
   const searchParams = useSearchParams();
   const activeLocale = getLocaleFromPathname(pathname) || defaultLocale;
@@ -57,6 +57,8 @@ export function LanguageSwitcher() {
   const localeHref = (locale: (typeof locales)[number]) =>
     `${isFeatureLanding && locale === "en" ? cleanPathname : withLocalePrefix(locale, cleanPathname)}${query ? `?${query}` : ""}${hash}`;
 
+  const isObsidian = theme === "obsidian";
+
   return (
     <div ref={menuRef} className="relative">
       <button
@@ -66,8 +68,18 @@ export function LanguageSwitcher() {
         aria-haspopup="menu"
         title={localeLabels[activeLocale]}
         onClick={() => setOpen((current) => !current)}
-        className={`grid h-10 w-10 place-items-center rounded-full border text-[#202633] shadow-sm transition hover:bg-[#f3f9ff] active:scale-95 ${
-          open ? "border-[#0ea5e9] bg-[#e8f7ff]" : "border-black/10 bg-white/90"
+        className={`grid place-items-center rounded-full border shadow-sm transition active:scale-95 ${
+          isObsidian
+            ? `h-9 w-9 sm:h-10 sm:w-10 ${
+                open
+                  ? "border-[#e9c46a] bg-[var(--ob-surface)] text-[var(--ob-accent-gold)]"
+                  : "border-[var(--ob-line)] bg-[var(--ob-chip-bg)] text-[var(--ob-fg)] hover:border-[#e9c46a]"
+              }`
+            : `h-10 w-10 ${
+                open
+                  ? "border-[#0ea5e9] bg-[#e8f7ff] text-[#202633] hover:bg-[#f3f9ff]"
+                  : "border-black/10 bg-white/90 text-[#202633] hover:bg-[#f3f9ff]"
+              }`
         }`}
       >
         <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="h-[18px] w-[18px]">
@@ -77,7 +89,14 @@ export function LanguageSwitcher() {
       </button>
 
       {open ? (
-        <div role="menu" className="absolute right-0 top-12 z-50 w-48 overflow-hidden rounded-2xl border border-black/10 bg-white p-1.5 shadow-[0_18px_52px_rgba(15,23,42,0.20)]">
+        <div
+          role="menu"
+          className={`absolute right-0 top-12 z-50 w-48 overflow-hidden rounded-2xl border p-1.5 ${
+            isObsidian
+              ? "border-[var(--ob-line)] bg-[var(--ob-nav-menu-bg)] shadow-[var(--ob-shadow)]"
+              : "border-black/10 bg-white shadow-[0_18px_52px_rgba(15,23,42,0.20)]"
+          }`}
+        >
           {availableLocales.map((locale) => (
             <Link
               key={locale}
@@ -88,11 +107,19 @@ export function LanguageSwitcher() {
                 setOpen(false);
               }}
               className={`flex items-center justify-between rounded-xl px-3 py-2.5 text-sm font-bold transition ${
-                locale === activeLocale ? "bg-[#e8f7ff] text-[#0284c7]" : "text-[#485164] hover:bg-[#f6f9fc]"
+                isObsidian
+                  ? locale === activeLocale
+                    ? "bg-[var(--ob-surface)] text-[var(--ob-accent-gold)]"
+                    : "text-[var(--ob-mute)] hover:bg-[var(--ob-surface)] hover:text-[var(--ob-fg)]"
+                  : locale === activeLocale
+                    ? "bg-[#e8f7ff] text-[#0284c7]"
+                    : "text-[#485164] hover:bg-[#f6f9fc]"
               }`}
             >
               <span>{localeLabels[locale]}</span>
-              {locale === activeLocale ? <span aria-hidden="true" className="h-2 w-2 rounded-full bg-[#0ea5e9]" /> : null}
+              {locale === activeLocale ? (
+                <span aria-hidden="true" className={`h-2 w-2 rounded-full ${isObsidian ? "bg-[#e9c46a]" : "bg-[#0ea5e9]"}`} />
+              ) : null}
             </Link>
           ))}
         </div>

@@ -152,7 +152,7 @@ body:has(.creative-studio) { overflow-x: clip; overflow-y: visible; }
 .df-sidebar-item:hover > svg { color: var(--df-muted); }
 .studio-sidebar { background: var(--df-sidebar-bg); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); padding-top: 20px; }
 .studio-sidebar nav { gap: 3px; }
-.studio-sidebar nav a[aria-current="page"] { font-weight: 650; border-radius: 10px; background: var(--df-surface-soft); color: var(--df-ink); box-shadow: inset 0 1px 0 var(--df-rim); }
+.studio-sidebar nav a[aria-current="page"] { font-weight: 650; border: 1px solid var(--df-accent-warm-border); border-radius: 11px; background: linear-gradient(90deg, var(--df-accent-warm-soft), var(--df-surface-soft)); color: var(--df-ink); box-shadow: inset 0 1px 0 var(--df-rim); }
 .studio-sidebar nav a[aria-current="page"] > svg { color: var(--df-accent); }
 .studio-sidebar > a > span:first-child { width: 32px; height: 32px; border-radius: 10px; box-shadow: none; }
 .studio-sidebar > a strong { font-size: 16px; font-weight: 650; letter-spacing: -.02em; }
@@ -447,7 +447,7 @@ body:has(.creative-studio) { overflow-x: clip; overflow-y: visible; }
 
 @media(max-width:767px) {
   .creative-studio { --df-template-sticky-top: 68px; }
-  .creative-studio .df-app-header { position: sticky; top: 0; z-index: 60; background: var(--df-bg); }
+  .creative-studio .df-app-header { position: sticky; top: 0; z-index: 60; background: var(--df-sidebar-bg); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
   .creative-studio .studio-content { padding-bottom: 24px; }
   body:has(.creative-studio[data-mobile-studio-navigation]) { --df-mobile-nav-height: 64px; }
   .creative-studio[data-mobile-studio-navigation] .studio-content {
@@ -466,8 +466,10 @@ body:has(.creative-studio) { overflow-x: clip; overflow-y: visible; }
     padding-block: 4px calc(4px + env(safe-area-inset-bottom));
     padding-inline: max(8px, env(safe-area-inset-left), env(safe-area-inset-right), calc((100% - 560px) / 2));
     border-top: 1px solid var(--df-border);
-    background: var(--df-surface);
-    box-shadow: 0 -4px 18px rgb(17 19 24 / .06);
+    background: var(--df-sidebar-bg);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    box-shadow: 0 -8px 24px rgb(8 14 17 / .12);
   }
   body:has([role="dialog"][aria-modal="true"]) .df-mobile-dock,
   body:has(:fullscreen) .df-mobile-dock { display: none; }
@@ -492,7 +494,7 @@ body:has(.creative-studio) { overflow-x: clip; overflow-y: visible; }
   .df-mobile-dock-icon { display: grid; place-items: center; width: 38px; max-width: 100%; height: 26px; border-radius: 999px; }
   .df-mobile-dock-label { max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
   .df-mobile-dock a[aria-current="page"] { color: var(--df-accent); font-weight: 700; }
-  .df-mobile-dock a[aria-current="page"] .df-mobile-dock-icon { background: var(--df-primary-soft); }
+  .df-mobile-dock a[aria-current="page"] .df-mobile-dock-icon { background: var(--df-accent-warm-soft); border: 1px solid var(--df-accent-warm-border); }
 
   .df-mobile-menu-backdrop {
     position: fixed;

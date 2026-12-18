@@ -60,42 +60,45 @@ export function VideoExamplesPageContent({ locale: rawLocale }: { locale?: strin
   ];
 
   return (
-    <main dir={isRtlLocale(locale) ? "rtl" : "ltr"} className="min-h-screen bg-[#f8faff] text-[#1f2430]">
+    <main dir={isRtlLocale(locale) ? "rtl" : "ltr"} className="bg-grid min-h-screen pb-14 text-[var(--ob-fg)]">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(schema).replace(/</g, "\\u003c") }}
       />
-      <div className="mx-auto max-w-7xl px-5 sm:px-8">
+      <div className="mx-auto max-w-7xl px-5 pt-4 sm:px-8 md:pt-5">
         <TopNav />
-        <section className="py-14 md:py-20">
-          <p className="text-xs font-bold uppercase tracking-widest text-[#7554df]">{copy.heroEyebrow}</p>
-          <h1 className="mt-5 max-w-4xl text-4xl font-black leading-tight sm:text-5xl">{copy.heroTitle}</h1>
-          <p className="mt-6 max-w-3xl text-lg leading-8 text-[#596579]">{copy.heroSubtitle}</p>
-          <p className="mt-4 text-sm leading-7 text-[#667084]">
+        <section
+          className="rounded-[2rem] border border-[var(--ob-line)] px-6 py-12 shadow-[var(--ob-shadow)] md:px-10 md:py-16"
+          style={{ background: "var(--ob-hero-bg)" }}
+        >
+          <p className="text-xs font-bold uppercase tracking-widest text-[var(--ob-accent-teal)]">{copy.heroEyebrow}</p>
+          <h1 className="mt-5 max-w-4xl text-4xl font-black leading-tight text-[var(--ob-fg)] sm:text-5xl">{copy.heroTitle}</h1>
+          <p className="mt-6 max-w-3xl text-lg leading-8 text-[var(--ob-mute)]">{copy.heroSubtitle}</p>
+          <p className="mt-4 text-sm leading-7 text-[var(--ob-mute)]">
             Reviewed {CONTENT_REVIEWED_AT}. {copy.reviewedNote}
           </p>
           <div className="mt-6 flex flex-wrap gap-4">
-            <a href="#text-to-video-examples" className="min-h-11 py-3 font-semibold text-[#6548d0] underline">
+            <a href="#text-to-video-examples" className="min-h-11 py-3 font-semibold text-[var(--ob-accent-gold)] underline transition hover:text-[var(--ob-accent-teal)]">
               {copy.anchorT2v}
             </a>
-            <a href="#image-to-video-examples" className="min-h-11 py-3 font-semibold text-[#6548d0] underline">
+            <a href="#image-to-video-examples" className="min-h-11 py-3 font-semibold text-[var(--ob-accent-gold)] underline transition hover:text-[var(--ob-accent-teal)]">
               {copy.anchorI2v}
             </a>
           </div>
         </section>
         <VideoEvidence workflow="text-to-video" />
         <VideoEvidence workflow="image-to-video" />
-        <section className="border-t py-12">
-          <h2 className="text-2xl font-bold">{copy.compareTitle}</h2>
-          <p className="mt-4 max-w-3xl leading-8 text-[#596579]">{copy.compareBody}</p>
+        <section className="border-t border-[var(--ob-line)] py-12">
+          <h2 className="text-2xl font-bold text-[var(--ob-fg)]">{copy.compareTitle}</h2>
+          <p className="mt-4 max-w-3xl leading-8 text-[var(--ob-mute)]">{copy.compareBody}</p>
           <div className="mt-5 flex flex-wrap gap-5">
-            <Link href="/video/text-to-video" className="min-h-11 py-3 font-semibold text-[#6548d0] underline">
+            <Link href="/video/text-to-video" className="min-h-11 py-3 font-semibold text-[var(--ob-accent-gold)] underline transition hover:text-[var(--ob-accent-teal)]">
               {copy.linkT2vGuide}
             </Link>
-            <Link href="/video/image-to-video" className="min-h-11 py-3 font-semibold text-[#6548d0] underline">
+            <Link href="/video/image-to-video" className="min-h-11 py-3 font-semibold text-[var(--ob-accent-gold)] underline transition hover:text-[var(--ob-accent-teal)]">
               {copy.linkI2vGuide}
             </Link>
-            <Link href="/avatar/ai-avatar-generator" className="min-h-11 py-3 font-semibold text-[#6548d0] underline">
+            <Link href="/avatar/ai-avatar-generator" className="min-h-11 py-3 font-semibold text-[var(--ob-accent-gold)] underline transition hover:text-[var(--ob-accent-teal)]">
               {copy.linkAvatarVideos}
             </Link>
           </div>

@@ -75,14 +75,14 @@ function Heading({
 }) {
   return (
     <div className="max-w-3xl">
-      <p className={`text-xs font-black uppercase tracking-[0.22em] ${light ? "text-[#d8ff48]" : "text-[#5664d8]"}`}>
+      <p className={`text-xs font-black uppercase tracking-[0.22em] ${light ? "text-[#e9c46a]" : "text-[var(--ob-accent-teal)]"}`}>
         {eyebrow}
       </p>
-      <h2 className={`mt-4 text-3xl font-black leading-tight tracking-tight sm:text-5xl ${light ? "text-white" : "text-[#141414]"}`}>
+      <h2 className={`mt-4 text-3xl font-black leading-tight tracking-tight sm:text-5xl ${light ? "text-[#faf3e1]" : "text-[var(--ob-fg)]"}`}>
         {title}
       </h2>
       {description ? (
-        <p className={`mt-5 text-base leading-7 sm:text-lg ${light ? "text-white/65" : "text-[#676b76]"}`}>{description}</p>
+        <p className={`mt-5 text-base leading-7 sm:text-lg ${light ? "text-[#faf3e1]/75" : "text-[var(--ob-mute)]"}`}>{description}</p>
       ) : null}
     </div>
   );
@@ -92,24 +92,26 @@ function ExampleDetails({ example, dark }: { example: SeedanceExample; dark: boo
   return (
     <details
       className={`mt-6 rounded-2xl border p-1 ${
-        dark ? "border-white/15 bg-white/5 open:bg-white/8" : "border-black/10 bg-white open:bg-[#fafafa]"
+        dark
+          ? "border-[#e9c46a]/20 bg-white/5 open:bg-white/10"
+          : "border-[var(--ob-line)] bg-[var(--ob-surface)] open:bg-[var(--ob-surface)]"
       }`}
     >
       <summary
         className={`cursor-pointer list-none rounded-xl px-4 py-3 text-sm font-black marker:hidden ${
-          dark ? "text-white" : "text-[#181818]"
+          dark ? "text-[#faf3e1]" : "text-[var(--ob-fg)]"
         }`}
       >
         <span className="flex items-center justify-between gap-4">
           {example.detailsTitle}
-          <span aria-hidden="true" className="text-xl text-[#b8ef27]">
+          <span aria-hidden="true" className={`text-xl ${dark ? "text-[#e9c46a]" : "text-[var(--ob-accent-gold)]"}`}>
             +
           </span>
         </span>
       </summary>
       <div
         className={`border-t px-4 py-4 text-sm leading-6 ${
-          dark ? "border-white/10 text-white/65" : "border-black/10 text-[#626773]"
+          dark ? "border-white/10 text-[#faf3e1]/75" : "border-[var(--ob-line)] text-[var(--ob-mute)]"
         }`}
       >
         {example.detailsKind === "prompt" && typeof example.details === "string" ? <p>“{example.details}”</p> : null}
@@ -119,7 +121,7 @@ function ExampleDetails({ example, dark }: { example: SeedanceExample; dark: boo
               <div
                 key={item}
                 className={`relative rounded-xl px-3 py-4 text-center font-black ${
-                  dark ? "bg-white/8 text-white" : "bg-[#f0f2f5] text-[#202020]"
+                  dark ? "bg-white/10 text-[#faf3e1]" : "border border-[var(--ob-line)] bg-[var(--ob-card)] text-[var(--ob-fg)]"
                 }`}
               >
                 {item}
@@ -202,7 +204,7 @@ export function Seedance2PageContent({ locale: rawLocale }: { locale?: string | 
   const flashHref = locale === defaultLocale ? "/video/seedance-2-5-flash" : `/${locale}/video/seedance-2-5-flash`;
 
   return (
-    <main dir={isRtlLocale(locale) ? "rtl" : "ltr"} className="min-h-screen bg-[#f2f2f0] text-[#151515]">
+    <main dir={isRtlLocale(locale) ? "rtl" : "ltr"} className="bg-grid min-h-screen pb-14 text-[var(--ob-fg)]">
       <StructuredData
         locale={locale}
         pageTitle={copy.pageTitle}
@@ -212,22 +214,25 @@ export function Seedance2PageContent({ locale: rawLocale }: { locale?: string | 
       <div className="mx-auto max-w-[1540px] px-3 pb-2 pt-3 sm:px-4 sm:pb-4 sm:pt-4 md:px-8 md:pt-5">
         <TopNav />
 
-        <section className="relative overflow-hidden rounded-[2rem] bg-[#080808] px-5 pb-7 pt-10 text-white sm:px-10 sm:pb-10 sm:pt-14 lg:px-14 lg:pt-16">
-          <div className="pointer-events-none absolute inset-x-0 top-0 h-[34rem] bg-[radial-gradient(ellipse_at_top,rgba(110,92,255,0.2),transparent_55%)]" />
+        <section
+          className="relative overflow-hidden rounded-[2rem] border border-[#e9c46a]/25 px-5 pb-7 pt-10 text-[#faf3e1] shadow-[var(--ob-shadow)] sm:px-10 sm:pb-10 sm:pt-14 lg:px-14 lg:pt-16"
+          style={{ background: "var(--ob-seed-bg)" }}
+        >
+          <div className="pointer-events-none absolute inset-x-0 top-0 h-[34rem] bg-[radial-gradient(ellipse_at_top,rgba(233,196,106,0.2),transparent_58%)]" />
           <div className="relative mx-auto max-w-5xl text-center">
-            <p className="text-xs font-black uppercase tracking-[0.24em] text-[#d8ff48]">{copy.heroEyebrow}</p>
-            <h1 className="mt-5 text-4xl font-black leading-[0.98] tracking-tight sm:text-6xl lg:text-7xl">{copy.heroTitle}</h1>
-            <p className="mx-auto mt-6 max-w-2xl text-base leading-7 text-white/68 sm:text-lg">{copy.heroSubtitle}</p>
+            <p className="text-xs font-black uppercase tracking-[0.24em] text-[#e9c46a]">{copy.heroEyebrow}</p>
+            <h1 className="mt-5 text-4xl font-black leading-[0.98] tracking-tight text-[#faf3e1] sm:text-6xl lg:text-7xl">{copy.heroTitle}</h1>
+            <p className="mx-auto mt-6 max-w-2xl text-base leading-7 text-[#faf3e1]/80 sm:text-lg">{copy.heroSubtitle}</p>
             <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
               <Link
                 href={generatorHref}
-                className="inline-flex min-h-12 items-center justify-center rounded-2xl bg-[#d8ff48] px-6 py-3 text-sm font-black text-black transition hover:bg-white"
+                className="inline-flex min-h-12 items-center justify-center rounded-full bg-[#e9c46a] px-6 py-3 text-sm font-black text-[#0f1c22] shadow-[0_12px_28px_rgba(233,196,106,0.28)] transition hover:bg-[#f0d285]"
               >
                 {copy.ctaTryGenerator}
               </Link>
               <a
                 href="#examples"
-                className="inline-flex min-h-12 items-center justify-center rounded-2xl border border-white/25 px-6 py-3 text-sm font-black text-white transition hover:bg-white/10"
+                className="inline-flex min-h-12 items-center justify-center rounded-full border border-[#faf3e1]/30 bg-[#0f1c22]/30 px-6 py-3 text-sm font-black text-[#faf3e1] transition hover:bg-[#faf3e1]/10"
               >
                 {copy.ctaWatchExamples}
               </a>
@@ -239,45 +244,46 @@ export function Seedance2PageContent({ locale: rawLocale }: { locale?: string | 
               poster={hero.poster}
               label="Seedance 2.0 storyboard to film example"
               priority
-              className="rounded-[1.25rem] border-white/20 shadow-[0_32px_100px_rgba(0,0,0,0.65)]"
+              className="rounded-[1.25rem] border-[#e9c46a]/25 shadow-[0_32px_100px_rgba(0,0,0,0.55)]"
             />
           </div>
-          <div className="relative mt-8 grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-white/12 bg-white/12 sm:grid-cols-4">
+          <div className="relative mt-8 grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-[#faf3e1]/15 bg-[#faf3e1]/15 sm:grid-cols-4">
             {copy.capabilities.map((item) => (
-              <div key={item} className="bg-[#111] px-4 py-4 text-center text-xs font-black text-white/75 sm:py-5">
+              <div key={item} className="bg-[#0f1c22]/85 px-4 py-4 text-center text-xs font-black text-[#faf3e1]/85 sm:py-5">
                 {item}
               </div>
             ))}
           </div>
         </section>
 
-        <section className="mx-auto max-w-[1280px] py-20 sm:py-28">
+        <section className="mx-auto max-w-[1280px] py-16 sm:py-24">
           <div className="grid gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:gap-20">
             <Heading eyebrow={copy.whatEyebrow} title={copy.whatTitle} />
             <div>
-              <p className="text-xl font-bold leading-9 text-[#272727] sm:text-2xl">{copy.whatLead}</p>
-              <p className="mt-7 text-sm font-black uppercase tracking-[0.18em] text-[#777b85]">{copy.whatUsedFor}</p>
+              <p className="text-xl font-bold leading-9 text-[var(--ob-fg)] sm:text-2xl">{copy.whatLead}</p>
+              <p className="mt-7 text-sm font-black uppercase tracking-[0.18em] text-[var(--ob-mute)]">{copy.whatUsedFor}</p>
               <div className="mt-4 flex flex-wrap gap-2">
                 {copy.popularDirections.map((item) => (
-                  <span key={item} className="rounded-full border border-black/10 bg-white px-4 py-2 text-sm font-bold text-[#363636]">
+                  <span key={item} className="rounded-full border border-[var(--ob-line)] bg-[var(--ob-chip-bg)] px-4 py-2 text-sm font-bold text-[var(--ob-fg)]">
                     {item}
                   </span>
                 ))}
               </div>
-              <p className="mt-8 border-l-2 border-[#5664d8] pl-5 text-sm leading-7 text-[#696d77]">{copy.whatNote}</p>
+              <p className="mt-8 border-l-2 border-[#2a9d8f] pl-5 text-sm leading-7 text-[var(--ob-mute)]">{copy.whatNote}</p>
             </div>
           </div>
         </section>
 
-        <section id="examples" className="scroll-mt-28 space-y-4">
+        <section id="examples" className="scroll-mt-28 space-y-5">
           {seedanceExamples.map((example, index) => {
             const dark = index % 2 === 0;
             return (
               <article
                 key={example.id}
                 className={`overflow-hidden rounded-[2rem] px-5 py-9 sm:px-9 sm:py-12 lg:px-12 lg:py-16 ${
-                  dark ? "bg-[#090909] text-white" : "border border-black/8 bg-white"
+                  dark ? "border border-[#e9c46a]/20 text-[#faf3e1] shadow-[var(--ob-shadow)]" : "card"
                 }`}
+                style={dark ? { background: "linear-gradient(145deg, #0f1c22 0%, #19303a 58%, #1e3b46 100%)" } : undefined}
               >
                 <div className="grid items-center gap-9 lg:grid-cols-[1.18fr_0.82fr] lg:gap-14">
                   <div className={index % 2 === 1 ? "lg:order-2" : ""}>
@@ -285,24 +291,24 @@ export function Seedance2PageContent({ locale: rawLocale }: { locale?: string | 
                       src={example.videoUrl}
                       poster={example.poster}
                       label={`${example.title} Seedance 2.0 example`}
-                      className={dark ? "border-white/15" : "border-black/10"}
+                      className={dark ? "border-white/15" : "border-[var(--ob-line)]"}
                     />
                   </div>
                   <div className={index % 2 === 1 ? "lg:order-1" : ""}>
-                    <p className={`text-xs font-black uppercase tracking-[0.22em] ${dark ? "text-[#d8ff48]" : "text-[#5664d8]"}`}>
+                    <p className={`text-xs font-black uppercase tracking-[0.22em] ${dark ? "text-[#e9c46a]" : "text-[var(--ob-accent-teal)]"}`}>
                       {example.eyebrow}
                     </p>
                     <h2
                       className={`mt-4 text-3xl font-black leading-tight tracking-tight sm:text-5xl ${
-                        dark ? "text-white" : "text-[#151515]"
+                        dark ? "text-[#faf3e1]" : "text-[var(--ob-fg)]"
                       }`}
                     >
                       {example.title}
                     </h2>
-                    <p className={`mt-5 text-base leading-7 ${dark ? "text-white/68" : "text-[#60646e]"}`}>{example.description}</p>
+                    <p className={`mt-5 text-base leading-7 ${dark ? "text-[#faf3e1]/75" : "text-[var(--ob-mute)]"}`}>{example.description}</p>
                     <p
                       className={`mt-5 border-l-2 pl-4 text-sm font-bold leading-6 ${
-                        dark ? "border-[#d8ff48] text-white/85" : "border-[#5664d8] text-[#3e424b]"
+                        dark ? "border-[#e9c46a] text-[#faf3e1]/90" : "border-[#2a9d8f] text-[var(--ob-fg)]"
                       }`}
                     >
                       {example.highlight}
@@ -312,7 +318,9 @@ export function Seedance2PageContent({ locale: rawLocale }: { locale?: string | 
                         <span
                           key={tag}
                           className={`rounded-full border px-3 py-1.5 text-xs font-bold ${
-                            dark ? "border-white/15 bg-white/5 text-white/70" : "border-black/10 bg-[#f7f7f5] text-[#555a64]"
+                            dark
+                              ? "border-white/15 bg-white/8 text-[#faf3e1]/80"
+                              : "border-[var(--ob-line)] bg-[var(--ob-surface)] text-[var(--ob-mute)]"
                           }`}
                         >
                           {tag}
@@ -327,17 +335,17 @@ export function Seedance2PageContent({ locale: rawLocale }: { locale?: string | 
           })}
         </section>
 
-        <section className="mx-auto max-w-[1280px] py-20 sm:py-28">
+        <section className="mx-auto max-w-[1280px] py-16 sm:py-24">
           <Heading eyebrow={copy.stepsEyebrow} title={copy.stepsTitle} description={copy.stepsDescription} />
           <div className="mt-12 grid gap-3 sm:grid-cols-4">
             {copy.creatorSteps.map((step, index) => (
-              <div key={step} className="relative rounded-2xl border border-black/10 bg-white px-5 py-8 text-center">
-                <span className="text-xs font-black text-[#5664d8]">0{index + 1}</span>
-                <h3 className="mt-4 text-2xl font-black">{step}</h3>
+              <div key={step} className="card relative rounded-2xl px-5 py-8 text-center">
+                <span className="text-xs font-black text-[var(--ob-accent-gold)]">0{index + 1}</span>
+                <h3 className="mt-4 text-2xl font-black text-[var(--ob-fg)]">{step}</h3>
                 {index < copy.creatorSteps.length - 1 ? (
                   <span
                     aria-hidden="true"
-                    className="absolute -bottom-5 left-1/2 z-10 -translate-x-1/2 text-xl font-black sm:-right-3 sm:bottom-auto sm:left-auto sm:top-1/2 sm:translate-x-0 sm:-translate-y-1/2"
+                    className="absolute -bottom-5 left-1/2 z-10 -translate-x-1/2 text-xl font-black text-[var(--ob-accent-teal)] sm:-right-3 sm:bottom-auto sm:left-auto sm:top-1/2 sm:translate-x-0 sm:-translate-y-1/2"
                   >
                     →
                   </span>
@@ -347,35 +355,41 @@ export function Seedance2PageContent({ locale: rawLocale }: { locale?: string | 
           </div>
         </section>
 
-        <section className="rounded-[2rem] bg-[#101010] px-5 py-14 text-white sm:px-10 sm:py-20 lg:px-14">
+        <section
+          className="rounded-[2rem] border border-[#e9c46a]/20 px-5 py-14 text-[#faf3e1] shadow-[var(--ob-shadow)] sm:px-10 sm:py-20 lg:px-14"
+          style={{ background: "linear-gradient(135deg, #13232b 0%, #1d3c47 55%, #172f38 100%)" }}
+        >
           <Heading eyebrow={copy.categoriesEyebrow} title={copy.categoriesTitle} description={copy.categoriesDescription} light />
           <div className="mt-12 grid grid-cols-2 gap-3 md:grid-cols-4">
             {copy.categories.map((item, index) => (
               <article
                 key={item}
-                className="min-h-36 rounded-2xl border border-white/12 bg-white/[0.04] p-5 transition hover:border-[#d8ff48]/60 hover:bg-white/[0.07]"
+                className="min-h-36 rounded-2xl border border-white/12 bg-white/[0.05] p-5 transition hover:border-[#e9c46a]/60 hover:bg-white/[0.09]"
               >
-                <span className="text-xs font-black text-[#d8ff48]">{String(index + 1).padStart(2, "0")}</span>
-                <h3 className="mt-8 text-base font-black leading-6 sm:text-lg">{item}</h3>
+                <span className="text-xs font-black text-[#e9c46a]">{String(index + 1).padStart(2, "0")}</span>
+                <h3 className="mt-8 text-base font-black leading-6 text-[#faf3e1] sm:text-lg">{item}</h3>
               </article>
             ))}
           </div>
         </section>
 
-        <section className="mx-auto grid max-w-[1280px] gap-10 py-20 sm:py-28 lg:grid-cols-[0.9fr_1.1fr] lg:gap-16">
+        <section className="mx-auto grid max-w-[1280px] gap-10 py-16 sm:py-24 lg:grid-cols-[0.9fr_1.1fr] lg:gap-16">
           <div>
             <Heading eyebrow={copy.workflowEyebrow} title={copy.workflowTitle} />
             <div className="mt-8 grid grid-cols-2 gap-3">
               {copy.workflowSteps.map((item, index) => (
-                <div key={item} className="rounded-2xl border border-black/10 bg-white p-5">
-                  <span className="text-xs font-black text-[#5664d8]">0{index + 1}</span>
-                  <p className="mt-4 font-black">{item}</p>
+                <div key={item} className="card rounded-2xl p-5">
+                  <span className="text-xs font-black text-[var(--ob-accent-gold)]">0{index + 1}</span>
+                  <p className="mt-4 font-black text-[var(--ob-fg)]">{item}</p>
                 </div>
               ))}
             </div>
           </div>
-          <div className="rounded-[2rem] bg-[#161616] p-5 text-white shadow-[0_28px_70px_rgba(0,0,0,0.2)] sm:p-8">
-            <p className="text-xs font-black uppercase tracking-[0.18em] text-[#d8ff48]">{copy.exchangeLabel}</p>
+          <div
+            className="rounded-[2rem] border border-[#e9c46a]/20 p-5 text-[#faf3e1] shadow-[var(--ob-shadow)] sm:p-8"
+            style={{ background: "linear-gradient(145deg, #0f1c22 0%, #1a333d 100%)" }}
+          >
+            <p className="text-xs font-black uppercase tracking-[0.18em] text-[#e9c46a]">{copy.exchangeLabel}</p>
             {[
               ["User", "Make this feel like a movie trailer."],
               ["AI", "Done."],
@@ -385,45 +399,48 @@ export function Seedance2PageContent({ locale: rawLocale }: { locale?: string | 
               <div
                 key={`${speaker}-${text}`}
                 className={`mt-4 max-w-[88%] rounded-2xl px-5 py-4 ${
-                  speaker === "AI" ? "ml-auto bg-[#d8ff48] text-black" : "bg-white/8"
+                  speaker === "AI" ? "ml-auto bg-[#e9c46a] text-[#0f1c22]" : "border border-white/10 bg-white/8 text-[#faf3e1]"
                 }`}
               >
-                <p className="text-[11px] font-black uppercase tracking-[0.12em] opacity-65">{speaker}</p>
+                <p className="text-[11px] font-black uppercase tracking-[0.12em] opacity-70">{speaker}</p>
                 <p className="mt-2 text-sm font-bold leading-6">{text}</p>
               </div>
             ))}
           </div>
         </section>
 
-        <section className="rounded-[2rem] border border-black/8 bg-white px-5 py-14 sm:px-10 sm:py-20 lg:px-14">
+        <section className="card rounded-[2rem] px-5 py-14 sm:px-10 sm:py-20 lg:px-14">
           <div className="grid gap-10 lg:grid-cols-[0.75fr_1.25fr] lg:gap-16">
             <Heading eyebrow={copy.whyEyebrow} title={copy.whyTitle} description={copy.whyDescription} />
             <div className="grid gap-3 sm:grid-cols-2">
               {copy.creatorReasons.map(([title, description], index) => (
-                <article key={title} className="rounded-2xl bg-[#f3f3f0] p-6">
-                  <span className="text-xs font-black text-[#5664d8]">0{index + 1}</span>
-                  <h3 className="mt-4 text-lg font-black">{title}</h3>
-                  <p className="mt-3 text-sm leading-6 text-[#676b75]">{description}</p>
+                <article key={title} className="rounded-2xl border border-[var(--ob-line)] bg-[var(--ob-surface)] p-6">
+                  <span className="text-xs font-black text-[var(--ob-accent-gold)]">0{index + 1}</span>
+                  <h3 className="mt-4 text-lg font-black text-[var(--ob-fg)]">{title}</h3>
+                  <p className="mt-3 text-sm leading-6 text-[var(--ob-mute)]">{description}</p>
                 </article>
               ))}
             </div>
           </div>
         </section>
 
-        <section className="py-20 sm:py-24">
-          <div className="rounded-[2rem] bg-[#5664d8] px-6 py-14 text-center text-white sm:px-12 sm:py-20">
-            <h2 className="text-3xl font-black tracking-tight sm:text-6xl">{copy.bottomCtaTitle}</h2>
-            <p className="mx-auto mt-5 max-w-2xl text-base leading-7 text-white/75 sm:text-lg">{copy.bottomCtaDescription}</p>
+        <section className="py-16 sm:py-20">
+          <div
+            className="rounded-[2rem] border border-[#e9c46a]/30 px-6 py-14 text-center text-[#faf3e1] shadow-[var(--ob-shadow)] sm:px-12 sm:py-20"
+            style={{ background: "linear-gradient(135deg, #264653 0%, #195e56 54%, #a43316 100%)" }}
+          >
+            <h2 className="text-3xl font-black tracking-tight text-[#faf3e1] sm:text-6xl">{copy.bottomCtaTitle}</h2>
+            <p className="mx-auto mt-5 max-w-2xl text-base leading-7 text-[#faf3e1]/85 sm:text-lg">{copy.bottomCtaDescription}</p>
             <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
               <Link
                 href={generatorHref}
-                className="inline-flex min-h-12 items-center justify-center rounded-2xl bg-[#d8ff48] px-6 py-3 text-sm font-black text-black hover:bg-white"
+                className="inline-flex min-h-12 items-center justify-center rounded-full bg-[#e9c46a] px-6 py-3 text-sm font-black text-[#0f1c22] shadow-[0_12px_28px_rgba(233,196,106,0.28)] transition hover:bg-[#f0d285]"
               >
                 {copy.bottomCtaPrimary}
               </Link>
               <Link
                 href="/studio?view=home"
-                className="inline-flex min-h-12 items-center justify-center rounded-2xl border border-white/30 px-6 py-3 text-sm font-black text-white hover:bg-white/10"
+                className="inline-flex min-h-12 items-center justify-center rounded-full border border-[#faf3e1]/35 bg-[#0f1c22]/25 px-6 py-3 text-sm font-black text-[#faf3e1] transition hover:bg-[#faf3e1]/15"
               >
                 {copy.bottomCtaSecondary}
               </Link>
@@ -431,21 +448,21 @@ export function Seedance2PageContent({ locale: rawLocale }: { locale?: string | 
           </div>
         </section>
 
-        <section className="mx-auto max-w-[960px] border-t border-black/10 py-20 sm:py-24">
+        <section className="mx-auto max-w-[960px] border-t border-[var(--ob-line)] py-16 sm:py-20">
           <Heading eyebrow={copy.faqEyebrow} title={copy.faqTitle} />
-          <div className="mt-9 divide-y divide-black/10 border-y border-black/10">
+          <div className="mt-9 divide-y divide-[var(--ob-line)] border-y border-[var(--ob-line)]">
             {mergedFaq.map((item, idx) => (
               <details key={item.question} className="group py-1">
-                <summary className="flex cursor-pointer list-none items-center justify-between gap-6 py-5 text-left text-base font-black marker:hidden sm:text-lg">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-6 py-5 text-left text-base font-black text-[var(--ob-fg)] marker:hidden sm:text-lg">
                   {item.question}
-                  <span aria-hidden="true" className="shrink-0 text-xl text-[#5664d8] group-open:rotate-45">
+                  <span aria-hidden="true" className="shrink-0 text-xl text-[var(--ob-accent-gold)] transition group-open:rotate-45">
                     +
                   </span>
                 </summary>
-                <div className="max-w-3xl pb-6 pr-10 text-sm leading-7 text-[#666b75] sm:text-base">
+                <div className="max-w-3xl pb-6 pr-10 text-sm leading-7 text-[var(--ob-mute)] sm:text-base">
                   <p>{item.answer}</p>
                   {seedanceFaq[idx]?.question === "How does Dreamface support AI video creation?" ? (
-                    <Link href={generatorHref} className="mt-3 inline-flex font-black text-[#5664d8] hover:text-[#353f9e]">
+                    <Link href={generatorHref} className="mt-3 inline-flex font-black text-[var(--ob-accent-gold)] hover:underline">
                       {copy.faqOpenStudio}
                     </Link>
                   ) : null}
@@ -455,11 +472,11 @@ export function Seedance2PageContent({ locale: rawLocale }: { locale?: string | 
           </div>
         </section>
 
-        <aside className="mb-8 rounded-3xl border border-black/10 bg-white px-6 py-7 sm:px-10">
-          <p className="text-xs font-black uppercase tracking-widest text-[#5664d8]">{copy.asideEyebrow}</p>
-          <h2 className="mt-3 text-2xl font-bold">{copy.asideTitle}</h2>
-          <p className="mt-3 max-w-3xl text-sm leading-7 text-[#666b75]">{copy.asideDescription}</p>
-          <Link href={flashHref} className="mt-3 inline-flex min-h-11 items-center font-bold text-[#5664d8] underline">
+        <aside className="card mb-8 rounded-3xl px-6 py-7 sm:px-10">
+          <p className="text-xs font-black uppercase tracking-widest text-[var(--ob-accent-teal)]">{copy.asideEyebrow}</p>
+          <h2 className="mt-3 text-2xl font-bold text-[var(--ob-fg)]">{copy.asideTitle}</h2>
+          <p className="mt-3 max-w-3xl text-sm leading-7 text-[var(--ob-mute)]">{copy.asideDescription}</p>
+          <Link href={flashHref} className="mt-3 inline-flex min-h-11 items-center font-bold text-[var(--ob-accent-gold)] underline transition hover:text-[var(--ob-accent-teal)]">
             {copy.asideLink}
           </Link>
         </aside>

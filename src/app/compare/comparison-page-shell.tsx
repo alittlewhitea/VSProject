@@ -10,7 +10,7 @@ type ComparisonPageShellProps = {
 
 export function ComparisonPageShell({ children, structuredData, dir = "ltr" }: ComparisonPageShellProps) {
   return (
-    <main dir={dir} className="comparison-page min-h-screen text-[#1f2430]">
+    <main dir={dir} className="comparison-page min-h-screen text-[var(--ob-fg)]">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }} />
       <div className="comparison-page-frame">
         <div className="comparison-page-surface">
