@@ -2,256 +2,398 @@
 
 .df-apps-shell {
   width: 100%;
-  max-width: 1360px;
+  max-width: 1280px;
   margin: 0 auto;
   padding: 6px 0 36px;
 }
 
 .df-apps-hub-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 14px 20px;
   margin-bottom: 22px;
 }
 
+.df-apps-hub-heading {
+  min-width: 0;
+}
+
 .df-apps-hub-header h2 {
-  font-size: clamp(24px, 2.5vw, 34px);
+  font-size: clamp(24px, 2.4vw, 32px);
   font-weight: 700;
   letter-spacing: -0.03em;
-  line-height: 1.18;
+  line-height: 1.15;
   color: var(--df-ink);
 }
 
 .df-apps-hub-header p {
-  margin-top: 6px;
-  font-size: 14px;
+  margin-top: 5px;
+  font-size: 13.5px;
   color: var(--df-muted);
 }
 
-.df-apps-featured {
-  position: relative;
-  display: grid;
-  grid-template-columns: minmax(0, 1.1fr) minmax(300px, 1fr);
-  gap: 24px;
-  align-items: center;
-  padding: 26px 28px;
-  border-radius: 22px;
-  border: 1px solid var(--df-accent-warm-border);
-  background:
-    radial-gradient(56% 90% at 92% 18%, rgb(244 162 97 / 0.22), transparent 72%),
-    radial-gradient(52% 90% at 10% 95%, rgb(42 157 143 / 0.22), transparent 70%),
-    var(--df-surface-glass);
-  box-shadow: inset 0 1px 0 var(--df-rim), var(--df-shadow-card);
-  overflow: hidden;
-  margin-bottom: 22px;
-}
-
-.df-apps-featured-eyebrow {
+.df-apps-hub-tabs {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  padding: 5px 12px;
+  gap: 3px;
+  padding: 3px;
   border-radius: 999px;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  background: var(--df-accent-warm-soft);
-  border: 1px solid var(--df-accent-warm-border);
-  color: var(--df-accent);
+  border: 1px solid var(--df-border);
+  background: var(--df-surface-soft);
 }
 
-.df-apps-featured h3 {
-  margin-top: 12px;
-  font-size: clamp(22px, 2.2vw, 30px);
-  font-weight: 700;
-  letter-spacing: -0.03em;
+.df-apps-hub-tabs button {
+  min-height: 34px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--df-muted);
+  white-space: nowrap;
+  transition: background 150ms ease, color 150ms ease, box-shadow 150ms ease;
+}
+
+.df-apps-hub-tabs button:hover {
   color: var(--df-ink);
 }
 
-.df-apps-featured p {
-  margin-top: 8px;
-  max-width: 560px;
-  font-size: 14px;
-  line-height: 1.65;
-  color: var(--df-muted);
+.df-apps-hub-tabs button[aria-pressed="true"] {
+  background: var(--df-surface);
+  color: var(--df-ink);
+  box-shadow: 0 2px 10px rgba(8, 14, 17, 0.14);
 }
 
-.df-apps-featured-pills {
+/* 2x2 Visual Poster Bento Grid */
+
+.df-apps-bento {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.df-apps-bento-card {
   display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 16px;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 20px;
+  border: 1px solid var(--df-border);
+  background: var(--df-surface);
+  box-shadow: inset 0 1px 0 var(--df-rim), var(--df-shadow-card);
+  transition: transform 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
 }
 
-.df-apps-featured-pill {
-  display: inline-flex;
+a.df-apps-bento-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--df-primary-border);
+}
+
+.df-apps-bento-card--hero {
+  border-color: var(--df-accent-warm-border);
+}
+
+.df-apps-bento-card--soon {
+  opacity: 0.74;
+}
+
+.df-apps-bento-cover {
+  position: relative;
+  height: 206px;
+  overflow: hidden;
+  border-bottom: 1px solid var(--df-border);
+  background: #0f1c22;
+}
+
+.df-apps-bento-cover-overlay {
+  position: absolute;
+  inset-block-start: 12px;
+  inset-inline-start: 12px;
+  z-index: 2;
+  display: flex;
   align-items: center;
   gap: 6px;
-  padding: 5px 11px;
-  border-radius: 999px;
-  font-size: 12px;
-  font-weight: 500;
-  color: var(--df-ink);
-  background: var(--df-surface-soft);
-  border: 1px solid var(--df-border);
 }
 
-.df-apps-featured-actions {
-  margin-top: 20px;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  flex-wrap: wrap;
+/* Cover 1: Pet Sing & Dance 3-up poster collage */
+.df-apps-bento-cover--pet {
+  background: linear-gradient(135deg, #162b33 0%, #1d3c47 100%);
 }
 
-.df-apps-primary-cta {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  min-height: 44px;
-  padding: 10px 22px;
-  border-radius: 12px;
-  background: var(--df-cta-bg);
-  color: var(--df-cta-fg);
-  font-size: 14px;
-  font-weight: 700;
-  box-shadow: var(--df-cta-glow);
-  transition: transform 150ms ease, filter 150ms ease, background 150ms ease;
-}
-
-.df-apps-primary-cta:hover {
-  background: var(--df-cta-hover);
-  transform: translateY(-1px);
-}
-
-.df-apps-featured-visual {
+.df-apps-bento-collage {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 10px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  height: 100%;
+  padding: 6px;
 }
 
-.df-apps-preview-tile {
+.df-apps-collage-tile {
   position: relative;
-  aspect-ratio: 9 / 16;
-  border-radius: 14px;
+  height: 100%;
+  border-radius: 12px;
   overflow: hidden;
-  border: 1px solid rgb(255 255 255 / 0.16);
-  background: var(--df-stage);
-  box-shadow: 0 12px 28px rgb(0 0 0 / 0.34);
-  transition: transform 180ms ease, border-color 180ms ease;
+  background: #0c171c;
 }
 
-.df-apps-preview-tile:hover {
-  transform: translateY(-3px);
-  border-color: var(--df-accent);
-}
-
-.df-apps-preview-tile img {
+.df-apps-collage-tile img {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  object-position: center 26%;
   display: block;
+  transition: transform 280ms ease;
 }
 
-.df-apps-preview-tile-scrim {
-  position: absolute;
-  inset: 0;
+a.df-apps-bento-card:hover .df-apps-collage-tile img {
+  transform: scale(1.04);
+}
+
+/* Cover 2: AI Video Translator visual stage */
+.df-apps-bento-cover--translate {
   display: flex;
-  align-items: flex-end;
-  padding: 10px 8px;
-  background: linear-gradient(180deg, transparent 48%, rgb(6 11 14 / 0.86) 100%);
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background:
+    radial-gradient(60% 80% at 15% 15%, rgba(42, 157, 143, 0.34), transparent 68%),
+    radial-gradient(55% 75% at 88% 85%, rgba(233, 196, 106, 0.24), transparent 68%),
+    linear-gradient(145deg, #0f1c22 0%, #18303a 100%);
 }
 
-.df-apps-preview-tile-scrim strong {
-  color: #faf3e1;
-  font-size: 11px;
-  font-weight: 700;
-  line-height: 1.25;
-}
-
-.df-apps-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 16px;
-}
-
-.df-apps-card {
+.df-apps-art-translate {
+  width: 100%;
+  max-width: 390px;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  gap: 14px;
-  padding: 20px;
-  border-radius: 18px;
-  border: 1px solid var(--df-border);
-  background: var(--df-surface-glass);
-  box-shadow: inset 0 1px 0 var(--df-rim), var(--df-shadow-card);
-  transition: border-color 160ms ease, transform 160ms ease;
+  gap: 12px;
+  margin-top: 14px;
 }
 
-a.df-apps-card:hover {
-  border-color: var(--df-primary-border);
-  transform: translateY(-2px);
+.df-apps-art-lang-flow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
 }
 
-.df-apps-card--soon {
-  opacity: 0.72;
+.df-apps-art-lang-pill {
+  padding: 5px 11px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #faf3e1;
+  background: rgba(250, 243, 225, 0.1);
+  border: 1px solid rgba(250, 243, 225, 0.2);
 }
 
-.df-apps-card-top {
+.df-apps-art-lang-pill--src {
+  background: rgba(42, 157, 143, 0.28);
+  border-color: rgba(108, 216, 203, 0.5);
+  color: #e9fbf8;
+}
+
+.df-apps-art-lang-pill--more {
+  background: rgba(233, 196, 106, 0.2);
+  border-color: rgba(233, 196, 106, 0.45);
+  color: #e9c46a;
+}
+
+.df-apps-art-arrow {
+  color: #e9c46a;
+  font-weight: 800;
+  font-size: 13px;
+}
+
+.df-apps-art-subbar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 13px;
+  border-radius: 12px;
+  background: rgba(8, 14, 17, 0.56);
+  border: 1px solid rgba(202, 222, 231, 0.16);
+}
+
+.df-apps-art-srt {
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: #e9c46a;
+  color: #0f1c22;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+
+.df-apps-art-track {
+  flex: 1;
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(250, 243, 225, 0.14);
+  overflow: hidden;
+}
+
+.df-apps-art-track i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #2a9d8f, #e9c46a);
+}
+
+.df-apps-art-time {
+  font-size: 11px;
+  font-weight: 600;
+  color: #a8cddb;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Cover 3: Voice & Music Studio audio wave stage */
+.df-apps-bento-cover--voice {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 24px 28px;
+  background:
+    radial-gradient(58% 82% at 82% 20%, rgba(244, 162, 97, 0.28), transparent 68%),
+    radial-gradient(58% 80% at 18% 85%, rgba(42, 157, 143, 0.3), transparent 68%),
+    linear-gradient(145deg, #101f26 0%, #1c343e 100%);
+}
+
+.df-apps-art-wave {
+  width: 100%;
+  max-width: 340px;
+  height: 92px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  gap: 6px;
 }
 
-.df-apps-card-icon {
-  width: 42px;
-  height: 42px;
-  border-radius: 12px;
+.df-apps-art-wave span {
+  flex: 1;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #e9c46a 0%, #f4a261 48%, #2a9d8f 100%);
+  opacity: 0.88;
+  transition: transform 220ms ease;
+}
+
+a.df-apps-bento-card:hover .df-apps-art-wave span:nth-child(odd) {
+  transform: scaleY(1.12);
+}
+
+/* Cover 4: Coming Soon minimal visual */
+.df-apps-bento-cover--soon {
   display: grid;
   place-items: center;
-  background: var(--df-primary-soft);
-  border: 1px solid var(--df-primary-border);
-  color: var(--df-spark);
+  background:
+    radial-gradient(50% 70% at 50% 50%, rgba(42, 157, 143, 0.14), transparent 72%),
+    var(--df-surface-soft);
+}
+
+.df-apps-art-soon-icon {
+  width: 56px;
+  height: 56px;
+  border-radius: 16px;
+  display: grid;
+  place-items: center;
+  border: 1px dashed var(--df-border-hi);
+  background: var(--df-surface);
+  color: var(--df-muted);
+}
+
+/* Compact Card Footer (strictly 1-line description + action pill) */
+.df-apps-bento-body {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 16px 18px;
+}
+
+.df-apps-bento-text {
+  min-width: 0;
+  flex: 1;
+}
+
+.df-apps-bento-text h3 {
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--df-ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.df-apps-bento-text p {
+  margin-top: 4px;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--df-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.df-apps-bento-cta {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 36px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--df-border);
+  background: var(--df-surface-soft);
+  color: var(--df-ink);
+  font-size: 12.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  transition: background 150ms ease, border-color 150ms ease, color 150ms ease;
+}
+
+a.df-apps-bento-card:hover .df-apps-bento-cta {
+  border-color: var(--df-primary-border);
+  color: var(--df-primary);
+}
+
+.df-apps-bento-cta--primary {
+  border-color: transparent;
+  background: var(--df-cta-bg);
+  color: var(--df-cta-fg);
+  box-shadow: var(--df-cta-glow);
+}
+
+a.df-apps-bento-card:hover .df-apps-bento-cta--primary {
+  border-color: transparent;
+  background: var(--df-cta-hover);
+  color: var(--df-cta-fg);
 }
 
 .df-apps-card-badge {
   display: inline-flex;
   align-items: center;
-  padding: 3px 9px;
+  gap: 5px;
+  padding: 4px 10px;
   border-radius: 999px;
   font-size: 11px;
   font-weight: 700;
-  background: var(--df-surface-soft);
-  border: 1px solid var(--df-border);
-  color: var(--df-muted);
+  background: rgba(15, 28, 34, 0.72);
+  border: 1px solid rgba(250, 243, 225, 0.22);
+  color: #faf3e1;
+  backdrop-filter: blur(8px);
 }
 
 .df-apps-card-badge--hot {
-  background: var(--df-accent-warm-soft);
-  border-color: var(--df-accent-warm-border);
-  color: var(--df-accent);
+  background: rgba(233, 196, 106, 0.92);
+  border-color: rgba(233, 196, 106, 1);
+  color: #0f1c22;
 }
 
-.df-apps-card h3 {
-  font-size: 16px;
-  font-weight: 700;
-  color: var(--df-ink);
-}
-
-.df-apps-card p {
-  margin-top: 6px;
-  font-size: 13px;
-  line-height: 1.55;
-  color: var(--df-muted);
-}
-
-.df-apps-card-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--df-spark);
+.df-apps-card-badge--teal {
+  background: rgba(42, 157, 143, 0.9);
+  border-color: rgba(108, 216, 203, 0.6);
+  color: #fffdf6;
 }
 
 /* Pet Sing & Dance Workbench (Higgsfield-grade Left Control Rail + Right 9:16 Visual Gallery) */
@@ -534,11 +676,9 @@ a.df-apps-card:hover {
   min-width: 0;
 }
 
-.df-pet-model-picker-wrap > div,
 .df-pet-model-picker-wrap [data-model-picker-trigger] {
   width: 100%;
   max-width: 100%;
-  justify-content: space-between;
 }
 
 .df-pet-field-grid {
@@ -567,6 +707,95 @@ a.df-apps-card:hover {
 
 .df-pet-field-grid .df-select-control > svg {
   top: 12px;
+}
+
+.df-pet-audio-box {
+  border-radius: 12px;
+  border: 1px solid var(--df-border);
+  background: var(--df-tab-track);
+  padding: 10px 11px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.df-pet-audio-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.df-pet-audio-header span:first-child {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--df-ink);
+}
+
+.df-pet-audio-tag {
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--df-spark);
+}
+
+.df-pet-vibe-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.df-pet-vibe-pills button {
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--df-border);
+  background: var(--df-surface);
+  color: var(--df-muted);
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+
+.df-pet-vibe-pills button:hover {
+  border-color: var(--df-primary-border);
+  color: var(--df-ink);
+}
+
+.df-pet-vibe-pills button[aria-pressed="true"] {
+  border-color: var(--df-primary);
+  background: var(--df-primary);
+  color: #fffdf6;
+}
+
+.df-pet-lyrics-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.df-pet-lyrics-field label {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--df-muted);
+}
+
+.df-pet-lyrics-input {
+  width: 100%;
+  min-height: 36px;
+  border-radius: 9px;
+  border: 1px solid var(--df-border);
+  background: var(--df-surface);
+  padding: 6px 10px;
+  font-size: 12px;
+  color: var(--df-ink);
+  outline: none;
+}
+
+.df-pet-lyrics-input:focus {
+  border-color: var(--df-primary-border);
 }
 
 .df-pet-prompt-box {
@@ -1300,15 +1529,6 @@ a.df-apps-card:hover {
 }
 
 @media (max-width: 1024px) {
-  .df-apps-featured {
-    grid-template-columns: 1fr;
-    padding: 20px;
-  }
-
-  .df-apps-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
   .df-pet-layout {
     grid-template-columns: 1fr;
   }
@@ -1319,12 +1539,17 @@ a.df-apps-card:hover {
 }
 
 @media (max-width: 720px) {
-  .df-apps-featured-visual {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  .df-apps-bento {
+    grid-template-columns: 1fr;
+    gap: 14px;
   }
 
-  .df-apps-grid {
-    grid-template-columns: 1fr;
+  .df-apps-bento-cover {
+    height: 176px;
+  }
+
+  .df-apps-bento-body {
+    padding: 14px;
   }
 
   .df-pet-poster-grid {

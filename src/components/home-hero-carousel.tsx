@@ -105,13 +105,13 @@ export function HomeHeroCarousel(_props: HomeHeroCarouselProps) {
       </div>
 
       <div className="relative grid items-center gap-6 px-4 py-6 sm:gap-10 sm:px-8 sm:py-12 lg:grid-cols-[1.02fr_0.98fr] lg:gap-12 lg:px-12 lg:py-14">
-        <div className="max-w-2xl">
-          <div className="inline-flex items-center gap-2 rounded-full border border-[var(--ob-line)] bg-[var(--ob-chip-bg)] px-3 py-1 text-[11px] font-bold tracking-[0.12em] text-[var(--ob-accent-gold)] uppercase backdrop-blur sm:px-3.5 sm:py-1.5 sm:text-xs">
-            <span className="inline-block h-2 w-2 rounded-full bg-gradient-to-br from-[#e9c46a] to-[#e76f51]" aria-hidden="true" />
-            <span>{t("nav.creativeToolkit")}</span>
+        <div className="min-w-0 w-full max-w-2xl">
+          <div className="inline-flex max-w-full items-center gap-2 rounded-full border border-[var(--ob-line)] bg-[var(--ob-chip-bg)] px-3 py-1 text-[11px] font-bold tracking-[0.12em] text-[var(--ob-accent-gold)] uppercase backdrop-blur sm:px-3.5 sm:py-1.5 sm:text-xs">
+            <span className="inline-block h-2 w-2 shrink-0 rounded-full bg-gradient-to-br from-[#e9c46a] to-[#e76f51]" aria-hidden="true" />
+            <span className="truncate">{t("nav.creativeToolkit")}</span>
           </div>
 
-          <h1 className="mt-4 text-[clamp(2.2rem,9.4vw,4.1rem)] font-black leading-[1.05] tracking-[-0.04em] text-[var(--ob-fg)] sm:mt-5 lg:text-[clamp(3.6rem,5.4vw,6.2rem)] lg:leading-[0.98] lg:tracking-[-0.045em]">
+          <h1 className="mt-4 break-words text-[clamp(2.1rem,9vw,4.1rem)] font-black leading-[1.05] tracking-[-0.04em] text-[var(--ob-fg)] sm:mt-5 lg:text-[clamp(3.6rem,5.4vw,6.2rem)] lg:leading-[0.98] lg:tracking-[-0.045em]">
             <span className="block">{t("hero.titleLine1")}</span>
             <span className="ob-grad mt-1 block">{t("hero.titleLine2")}</span>
           </h1>
@@ -120,7 +120,7 @@ export function HomeHeroCarousel(_props: HomeHeroCarouselProps) {
             {t("hero.subtitle")}
           </p>
 
-          <div className="mt-6 grid gap-2.5 sm:mt-8 sm:flex sm:flex-wrap sm:items-center sm:gap-4">
+          <div className="mt-6 grid w-full min-w-0 gap-2.5 sm:mt-8 sm:flex sm:flex-wrap sm:items-center sm:gap-4">
             <AuthLink
               provider="google"
               authOptions={{ redirectOnSuccess: true }}
@@ -137,14 +137,14 @@ export function HomeHeroCarousel(_props: HomeHeroCarouselProps) {
               prefetch={false}
               data-home-try-studio
               onClick={() => trackEvent("hero_slide_clicked", { slide: "heygen_style_home", target: "/studio?view=home", item: "get_started" })}
-              className="inline-flex min-h-[50px] items-center justify-center gap-3 rounded-full bg-[#e9c46a] px-6 py-3 text-sm font-black text-[#0f1c22] shadow-[0_18px_38px_rgba(233,196,106,0.28)] transition hover:-translate-y-0.5 hover:bg-[#edd086] sm:px-7 sm:text-base"
+              className="inline-flex min-h-[50px] w-full items-center justify-center gap-3 rounded-full bg-[#e9c46a] px-6 py-3 text-center text-sm font-black text-[#0f1c22] shadow-[0_18px_38px_rgba(233,196,106,0.28)] transition hover:-translate-y-0.5 hover:bg-[#edd086] sm:w-auto sm:px-7 sm:text-base"
             >
-              {t("hero.ctaPrimary")}
-              <ArrowIcon />
+              <span>{t("hero.ctaPrimary")}</span>
+              <span className="shrink-0"><ArrowIcon /></span>
             </Link>
           </div>
 
-          <div className="ob-no-scrollbar mt-5 flex gap-2 overflow-x-auto pb-0.5 sm:mt-8 sm:flex-wrap sm:overflow-visible">
+          <div className="ob-no-scrollbar mt-5 flex w-full min-w-0 gap-2 overflow-x-auto pb-0.5 sm:mt-8 sm:flex-wrap sm:overflow-visible">
             {[
               { label: t("nav.textToImage"), href: "/studio?mode=image&workflow=text-to-image" },
               { label: t("nav.textToVideo"), href: "/studio?mode=video&workflow=text-to-video" },
@@ -163,7 +163,7 @@ export function HomeHeroCarousel(_props: HomeHeroCarouselProps) {
           </div>
         </div>
 
-        <div className="relative mx-auto w-full max-w-[580px] py-1 lg:py-4">
+        <div className="relative mx-auto min-w-0 w-full max-w-[580px] py-1 lg:py-4">
           <div
             ref={frameRef}
             className="relative aspect-[4/3] overflow-hidden rounded-[22px] border border-[var(--ob-line)] bg-[var(--ob-media-bg)] shadow-[var(--ob-shadow)] will-change-transform sm:aspect-[5/4] sm:rounded-[28px]"

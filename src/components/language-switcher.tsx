@@ -91,7 +91,7 @@ export function LanguageSwitcher({ theme = "obsidian" }: { theme?: "default" | "
       {open ? (
         <div
           role="menu"
-          className={`absolute right-0 top-12 z-50 w-48 overflow-hidden rounded-2xl border p-1.5 ${
+          className={`absolute end-0 top-12 z-50 w-48 overflow-hidden rounded-2xl border p-1.5 ${
             isObsidian
               ? "border-[var(--ob-line)] bg-[var(--ob-nav-menu-bg)] shadow-[var(--ob-shadow)]"
               : "border-black/10 bg-white shadow-[0_18px_52px_rgba(15,23,42,0.20)]"

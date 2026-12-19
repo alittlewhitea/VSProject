@@ -117,7 +117,6 @@
 .configuration:global(.df-premium-config)::before { display: none; }
 .parameters, .actionBar { display: contents; }
 
-.workbench .toolbar :global(.df-inline-model-picker),
 .workbench .toolbar :global(.df-select-control > select),
 .workbench .toolbar :global(.df-select-control > .df-select-trigger),
 .workbench .toolbar .advancedButton {
@@ -129,12 +128,22 @@
 }
 
 .workbench .toolbar :global(.df-inline-model-picker) {
+  min-height: 44px;
+  border-radius: 14px;
   border-color: var(--df-primary-border);
-  background: var(--df-primary-soft);
-  font-weight: 600;
+  background: linear-gradient(135deg, var(--df-primary-soft) 0%, var(--df-surface) 100%);
+  box-shadow: inset 0 1px 0 var(--df-rim);
+  font-weight: 650;
 }
 
-.workbench .toolbar :global(.df-inline-model-picker:hover:not(:disabled)),
+.workbench .toolbar :global(.df-inline-model-picker[data-has-choices="true"]:hover:not(:disabled)) {
+  transform: none;
+  border-color: var(--df-spark);
+  background: linear-gradient(135deg, var(--df-primary-soft) 0%, var(--df-surface-soft) 100%);
+  color: var(--df-ink);
+  box-shadow: 0 0 0 3px var(--df-primary-soft);
+}
+
 .workbench .toolbar :global(.df-select-control > select:hover:not(:disabled)),
 .workbench .toolbar :global(.df-select-control > .df-select-trigger:hover:not(:disabled)),
 .workbench .toolbar .advancedButton:hover:not(:disabled) {
@@ -177,12 +186,12 @@
   .workbench .toolbar > :global(.df-inline-model-picker) {
     width: 100%;
     max-width: none;
-    min-height: 46px;
+    min-height: 48px;
     padding-inline: 12px;
-    border-radius: 12px;
+    border-radius: 14px;
   }
 
-  .toolbar :global(.df-model-trigger-name) { flex: 1; text-align: start; }
+  .toolbar :global(.df-model-trigger-copy) { flex: 1; text-align: start; }
 
   .parameters {
     display: grid;

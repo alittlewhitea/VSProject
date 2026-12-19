@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import type { Locale } from "../../i18n/routing";
 import { trackEvent } from "../../lib/analytics";
 import { requestSignIn } from "../../lib/auth-navigation";
 import { HAPPY_WAN_PROVIDER, isHappyWanPromotion } from "../../lib/happy-wan";
@@ -13,6 +14,7 @@ import {
   PET_APP_DEFAULT_PROVIDER,
   PET_APP_ID,
   PET_APP_PROVIDER_IDS,
+  PET_AUDIO_VIBES,
   PET_SCENE_SWAP_OUTPUT_FORMAT,
   PET_SCENE_SWAP_PROVIDER,
   PET_SCENE_SWAP_RATIO,
@@ -32,6 +34,7 @@ import {
   petAppResolutionsForProvider,
   petAppTemplateById,
   type PetAppProviderId,
+  type PetAudioVibeId,
   type PetSingDanceTemplate,
   type PetTemplateCategory
 } from "./studio-apps-catalog";
@@ -61,6 +64,212 @@ import type { StudioController } from "./use-studio-controller";
 const ALLOWED_IMAGE_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
 const MAX_IMAGE_BYTES = 30 * 1024 * 1024;
 
+type PetAudioControlCopy = {
+  title: string;
+  lyricsLabel: string;
+  lyricsPlaceholder: string;
+  vibes: Record<PetAudioVibeId, string>;
+};
+
+const PET_AUDIO_CONTROL_COPY: Record<Locale, PetAudioControlCopy> = {
+  en: {
+    title: "Music & sound mix",
+    lyricsLabel: "Custom lyrics (optional)",
+    lyricsPlaceholder: "Short catchy lyric line to sing...",
+    vibes: {
+      template: "Template mix",
+      "club-bass": "Club bass",
+      "studio-pop": "Studio pop",
+      "live-stage": "Live arena",
+      "acoustic-warm": "Warm acoustic"
+    }
+  },
+  "zh-CN": {
+    title: "配乐与混音氛围",
+    lyricsLabel: "自定义歌词（可选）",
+    lyricsPlaceholder: "输入一小句想让宠物唱的歌词...",
+    vibes: {
+      template: "模板原配",
+      "club-bass": "电音重低音",
+      "studio-pop": "棚录流行",
+      "live-stage": "Live 演唱会",
+      "acoustic-warm": "温暖原声"
+    }
+  },
+  "zh-TW": {
+    title: "配樂與混音氛圍",
+    lyricsLabel: "自訂歌詞（可選）",
+    lyricsPlaceholder: "輸入一小句想讓寵物唱的歌詞...",
+    vibes: {
+      template: "模板原配",
+      "club-bass": "電音重低音",
+      "studio-pop": "錄音室流行",
+      "live-stage": "Live 演唱會",
+      "acoustic-warm": "溫暖原聲"
+    }
+  },
+  "pt-BR": {
+    title: "Mix de música e som",
+    lyricsLabel: "Letra personalizada (opcional)",
+    lyricsPlaceholder: "Frase curta e animada para cantar...",
+    vibes: {
+      template: "Mix do modelo",
+      "club-bass": "Grave de pista",
+      "studio-pop": "Pop de estúdio",
+      "live-stage": "Show ao vivo",
+      "acoustic-warm": "Acústico quente"
+    }
+  },
+  ru: {
+    title: "Музыка и микс",
+    lyricsLabel: "Свой текст песни (необязательно)",
+    lyricsPlaceholder: "Короткая строчка для пения...",
+    vibes: {
+      template: "Микс шаблона",
+      "club-bass": "Клубный бас",
+      "studio-pop": "Студийный поп",
+      "live-stage": "Живая арена",
+      "acoustic-warm": "Тёплая акустика"
+    }
+  },
+  vi: {
+    title: "Nhạc nền & phối âm",
+    lyricsLabel: "Lời bài hát tùy chỉnh (tùy chọn)",
+    lyricsPlaceholder: "Câu hát ngắn dễ thương để thú cưng hát...",
+    vibes: {
+      template: "Theo mẫu",
+      "club-bass": "Bass sôi động",
+      "studio-pop": "Pop phòng thu",
+      "live-stage": "Sân khấu live",
+      "acoustic-warm": "Acoustic ấm áp"
+    }
+  },
+  de: {
+    title: "Musik & Sound-Mix",
+    lyricsLabel: "Eigener Liedtext (optional)",
+    lyricsPlaceholder: "Kurze eingängige Textzeile zum Singen...",
+    vibes: {
+      template: "Vorlagen-Mix",
+      "club-bass": "Club-Bass",
+      "studio-pop": "Studio-Pop",
+      "live-stage": "Live-Bühne",
+      "acoustic-warm": "Warme Akustik"
+    }
+  },
+  fr: {
+    title: "Musique et mixage",
+    lyricsLabel: "Paroles personnalisées (facultatif)",
+    lyricsPlaceholder: "Courte phrase entraînante à chanter...",
+    vibes: {
+      template: "Mix du modèle",
+      "club-bass": "Basses club",
+      "studio-pop": "Pop studio",
+      "live-stage": "Scène live",
+      "acoustic-warm": "Acoustique doux"
+    }
+  },
+  ja: {
+    title: "BGM・サウンドミックス",
+    lyricsLabel: "カスタム歌詞（任意）",
+    lyricsPlaceholder: "ペットに歌わせたい短いフレーズ...",
+    vibes: {
+      template: "テンプレート標準",
+      "club-bass": "クラブ重低音",
+      "studio-pop": "スタジオポップ",
+      "live-stage": "ライブ会場",
+      "acoustic-warm": "温かなアコースティック"
+    }
+  },
+  th: {
+    title: "ดนตรีและมิกซ์เสียง",
+    lyricsLabel: "เนื้อเพลงกำหนดเอง (ไม่บังคับ)",
+    lyricsPlaceholder: "ท่อนเพลงสั้นๆ ที่อยากให้สัตว์เลี้ยงร้อง...",
+    vibes: {
+      template: "มิกซ์ตามเทมเพลต",
+      "club-bass": "เบสแน่นสไตล์คลับ",
+      "studio-pop": "ป๊อปสตูดิโอ",
+      "live-stage": "คอนเสิร์ตสด",
+      "acoustic-warm": "อะคูสติกอบอุ่น"
+    }
+  },
+  nl: {
+    title: "Muziek & geluidsmix",
+    lyricsLabel: "Eigen songtekst (optioneel)",
+    lyricsPlaceholder: "Korte aanstekelijke zangregel...",
+    vibes: {
+      template: "Sjabloonmix",
+      "club-bass": "Club-bas",
+      "studio-pop": "Studiopop",
+      "live-stage": "Live-podium",
+      "acoustic-warm": "Warm akoestisch"
+    }
+  },
+  he: {
+    title: "מוזיקה ומיקס סאונד",
+    lyricsLabel: "מילות שיר מותאמות (אופציונלי)",
+    lyricsPlaceholder: "שורת פזמון קצרה לשירה...",
+    vibes: {
+      template: "מיקס התבנית",
+      "club-bass": "בס מועדון",
+      "studio-pop": "פופ אולפני",
+      "live-stage": "הופעה חיה",
+      "acoustic-warm": "אקוסטי חמים"
+    }
+  },
+  ko: {
+    title: "배경음악 & 사운드 믹스",
+    lyricsLabel: "직접 입력 가사 (선택)",
+    lyricsPlaceholder: "반려동물이 부를 짧은 가사 한 줄...",
+    vibes: {
+      template: "템플릿 기본",
+      "club-bass": "클럽 베이스",
+      "studio-pop": "스튜디오 팝",
+      "live-stage": "라이브 공연장",
+      "acoustic-warm": "따뜻한 어쿠스틱"
+    }
+  },
+  es: {
+    title: "Música y mezcla de sonido",
+    lyricsLabel: "Letra personalizada (opcional)",
+    lyricsPlaceholder: "Frase corta y pegadiza para cantar...",
+    vibes: {
+      template: "Mezcla base",
+      "club-bass": "Bajos de club",
+      "studio-pop": "Pop de estudio",
+      "live-stage": "Concierto en vivo",
+      "acoustic-warm": "Acústico cálido"
+    }
+  },
+  it: {
+    title: "Musica e mix audio",
+    lyricsLabel: "Testo personalizzato (opzionale)",
+    lyricsPlaceholder: "Breve frase orecchiabile da cantare...",
+    vibes: {
+      template: "Mix modello",
+      "club-bass": "Bassi da club",
+      "studio-pop": "Pop da studio",
+      "live-stage": "Palco live",
+      "acoustic-warm": "Acustico caldo"
+    }
+  },
+  ar: {
+    title: "الموسيقى ومزج الصوت",
+    lyricsLabel: "كلمات أغنية مخصصة (اختياري)",
+    lyricsPlaceholder: "عبارة غنائية قصيرة ومبهجة...",
+    vibes: {
+      template: "مزيج القالب",
+      "club-bass": "باس قوي",
+      "studio-pop": "بوب استوديو",
+      "live-stage": "مسرح مباشر",
+      "acoustic-warm": "أكوستيك دافئ"
+    }
+  }
+};
+
+function petAudioControlCopy(locale: Locale): PetAudioControlCopy {
+  return PET_AUDIO_CONTROL_COPY[locale] || PET_AUDIO_CONTROL_COPY.en;
+}
+
 function isPetAppTask(task: TaskItem) {
   return task.type === "Video" && task.settings?.studioApp === PET_APP_ID;
 }
@@ -78,104 +287,175 @@ function ExpandIcon({ className = "h-4 w-4" }: { className?: string }) {
 
 function StudioAppsHub({ model }: { model: StudioController }) {
   const copy = studioAppsCopy(model.studioI18n.locale);
+  const { st } = model;
+  const [hubFilter, setHubFilter] = useState<"all" | "video" | "audio">("all");
   const previewTiles = useMemo(
     () => [
       petAppTemplateById("tiktok-shuffle"),
       petAppTemplateById("disco-paw"),
-      petAppTemplateById("pop-star-sing"),
-      petAppTemplateById("opera-diva")
+      petAppTemplateById("pop-star-sing")
     ],
     []
   );
 
+  const showPet = hubFilter === "all" || hubFilter === "video";
+  const showTranslate = hubFilter === "all" || hubFilter === "video" || hubFilter === "audio";
+  const showVoice = hubFilter === "all" || hubFilter === "audio";
+  const showOutfit = hubFilter === "all" || hubFilter === "video";
+
   return (
     <div className="df-apps-shell" data-studio-apps-hub>
       <div className="df-apps-hub-header">
-        <h2>{copy.hubTitle}</h2>
-        <p>{copy.hubSubtitle}</p>
-      </div>
-
-      <section className="df-apps-featured">
-        <div>
-          <span className="df-apps-featured-eyebrow">
-            <StudioIcon name="sparkles" className="h-3.5 w-3.5" />
-            <span>{copy.hubFeaturedTag}</span>
-          </span>
-          <h3>{copy.petAppTitle}</h3>
-          <p>{copy.petAppDescription}</p>
-          <div className="df-apps-featured-pills">
-            <span className="df-apps-featured-pill">{copy.stepPhoto}</span>
-            <span className="df-apps-featured-pill">{copy.stepTemplate}</span>
-            <span className="df-apps-featured-pill">{copy.stageAudioBadge}</span>
-          </div>
-          <div className="df-apps-featured-actions">
-            <Link href="/studio?view=apps&app=pet-sing-dance" className="df-apps-primary-cta" data-open-pet-app>
-              <StudioIcon name="sparkles" className="h-4 w-4" />
-              <span>{copy.hubOpenApp}</span>
-              <StudioIcon name="chevron-right" className="h-4 w-4 rtl:rotate-180" />
-            </Link>
-          </div>
+        <div className="df-apps-hub-heading">
+          <h2>{copy.hubTitle}</h2>
+          <p>{copy.hubSubtitle}</p>
         </div>
-
-        <div className="df-apps-featured-visual">
-          {previewTiles.map((tpl) => (
-            <Link key={tpl.id} href="/studio?view=apps&app=pet-sing-dance" className="df-apps-preview-tile">
-              <img src={tpl.coverUrl} alt={copy.templates[tpl.id].title} loading="lazy" />
-              <div className="df-apps-preview-tile-scrim">
-                <strong>{copy.templates[tpl.id].title}</strong>
-              </div>
-            </Link>
+        <div className="df-apps-hub-tabs" role="group" aria-label={copy.hubTitle}>
+          {(["all", "video", "audio"] as const).map((tab) => (
+            <button
+              key={tab}
+              type="button"
+              aria-pressed={hubFilter === tab}
+              onClick={() => setHubFilter(tab)}
+            >
+              {tab === "all"
+                ? st("studio.gallery.category.all")
+                : tab === "video"
+                  ? st("studio.templates.videos")
+                  : copy.voiceAppBadge}
+            </button>
           ))}
         </div>
-      </section>
+      </div>
 
-      <section className="df-apps-grid" aria-label={copy.hubTitle}>
-        <Link href="/studio?view=apps&app=video-translation" className="df-apps-card df-apps-card--featured" data-open-video-translation-app>
-          <div>
-            <div className="df-apps-card-top">
-              <span className="df-apps-card-icon" aria-hidden="true">
-                <StudioIcon name="video" className="h-5 w-5" />
-              </span>
-              <span className="df-apps-card-badge df-apps-card-badge--hot">{copy.videoTranslateAppBadge}</span>
+      <section className="df-apps-bento" aria-label={copy.hubTitle}>
+        {showPet ? (
+          <Link
+            href="/studio?view=apps&app=pet-sing-dance"
+            className="df-apps-bento-card df-apps-bento-card--hero"
+            data-open-pet-app
+          >
+            <div className="df-apps-bento-cover df-apps-bento-cover--pet">
+              <div className="df-apps-bento-collage">
+                {previewTiles.map((tpl) => (
+                  <div key={tpl.id} className="df-apps-collage-tile">
+                    <img src={tpl.coverUrl} alt={copy.templates[tpl.id].title} loading="lazy" />
+                  </div>
+                ))}
+              </div>
+              <div className="df-apps-bento-cover-overlay">
+                <span className="df-apps-card-badge df-apps-card-badge--hot">
+                  <StudioIcon name="sparkles" className="h-3 w-3" />
+                  <span>{copy.petAppBadge} · {copy.stageAudioBadge}</span>
+                </span>
+              </div>
             </div>
-            <h3 className="mt-3.5">{copy.videoTranslateAppTitle}</h3>
-            <p>{copy.videoTranslateAppDescription}</p>
-          </div>
-          <span className="df-apps-card-link">
-            <span>{copy.hubOpenApp}</span>
-            <StudioIcon name="chevron-right" className="h-4 w-4 rtl:rotate-180" />
-          </span>
-        </Link>
+            <div className="df-apps-bento-body">
+              <div className="df-apps-bento-text">
+                <h3>{copy.petAppTitle}</h3>
+                <p title={copy.petAppDescription}>{copy.petAppDescription}</p>
+              </div>
+              <span className="df-apps-bento-cta df-apps-bento-cta--primary">
+                <span>{copy.hubOpenApp}</span>
+                <StudioIcon name="chevron-right" className="h-4 w-4 rtl:rotate-180" />
+              </span>
+            </div>
+          </Link>
+        ) : null}
 
-        <Link href="/studio?mode=audio&workflow=text-to-audio&provider=elevenlabs-tts" className="df-apps-card" data-open-voice-app>
-          <div>
-            <div className="df-apps-card-top">
-              <span className="df-apps-card-icon" aria-hidden="true">
-                <StudioIcon name="audio" className="h-5 w-5" />
-              </span>
-              <span className="df-apps-card-badge">{copy.voiceAppBadge}</span>
+        {showTranslate ? (
+          <Link
+            href="/studio?view=apps&app=video-translation"
+            className="df-apps-bento-card"
+            data-open-video-translation-app
+          >
+            <div className="df-apps-bento-cover df-apps-bento-cover--translate" aria-hidden="true">
+              <div className="df-apps-art-translate">
+                <div className="df-apps-art-lang-flow">
+                  <span className="df-apps-art-lang-pill df-apps-art-lang-pill--src">EN / ZH</span>
+                  <span className="df-apps-art-arrow">→</span>
+                  <span className="df-apps-art-lang-pill">日本語</span>
+                  <span className="df-apps-art-lang-pill">ES</span>
+                  <span className="df-apps-art-lang-pill">FR</span>
+                  <span className="df-apps-art-lang-pill df-apps-art-lang-pill--more">+27</span>
+                </div>
+                <div className="df-apps-art-subbar">
+                  <span className="df-apps-art-srt">SRT</span>
+                  <span className="df-apps-art-track">
+                    <i style={{ width: "74%" }} />
+                  </span>
+                  <span className="df-apps-art-time">00:42</span>
+                </div>
+              </div>
+              <div className="df-apps-bento-cover-overlay">
+                <span className="df-apps-card-badge df-apps-card-badge--hot">{copy.videoTranslateAppBadge}</span>
+              </div>
             </div>
-            <h3 className="mt-3.5">{copy.voiceAppTitle}</h3>
-            <p>{copy.voiceAppDescription}</p>
-          </div>
-          <span className="df-apps-card-link">
-            <span>{copy.hubOpenApp}</span>
-            <StudioIcon name="chevron-right" className="h-4 w-4 rtl:rotate-180" />
-          </span>
-        </Link>
+            <div className="df-apps-bento-body">
+              <div className="df-apps-bento-text">
+                <h3>{copy.videoTranslateAppTitle}</h3>
+                <p title={copy.videoTranslateAppDescription}>{copy.videoTranslateAppDescription}</p>
+              </div>
+              <span className="df-apps-bento-cta">
+                <span>{copy.hubOpenApp}</span>
+                <StudioIcon name="chevron-right" className="h-4 w-4 rtl:rotate-180" />
+              </span>
+            </div>
+          </Link>
+        ) : null}
 
-        <article className="df-apps-card df-apps-card--soon" aria-disabled="true">
-          <div>
-            <div className="df-apps-card-top">
-              <span className="df-apps-card-icon" aria-hidden="true">
-                <StudioIcon name="wand" className="h-5 w-5" />
-              </span>
-              <span className="df-apps-card-badge">{copy.hubComingSoon}</span>
+        {showVoice ? (
+          <Link
+            href="/studio?mode=audio&workflow=text-to-audio&provider=elevenlabs-tts"
+            className="df-apps-bento-card"
+            data-open-voice-app
+          >
+            <div className="df-apps-bento-cover df-apps-bento-cover--voice" aria-hidden="true">
+              <div className="df-apps-art-wave">
+                {[34, 62, 48, 88, 72, 96, 54, 82, 44, 90, 68, 52, 78, 40, 64, 36].map((height, idx) => (
+                  <span key={idx} style={{ height: `${height}%` }} />
+                ))}
+              </div>
+              <div className="df-apps-bento-cover-overlay">
+                <span className="df-apps-card-badge df-apps-card-badge--teal">
+                  <StudioIcon name="audio" className="h-3 w-3" />
+                  <span>{copy.voiceAppBadge}</span>
+                </span>
+              </div>
             </div>
-            <h3 className="mt-3.5">{copy.comingOutfitTitle}</h3>
-            <p>{copy.comingOutfitDescription}</p>
-          </div>
-        </article>
+            <div className="df-apps-bento-body">
+              <div className="df-apps-bento-text">
+                <h3>{copy.voiceAppTitle}</h3>
+                <p title={copy.voiceAppDescription}>{copy.voiceAppDescription}</p>
+              </div>
+              <span className="df-apps-bento-cta">
+                <span>{copy.hubOpenApp}</span>
+                <StudioIcon name="chevron-right" className="h-4 w-4 rtl:rotate-180" />
+              </span>
+            </div>
+          </Link>
+        ) : null}
+
+        {showOutfit ? (
+          <article className="df-apps-bento-card df-apps-bento-card--soon" aria-disabled="true">
+            <div className="df-apps-bento-cover df-apps-bento-cover--soon" aria-hidden="true">
+              <div className="df-apps-art-soon">
+                <span className="df-apps-art-soon-icon">
+                  <StudioIcon name="wand" className="h-6 w-6" />
+                </span>
+              </div>
+              <div className="df-apps-bento-cover-overlay">
+                <span className="df-apps-card-badge">{copy.hubComingSoon}</span>
+              </div>
+            </div>
+            <div className="df-apps-bento-body">
+              <div className="df-apps-bento-text">
+                <h3>{copy.comingOutfitTitle}</h3>
+                <p title={copy.comingOutfitDescription}>{copy.comingOutfitDescription}</p>
+              </div>
+            </div>
+          </article>
+        ) : null}
       </section>
     </div>
   );
@@ -202,6 +482,7 @@ function PetSingDanceWorkbench({ model }: { model: StudioController }) {
   } = model;
 
   const copy = studioAppsCopy(studioI18n.locale);
+  const audioCopy = petAudioControlCopy(studioI18n.locale);
   const onboardingCopy = studioOnboardingCopy(studioI18n.locale);
   const [petPhoto, setPetPhoto] = useState<{ dataUrl: string; name: string; file: File; uploadedUrl?: string } | null>(null);
   const [dragging, setDragging] = useState(false);
@@ -209,6 +490,8 @@ function PetSingDanceWorkbench({ model }: { model: StudioController }) {
   const [category, setCategory] = useState<"all" | PetTemplateCategory>("all");
   const [templateId, setTemplateId] = useState<PetSingDanceTemplate["id"]>(PET_SING_DANCE_TEMPLATES[0].id);
   const [customPrompt, setCustomPrompt] = useState<string>(PET_SING_DANCE_TEMPLATES[0].prompt);
+  const [audioVibe, setAudioVibe] = useState<PetAudioVibeId>("template");
+  const [customLyrics, setCustomLyrics] = useState<string>(PET_SING_DANCE_TEMPLATES[0].defaultLyrics || "");
   const [previewTemplate, setPreviewTemplate] = useState<PetSingDanceTemplate | null>(null);
   const [provider, setProvider] = useState<PetAppProviderId>(PET_APP_DEFAULT_PROVIDER);
   const [duration, setDuration] = useState<string>(() => videoModelDefaultDuration(PET_APP_DEFAULT_PROVIDER));
@@ -374,6 +657,7 @@ function PetSingDanceWorkbench({ model }: { model: StudioController }) {
     (tpl: PetSingDanceTemplate, scrollToControls = false) => {
       setTemplateId(tpl.id);
       setCustomPrompt(tpl.prompt);
+      setCustomLyrics(tpl.defaultLyrics || "");
       setDuration(normalizePetAppDuration(provider, tpl.recommendedDuration));
       setErrorMessage("");
       if (scrollToControls && typeof window !== "undefined" && window.innerWidth <= 1024) {
@@ -608,7 +892,10 @@ function PetSingDanceWorkbench({ model }: { model: StudioController }) {
       }
 
       // Step 2/2: Animate the composited pet-in-scene first frame into a singing/dancing video
-      const videoPrompt = buildPetVideoAnimationPrompt(selectedTemplate, customPrompt);
+      const videoPrompt = buildPetVideoAnimationPrompt(selectedTemplate, customPrompt, {
+        audioVibe,
+        customLyrics: selectedTemplate.category === "sing" ? customLyrics : undefined
+      });
       const requestPayload = {
         mode: "video" as const,
         videoWorkflow: "image-to-video" as const,
@@ -626,7 +913,9 @@ function PetSingDanceWorkbench({ model }: { model: StudioController }) {
         ...requestPayload,
         studioApp: PET_APP_ID,
         stage: "video",
-        templateId: selectedTemplate.id
+        templateId: selectedTemplate.id,
+        audioVibe,
+        customLyrics: selectedTemplate.category === "sing" ? customLyrics.trim() : ""
       });
       const idempotency = getPersistentIdempotency(effectiveUserId, fingerprint);
       idempotencyStorageKey = idempotency.storageKey;
@@ -712,7 +1001,8 @@ function PetSingDanceWorkbench({ model }: { model: StudioController }) {
           imageUrls: uploadedUrls,
           originalPetUrl: uploadedUrl,
           studioApp: PET_APP_ID,
-          studioAppTemplate: selectedTemplate.id
+          studioAppTemplate: selectedTemplate.id,
+          audioVibe
         },
         failureReason: payload.failureReason || null
       };
@@ -853,6 +1143,7 @@ function PetSingDanceWorkbench({ model }: { model: StudioController }) {
     }
   }, [
     accessToken,
+    audioVibe,
     cacheCreditBalance,
     cachedSwappedFrameUrl,
     cloudMediaEnabled,
@@ -866,6 +1157,7 @@ function PetSingDanceWorkbench({ model }: { model: StudioController }) {
     copy.templates,
     copy.uploadRequired,
     creditBalance,
+    customLyrics,
     customPrompt,
     estimatedCredits,
     localizeStudioError,
@@ -1030,7 +1322,7 @@ function PetSingDanceWorkbench({ model }: { model: StudioController }) {
           <div className="df-pet-settings">
             <div className="df-pet-model-picker-wrap">
               <ModelPicker
-                inline
+                variant="card"
                 videoAppearance
                 value={provider}
                 options={petModelPickerOptions}
@@ -1055,6 +1347,45 @@ function PetSingDanceWorkbench({ model }: { model: StudioController }) {
                 options={resolutionOptions.map((item) => ({ value: item, label: item.toUpperCase() }))}
                 onValueChange={setResolution}
               />
+            </div>
+
+            <div className="df-pet-audio-box" data-pet-audio-box>
+              <div className="df-pet-audio-header">
+                <span>
+                  <StudioIcon name="audio" className="h-3.5 w-3.5" />
+                  {audioCopy.title}
+                </span>
+                <span className="df-pet-audio-tag">{copy.stageAudioBadge}</span>
+              </div>
+              <div className="df-pet-vibe-pills" role="group" aria-label={audioCopy.title}>
+                {PET_AUDIO_VIBES.map((vibe) => (
+                  <button
+                    key={vibe.id}
+                    type="button"
+                    data-pet-audio-vibe={vibe.id}
+                    aria-pressed={audioVibe === vibe.id}
+                    onClick={() => setAudioVibe(vibe.id)}
+                  >
+                    {audioCopy.vibes[vibe.id]}
+                  </button>
+                ))}
+              </div>
+              {selectedTemplate.category === "sing" ? (
+                <div className="df-pet-lyrics-field">
+                  <label htmlFor="df-pet-lyrics-input">{audioCopy.lyricsLabel}</label>
+                  <input
+                    id="df-pet-lyrics-input"
+                    type="text"
+                    dir="auto"
+                    maxLength={120}
+                    className="df-pet-lyrics-input"
+                    data-pet-lyrics-input
+                    value={customLyrics}
+                    placeholder={selectedTemplate.defaultLyrics || audioCopy.lyricsPlaceholder}
+                    onChange={(event) => setCustomLyrics(event.target.value)}
+                  />
+                </div>
+              ) : null}
             </div>
 
             <div className="df-pet-prompt-box">

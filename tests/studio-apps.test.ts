@@ -6,6 +6,7 @@ import { HAPPY_WAN_PROVIDER } from "../src/lib/happy-wan";
 import {
   PET_APP_DEFAULT_PROVIDER,
   PET_APP_PROVIDER_IDS,
+  PET_AUDIO_VIBES,
   PET_SCENE_SWAP_PROVIDER,
   PET_SCENE_SWAP_THINKING_LEVEL,
   PET_SING_DANCE_TEMPLATES,
@@ -41,6 +42,10 @@ test("Pet Sing & Dance templates cover dance and sing styles with detailed nativ
     assert.ok(template.prompt.length >= 220, `template ${template.id} prompt should be richly detailed`);
     assert.match(template.prompt, /audio/i, `template ${template.id} prompt should describe synchronized audio`);
     assert.match(template.prompt, /pet/i, `template ${template.id} prompt should preserve the uploaded pet`);
+    assert.ok(template.audioDirection.length >= 60, `template ${template.id} should include rich audioDirection`);
+    if (template.category === "sing") {
+      assert.ok(template.defaultLyrics && template.defaultLyrics.length >= 8, `sing template ${template.id} should provide defaultLyrics`);
+    }
     assert.equal(
       template.coverUrl,
       `https://media.dreamface.io/apps/pet-sing-dance/${template.id}.webp`,
@@ -61,8 +66,22 @@ test("Pet Sing & Dance providers match active image-to-video capabilities and 2-
   assert.match(swapPrompt, /Image 1/i);
   assert.match(swapPrompt, /Image 2/i);
   assert.match(swapPrompt, /ONLY ONE pet/i);
+  assert.match(buildPetVideoAnimationPrompt(sampleTemplate), /^AUDIO & MUSIC DIRECTION/i);
   assert.match(buildPetVideoAnimationPrompt(sampleTemplate), /composited first frame/i);
   assert.match(buildPetVideoAnimationPrompt(sampleTemplate, "Custom moonwalk dance with upbeat jazz"), /Custom moonwalk dance with upbeat jazz/);
+
+  const singTemplate = PET_SING_DANCE_TEMPLATES.find((item) => item.category === "sing");
+  assert.ok(singTemplate);
+  const liveStageVibe = PET_AUDIO_VIBES.find((item) => item.id === "live-stage");
+  assert.ok(liveStageVibe);
+  const richSingPrompt = buildPetVideoAnimationPrompt(singTemplate, undefined, {
+    audioVibe: "live-stage",
+    customLyrics: "Happy birthday Max!"
+  });
+  assert.match(richSingPrompt, /^AUDIO & MUSIC DIRECTION/i);
+  assert.ok(richSingPrompt.includes(liveStageVibe.mixDirective));
+  assert.ok(richSingPrompt.includes("Happy birthday Max!"));
+  assert.match(richSingPrompt, /composited first frame/i);
 
   const swapCredits = estimatePetSceneSwapCredits(sampleTemplate);
   assert.ok(Number.isInteger(swapCredits) && swapCredits > 0);

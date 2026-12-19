@@ -27,6 +27,7 @@ const MODEL_CAPABILITY_ORDER: readonly ModelCapabilityTag[] = ["free", "audio", 
 type ModelPickerProps = {
   compact?: boolean;
   inline?: boolean;
+  variant?: "default" | "inline" | "card";
   videoAppearance?: boolean;
   value: string;
   options: ModelPickerOption[];
@@ -44,7 +45,8 @@ function ModelMark({provider,compact=false}:{provider?:string;compact?:boolean})
   );
 }
 
-export function ModelPicker({ value, options, translate, onChange, compact = false, inline = false, videoAppearance = false }: ModelPickerProps) {
+export function ModelPicker({ value, options, translate, onChange, compact = false, inline = false, variant, videoAppearance = false }: ModelPickerProps) {
+  const resolvedVariant = variant ?? (inline ? "inline" : "default");
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [activeFilter, setActiveFilter] = useState<"all" | ModelCapabilityTag>("all");
@@ -58,7 +60,7 @@ export function ModelPicker({ value, options, translate, onChange, compact = fal
   const hasChoices = options.length > 1;
   const showPicker = open && hasChoices;
   const isAvatarPicker = Boolean(triggerRef.current?.closest(".df-avatar-composer"));
-  const isPremiumPicker = isAvatarPicker || Boolean(triggerRef.current?.closest(".df-premium-composer"));
+  const isPremiumPicker = isAvatarPicker || resolvedVariant === "card" || Boolean(triggerRef.current?.closest(".df-premium-composer, .df-apps-shell"));
 
   function openPicker() {
     if (!hasChoices) return;
@@ -252,30 +254,128 @@ export function ModelPicker({ value, options, translate, onChange, compact = fal
 
   if (!selected) return null;
 
-  if (inline) {
+  if (resolvedVariant === "card") {
+    const triggerLogo = modelLogoForProvider(selected.value);
+    const creditTag = selected.credits === 0
+      ? translate("studio.modelPicker.filter.free")
+      : `${selected.credits} ${translate("studio.common.credits")}`;
+    return (
+      <>
+        <button
+          ref={triggerRef}
+          type="button"
+          className="df-model-card-trigger"
+          data-model-picker-trigger
+          data-has-choices={hasChoices ? "true" : undefined}
+          onClick={openPicker}
+          aria-label={`${translate("studio.modelPicker.label")}: ${selected.label}`}
+          aria-haspopup={hasChoices ? "dialog" : undefined}
+          aria-expanded={hasChoices ? showPicker : undefined}
+          aria-controls={showPicker ? "studio-model-picker" : undefined}
+        >
+          <span className="df-model-card-head">
+            <span className="df-model-card-eyebrow">{translate("studio.modelPicker.label")}</span>
+            <span className="df-model-card-count">
+              {hasChoices
+                ? translate("studio.modelPicker.available", { count: options.length })
+                : translate("studio.modelPicker.onlyAvailable")}
+            </span>
+          </span>
+          <span className="df-model-card-body">
+            <span className="df-model-card-logo" aria-hidden="true">
+              {triggerLogo && failedTriggerLogo !== triggerLogo ? (
+                <img
+                  src={triggerLogo}
+                  alt=""
+                  width={22}
+                  height={22}
+                  loading="lazy"
+                  decoding="async"
+                  onError={() => setFailedTriggerLogo(triggerLogo)}
+                />
+              ) : (
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="m9.75 17-.75 3-1 1h8l-1-1-.75-3M3 13h18"/><rect x="3" y="3" width="18" height="14" rx="2"/></svg>
+              )}
+            </span>
+            <span className="df-model-card-copy">
+              <span className="df-model-card-title-row">
+                <strong title={selected.label}>{selected.label}</strong>
+                {selected.badge ? <span className="df-model-card-badge">{selected.badge}</span> : null}
+              </span>
+              <span className="df-model-card-meta">
+                <span>{selected.speed}</span>
+                <span aria-hidden="true">·</span>
+                <span className={selected.credits === 0 ? "df-model-card-meta--free" : ""}>{"\u2726"} {creditTag}</span>
+              </span>
+            </span>
+            {hasChoices ? (
+              <span className="df-model-card-action" aria-hidden="true">
+                <span>{translate("studio.modelPicker.change")}</span>
+                <svg width="13" height="13" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="m6.5 7.5 3.5-3.5 3.5 3.5" />
+                  <path d="m6.5 12.5 3.5 3.5 3.5-3.5" />
+                </svg>
+              </span>
+            ) : null}
+          </span>
+        </button>
+        {panel}
+      </>
+    );
+  }
+
+  if (resolvedVariant === "inline") {
     const triggerLogo = modelLogoForProvider(selected.value);
     const creditTag = selected.credits === 0
       ? translate("studio.modelPicker.filter.free")
       : `${selected.credits}`;
     return <>
-      <button ref={triggerRef} type="button" className="df-inline-model-picker" onClick={openPicker} aria-label={`${translate("studio.modelPicker.label")}: ${selected.label}`} aria-haspopup={hasChoices?"dialog":undefined} aria-expanded={hasChoices?showPicker:undefined} aria-controls={showPicker ? "studio-model-picker" : undefined}>
-        {triggerLogo && failedTriggerLogo !== triggerLogo ? (
-          <img
-            src={triggerLogo}
-            alt=""
-            width={16}
-            height={16}
-            loading="lazy"
-            decoding="async"
-            onError={() => setFailedTriggerLogo(triggerLogo)}
-            className="df-model-trigger-logo"
-          />
-        ) : (
-          <svg className="df-model-trigger-icon" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="m9.75 17-.75 3-1 1h8l-1-1-.75-3M3 13h18"/><rect x="3" y="3" width="18" height="14" rx="2"/></svg>
-        )}
-        <span className="df-model-trigger-name" title={selected.label}>{selected.label}</span>
-        <span className={`df-model-trigger-credits${selected.credits === 0 ? " df-model-trigger-credits--free" : ""}`} aria-hidden="true">{creditTag}</span>
-        <svg aria-hidden="true" width="14" height="14" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="m5 8 5 5 5-5"/></svg>
+      <button
+        ref={triggerRef}
+        type="button"
+        className="df-inline-model-picker"
+        data-model-picker-trigger
+        data-has-choices={hasChoices ? "true" : undefined}
+        onClick={openPicker}
+        aria-label={`${translate("studio.modelPicker.label")}: ${selected.label}`}
+        aria-haspopup={hasChoices ? "dialog" : undefined}
+        aria-expanded={hasChoices ? showPicker : undefined}
+        aria-controls={showPicker ? "studio-model-picker" : undefined}
+      >
+        <span className="df-model-trigger-badge" aria-hidden="true">
+          {triggerLogo && failedTriggerLogo !== triggerLogo ? (
+            <img
+              src={triggerLogo}
+              alt=""
+              width={16}
+              height={16}
+              loading="lazy"
+              decoding="async"
+              onError={() => setFailedTriggerLogo(triggerLogo)}
+              className="df-model-trigger-logo"
+            />
+          ) : (
+            <svg className="df-model-trigger-icon" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="m9.75 17-.75 3-1 1h8l-1-1-.75-3M3 13h18"/><rect x="3" y="3" width="18" height="14" rx="2"/></svg>
+          )}
+        </span>
+        <span className="df-model-trigger-copy">
+          <span className="df-model-trigger-eyebrow">
+            <span>{translate("studio.modelPicker.label")}</span>
+            {hasChoices ? <span className="df-model-trigger-count">{options.length}</span> : null}
+          </span>
+          <span className="df-model-trigger-name" title={selected.label}>{selected.label}</span>
+        </span>
+        <span className={`df-model-trigger-credits${selected.credits === 0 ? " df-model-trigger-credits--free" : ""}`} aria-hidden="true">
+          {selected.credits === 0 ? creditTag : `\u2726 ${creditTag}`}
+        </span>
+        {hasChoices ? (
+          <span className="df-model-trigger-switch" aria-hidden="true">
+            <svg width="13" height="13" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+              <path d="m6.5 7.5 3.5-3.5 3.5 3.5" />
+              <path d="m6.5 12.5 3.5 3.5 3.5-3.5" />
+            </svg>
+          </span>
+        ) : null}
       </button>{panel}
     </>;
   }

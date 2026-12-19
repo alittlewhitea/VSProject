@@ -206,7 +206,7 @@ export default async function HomePage() {
           >
             <div className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-[radial-gradient(circle,rgba(231,111,81,0.34),transparent_70%)] blur-2xl" />
             <div className="relative grid items-center gap-6 lg:grid-cols-[1.1fr_0.9fr] lg:gap-8">
-              <div>
+              <div className="min-w-0">
                 <span className="inline-flex items-center gap-2 rounded-full border border-[#e9c46a]/45 bg-[#e9c46a]/18 px-3 py-1 text-[10px] font-black uppercase tracking-[0.14em] text-[#e9c46a] sm:px-3.5 sm:text-[11px]">
                   {t("home.seedAudio.badge")}
                 </span>
@@ -326,7 +326,7 @@ export default async function HomePage() {
         <div id="providers" className="ob-section-divider mt-10 space-y-5 pt-10 md:mt-24 md:space-y-10 md:pt-24">
           <section className="ob-card p-4 sm:p-9 lg:p-11">
             <div className="grid items-center gap-5 sm:gap-9 lg:grid-cols-[0.88fr_1.12fr] lg:gap-12">
-              <div className="max-w-xl">
+              <div className="min-w-0 max-w-xl">
                 <p className="inline-flex items-center gap-2 rounded-full border border-[#2a9d8f]/40 bg-[#2a9d8f]/15 px-3 py-1 text-xs font-black tracking-wide text-[var(--ob-accent-teal)] sm:px-3.5 sm:text-sm">
                   <svg aria-hidden="true" viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
                     <path d="M5 5.5h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-10a2 2 0 0 1 2-2Z" />
@@ -380,7 +380,7 @@ export default async function HomePage() {
                 </div>
               </div>
 
-              <div className="order-1 max-w-xl lg:order-2">
+              <div className="order-1 min-w-0 max-w-xl lg:order-2">
                 <p className="inline-flex items-center gap-2 rounded-full border border-[#f4a261]/45 bg-[#f4a261]/15 px-3 py-1 text-xs font-black tracking-wide text-[var(--ob-accent-sand)] sm:px-3.5 sm:text-sm">
                   <svg aria-hidden="true" viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
                     <path d="M5 5.5h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-10a2 2 0 0 1 2-2Z" />

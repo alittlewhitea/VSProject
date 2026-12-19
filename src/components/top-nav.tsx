@@ -119,7 +119,7 @@ export function TopNav({ compact = false, theme = "obsidian" }: { compact?: bool
               height={40}
               className="h-8 w-8 shrink-0 rounded-[10px] object-cover shadow-[0_7px_18px_rgba(16,130,101,0.18)] sm:h-10 sm:w-10 sm:rounded-[13px]"
             />
-            <span className={compact ? "max-[479px]:sr-only" : undefined}>{t("nav.logo")}</span>
+            <span className={compact ? "max-[479px]:sr-only" : "max-[459px]:sr-only"}>{t("nav.logo")}</span>
           </Link>
           <span className={`hidden h-7 w-px ${isObsidian ? "bg-[var(--ob-line)]" : "bg-black/12"} ${compact ? "xl:block" : "lg:block"}`} />
           <nav className={`hidden gap-7 whitespace-nowrap text-base font-bold ${isObsidian ? "text-[var(--ob-mute)]" : "text-[#2f2f32]"} ${compact ? "xl:flex" : "lg:flex"}`}>
@@ -268,9 +268,9 @@ export function TopNav({ compact = false, theme = "obsidian" }: { compact?: bool
               <Link
                 href="/studio?view=home"
                 onClick={() => trackEvent("nav_clicked", { item: "open_studio", target: "/studio?view=home" })}
-                className={`px-3.5 py-2 text-xs font-black transition-transform duration-150 active:scale-[0.97] sm:px-5 sm:py-2.5 sm:text-sm ${
+                className={`inline-flex items-center justify-center whitespace-nowrap px-3.5 py-2 text-center text-xs font-black leading-none transition-transform duration-150 active:scale-[0.97] sm:px-5 sm:py-2.5 sm:text-sm ${
                   isObsidian
-                    ? "rounded-full bg-[#e9c46a] text-[#0f1c22] shadow-[0_10px_24px_rgba(233,196,106,0.28)] hover:bg-[#edd086]"
+                    ? "min-h-[36px] rounded-full bg-[#e9c46a] text-[#0f1c22] shadow-[0_10px_24px_rgba(233,196,106,0.28)] hover:bg-[#edd086]"
                     : "rounded-2xl bg-[#0b0b0d] text-white"
                 }`}
               >
@@ -286,7 +286,7 @@ export function TopNav({ compact = false, theme = "obsidian" }: { compact?: bool
                 href={localizedHref("/auth?next=%2Fstudio%3Fview%3Dhome")}
                 authOptions={{ redirectOnSuccess: cleanPathname === "/" }}
                 onClick={() => trackEvent("nav_clicked", { item: "sign_in", target: "/auth" })}
-                className={`inline-flex items-center justify-center rounded-full border px-2.5 py-1.5 text-xs font-bold sm:px-4 sm:py-2 sm:text-sm ${
+                className={`inline-flex items-center justify-center whitespace-nowrap rounded-full border px-2.5 py-1.5 text-center text-xs font-bold leading-none sm:px-4 sm:py-2 sm:text-sm ${
                   isObsidian
                     ? "min-h-[36px] min-w-[44px] border-[var(--ob-line)] text-[var(--ob-fg)] transition hover:border-[#e9c46a] hover:text-[var(--ob-accent-gold)]"
                     : "border-black/10 text-[#1d1d1f]"
@@ -298,7 +298,7 @@ export function TopNav({ compact = false, theme = "obsidian" }: { compact?: bool
                 href="/studio?view=home"
                 prefetch={false}
                 onClick={() => trackEvent("nav_clicked", { item: "open_studio", target: "/studio?view=home" })}
-                className={`inline-flex items-center gap-1.5 px-3 py-2 text-xs font-black transition-transform duration-150 active:scale-[0.97] sm:gap-2 sm:px-5 sm:py-2.5 sm:text-sm ${
+                className={`inline-flex items-center justify-center gap-1.5 whitespace-nowrap px-3 py-2 text-center text-xs font-black leading-none transition-transform duration-150 active:scale-[0.97] sm:gap-2 sm:px-5 sm:py-2.5 sm:text-sm ${
                   isObsidian
                     ? "min-h-[36px] rounded-full bg-[#e9c46a] text-[#0f1c22] shadow-[0_10px_24px_rgba(233,196,106,0.28)] hover:bg-[#edd086]"
                     : "rounded-2xl bg-[#0b0b0d] text-white"

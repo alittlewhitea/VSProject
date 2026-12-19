@@ -7,7 +7,7 @@ import { StudioIcon } from "./studio-navigation";
 import { StudioMediaLoadError, useStudioMediaFeedback } from "./studio-media-feedback";
 import { useStudioDialog } from "./use-studio-dialog";
 import { StudioVirtualMasonry } from "./studio-virtual-masonry";
-import { studioTemplateCategoryLabel } from "./studio-template-labels";
+import { studioTemplateCategoryLabel, studioTemplateFilterUiCopy, type TemplateAspectFilter } from "./studio-template-labels";
 import { useStudioTemplateTitles } from "./use-studio-template-titles";
 import Link from "./studio-link";
 import { focusStudioTemplateReference, studioImageTemplateHref } from "./studio-image-template-link";
@@ -38,15 +38,24 @@ const featuredTemplates = studioFeaturedVideos.map((item): FeaturedTemplate => (
   posterUrl: `/images/studio/${item.file}.webp`,
   createHref: studioFeaturedVideoHref(item.prompt)
 }));
+const imageCategories = ["product-shot", "ads", "posters", "marketplace"] as const;
 const videoCategories = ["motion", "ugc", "tiktok", "shorts"] as const;
 const templateCategories: Record<Kind, readonly Category[]> = {
   video: ["all", ...videoCategories],
-  image: ["all", "product-shot", "ads", "posters", "marketplace"],
+  image: ["all", ...imageCategories],
   combined: ["all", "product-shot", ...videoCategories, "ads", "posters", "marketplace"]
 };
 const cachedCatalogs: Partial<Record<Kind, Catalog>> = {};
 
 function isVideo(item: Template): item is VideoTemplate | FeaturedTemplate { return "videoUrl" in item; }
+
+function matchesAspect(item: Template, aspect: TemplateAspectFilter) {
+  if (aspect === "all") return true;
+  const ratio = item.width / item.height;
+  if (aspect === "portrait") return ratio < 0.85;
+  if (aspect === "landscape") return ratio > 1.18;
+  return ratio >= 0.85 && ratio <= 1.18;
+}
 
 function validTemplate(item: CatalogTemplate, kind: Kind) {
   return item && typeof item.id === "string" && typeof item.title === "string" &&
@@ -191,7 +200,16 @@ export function StudioTemplateGallery({ kind, translate, locale = "en" }: { kind
   const [retry, setRetry] = useState(0);
   const [selected, setSelected] = useState<Template | null>(null);
   const [mediaFilter, setMediaFilter] = useState<"all" | "image" | "video">("all");
+  const [aspectFilter, setAspectFilter] = useState<TemplateAspectFilter>("all");
   const [enabled, setEnabled] = useState(kind !== "combined");
+  const filterCopy = studioTemplateFilterUiCopy(locale);
+  const visibleCategories = useMemo<readonly Category[]>(() => {
+    if (kind !== "combined") return categories;
+    if (mediaFilter === "image") return templateCategories.image;
+    if (mediaFilter === "video") return templateCategories.video;
+    return categories;
+  }, [categories, kind, mediaFilter]);
+  const activeCategory: Category = visibleCategories.includes(category) ? category : "all";
   const templateTitle = useStudioTemplateTitles(enabled ? locale : "en");
   const displayTitle = (item: Template) => "titleKey" in item ? translate(item.titleKey) : templateTitle(item.title);
   useEffect(() => {
@@ -218,36 +236,121 @@ export function StudioTemplateGallery({ kind, translate, locale = "en" }: { kind
       .finally(() => { if (!controller.signal.aborted) setLoading(false); });
     return () => controller.abort();
   }, [kind, retry, enabled]);
+
+  const allItems = useMemo<Template[]>(() => {
+    if (!catalog) return [];
+    return kind !== "image" ? [...featuredTemplates, ...catalog.items] : catalog.items;
+  }, [catalog, kind]);
+
+  const mediaCounts = useMemo(() => {
+    let image = 0, video = 0;
+    for (const item of allItems) {
+      if (!matchesAspect(item, aspectFilter)) continue;
+      if (isVideo(item)) video += 1;
+      else image += 1;
+    }
+    return { all: image + video, image, video };
+  }, [allItems, aspectFilter]);
+
+  const categoryCounts = useMemo(() => {
+    const counts: Partial<Record<Category, number>> = {};
+    let total = 0;
+    for (const item of allItems) {
+      if (mediaFilter !== "all" && isVideo(item) !== (mediaFilter === "video")) continue;
+      if (!matchesAspect(item, aspectFilter)) continue;
+      total += 1;
+      for (const cat of item.categories) {
+        counts[cat] = (counts[cat] || 0) + 1;
+      }
+    }
+    counts.all = total;
+    return counts;
+  }, [allItems, mediaFilter, aspectFilter]);
+
   const items = useMemo(() => {
     if (!catalog) return [];
-    const order = catalog.categoryOrder?.[category];
+    const order = catalog.categoryOrder?.[activeCategory];
     let filtered: Template[];
     if (order) { const byId = new Map(catalog.items.map(item => [item.id, item])); filtered = order.flatMap(id => { const item = byId.get(id); return item ? [item] : []; }); }
-    else filtered = category === "all" ? catalog.items : catalog.items.filter(item => item.categories.includes(category));
-    if (kind !== "image" && (category === "all" || category === "shorts")) filtered = [...featuredTemplates, ...filtered];
-    return mediaFilter === "all" ? filtered : filtered.filter(item => isVideo(item) === (mediaFilter === "video"));
-  }, [catalog, category, kind, mediaFilter]);
+    else filtered = activeCategory === "all" ? catalog.items : catalog.items.filter(item => item.categories.includes(activeCategory));
+    if (kind !== "image" && (activeCategory === "all" || activeCategory === "shorts")) filtered = [...featuredTemplates, ...filtered];
+    if (mediaFilter !== "all") filtered = filtered.filter(item => isVideo(item) === (mediaFilter === "video"));
+    if (aspectFilter !== "all") filtered = filtered.filter(item => matchesAspect(item, aspectFilter));
+    return filtered;
+  }, [catalog, activeCategory, kind, mediaFilter, aspectFilter]);
+
+  const hasActiveFilter = activeCategory !== "all" || mediaFilter !== "all" || aspectFilter !== "all";
   const resetScroll = () => {
         const heading = headingRef.current;
         const filters = filtersRef.current;
         const inset = filters ? Number.parseFloat(getComputedStyle(filters).top) || 0 : 0;
         if (heading && heading.getBoundingClientRect().top < inset) window.scrollTo({ top: window.scrollY + heading.getBoundingClientRect().bottom + (Number.parseFloat(getComputedStyle(heading).marginBottom) || 0) - inset, behavior: "instant" });
   };
+  const handleMediaChange = (value: "all" | "image" | "video") => {
+    if (value === mediaFilter) return;
+    resetScroll();
+    setMediaFilter(value);
+    const nextAllowed = value === "image" ? templateCategories.image : value === "video" ? templateCategories.video : categories;
+    if (!nextAllowed.includes(category)) setCategory("all");
+  };
+  const handleResetFilters = () => {
+    resetScroll();
+    setMediaFilter("all");
+    setCategory("all");
+    setAspectFilter("all");
+  };
+
   return <section ref={galleryRef} id={`${kind}-template-gallery`} className={styles.gallery} data-studio-video-templates={kind === "video" ? true : undefined} data-studio-image-templates={kind === "image" ? true : undefined} data-studio-combined-templates={kind === "combined" ? true : undefined} aria-busy={loading} aria-labelledby={`${kind}-templates-title`}>
     <div ref={headingRef} className={styles.heading}><div><h2 id={`${kind}-templates-title`}>{translate("studio.templates.title")}</h2><p>{translate(kind === "image" ? "studio.templates.imageHint" : kind === "combined" ? "studio.templates.combinedHint" : "studio.templates.hint")}</p></div></div>
     <div ref={filtersRef} data-template-toolbar className={styles.filterBar}>
-    <div className={styles.filters} role="group" aria-label={translate("studio.templates.title")}>
-      {categories.map(value => <button type="button" key={value} data-template-category={value} aria-pressed={category === value} onClick={() => {
-        if (value === category) return;
-        resetScroll();
-        setCategory(value);
-      }}>{studioTemplateCategoryLabel(translate, value)}</button>)}
+      <div className={styles.toolbarTop}>
+        {kind === "combined" ? <div className={styles.mediaFilters} role="group" aria-label={translate("studio.templates.media")}>
+          {(["all", "image", "video"] as const).map(value => <button type="button" key={value} data-template-media={value} aria-pressed={mediaFilter === value} onClick={() => handleMediaChange(value)}>
+            <span>{translate(value === "all" ? "studio.gallery.category.all" : value === "image" ? "studio.templates.images" : "studio.templates.videos")}</span>
+            {!loading && mediaCounts[value] > 0 ? <span className={styles.pillCount}>{mediaCounts[value].toLocaleString()}</span> : null}
+          </button>)}
+        </div> : <span className={styles.toolbarSummary}>{!loading ? `${items.length.toLocaleString()}` : ""}</span>}
+        <div className={styles.toolbarActions}>
+          <label className={styles.ratioControl}>
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
+              <rect x="2" y="3.5" width="12" height="9" rx="1.8" />
+            </svg>
+            <select
+              aria-label={filterCopy.ratioAria}
+              data-template-aspect
+              value={aspectFilter}
+              onChange={(event) => {
+                resetScroll();
+                setAspectFilter(event.target.value as TemplateAspectFilter);
+              }}
+            >
+              <option value="all">{filterCopy.ratioAll}</option>
+              <option value="portrait">{filterCopy.ratioPortrait}</option>
+              <option value="landscape">{filterCopy.ratioLandscape}</option>
+              <option value="square">{filterCopy.ratioSquare}</option>
+            </select>
+            <svg className={styles.ratioChevron} viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true">
+              <path d="m4.5 6.5 3.5 3.5 3.5-3.5" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          </label>
+          {hasActiveFilter ? <button type="button" className={styles.resetButton} onClick={handleResetFilters}>{filterCopy.reset}</button> : null}
+        </div>
+      </div>
+      <div className={styles.filters} role="group" aria-label={translate("studio.templates.title")}>
+        {visibleCategories.map(value => {
+          const count = categoryCounts[value] ?? 0;
+          return <button type="button" key={value} data-template-category={value} aria-pressed={activeCategory === value} onClick={() => {
+            if (value === activeCategory) return;
+            resetScroll();
+            setCategory(value);
+          }}>
+            <span>{studioTemplateCategoryLabel(translate, value)}</span>
+            {!loading && count > 0 ? <span className={styles.chipCount}>{count.toLocaleString()}</span> : null}
+          </button>;
+        })}
+      </div>
     </div>
-    {kind === "combined" ? <div className={styles.mediaFilters} role="group" aria-label={translate("studio.templates.media")}>
-      {(["all", "image", "video"] as const).map(value => <button type="button" key={value} data-template-media={value} aria-pressed={mediaFilter === value} onClick={() => { if (value !== mediaFilter) { resetScroll(); setMediaFilter(value); } }}>{translate(value === "all" ? "studio.gallery.category.all" : value === "image" ? "studio.templates.images" : "studio.templates.videos")}</button>)}
-    </div> : null}
-    </div>
-    {failed ? <div className={styles.error} role="alert"><p>{translate("studio.templates.unavailable")}</p><button type="button" onClick={() => setRetry(value => value + 1)}>{translate("studio.templates.retry")}</button></div> : loading ? <div className={styles.skeletons} role="status" aria-label={translate("studio.templates.loading")}>{Array.from({ length: 8 }, (_, index) => <span key={index} />)}</div> : !items.length ? <p className={styles.empty}>{translate("studio.templates.empty")}</p> : <StudioVirtualMasonry key={`${category}:${mediaFilter}`} items={items} pinnedId={selected?.id} label={translate("studio.templates.title")} renderItem={item => <TemplateCard item={item} title={displayTitle(item)} translate={translate} onPreview={() => setSelected(item)} />} />}
+    {failed ? <div className={styles.error} role="alert"><p>{translate("studio.templates.unavailable")}</p><button type="button" onClick={() => setRetry(value => value + 1)}>{translate("studio.templates.retry")}</button></div> : loading ? <div className={styles.skeletons} role="status" aria-label={translate("studio.templates.loading")}>{Array.from({ length: 8 }, (_, index) => <span key={index} />)}</div> : !items.length ? <p className={styles.empty}>{translate("studio.templates.empty")}</p> : <StudioVirtualMasonry key={`${activeCategory}:${mediaFilter}:${aspectFilter}`} items={items} pinnedId={selected?.id} label={translate("studio.templates.title")} renderItem={item => <TemplateCard item={item} title={displayTitle(item)} translate={translate} onPreview={() => setSelected(item)} />} />}
     {selected ? <TemplatePreview item={selected} title={displayTitle(selected)} translate={translate} onClose={() => setSelected(null)} /> : null}
   </section>;
 }
