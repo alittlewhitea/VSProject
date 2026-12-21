@@ -116,33 +116,15 @@ const DISPOSABLE_MX_PATTERNS = [
 ];
 
 /**
- * Mainstream consumer email providers eligible for the full Email-OTP free
- * signup bonus. Unknown custom/company domains can still register, sign in,
- * and buy credits, or use Google OAuth, without exposing 100-credit signup
- * bonuses to rotating burner domains.
+ * Mainstream consumer email providers eligible for Email-OTP free signup bonus
+ * if `SIGNUP_EMAIL_OTP_BONUS` is explicitly enabled. Microsoft consumer domains
+ * (`outlook.*`, `hotmail.*`, `live.*`, `msn.com`) are intentionally excluded
+ * because bulk-registered Microsoft mailboxes are heavily used by automated
+ * free-credit scripts. Users can still sign in, buy credits, or use Google OAuth.
  */
 const TRUSTED_CONSUMER_EMAIL_DOMAINS = new Set([
   "gmail.com",
   "googlemail.com",
-  "outlook.com",
-  "outlook.jp",
-  "outlook.de",
-  "outlook.fr",
-  "outlook.co.uk",
-  "outlook.es",
-  "outlook.it",
-  "outlook.com.br",
-  "hotmail.com",
-  "hotmail.co.uk",
-  "hotmail.fr",
-  "hotmail.de",
-  "hotmail.es",
-  "hotmail.it",
-  "live.com",
-  "live.cn",
-  "live.co.uk",
-  "live.fr",
-  "msn.com",
   "icloud.com",
   "me.com",
   "mac.com",
@@ -371,6 +353,7 @@ export type SignupBonusEvaluation = {
     | "limited_region"
     | "missing_country"
     | "disposable_email"
+    | "email_otp_disabled"
     | "untrusted_email_domain";
 };
 
@@ -386,14 +369,28 @@ export function evaluateSignupBonusPolicy(input: {
   if (input.email && isDisposableSignupEmail(input.email)) {
     return { credits: 0, reason: "disposable_email" };
   }
-  // Only Email-OTP signups from non-mainstream custom domains are gated;
-  // verified Google OAuth users and mainstream/academic email users stay eligible.
-  if (input.provider === "email" && input.email && !isTrustedFreeBonusEmailDomain(input.email)) {
-    const configured = Number.parseInt(process.env.SIGNUP_UNTRUSTED_DOMAIN_BONUS ?? "0", 10);
-    const untrustedBonus = Number.isFinite(configured) && configured >= 0
-      ? Math.min(configured, input.countryBonusCredits)
+  // Free starter credits are reserved for verified Google OAuth signups by
+  // default. Email-OTP accounts can still sign in and purchase credits, and
+  // operators can opt into a bounded Email-OTP bonus via SIGNUP_EMAIL_OTP_BONUS.
+  if (input.provider === "email") {
+    const configuredEmailBonus = Number.parseInt(process.env.SIGNUP_EMAIL_OTP_BONUS ?? "0", 10);
+    const emailOtpCap = Number.isFinite(configuredEmailBonus) && configuredEmailBonus >= 0
+      ? Math.min(configuredEmailBonus, input.countryBonusCredits)
       : 0;
-    return { credits: untrustedBonus, reason: "untrusted_email_domain" };
+    if (emailOtpCap <= 0) {
+      return { credits: 0, reason: "email_otp_disabled" };
+    }
+    if (input.email && !isTrustedFreeBonusEmailDomain(input.email)) {
+      const configured = Number.parseInt(process.env.SIGNUP_UNTRUSTED_DOMAIN_BONUS ?? "0", 10);
+      const untrustedBonus = Number.isFinite(configured) && configured >= 0
+        ? Math.min(configured, emailOtpCap)
+        : 0;
+      return { credits: untrustedBonus, reason: "untrusted_email_domain" };
+    }
+    return {
+      credits: emailOtpCap,
+      reason: emailOtpCap < 100 ? "limited_region" : "eligible"
+    };
   }
   return {
     credits: input.countryBonusCredits,

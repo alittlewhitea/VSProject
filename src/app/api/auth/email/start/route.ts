@@ -10,6 +10,7 @@ import { EMAIL_CODE_LENGTH, EMAIL_CODE_LIFETIME_SECONDS, EMAIL_RESEND_COOLDOWN_S
 import { EMAIL_CODE_COOKIE, emailCodeCookieOptions, hashEmailCode } from "../../../../../lib/auth-email-code";
 import { readRequestJson, RequestBodyError } from "../../../../../lib/request-body";
 import { hasDisposableMxRecord, isDisposableSignupEmail } from "../../../../../lib/signup-abuse-guard";
+import { verifyTurnstileToken } from "../../../../../lib/turnstile";
 
 function reserveSignInCode(email: string, codeHash: string) {
   // Serialize the recent-history check and code creation across all app instances.
@@ -98,6 +99,15 @@ export async function POST(request: NextRequest) {
     const ip = getRequestIp(request.headers) || "unknown";
     const ipLimit = await consumeRateLimit({ scope: "auth_ip", subject: ip, limit: 10, windowSeconds: 10 * 60 });
     if (!ipLimit.allowed) return rateLimited(ipLimit.retryAfterSeconds, "ip_limit");
+
+    stage = "turnstile";
+    const turnstile = await verifyTurnstileToken(body?.turnstileToken, ip);
+    if (!turnstile.ok) {
+      return NextResponse.json(
+        { error: "Please complete the verification check and try again.", reason: "turnstile_failed" },
+        { status: 400, headers: { "Cache-Control": "no-store" } }
+      );
+    }
 
     stage = "prepare_code";
     const apiKey = process.env.RESEND_API_KEY?.trim();

@@ -117,7 +117,7 @@ export async function POST(request: NextRequest) {
     const signupDeviceId = existingDeviceId || issuedDevice!.id;
     const isTestInvalidEmail = String(row.email).toLowerCase().endsWith(".invalid");
     const admin = createSupabaseAdminClient();
-    let creditBalance = 100;
+    let creditBalance = 0;
     if (admin) {
       const account = await ensureSignupCreditAccount(admin, user.id, request.headers, {
         email: String(row.email),

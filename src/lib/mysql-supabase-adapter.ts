@@ -426,12 +426,12 @@ async function reserveGenerationTask(params: Record<string, unknown>) {
   if (!task || !task.id || !task.user_id || !["image", "video", "audio"].includes(String(task.mode)) || !["real", "mock"].includes(String(task.transport)) || typeof task.prompt !== "string" || typeof task.provider !== "string" || !Number.isSafeInteger(task.estimated_credits) || Number(task.estimated_credits) < 0) throw new MysqlAdapterError("Invalid generation reservation.");
   try {
     return await withMysqlTransaction(async conn => {
-      const [accounts] = await conn.execute<RowDataPacket[]>("select balance from user_credit_accounts where user_id = ? for update", [String(task.user_id)]);
+      const [accounts] = await conn.execute<RowDataPacket[]>("select balance, free_granted from user_credit_accounts where user_id = ? for update", [String(task.user_id)]);
       if (!accounts.length) throw new MysqlAdapterError("Generation account is unavailable.");
       const balance = Number(accounts[0].balance);
       const [existing] = await conn.execute<RowDataPacket[]>("select * from generation_tasks where id = ? and user_id = ?", [String(task.id), String(task.user_id)]);
       if (existing.length) return { allowed: true, duplicate: true, balance, task: parseRow(existing[0]) };
-      await assertGenerationCapacity(conn, String(task.user_id));
+      await assertGenerationCapacity(conn, String(task.user_id), { freeGranted: Boolean(accounts[0].free_granted) });
       if (balance < Number(task.estimated_credits)) return { allowed: false, duplicate: false, balance, task: null };
       const row = normalizeRow(withTableDefaults("generation_tasks", { id:task.id, user_id:task.user_id, mode:task.mode, provider:task.provider, prompt:task.prompt, estimated_credits:task.estimated_credits, transport:task.transport, request_settings:task.request_settings || {}, status:"queued" }));
       const columns = Object.keys(row);

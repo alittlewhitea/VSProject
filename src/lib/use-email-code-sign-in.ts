@@ -5,6 +5,7 @@ import { EMAIL_CODE_LENGTH, normalizeSignInEmail } from "./auth-email-policy";
 import { useEmailSignInCooldown } from "./use-email-sign-in-cooldown";
 import { createBrowserSupabaseClient } from "./supabase-client";
 import { trackEvent } from "./analytics";
+import { isTurnstileClientEnabled } from "../components/turnstile-widget";
 
 const codeFailure = {
   invalid_code: "invalidCode",
@@ -12,7 +13,7 @@ const codeFailure = {
   used_code: "expiredCode",
   code_rate_limited: "codeRateLimited"
 } as const;
-type EmailError = (typeof codeFailure)[keyof typeof codeFailure] | "invalid" | "deliveryUnconfirmed" | "error";
+type EmailError = (typeof codeFailure)[keyof typeof codeFailure] | "invalid" | "deliveryUnconfirmed" | "turnstileRequired" | "error";
 
 export function useEmailCodeSignIn({ next, surface, marketingOptIn, onVerified }: { next: string; surface: "dialog" | "page"; marketingOptIn?: boolean; onVerified?: () => void }) {
   const [email, setEmail] = useState("");
@@ -20,6 +21,8 @@ export function useEmailCodeSignIn({ next, surface, marketingOptIn, onVerified }
   const [sent, setSent] = useState(false);
   const [error, setError] = useState<EmailError | null>(null);
   const [busy, setBusy] = useState<"send" | "verify" | null>(null);
+  const [turnstileToken, setTurnstileToken] = useState("");
+  const [turnstileResetKey, setTurnstileResetKey] = useState(0);
   const inFlight = useRef(false);
   const { remaining, startCooldown } = useEmailSignInCooldown(email);
 
@@ -27,13 +30,25 @@ export function useEmailCodeSignIn({ next, surface, marketingOptIn, onVerified }
     if (inFlight.current || remaining > 0) return;
     const address = normalizeSignInEmail(email);
     if (!address) { setError("invalid"); return; }
+    if (isTurnstileClientEnabled && !turnstileToken) {
+      setError("turnstileRequired");
+      return;
+    }
     inFlight.current = true;
     setBusy("send");
     setError(null);
     trackEvent("login_started", { method: "email", surface, next });
     try {
-      const result = await createBrowserSupabaseClient().auth.signInWithOtp({ email: address });
+      const result = await createBrowserSupabaseClient().auth.signInWithOtp({
+        email: address,
+        ...(turnstileToken ? { turnstileToken } : {})
+      });
       startCooldown(address, result.retryAfterSeconds);
+      if (result.turnstileFailed) {
+        setError("turnstileRequired");
+        trackEvent("login_failed", { method: "email", surface });
+        return;
+      }
       if (result.error && !result.recentEmail && !result.codePending) throw result.error;
       setEmail(address);
       if (!result.recentEmail) setCode("");
@@ -46,6 +61,10 @@ export function useEmailCodeSignIn({ next, surface, marketingOptIn, onVerified }
     } finally {
       inFlight.current = false;
       setBusy(null);
+      if (isTurnstileClientEnabled) {
+        setTurnstileToken("");
+        setTurnstileResetKey((value) => value + 1);
+      }
     }
   }
 
@@ -70,6 +89,8 @@ export function useEmailCodeSignIn({ next, surface, marketingOptIn, onVerified }
 
   return {
     email, code, sent, busy, error, remaining, send, verify,
+    turnstileToken, turnstileResetKey,
+    setTurnstileToken(token: string) { setTurnstileToken(token); if (token && error === "turnstileRequired") setError(null); },
     changeEmail(value: string) { setEmail(value); setError(null); },
     changeCode(value: string) { setCode(value.replace(/\D/g, "").slice(0, EMAIL_CODE_LENGTH)); setError(null); },
     useDifferentEmail() { setSent(false); setCode(""); setError(null); }

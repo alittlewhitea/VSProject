@@ -40,22 +40,22 @@ const completionErrors: Record<Locale, [string, string, string]> = {
 };
 
 const starterBadges: Record<Locale, string> = {
-  en: "Free starter credits for eligible new accounts",
-  "zh-CN": "新账号注册即享免费体验积分",
-  "zh-TW": "新帳號註冊即享免費體驗積分",
-  "pt-BR": "Créditos iniciais grátis para novas contas elegíveis",
-  ru: "Стартовые кредиты для новых аккаунтов",
-  vi: "Tín dụng khởi đầu miễn phí cho tài khoản mới đủ điều kiện",
-  de: "Kostenlose Start-Credits für berechtigte neue Konten",
-  fr: "Crédits de démarrage gratuits pour les nouveaux comptes éligibles",
-  ja: "新規アカウント向け無料スタータークレジット",
-  th: "เครดิตเริ่มต้นฟรีสำหรับบัญชีใหม่ที่มีสิทธิ์",
-  nl: "Gratis startcredits voor in aanmerking komende nieuwe accounts",
-  he: "קרדיטים התחלתיים בחינם לחשבונות חדשים זכאים",
-  ko: "신규 계정을 위한 무료 스타터 크레딧",
-  es: "Créditos iniciales gratis para cuentas nuevas elegibles",
-  it: "Crediti iniziali gratuiti per i nuovi account idonei",
-  ar: "رصيد بداية مجاني للحسابات الجديدة المؤهلة"
+  en: "Free starter credits for eligible Google sign-ups",
+  "zh-CN": "使用 Google 登录即享新账号免费体验积分",
+  "zh-TW": "使用 Google 登入即享新帳號免費體驗積分",
+  "pt-BR": "Créditos iniciais grátis ao entrar com o Google",
+  ru: "Бесплатные стартовые кредиты при входе через Google",
+  vi: "Tín dụng khởi đầu miễn phí khi đăng nhập bằng Google",
+  de: "Kostenlose Start-Credits bei Google-Anmeldung",
+  fr: "Crédits de démarrage gratuits avec la connexion Google",
+  ja: "Google ログインで新規無料スタータークレジットを進呈",
+  th: "เครดิตเริ่มต้นฟรีเมื่อเข้าสู่ระบบด้วย Google",
+  nl: "Gratis startcredits bij inloggen met Google",
+  he: "קרדיטים התחלתיים בחינם בהתחברות עם Google",
+  ko: "Google 로그인 시 신규 무료 스타터 크레딧 제공",
+  es: "Créditos iniciales gratis al iniciar sesión con Google",
+  it: "Crediti iniziali gratuiti accedendo con Google",
+  ar: "رصيد بداية مجاني عند تسجيل الدخول عبر Google"
 };
 
 const legalCopy: Record<Locale, [string, string, string, string]> = {
@@ -96,12 +96,32 @@ const marketingOptInCopy: Record<Locale, string> = {
   ar: "أوافق على تلقي رسائل البريد الإلكتروني التسويقية من DreamFace، بما في ذلك تحديثات المنتجات والعروض. وأتفهم أنه يمكنني إلغاء الاشتراك في أي وقت."
 };
 
+const turnstileRequiredCopy: Record<Locale, string> = {
+  en: "Please complete the verification check and try again.",
+  "zh-CN": "请先完成人机验证后再重试。",
+  "zh-TW": "請先完成人機驗證後再重試。",
+  "pt-BR": "Conclua a verificação de segurança e tente novamente.",
+  ru: "Пройдите проверку безопасности и повторите попытку.",
+  vi: "Vui lòng hoàn tất bước xác minh bảo mật và thử lại.",
+  de: "Bitte schließe die Sicherheitsprüfung ab und versuche es erneut.",
+  fr: "Veuillez compléter la vérification de sécurité et réessayer.",
+  ja: "セキュリティ認証を完了してからもう一度お試しください。",
+  th: "โปรดยืนยันความปลอดภัยให้เสร็จสิ้นแล้วลองอีกครั้ง",
+  nl: "Voltooi de beveiligingsverificatie en probeer het opnieuw.",
+  he: "אנא השלימו את אימות האבטחה ונסו שוב.",
+  ko: "보안 인증을 완료한 후 다시 시도해 주세요.",
+  es: "Completa la verificación de seguridad e inténtalo de nuevo.",
+  it: "Completa la verifica di sicurezza e riprova.",
+  ar: "يرجى إكمال التحقق الأمني ثم المحاولة مرة أخرى."
+};
+
 export function authDialogCopy(locale: Locale) {
   const [expiredLink, usedLink, sessionMissing] = completionErrors[locale];
   const [legalPrefix, terms, privacy, refund] = legalCopy[locale] || legalCopy.en;
   return {
     ...(Object.fromEntries(keys.map((key, index) => [key, translations[locale][index]])) as Record<typeof keys[number], string>),
     starterBadge: starterBadges[locale] || starterBadges.en,
+    turnstileRequired: turnstileRequiredCopy[locale] || turnstileRequiredCopy.en,
     expiredLink,
     usedLink,
     sessionMissing,

@@ -10,6 +10,7 @@ const SESSION_DAYS = 30;
 export type AuthUser = {
   id: string;
   email: string | null;
+  provider?: "email" | "google" | null;
 };
 
 export type AppSession = {
@@ -212,19 +213,21 @@ export async function createSession(user: AuthUser, connection?: Pick<PoolConnec
 export async function getSessionFromToken(token: string | null | undefined): Promise<AppSession | null> {
   if (!token) return null;
   const rows = await mysqlExecute<RowDataPacket[]>(
-    "select s.expires_at, u.id, u.email from sessions s join users u on u.id = s.user_id where s.id = ? and s.expires_at > now(6) limit 1",
+    "select s.expires_at, u.id, u.email, u.provider from sessions s join users u on u.id = s.user_id where s.id = ? and s.expires_at > now(6) limit 1",
     [hashAuthToken(token.trim())]
   );
   const row = rows[0];
   if (!row) return null;
   const expiresAt = String(row.expires_at || "");
   const normalizedExpiresAt = expiresAt.includes("T") ? expiresAt : expiresAt.replace(" ", "T");
+  const provider = row.provider === "email" || row.provider === "google" ? row.provider : null;
   return {
     access_token: token.trim(),
     expires_at: new Date(/(?:Z|[+-]\d\d:\d\d)$/.test(normalizedExpiresAt) ? normalizedExpiresAt : `${normalizedExpiresAt}Z`).toISOString(),
     user: {
       id: String(row.id),
-      email: row.email ? String(row.email) : null
+      email: row.email ? String(row.email) : null,
+      provider
     }
   };
 }

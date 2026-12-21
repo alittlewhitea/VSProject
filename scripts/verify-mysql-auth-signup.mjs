@@ -80,7 +80,7 @@ export async function verifyMysqlAuthSignup({ db, admin, store }) {
     assert.equal(session.user.email, 'email-login-fixture@example.invalid');
     assert.ok(cookieValues.get('dreamface_login_success'));
     assert.equal((await db.execute('SELECT consumed_at FROM email_otp_codes WHERE code_hash=?', [auth.hashAuthToken(token)]))[0][0].consumed_at != null, true);
-    assert.equal((await db.execute('SELECT balance FROM user_credit_accounts WHERE user_id=?', [session.user.id]))[0][0].balance, 100);
+    assert.equal((await db.execute('SELECT balance FROM user_credit_accounts WHERE user_id=?', [session.user.id]))[0][0].balance, 0);
 
     process.env.GOOGLE_CLIENT_ID = 'fixture-google-client'; process.env.GOOGLE_CLIENT_SECRET = 'fixture-google-secret';
     globalThis.fetch = async url => {

@@ -137,12 +137,16 @@ function makeClient() {
         notifyAuthChange();
         return { error: null };
       },
-      async signInWithOtp(input: { email: string }) {
+      async signInWithOtp(input: { email: string; turnstileToken?: string | null }) {
         const res = await fetch(authUrl("/api/auth/email/start"), {
           method: "POST",
           credentials: "include",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ email: input.email })
+          body: JSON.stringify(
+            input.turnstileToken
+              ? { email: input.email, turnstileToken: input.turnstileToken }
+              : { email: input.email }
+          )
         });
         const payload = await res.json().catch(() => null) as { error?: string; reason?: string; retryAfterSeconds?: number; codePending?: boolean } | null;
         const retryAfter = Number(res.ok ? payload?.retryAfterSeconds : res.headers.get("Retry-After"));
@@ -153,6 +157,7 @@ function makeClient() {
           error: res.ok ? null : new Error(payload?.error || "Unable to send sign-in email."),
           retryAfterSeconds,
           recentEmail: res.status === 429 && payload?.reason === "recent_email",
+          turnstileFailed: res.status === 400 && payload?.reason === "turnstile_failed",
           codePending: payload?.codePending === true
         };
       },

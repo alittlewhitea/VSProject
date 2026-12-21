@@ -12,6 +12,7 @@ import { ReferralSignup } from "./referral-signup";
 import { authDialogCopy } from "./auth-dialog-copy";
 import { EMAIL_CODE_LENGTH } from "../lib/auth-email-policy";
 import { useEmailCodeSignIn } from "../lib/use-email-code-sign-in";
+import { TurnstileWidget } from "./turnstile-widget";
 import styles from "./auth-dialog.module.css";
 import { GoogleIcon } from "./google-icon";
 import googleStyles from "./google-sign-in.module.css";
@@ -131,6 +132,7 @@ export default function AuthDialog({ request, onClose }: { request: SignInReques
             <input id="auth-dialog-marketing-opt-in" name="marketingOptIn" type="checkbox" checked={marketingOptIn} onChange={event => setMarketingOptIn(event.target.checked)} disabled={busy} />
             <span>{copy.marketingOptIn}</span>
           </label>
+          <TurnstileWidget onToken={emailSignIn.setTurnstileToken} resetKey={emailSignIn.turnstileResetKey} />
           <button type="submit" className={styles.primary} disabled={!email.trim() || busy || remaining > 0}>{emailSignIn.busy === "send" ? copy.waiting : copy.continue}{remaining > 0 ? ` (${remaining}s)` : ""}</button>
         </form>
         <ReferralSignup compact initial={request.referral || null} />

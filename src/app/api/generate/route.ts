@@ -841,10 +841,13 @@ async function returnExistingTask(
 
 async function ensureRequestCreditAccount(
   admin: NonNullable<ReturnType<typeof createSupabaseAdminClient>>,
-  userId: string,
+  user: { id: string; email: string | null; provider?: "email" | "google" | null },
   request: Request
 ) {
-  return ensureSignupCreditAccount(admin, userId, request.headers);
+  return ensureSignupCreditAccount(admin, user.id, request.headers, {
+    email: user.email,
+    provider: user.provider
+  });
 }
 
 export async function POST(request: Request) {
@@ -1192,7 +1195,7 @@ export async function POST(request: Request) {
     const submittedPrompt = isHeygenAvatar || isGrokAvatar ? heygenAvatarPrompt(prompt) : body.mode === "video" && body.provider === "heygen-video" ? heygenVideoSpokenPrompt(promptForProvider) : prompt;
     if (body.provider === "heygen-video" && body.videoWorkflow === "reference-to-video" && submittedPrompt.length > HEYGEN_REFERENCE_PROMPT_LIMIT) return NextResponse.json({error:"Shorten the prompt so the submitted instructions fit within 32,000 characters."},{status:400});
 
-    const creditAccount = await ensureRequestCreditAccount(admin, user.id, request);
+    const creditAccount = await ensureRequestCreditAccount(admin, user, request);
     let estimatedCredits = baseEstimatedCredits;
     let billingSource: "credits" | "daily_free" = "credits";
     let freeUnitsUsed = 0;

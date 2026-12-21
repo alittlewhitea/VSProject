@@ -18,6 +18,8 @@ export const ANALYTICS_MAX_BODY_BYTES = 16 * 1024;
 
 /** Maximum admitted pending tasks per user, enforced under a database account lock. */
 export const MAX_ACTIVE_GENERATIONS = 5;
+/** Maximum concurrent pending tasks for unpaid free-bonus-only accounts. */
+export const MAX_ACTIVE_GENERATIONS_FREE = 1;
 
 /**
  * Consumes each rule and returns the first one exceeded, or null. If the limiter

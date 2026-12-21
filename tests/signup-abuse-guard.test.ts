@@ -8,8 +8,12 @@ import {
 } from "../src/lib/signup-abuse-guard";
 import {
   getRequestCountryCode,
+  hashSignupIp,
+  normalizeIpForAbuseClaim,
   signupBonusCreditsForCountry
 } from "../src/lib/credits";
+import { verifyTurnstileToken } from "../src/lib/turnstile";
+import { assertGenerationCapacity, GenerationCapacityError } from "../src/lib/generation-capacity";
 
 test("disposable email guard catches Toboxes, rotating temp domains, and bundled blocklist", () => {
   for (const address of [
@@ -49,34 +53,125 @@ test("missing, unknown, Tor, and spoofed country headers fail closed to 0 signup
   assert.equal(getRequestCountryCode(new Headers({ "cf-ipcountry": "US" })), "US");
 });
 
-test("evaluateSignupBonusPolicy gates unknown custom domains on email OTP while preserving Google and trusted providers", () => {
-  assert.equal(
-    evaluateSignupBonusPolicy({ countryCode: null, countryBonusCredits: 0, email: "alice@gmail.com", provider: "google" }).credits,
-    0
+test("evaluateSignupBonusPolicy reserves free signup bonus for Google OAuth by default and excludes Microsoft bulk domains even when email OTP bonus is enabled", () => {
+  const prevEmailBonus = process.env.SIGNUP_EMAIL_OTP_BONUS;
+  delete process.env.SIGNUP_EMAIL_OTP_BONUS;
+  try {
+    assert.equal(
+      evaluateSignupBonusPolicy({ countryCode: null, countryBonusCredits: 0, email: "alice@gmail.com", provider: "google" }).credits,
+      0
+    );
+    assert.equal(
+      evaluateSignupBonusPolicy({ countryCode: "US", countryBonusCredits: 100, email: "bot@toboxes.com", provider: "email" }).credits,
+      0
+    );
+    assert.equal(
+      evaluateSignupBonusPolicy({ countryCode: "US", countryBonusCredits: 100, email: "bot@brandnew-burner-999.xyz", provider: "email" }).credits,
+      0
+    );
+    assert.deepEqual(
+      evaluateSignupBonusPolicy({ countryCode: "US", countryBonusCredits: 100, email: "bot@outlook.com", provider: "email" }),
+      { credits: 0, reason: "email_otp_disabled" }
+    );
+    assert.deepEqual(
+      evaluateSignupBonusPolicy({ countryCode: "US", countryBonusCredits: 100, email: "alice@gmail.com", provider: "email" }),
+      { credits: 0, reason: "email_otp_disabled" }
+    );
+    assert.equal(
+      evaluateSignupBonusPolicy({ countryCode: "US", countryBonusCredits: 100, email: "founder@acme-company.com", provider: "google" }).credits,
+      100
+    );
+    assert.equal(
+      evaluateSignupBonusPolicy({ countryCode: "US", countryBonusCredits: 100, email: "user@outlook.com", provider: "google" }).credits,
+      100
+    );
+    assert.equal(
+      evaluateSignupBonusPolicy({ countryCode: "IN", countryBonusCredits: 15, email: "alice@gmail.com", provider: "google" }).credits,
+      15
+    );
+
+    // When an operator explicitly enables a bounded Email-OTP bonus, Microsoft
+    // bulk domains (outlook/hotmail/live/msn) remain excluded from trusted domains.
+    process.env.SIGNUP_EMAIL_OTP_BONUS = "15";
+    assert.equal(
+      evaluateSignupBonusPolicy({ countryCode: "US", countryBonusCredits: 100, email: "alice@gmail.com", provider: "email" }).credits,
+      15
+    );
+    assert.equal(
+      evaluateSignupBonusPolicy({ countryCode: "US", countryBonusCredits: 100, email: "student@mit.edu", provider: "email" }).credits,
+      15
+    );
+    for (const msEmail of ["a@outlook.com", "b@hotmail.com", "c@live.com", "d@msn.com"]) {
+      assert.equal(isTrustedFreeBonusEmailDomain(msEmail), false, `Expected Microsoft domain excluded: ${msEmail}`);
+      assert.equal(
+        evaluateSignupBonusPolicy({ countryCode: "US", countryBonusCredits: 100, email: msEmail, provider: "email" }).credits,
+        0
+      );
+    }
+    assert.equal(isTrustedFreeBonusEmailDomain("fixture@example.invalid"), true);
+  } finally {
+    if (prevEmailBonus === undefined) delete process.env.SIGNUP_EMAIL_OTP_BONUS;
+    else process.env.SIGNUP_EMAIL_OTP_BONUS = prevEmailBonus;
+  }
+});
+
+test("normalizeIpForAbuseClaim and hashSignupIp collapse IPv6 /64 prefixes and IPv4-mapped IPv6 addresses", () => {
+  assert.equal(normalizeIpForAbuseClaim("203.0.113.5"), "203.0.113.5");
+  assert.equal(normalizeIpForAbuseClaim("::ffff:203.0.113.5"), "203.0.113.5");
+  assert.equal(hashSignupIp("::ffff:203.0.113.5"), hashSignupIp("203.0.113.5"));
+
+  assert.equal(normalizeIpForAbuseClaim("2001:db8:abcd:1234::1"), "2001:0db8:abcd:1234::/64");
+  assert.equal(normalizeIpForAbuseClaim("2001:0db8:abcd:1234:ffff:eeee:dddd:cccc"), "2001:0db8:abcd:1234::/64");
+  assert.equal(hashSignupIp("2001:db8:abcd:1234::1"), hashSignupIp("2001:0db8:abcd:1234:9999:8888::42"));
+  assert.notEqual(hashSignupIp("2001:db8:abcd:1234::1"), hashSignupIp("2001:db8:abcd:1235::1"));
+});
+
+test("verifyTurnstileToken skips when unconfigured and verifies against Cloudflare when configured", async () => {
+  const prevSecret = process.env.TURNSTILE_SECRET_KEY;
+  const prevFetch = globalThis.fetch;
+  delete process.env.TURNSTILE_SECRET_KEY;
+  try {
+    assert.deepEqual(await verifyTurnstileToken(undefined, "203.0.113.1"), { ok: true, skipped: true });
+
+    process.env.TURNSTILE_SECRET_KEY = "test-turnstile-secret";
+    assert.deepEqual(await verifyTurnstileToken("", "203.0.113.1"), { ok: false, reason: "missing_token" });
+
+    globalThis.fetch = (async () => Response.json({ success: true })) as typeof fetch;
+    assert.deepEqual(await verifyTurnstileToken("valid-token", "203.0.113.1"), { ok: true });
+
+    globalThis.fetch = (async () => Response.json({ success: false })) as typeof fetch;
+    assert.deepEqual(await verifyTurnstileToken("bad-token", "203.0.113.1"), { ok: false, reason: "verification_failed" });
+  } finally {
+    if (prevSecret === undefined) delete process.env.TURNSTILE_SECRET_KEY;
+    else process.env.TURNSTILE_SECRET_KEY = prevSecret;
+    globalThis.fetch = prevFetch;
+  }
+});
+
+test("assertGenerationCapacity caps unpaid free-bonus accounts to 1 concurrent task while paid accounts keep 5", async () => {
+  const makeConnection = (activeCount: number, isPaid: boolean) => ({
+    async execute(sql: string) {
+      if (sql.startsWith("select id from generation_tasks")) {
+        return [Array.from({ length: activeCount }, (_, i) => ({ id: `task-${i}` }))];
+      }
+      if (sql.startsWith("select id from credit_purchases")) {
+        return [isPaid ? [{ id: 1 }] : []];
+      }
+      return [[]];
+    }
+  }) as any;
+
+  // Unpaid free account: 0 active allowed, 1 active blocks a 2nd concurrent task.
+  await assert.doesNotReject(() => assertGenerationCapacity(makeConnection(0, false), "free-user", { freeGranted: true }));
+  await assert.rejects(
+    () => assertGenerationCapacity(makeConnection(1, false), "free-user", { freeGranted: true }),
+    (err: unknown) => err instanceof GenerationCapacityError && err.limit === 1
   );
-  assert.equal(
-    evaluateSignupBonusPolicy({ countryCode: "US", countryBonusCredits: 100, email: "bot@toboxes.com", provider: "email" }).credits,
-    0
+
+  // Paid account: up to 4 active allowed, 5 active blocks.
+  await assert.doesNotReject(() => assertGenerationCapacity(makeConnection(4, true), "paid-user", { freeGranted: true }));
+  await assert.rejects(
+    () => assertGenerationCapacity(makeConnection(5, true), "paid-user", { freeGranted: true }),
+    (err: unknown) => err instanceof GenerationCapacityError && err.limit === 5
   );
-  assert.equal(
-    evaluateSignupBonusPolicy({ countryCode: "US", countryBonusCredits: 100, email: "bot@brandnew-burner-999.xyz", provider: "email" }).credits,
-    0
-  );
-  assert.equal(
-    evaluateSignupBonusPolicy({ countryCode: "US", countryBonusCredits: 100, email: "alice@gmail.com", provider: "email" }).credits,
-    100
-  );
-  assert.equal(
-    evaluateSignupBonusPolicy({ countryCode: "US", countryBonusCredits: 100, email: "student@mit.edu", provider: "email" }).credits,
-    100
-  );
-  assert.equal(
-    evaluateSignupBonusPolicy({ countryCode: "US", countryBonusCredits: 100, email: "founder@acme-company.com", provider: "google" }).credits,
-    100
-  );
-  assert.equal(
-    evaluateSignupBonusPolicy({ countryCode: "IN", countryBonusCredits: 15, email: "alice@gmail.com", provider: "google" }).credits,
-    15
-  );
-  assert.equal(isTrustedFreeBonusEmailDomain("fixture@example.invalid"), true);
 });

@@ -1,4 +1,5 @@
 import { createHmac } from "node:crypto";
+import { isIP } from "node:net";
 import { canonicalizeSignupEmail, evaluateSignupBonusPolicy } from "./signup-abuse-guard";
 import { updateBrevoContactCreditsByUserId } from "./brevo-marketing";
 
@@ -199,8 +200,74 @@ function signupIpSecret() {
   return secret || "local-signup-ip-secret";
 }
 
+function expandIpv6Groups(ip: string): string[] | null {
+  const withoutZone = ip.split("%")[0].trim().toLowerCase();
+  const [head, tail, extra] = withoutZone.split("::");
+  if (extra !== undefined) return null;
+
+  const parsePart = (part: string): string[] | null => {
+    if (!part) return [];
+    const tokens = part.split(":");
+    const groups: string[] = [];
+    for (let i = 0; i < tokens.length; i += 1) {
+      const token = tokens[i];
+      if (token.includes(".")) {
+        if (i !== tokens.length - 1 || isIP(token) !== 4) return null;
+        const octets = token.split(".").map((n) => Number.parseInt(n, 10));
+        groups.push(((octets[0] << 8) | octets[1]).toString(16).padStart(4, "0"));
+        groups.push(((octets[2] << 8) | octets[3]).toString(16).padStart(4, "0"));
+      } else if (/^[0-9a-f]{1,4}$/.test(token)) {
+        groups.push(token.padStart(4, "0"));
+      } else {
+        return null;
+      }
+    }
+    return groups;
+  };
+
+  const left = parsePart(head);
+  const right = tail !== undefined ? parsePart(tail) : [];
+  if (!left || !right) return null;
+  if (tail === undefined) return left.length === 8 ? left : null;
+  const missing = 8 - (left.length + right.length);
+  if (missing < 1) return null;
+  return [...left, ...Array(missing).fill("0000"), ...right];
+}
+
+/**
+ * Normalizes IP addresses for free-credit and daily-free deduplication:
+ * - IPv4 addresses stay exact (preserves existing claim hashes).
+ * - IPv4-mapped IPv6 (`::ffff:1.2.3.4`) collapses to the underlying IPv4.
+ * - Native IPv6 collapses to its canonical `/64` prefix so rotating host
+ *   suffixes inside a single residential or VPS `/64` cannot farm bonuses.
+ */
+export function normalizeIpForAbuseClaim(ip: string): string {
+  const cleaned = ip.trim().toLowerCase().replace(/^\[|\]$/g, "");
+  if (!cleaned) return "";
+  const version = isIP(cleaned);
+  if (version === 4) return cleaned;
+  if (version === 6) {
+    const groups = expandIpv6Groups(cleaned);
+    if (!groups) return cleaned;
+    if (
+      groups[0] === "0000" &&
+      groups[1] === "0000" &&
+      groups[2] === "0000" &&
+      groups[3] === "0000" &&
+      groups[4] === "0000" &&
+      groups[5] === "ffff"
+    ) {
+      const hi = Number.parseInt(groups[6], 16);
+      const lo = Number.parseInt(groups[7], 16);
+      return `${(hi >> 8) & 0xff}.${hi & 0xff}.${(lo >> 8) & 0xff}.${lo & 0xff}`;
+    }
+    return `${groups[0]}:${groups[1]}:${groups[2]}:${groups[3]}::/64`;
+  }
+  return cleaned;
+}
+
 export function hashSignupIp(ip: string) {
-  return createHmac("sha256", signupIpSecret()).update(ip.trim().toLowerCase()).digest("hex");
+  return createHmac("sha256", signupIpSecret()).update(normalizeIpForAbuseClaim(ip)).digest("hex");
 }
 
 export async function claimSignupBonusForIp(admin: any, userId: string, ip: string | null) {
@@ -342,13 +409,31 @@ export async function ensureSignupCreditAccount(
   const existingAccount = await getCreditAccount(admin, userId);
   if (existingAccount) return existingAccount;
 
+  let email = context.email;
+  let provider = context.provider;
+  if ((provider === undefined || email === undefined) && typeof admin?.from === "function") {
+    try {
+      const { data: userRow } = await admin
+        .from("users")
+        .select("email, provider")
+        .eq("id", userId)
+        .maybeSingle();
+      if (email === undefined && typeof userRow?.email === "string") email = userRow.email;
+      if (provider === undefined && (userRow?.provider === "email" || userRow?.provider === "google")) {
+        provider = userRow.provider;
+      }
+    } catch {
+      // Isolated fixtures without a users table fall back to caller context.
+    }
+  }
+
   const countryCode = getRequestCountryCode(headers);
   const countryBonusCredits = signupBonusCreditsForCountry(countryCode);
   const evaluation = evaluateSignupBonusPolicy({
     countryCode,
     countryBonusCredits,
-    email: context.email,
-    provider: context.provider
+    email,
+    provider
   });
 
   if (evaluation.credits <= 0) {
@@ -361,7 +446,7 @@ export async function ensureSignupCreditAccount(
   const signupClaim = await claimSignupBonusForIp(admin, userId, getRequestIp(headers));
   let allowed = signupClaim.allowed;
 
-  const canonicalEmail = canonicalizeSignupEmail(context.email);
+  const canonicalEmail = canonicalizeSignupEmail(email);
   if (allowed && canonicalEmail) {
     const emailClaim = await claimSignupKey(admin, userId, `email:${hashSignupIp(canonicalEmail)}`);
     if (!emailClaim.allowed) allowed = false;
