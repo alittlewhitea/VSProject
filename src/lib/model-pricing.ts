@@ -3,6 +3,7 @@ import { SEEDREAM_55_PROVIDER, seedream55Endpoint, seedream55OutputCost } from "
 import { isSeedModelProvider, seedModelCreditsFromCostUsd } from "./seed-model-pricing";
 import { SEEDANCE_FLASH_PROVIDER, seedanceFlashEndpoint, seedanceFlashQuoteSeconds, seedanceFlashResolution, SEEDANCE_FLASH_REFERENCE_SECONDS } from "./seedance-flash";
 import { HAPPY_WAN_PROVIDER, happyWanCostUsd, happyWanEndpoint, isHappyWanEntryTier } from "./happy-wan";
+import { MUSE_VIDEO_2_PROVIDER, isMuseVideo2EntryTier, museVideo2CostUsd, museVideo2Endpoint } from "./muse-video";
 import { flux3MaxDuration, flux3MaxSecondPrice } from "./flux3-max";
 import { lowestPaidCreditPriceUsd, starterPaidCreditPriceUsd } from "./credit-pack-prices";
 import { MISCHIEF_PROVIDER, mischiefCostUsd } from "./mischief";
@@ -197,6 +198,9 @@ export function estimateGenerationCostUsd(input: GenerationEstimateInput): numbe
   if (input.mode === "video" && input.provider === HAPPY_WAN_PROVIDER) {
     return happyWanCostUsd(input);
   }
+  if (input.mode === "video" && input.provider === MUSE_VIDEO_2_PROVIDER) {
+    return museVideo2CostUsd(input);
+  }
   const unit = normalizedFalUnit(input.falUnit);
   const live = typeof input.falUnitPriceUsd === "number" && Number.isFinite(input.falUnitPriceUsd) && input.falUnitPriceUsd > 0 ? input.falUnitPriceUsd : null;
   const resolution = input.resolution?.toLowerCase();
@@ -294,6 +298,14 @@ export function happyWanCredits(input: GenerationEstimateInput) {
   return seedModelCreditsFromCostUsd(costUsd);
 }
 
+export function museVideo2Credits(input: GenerationEstimateInput) {
+  const costUsd = estimateGenerationCostUsd(input);
+  if (isMuseVideo2EntryTier(input)) {
+    return creditsFromFalUsd(costUsd, 1, 1);
+  }
+  return seedModelCreditsFromCostUsd(costUsd);
+}
+
 export function nanoBanana3Credits(input: GenerationEstimateInput) {
   const costUsd = estimateGenerationCostUsd(input);
   const resolution = input.resolution?.toLowerCase();
@@ -324,6 +336,9 @@ export function estimateGenerationCredits(input: GenerationEstimateInput) {
   if (unitInput.mode === "video" && unitInput.provider === HAPPY_WAN_PROVIDER) {
     return happyWanCredits(unitInput);
   }
+  if (unitInput.mode === "video" && unitInput.provider === MUSE_VIDEO_2_PROVIDER) {
+    return museVideo2Credits(unitInput);
+  }
   if (usesHdMarginVideoPricing(unitInput)) {
     return seedModelCreditsFromCostUsd(estimateGenerationCostUsd(unitInput));
   }
@@ -332,10 +347,18 @@ export function estimateGenerationCredits(input: GenerationEstimateInput) {
 
 export const MODEL_PRICING_ROWS: ModelPricingRow[] = [
   ...["text-to-video", "image-to-video", "reference-to-video"].map((workflow): ModelPricingRow => ({
+    provider: MUSE_VIDEO_2_PROVIDER, label: "Meta Muse Video 2", mode: "video",
+    workflow: workflow === "text-to-video" ? "Text to Video" : workflow === "image-to-video" ? "Image to Video" : "Reference to Video",
+    endpointId: museVideo2Endpoint(workflow), referenceDuration: "4s", referenceResolution: "720p",
+    falBasis: "Meta Muse Video 2 (720p with native synchronized audio): $0.08/s across 4–30s clips. Default 720p 4s uses entry break-even tier (48 credits); 5–30s clips use the 20% margin tier.",
+    typicalCredits: estimateGenerationCredits({ mode: "video", provider: MUSE_VIDEO_2_PROVIDER, duration: "4s", resolution: "720p" }),
+    unitNote: "Estimated credits depend on duration (4–30s at 720p with native audio); check Generate"
+  })),
+  ...["text-to-video", "image-to-video", "reference-to-video"].map((workflow): ModelPricingRow => ({
     provider: HAPPY_WAN_PROVIDER, label: "Happy Wan", mode: "video",
     workflow: workflow === "text-to-video" ? "Text to Video" : workflow === "image-to-video" ? "Image to Video" : "Reference to Video",
     endpointId: happyWanEndpoint(workflow), referenceDuration: "4s", referenceResolution: "480p",
-    falBasis: "50% OFF through Dec 14, 2026 UTC: 480p $0.025/s, 720p $0.05/s, 1080p $0.10/s (list: $0.05/$0.10/$0.20/s). 480p 2-5s uses entry tier; longer clips, 720p/1080p and video references use the 20% margin tier (video inputs quote 45s ceiling).",
+    falBasis: "50% OFF through Jan 14, 2027 UTC: 480p $0.025/s, 720p $0.05/s, 1080p $0.10/s (list: $0.05/$0.10/$0.20/s). 480p 2-5s uses entry tier; longer clips, 720p/1080p and video references use the 20% margin tier (video inputs quote 45s ceiling).",
     typicalCredits: estimateGenerationCredits({ mode: "video", provider: HAPPY_WAN_PROVIDER, duration: "4s", resolution: "480p" }),
     unitNote: "Estimated credits depend on resolution, duration, and reference videos; check Generate"
   })),

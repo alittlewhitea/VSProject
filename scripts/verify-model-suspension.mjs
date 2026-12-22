@@ -25,7 +25,7 @@ assert.equal(models.videoModelConfig('veo-video'),undefined);
 for(const [workflow,providers] of Object.entries(models.VIDEO_PROVIDERS_BY_WORKFLOW)) {
   assert.ok(!providers.includes('dreamface-io-video'));
   assert.ok(!providers.includes('veo-video'));
-  if(workflow==='reference-to-video') assert.deepEqual(providers,['heygen-video','seedance-2.5-flash-video']);
+  if(workflow==='reference-to-video') assert.deepEqual(providers,['happy-wan-video','muse-video-2','heygen-video','seedance-2.5-flash-video']);
   else assert.ok(providers.includes('minimax-h3-max-turbo-video'));
 }
 assert.ok(!load('src/lib/model-pricing.ts').MODEL_PRICING_ROWS.some(row=>row.provider==='dreamface-io-video'));

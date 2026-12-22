@@ -202,6 +202,7 @@ function providerLabel(provider?: string) {
     "seedance-mini-video": "Seedance Mini",
     "happy-horse-video": "Happy Horse 1.1",
     "happy-wan-video": "Happy Wan",
+    "muse-video-2": "Meta Muse Video 2",
     "kling-video": "Kling",
     "veo-video": "Veo",
     "flux-3-max-video": "FLUX 3 Max",

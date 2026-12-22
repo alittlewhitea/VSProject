@@ -74,6 +74,9 @@ export function normalizeBillableRequest<T extends BillableRequest>(body: T): T 
   } else if (video && p === "happy-wan-video") {
     body.duration = body.duration === "auto" ? "auto" : `${wholeSeconds(body.duration, 2, 45, 4)}s`;
     body.resolution = pick(body.resolution, GROK_VIDEO_RESOLUTIONS, "480p");
+  } else if (video && p === "muse-video-2") {
+    body.duration = `${wholeSeconds(body.duration, 4, 30, 4)}s`;
+    body.resolution = "720p";
   } else if (video && p === "grok-video") {
     body.duration = `${wholeSeconds(body.duration, 4, 15, 4)}s`;
     body.resolution = pick(body.resolution, GROK_VIDEO_RESOLUTIONS, "480p");

@@ -22,8 +22,10 @@ import {
   videoModelDefaultResolution
 } from "../src/features/studio/video-models";
 
-const PROMO_TIME = Date.parse("2026-12-08T00:00:00Z");
-const POST_PROMO_TIME = Date.parse("2026-12-14T00:00:00Z");
+import { WORKFLOW_META } from "../src/features/studio/studio-workspace-config";
+
+const PROMO_TIME = Date.parse("2027-01-14T12:00:00Z");
+const POST_PROMO_TIME = Date.parse("2027-01-15T00:00:00Z");
 const IMG_1 = "https://example.invalid/frame1.png";
 const IMG_2 = "https://example.invalid/frame2.png";
 const VID_1 = "https://example.invalid/clip1.mp4";
@@ -46,6 +48,8 @@ test("Happy Wan studio defaults, endpoints, and keyframes", () => {
 
   for (const workflow of ["text-to-video", "image-to-video", "reference-to-video"] as const) {
     assert.ok(VIDEO_PROVIDERS_BY_WORKFLOW[workflow].includes(HAPPY_WAN_PROVIDER));
+    assert.equal(VIDEO_PROVIDERS_BY_WORKFLOW[workflow][0], HAPPY_WAN_PROVIDER);
+    assert.equal(WORKFLOW_META[workflow].recommendedProvider, HAPPY_WAN_PROVIDER);
   }
 });
 
@@ -129,7 +133,7 @@ test("Happy Wan 50% OFF promotion cutoff and tiered margin pricing", () => {
   });
   assert.equal(promoRefVideo, seedModelCreditsFromCostUsd(49 * 0.025));
 
-  // After Dec 14 UTC promo ends: prices double automatically to list rates
+  // After Jan 14, 2027 UTC promo ends: prices double automatically to list rates
   assert.equal(
     happyWanCostUsd({ resolution: "480p", duration: "4s", pricingTime: POST_PROMO_TIME }),
     0.20

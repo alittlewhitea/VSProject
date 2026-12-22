@@ -192,11 +192,20 @@ export function TopNav({ compact = false, theme = "obsidian" }: { compact?: bool
                             [
                               locale === "zh-CN" ? "HappyWan · 45秒视频" : locale === "zh-TW" ? "HappyWan · 45秒影片" : "HappyWan · 45s Video",
                               locale === "zh-CN"
-                                ? "阿里 ATH 最长 45 秒视频直出，原生音画同步 · 首发限时 5 折"
+                                ? "阿里 ATH 最长 45 秒视频直出，原生音画同步 · 5 折延续至 1 月 14 日"
                                 : locale === "zh-TW"
-                                  ? "阿里 ATH 最長 45 秒影片直出，原生影音同步 · 首發限時 5 折"
-                                  : "Alibaba ATH up to 45s single-pass video with native audio · 50% OFF",
+                                  ? "阿里 ATH 最長 45 秒影片直出，原生影音同步 · 5 折延續至 1 月 14 日"
+                                  : "Alibaba ATH up to 45s single-pass video with native audio · 50% OFF through Jan 14",
                               locale === defaultLocale ? "/video/happy-wan" : `/${locale}/video/happy-wan`
+                            ],
+                            [
+                              locale === "zh-CN" ? "Meta Muse Video 2" : locale === "zh-TW" ? "Meta Muse Video 2" : "Meta Muse Video 2",
+                              locale === "zh-CN"
+                                ? "Meta 原生音画同步 4–30 秒视频，支持 20 图 + 5 音频参考 · 4 秒成本价"
+                                : locale === "zh-TW"
+                                  ? "Meta 原生影音同步 4–30 秒影片，支援 20 圖 + 5 音訊參考 · 4 秒成本價"
+                                  : "Meta 4–30s synchronized-audio video with up to 20 image + 5 audio refs · 4s at cost",
+                              locale === defaultLocale ? "/video/muse-video-2" : `/${locale}/video/muse-video-2`
                             ],
                             ["AI Video Translator", "Dub videos into 30 languages with Seed Audio 1.5", "/video/seed-audio-1-5"]
                           ].map(([title, body, href]) => (

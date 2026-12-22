@@ -95,7 +95,7 @@ export type HappyWanPageCopy = {
 const EN: HappyWanPageCopy = {
   pageTitle: "HappyWan AI Video Model: 45s Generation, 70 References, Pricing & FAQ | DreamFace",
   pageDescription:
-    "Create videos with Alibaba ATH Lab’s HappyWan on DreamFace: up to 45s single-pass video, 70 multimodal references, first/last frame control, 30+ languages, and 50% off through Dec 14, 2026.",
+    "Create videos with Alibaba ATH Lab’s HappyWan on DreamFace: up to 45s single-pass video, 70 multimodal references, first/last frame control, 30+ languages, and 50% off through Jan 14, 2027.",
   breadcrumbHome: "Home",
   breadcrumbVideo: "AI Video",
   eyebrow: "Alibaba ATH Lab · Released Dec 8, 2026",
@@ -107,7 +107,7 @@ const EN: HappyWanPageCopy = {
   ctaText: "Text to Video",
   ctaImage: "First & Last Frame I2V",
   ctaReference: "70-Asset Reference Video",
-  promoBanner: "Launch 50% OFF through Dec 14, 2026 UTC · 480p 4s from 15 credits",
+  promoBanner: "50% OFF continues through Jan 14, 2027 UTC · 480p 4s from 15 credits",
   availability: "Live now in DreamFace Studio via fal.ai · No subscription required.",
   jumpToFaq: "Read all 18 FAQs",
   visualHeader: "ALIBABA/HAPPY-WAN · 3 STUDIO WORKFLOWS",
@@ -206,12 +206,12 @@ const EN: HappyWanPageCopy = {
   pricingEyebrow: "Pay-as-you-go pricing",
   pricingTitle: "Start at 480p 4s with 50% launch savings.",
   pricingP1:
-    "DreamFace passes fal.ai’s 50% launch discount directly through until December 14, 2026 (00:00 UTC). Short 480p clips (4s–5s) are priced at our entry tier so you can iterate fast without a subscription, while longer 6s–45s clips and 720p/1080p HD renders use transparent pay-as-you-go credit pricing.",
+    "DreamFace passes fal.ai’s 50% discount directly through until January 14, 2027 (23:59 UTC). Short 480p clips (4s–5s) are priced at our entry tier so you can iterate fast without a subscription, while longer 6s–45s clips and 720p/1080p HD renders use transparent pay-as-you-go credit pricing.",
   pricingP2:
     "Reference images and reference audio tracks add zero extra surcharge. When reference video clips are included in Reference-to-Video, fal.ai bills reference video seconds alongside output duration, so DreamFace quotes conservatively before you click Generate.",
   pricingCta: "Try HappyWan in Studio",
   pricingCardTitle: "480p · 4-second video (default)",
-  pricingCardPromoTag: "50% OFF until Dec 14, 2026 UTC",
+  pricingCardPromoTag: "50% OFF through Jan 14, 2027 UTC",
   pricingCardSub: "No subscription · Non-expiring credits · Auto-refund on failure",
   creditsUnit: "credits",
   promptEyebrow: "Director prompt workflow",
@@ -259,7 +259,7 @@ const EN: HappyWanPageCopy = {
 const ZH_CN: HappyWanPageCopy = {
   pageTitle: "HappyWan 视频大模型：45 秒直出、70 组全模态参考、定价与 18 问全解析 | DreamFace",
   pageDescription:
-    "在 DreamFace 立即体验阿里巴巴 ATH 实验室发布的 HappyWan：单次直出最长 45 秒视频、最多 70 组图/视频/音频全模态参考、首尾帧控制、30+ 语种与方言原生音频，12 月 14 日前限时 5 折。",
+    "在 DreamFace 立即体验阿里巴巴 ATH 实验室发布的 HappyWan：单次直出最长 45 秒视频、最多 70 组图/视频/音频全模态参考、首尾帧控制、30+ 语种与方言原生音频，限时 5 折延续至 2027 年 1 月 14 日。",
   breadcrumbHome: "首页",
   breadcrumbVideo: "AI 视频",
   eyebrow: "阿里巴巴 ATH 实验室 · 2026 年 12 月 8 日正式发布",
@@ -271,7 +271,7 @@ const ZH_CN: HappyWanPageCopy = {
   ctaText: "文生视频",
   ctaImage: "首尾帧图生视频",
   ctaReference: "70 组全模态参考",
-  promoBanner: "2026 年 12 月 14 日 UTC 前限时 5 折 · 480p 4 秒仅需 15 积分",
+  promoBanner: "限时 5 折延续至 2027 年 1 月 14 日 UTC · 480p 4 秒仅需 15 积分",
   availability: "现已通过 fal.ai 全量上线 DreamFace 工作台 · 免订阅按次计费。",
   jumpToFaq: "查看 18 个常见问题",
   visualHeader: "ALIBABA/HAPPY-WAN · 三大工作流已上线",
@@ -370,12 +370,12 @@ const ZH_CN: HappyWanPageCopy = {
   pricingEyebrow: "透明按次积分计费",
   pricingTitle: "默认 480p 4 秒起步，限时 5 折直降给用户。",
   pricingP1:
-    "2026 年 12 月 14 日 00:00 UTC 前，DreamFace 将 fal.ai 官方首发 5 折优惠直接让利给创作者。基础 480p 4–5 秒采用入门低价档方便快速试错，6–45 秒长视频及 720p/1080p 高清渲染按透明积分阶梯计费，全程免订阅。",
+    "2027 年 1 月 14 日 UTC 前，DreamFace 持续将 fal.ai 官方 5 折优惠直接让利给创作者。基础 480p 4–5 秒采用入门低价档方便快速试错，6–45 秒长视频及 720p/1080p 高清渲染按透明积分阶梯计费，全程免订阅。",
   pricingP2:
     "参考图片（最多 50 张）与参考音频（最多 10 条）均不额外加收费用；若在参考生视频中传入参考视频，fal.ai 会将参考视频时长与输出时长合并计费，提交前界面会精确展示所需积分。",
   pricingCta: "前往工作台立即体验",
   pricingCardTitle: "480p · 4 秒默认规格",
-  pricingCardPromoTag: "2026 年 12 月 14 日 UTC 前限时 5 折",
+  pricingCardPromoTag: "2027 年 1 月 14 日 UTC 前限时 5 折",
   pricingCardSub: "免订阅 · 积分永久有效 · 生成失败自动全额退回",
   creditsUnit: "积分",
   promptEyebrow: "导演级创作技巧",
@@ -424,7 +424,7 @@ const ZH_TW: HappyWanPageCopy = {
   ...ZH_CN,
   pageTitle: "HappyWan 影片大模型：45 秒直出、70 組全模態參考、定價與 18 問全解析 | DreamFace",
   pageDescription:
-    "在 DreamFace 立即體驗阿里巴巴 ATH 實驗室發布的 HappyWan：單次直出最長 45 秒影片、最多 70 組圖/影片/音訊全模態參考、首尾幀控制、30+ 語種與方言原生音訊，12 月 14 日前限時 5 折。",
+    "在 DreamFace 立即體驗阿里巴巴 ATH 實驗室發布的 HappyWan：單次直出最長 45 秒影片、最多 70 組圖/影片/音訊全模態參考、首尾幀控制、30+ 語種與方言原生音訊，限時 5 折延續至 2027 年 1 月 14 日。",
   breadcrumbHome: "首頁",
   breadcrumbVideo: "AI 影片",
   eyebrow: "阿里巴巴 ATH 實驗室 · 2026 年 12 月 8 日正式發布",
@@ -435,7 +435,7 @@ const ZH_TW: HappyWanPageCopy = {
   ctaText: "文生影片",
   ctaImage: "首尾幀圖生影片",
   ctaReference: "70 組全模態參考",
-  promoBanner: "2026 年 12 月 14 日 UTC 前限時 5 折 · 480p 4 秒只要 15 點數",
+  promoBanner: "限時 5 折延續至 2027 年 1 月 14 日 UTC · 480p 4 秒只要 15 點數",
   availability: "現已透過 fal.ai 全面上線 DreamFace 工作台 · 免訂閱按次計費。",
   jumpToFaq: "查看 18 個常見問題",
   visualHeader: "ALIBABA/HAPPY-WAN · 三大工作流已上線",
@@ -477,7 +477,7 @@ const ZH_TW: HappyWanPageCopy = {
   pricingTitle: "預設 480p 4 秒起步，限時 5 折直接回饋創作者。",
   pricingCta: "前往工作台立即體驗",
   pricingCardTitle: "480p · 4 秒預設規格",
-  pricingCardPromoTag: "2026 年 12 月 14 日 UTC 前限時 5 折",
+  pricingCardPromoTag: "2027 年 1 月 14 日 UTC 前限時 5 折",
   pricingCardSub: "免訂閱 · 點數永久有效 · 生成失敗自動全額退還",
   creditsUnit: "點數",
   faqEyebrow: "18 問全解答",
@@ -498,7 +498,7 @@ const LOCALE_OVERRIDES: Partial<Record<Locale, LocaleOverride>> = {
   ja: {
     pageTitle: "HappyWan AI動画モデル：最大45秒直出力・70素材参照・料金＆FAQ | DreamFace",
     pageDescription:
-      "Alibaba ATHラボの最新動画モデルHappyWanをDreamFaceで体験。最大45秒の単発生成、最大70件の画像・動画・音声参照、開始/終了フレーム制御、30以上の言語に対応。2026年12月14日まで50% OFF。",
+      "Alibaba ATHラボの最新動画モデルHappyWanをDreamFaceで体験。最大45秒の単発生成、最大70件の画像・動画・音声参照、開始/終了フレーム制御、30以上の言語に対応。2027年1月14日まで50% OFF。",
     breadcrumbHome: "ホーム",
     breadcrumbVideo: "AI動画",
     eyebrow: "Alibaba ATH ラボ · 2026年12月8日リリース",
@@ -509,7 +509,7 @@ const LOCALE_OVERRIDES: Partial<Record<Locale, LocaleOverride>> = {
     ctaText: "テキストから動画",
     ctaImage: "開始・終了フレーム I2V",
     ctaReference: "70素材リファレンス動画",
-    promoBanner: "2026年12月14日 UTCまで発売記念 50% OFF · 480p 4秒 15クレジット〜",
+    promoBanner: "2027年1月14日 UTCまで 50% OFF 継続中 · 480p 4秒 15クレジット〜",
     availability: "fal.ai経由でDreamFace Studioにて利用可能 · サブスク不要。",
     jumpToFaq: "全18件のFAQを読む",
     nav: { overview: "概要", capabilities: "活用シーン", specifications: "仕様", pricing: "料金", promptGuide: "プロンプト", faq: "FAQ (18)" },
@@ -528,7 +528,7 @@ const LOCALE_OVERRIDES: Partial<Record<Locale, LocaleOverride>> = {
   ko: {
     pageTitle: "HappyWan AI 영상 모델: 최대 45초 생성, 70개 레퍼런스, 가격 및 FAQ | DreamFace",
     pageDescription:
-      "Alibaba ATH Lab의 HappyWan을 DreamFace에서 바로 사용하세요. 단일 패스 최대 45초, 최대 70개 멀티모달 레퍼런스, 시작/종료 프레임, 30+ 언어 네이티브 오디오 지원. 2026년 12월 14일까지 50% 할인.",
+      "Alibaba ATH Lab의 HappyWan을 DreamFace에서 바로 사용하세요. 단일 패스 최대 45초, 최대 70개 멀티모달 레퍼런스, 시작/종료 프레임, 30+ 언어 네이티브 오디오 지원. 2027년 1월 14일까지 50% 할인.",
     breadcrumbHome: "홈",
     breadcrumbVideo: "AI 영상",
     eyebrow: "Alibaba ATH Lab · 2026년 12월 8일 출시",
@@ -539,7 +539,7 @@ const LOCALE_OVERRIDES: Partial<Record<Locale, LocaleOverride>> = {
     ctaText: "텍스트 → 영상",
     ctaImage: "시작/종료 프레임 I2V",
     ctaReference: "70개 레퍼런스 영상",
-    promoBanner: "2026년 12월 14일 UTC까지 출시 기념 50% 할인 · 480p 4초 15크레딧부터",
+    promoBanner: "2027년 1월 14일 UTC까지 50% 할인 연장 · 480p 4초 15크레딧부터",
     availability: "fal.ai 연동으로 DreamFace Studio에서 바로 사용 가능 · 구독 불필요.",
     jumpToFaq: "18개 FAQ 모두 보기",
     nav: { overview: "개요", capabilities: "활용 사례", specifications: "사양", pricing: "가격", promptGuide: "프롬프트", faq: "FAQ (18)" },
@@ -558,7 +558,7 @@ const LOCALE_OVERRIDES: Partial<Record<Locale, LocaleOverride>> = {
   es: {
     pageTitle: "Modelo de Video IA HappyWan: 45s en una pasada, 70 referencias y FAQ | DreamFace",
     pageDescription:
-      "Crea videos con HappyWan de Alibaba ATH Lab en DreamFace: hasta 45s continuos, 70 referencias multimodales, primer/último fotograma, audio nativo en 30+ idiomas y 50% de descuento hasta el 14 de dic de 2026.",
+      "Crea videos con HappyWan de Alibaba ATH Lab en DreamFace: hasta 45s continuos, 70 referencias multimodales, primer/último fotograma, audio nativo en 30+ idiomas y 50% de descuento hasta el 14 de ene de 2027.",
     breadcrumbHome: "Inicio",
     breadcrumbVideo: "Video IA",
     eyebrow: "Alibaba ATH Lab · Lanzado el 8 de dic de 2026",
@@ -569,7 +569,7 @@ const LOCALE_OVERRIDES: Partial<Record<Locale, LocaleOverride>> = {
     ctaText: "Texto a Video",
     ctaImage: "Imagen a Video (Inicio/Fin)",
     ctaReference: "Video con 70 Referencias",
-    promoBanner: "50% OFF de lanzamiento hasta el 14 dic 2026 UTC · 480p 4s desde 15 créditos",
+    promoBanner: "50% OFF continúa hasta el 14 ene 2027 UTC · 480p 4s desde 15 créditos",
     availability: "Disponible en DreamFace Studio vía fal.ai · Sin suscripción.",
     jumpToFaq: "Ver las 18 preguntas frecuentes",
     nav: { overview: "Resumen", capabilities: "Casos de uso", specifications: "Especificaciones", pricing: "Precios", promptGuide: "Prompts", faq: "FAQ (18)" },
@@ -588,7 +588,7 @@ const LOCALE_OVERRIDES: Partial<Record<Locale, LocaleOverride>> = {
   fr: {
     pageTitle: "Modèle Vidéo IA HappyWan : 45s en une passe, 70 références & FAQ | DreamFace",
     pageDescription:
-      "Créez des vidéos avec HappyWan d’Alibaba ATH Lab dans DreamFace : jusqu’à 45s en une passe, 70 références multimodales, première/dernière image, audio natif en 30+ langues et -50% jusqu’au 14 déc 2026.",
+      "Créez des vidéos avec HappyWan d’Alibaba ATH Lab dans DreamFace : jusqu’à 45s en une passe, 70 références multimodales, première/dernière image, audio natif en 30+ langues et -50% jusqu’au 14 janv 2027.",
     breadcrumbHome: "Accueil",
     breadcrumbVideo: "Vidéo IA",
     eyebrow: "Alibaba ATH Lab · Lancé le 8 déc 2026",
@@ -599,7 +599,7 @@ const LOCALE_OVERRIDES: Partial<Record<Locale, LocaleOverride>> = {
     ctaText: "Texte en Vidéo",
     ctaImage: "Image en Vidéo (Début/Fin)",
     ctaReference: "Vidéo 70 Références",
-    promoBanner: "-50% lancement jusqu’au 14 déc 2026 UTC · 480p 4s dès 15 crédits",
+    promoBanner: "-50% prolongé jusqu’au 14 janv 2027 UTC · 480p 4s dès 15 crédits",
     availability: "Disponible dans DreamFace Studio via fal.ai · Sans abonnement.",
     jumpToFaq: "Lire les 18 questions FAQ",
     nav: { overview: "Aperçu", capabilities: "Cas d’usage", specifications: "Spécifications", pricing: "Tarifs", promptGuide: "Prompts", faq: "FAQ (18)" },
@@ -618,7 +618,7 @@ const LOCALE_OVERRIDES: Partial<Record<Locale, LocaleOverride>> = {
   de: {
     pageTitle: "HappyWan KI-Videomodell: 45s Generierung, 70 Referenzen, Preise & FAQ | DreamFace",
     pageDescription:
-      "Erstelle Videos mit Alibaba ATH Labs HappyWan in DreamFace: bis zu 45s am Stück, 70 multimodale Referenzen, Start-/Endframe-Steuerung, 30+ Sprachen und 50% Rabatt bis 14. Dez 2026.",
+      "Erstelle Videos mit Alibaba ATH Labs HappyWan in DreamFace: bis zu 45s am Stück, 70 multimodale Referenzen, Start-/Endframe-Steuerung, 30+ Sprachen und 50% Rabatt bis 14. Jan 2027.",
     breadcrumbHome: "Startseite",
     breadcrumbVideo: "KI-Video",
     eyebrow: "Alibaba ATH Lab · Veröffentlicht am 8. Dez 2026",
@@ -629,7 +629,7 @@ const LOCALE_OVERRIDES: Partial<Record<Locale, LocaleOverride>> = {
     ctaText: "Text zu Video",
     ctaImage: "Start- & Endframe I2V",
     ctaReference: "70-Asset Referenz-Video",
-    promoBanner: "50% Launch-Rabatt bis 14. Dez 2026 UTC · 480p 4s ab 15 Credits",
+    promoBanner: "50% Rabatt verlängert bis 14. Jan 2027 UTC · 480p 4s ab 15 Credits",
     availability: "Jetzt live im DreamFace Studio über fal.ai · Kein Abo erforderlich.",
     jumpToFaq: "Alle 18 FAQs lesen",
     nav: { overview: "Überblick", capabilities: "Anwendungen", specifications: "Spezifikationen", pricing: "Preise", promptGuide: "Prompt-Guide", faq: "FAQ (18)" },
@@ -648,7 +648,7 @@ const LOCALE_OVERRIDES: Partial<Record<Locale, LocaleOverride>> = {
   "pt-BR": {
     pageTitle: "Modelo de Vídeo IA HappyWan: 45s contínuos, 70 referências e FAQ | DreamFace",
     pageDescription:
-      "Crie vídeos com o HappyWan da Alibaba ATH Lab no DreamFace: até 45s em uma passagem, 70 referências multimodais, quadro inicial/final, áudio nativo em 30+ idiomas e 50% OFF até 14 dez 2026.",
+      "Crie vídeos com o HappyWan da Alibaba ATH Lab no DreamFace: até 45s em uma passagem, 70 referências multimodais, quadro inicial/final, áudio nativo em 30+ idiomas e 50% OFF até 14 jan 2027.",
     breadcrumbHome: "Início",
     breadcrumbVideo: "Vídeo IA",
     eyebrow: "Alibaba ATH Lab · Lançado em 8 de dez de 2026",
@@ -659,7 +659,7 @@ const LOCALE_OVERRIDES: Partial<Record<Locale, LocaleOverride>> = {
     ctaText: "Texto para Vídeo",
     ctaImage: "Quadro Inicial/Final I2V",
     ctaReference: "Vídeo com 70 Referências",
-    promoBanner: "50% OFF de lançamento até 14 dez 2026 UTC · 480p 4s a partir de 15 créditos",
+    promoBanner: "50% OFF continua até 14 jan 2027 UTC · 480p 4s a partir de 15 créditos",
     availability: "Disponível no DreamFace Studio via fal.ai · Sem assinatura.",
     jumpToFaq: "Ler todas as 18 FAQs",
     nav: { overview: "Visão geral", capabilities: "Casos de uso", specifications: "Especificações", pricing: "Preços", promptGuide: "Prompts", faq: "FAQ (18)" },
@@ -678,7 +678,7 @@ const LOCALE_OVERRIDES: Partial<Record<Locale, LocaleOverride>> = {
   ru: {
     pageTitle: "Видеомодель HappyWan ИИ: до 45 сек, 70 референсов, цены и FAQ | DreamFace",
     pageDescription:
-      "Создавайте видео с HappyWan от Alibaba ATH Lab в DreamFace: до 45 секунд за один проход, 70 мультимодальных референсов, начальный и конечный кадры, 30+ языков и скидка 50% до 14 дек 2026.",
+      "Создавайте видео с HappyWan от Alibaba ATH Lab в DreamFace: до 45 секунд за один проход, 70 мультимодальных референсов, начальный и конечный кадры, 30+ языков и скидка 50% до 14 янв 2027.",
     breadcrumbHome: "Главная",
     breadcrumbVideo: "ИИ-видео",
     eyebrow: "Alibaba ATH Lab · Релиз 8 дек 2026",
@@ -689,7 +689,7 @@ const LOCALE_OVERRIDES: Partial<Record<Locale, LocaleOverride>> = {
     ctaText: "Текст в видео",
     ctaImage: "Начальный/конечный кадр",
     ctaReference: "Видео по 70 референсам",
-    promoBanner: "Скидка 50% до 14 дек 2026 UTC · 480p 4с от 15 кредитов",
+    promoBanner: "Скидка 50% продлена до 14 янв 2027 UTC · 480p 4с от 15 кредитов",
     availability: "Доступно в DreamFace Studio через fal.ai · Без подписки.",
     jumpToFaq: "Читать все 18 вопросов FAQ",
     nav: { overview: "Обзор", capabilities: "Сценарии", specifications: "Характеристики", pricing: "Цены", promptGuide: "Промпты", faq: "FAQ (18)" },
@@ -708,7 +708,7 @@ const LOCALE_OVERRIDES: Partial<Record<Locale, LocaleOverride>> = {
   vi: {
     pageTitle: "Mô hình Video AI HappyWan: Tạo 45 giây, 70 tệp tham chiếu & FAQ | DreamFace",
     pageDescription:
-      "Tạo video bằng HappyWan của Alibaba ATH Lab trên DreamFace: tối đa 45 giây một lần, 70 tham chiếu đa phương thức, khung hình đầu/cuối, âm thanh gốc 30+ ngôn ngữ và giảm 50% đến 14/12/2026.",
+      "Tạo video bằng HappyWan của Alibaba ATH Lab trên DreamFace: tối đa 45 giây một lần, 70 tham chiếu đa phương thức, khung hình đầu/cuối, âm thanh gốc 30+ ngôn ngữ và giảm 50% đến 14/01/2027.",
     breadcrumbHome: "Trang chủ",
     breadcrumbVideo: "Video AI",
     eyebrow: "Alibaba ATH Lab · Ra mắt 8/12/2026",
@@ -719,7 +719,7 @@ const LOCALE_OVERRIDES: Partial<Record<Locale, LocaleOverride>> = {
     ctaText: "Văn bản thành Video",
     ctaImage: "Ảnh đầu & cuối I2V",
     ctaReference: "Video 70 tham chiếu",
-    promoBanner: "Giảm 50% ra mắt đến 14/12/2026 UTC · 480p 4s từ 15 tín dụng",
+    promoBanner: "Giảm 50% kéo dài đến 14/01/2027 UTC · 480p 4s từ 15 tín dụng",
     availability: "Đã có trên DreamFace Studio qua fal.ai · Không cần đăng ký gói tháng.",
     jumpToFaq: "Xem đủ 18 câu hỏi FAQ",
     nav: { overview: "Tổng quan", capabilities: "Ứng dụng", specifications: "Thông số", pricing: "Bảng giá", promptGuide: "Prompt", faq: "FAQ (18)" },
@@ -738,7 +738,7 @@ const LOCALE_OVERRIDES: Partial<Record<Locale, LocaleOverride>> = {
   th: {
     pageTitle: "โมเดลวิดีโอ AI HappyWan: สร้างยาว 45 วินาที 70 สื่ออ้างอิง และ FAQ | DreamFace",
     pageDescription:
-      "สร้างวิดีโอด้วย HappyWan จาก Alibaba ATH Lab บน DreamFace: สร้างรวดเดียวสูงสุด 45 วินาที รองรับสื่ออ้างอิง 70 รายการ เฟรมต้น/ท้าย เสียงในตัวกว่า 30 ภาษา ลด 50% ถึง 14 ธ.ค. 2026",
+      "สร้างวิดีโอด้วย HappyWan จาก Alibaba ATH Lab บน DreamFace: สร้างรวดเดียวสูงสุด 45 วินาที รองรับสื่ออ้างอิง 70 รายการ เฟรมต้น/ท้าย เสียงในตัวกว่า 30 ภาษา ลด 50% ถึง 14 ม.ค. 2027",
     breadcrumbHome: "หน้าแรก",
     breadcrumbVideo: "วิดีโอ AI",
     eyebrow: "Alibaba ATH Lab · เปิดตัว 8 ธ.ค. 2026",
@@ -749,7 +749,7 @@ const LOCALE_OVERRIDES: Partial<Record<Locale, LocaleOverride>> = {
     ctaText: "ข้อความเป็นวิดีโอ",
     ctaImage: "ภาพต้น-ท้าย I2V",
     ctaReference: "วิดีโออ้างอิง 70 สื่อ",
-    promoBanner: "ลด 50% ช่วงเปิดตัวถึง 14 ธ.ค. 2026 UTC · 480p 4 วิ เริ่มต้น 15 เครดิต",
+    promoBanner: "ลด 50% ต่อเนื่องถึง 14 ม.ค. 2027 UTC · 480p 4 วิ เริ่มต้น 15 เครดิต",
     availability: "ใช้งานได้แล้วใน DreamFace Studio ผ่าน fal.ai · ไม่ต้องสมัครรายเดือน",
     jumpToFaq: "อ่านคำถามที่พบบ่อยทั้ง 18 ข้อ",
     nav: { overview: "ภาพรวม", capabilities: "การใช้งาน", specifications: "สเปก", pricing: "ราคา", promptGuide: "พรอมต์", faq: "FAQ (18)" },
@@ -768,7 +768,7 @@ const LOCALE_OVERRIDES: Partial<Record<Locale, LocaleOverride>> = {
   nl: {
     pageTitle: "HappyWan AI-videomodel: 45s generatie, 70 referenties, prijzen & FAQ | DreamFace",
     pageDescription:
-      "Maak video’s met HappyWan van Alibaba ATH Lab in DreamFace: tot 45s in één keer, 70 multimodale referenties, begin-/eindframe, 30+ talen en 50% korting tot 14 dec 2026.",
+      "Maak video’s met HappyWan van Alibaba ATH Lab in DreamFace: tot 45s in één keer, 70 multimodale referenties, begin-/eindframe, 30+ talen en 50% korting tot 14 jan 2027.",
     breadcrumbHome: "Home",
     breadcrumbVideo: "AI-video",
     eyebrow: "Alibaba ATH Lab · Uitgebracht op 8 dec 2026",
@@ -779,7 +779,7 @@ const LOCALE_OVERRIDES: Partial<Record<Locale, LocaleOverride>> = {
     ctaText: "Tekst naar Video",
     ctaImage: "Begin- & Eindframe I2V",
     ctaReference: "70-Asset Referentievideo",
-    promoBanner: "50% lanceringskorting tot 14 dec 2026 UTC · 480p 4s vanaf 15 credits",
+    promoBanner: "50% korting verlengd tot 14 jan 2027 UTC · 480p 4s vanaf 15 credits",
     availability: "Nu live in DreamFace Studio via fal.ai · Geen abonnement nodig.",
     jumpToFaq: "Bekijk alle 18 veelgestelde vragen",
     nav: { overview: "Overzicht", capabilities: "Toepassingen", specifications: "Specificaties", pricing: "Prijzen", promptGuide: "Prompts", faq: "FAQ (18)" },
@@ -798,7 +798,7 @@ const LOCALE_OVERRIDES: Partial<Record<Locale, LocaleOverride>> = {
   it: {
     pageTitle: "Modello Video IA HappyWan: 45s in un passaggio, 70 riferimenti e FAQ | DreamFace",
     pageDescription:
-      "Crea video con HappyWan di Alibaba ATH Lab su DreamFace: fino a 45s continui, 70 riferimenti multimodali, primo/ultimo fotogramma, audio nativo in 30+ lingue e 50% di sconto fino al 14 dic 2026.",
+      "Crea video con HappyWan di Alibaba ATH Lab su DreamFace: fino a 45s continui, 70 riferimenti multimodali, primo/ultimo fotogramma, audio nativo in 30+ lingue e 50% di sconto fino al 14 gen 2027.",
     breadcrumbHome: "Home",
     breadcrumbVideo: "Video IA",
     eyebrow: "Alibaba ATH Lab · Rilasciato l’8 dic 2026",
@@ -809,7 +809,7 @@ const LOCALE_OVERRIDES: Partial<Record<Locale, LocaleOverride>> = {
     ctaText: "Testo in Video",
     ctaImage: "Primo & Ultimo Frame I2V",
     ctaReference: "Video con 70 Riferimenti",
-    promoBanner: "50% OFF di lancio fino al 14 dic 2026 UTC · 480p 4s da 15 crediti",
+    promoBanner: "50% OFF esteso fino al 14 gen 2027 UTC · 480p 4s da 15 crediti",
     availability: "Disponibile su DreamFace Studio tramite fal.ai · Senza abbonamento.",
     jumpToFaq: "Leggi tutte le 18 FAQ",
     nav: { overview: "Panoramica", capabilities: "Casi d’uso", specifications: "Specifiche", pricing: "Prezzi", promptGuide: "Prompt", faq: "FAQ (18)" },
@@ -828,7 +828,7 @@ const LOCALE_OVERRIDES: Partial<Record<Locale, LocaleOverride>> = {
   ar: {
     pageTitle: "نموذج فيديو HappyWan بالذكاء الاصطناعي: 45 ثانية و70 مرجعاً والأسئلة الشائعة | DreamFace",
     pageDescription:
-      "أنشئ فيديوهات باستخدام HappyWan من مختبر Alibaba ATH على DreamFace: حتى 45 ثانية دفعة واحدة، 70 مرجعاً متعدد الوسائط، إطار البداية والنهاية، صوت أصلي بأكثر من 30 لغة وخصم 50% حتى 14 ديسمبر 2026.",
+      "أنشئ فيديوهات باستخدام HappyWan من مختبر Alibaba ATH على DreamFace: حتى 45 ثانية دفعة واحدة، 70 مرجعاً متعدد الوسائط، إطار البداية والنهاية، صوت أصلي بأكثر من 30 لغة وخصم 50% حتى 14 يناير 2027.",
     breadcrumbHome: "الرئيسية",
     breadcrumbVideo: "فيديو الذكاء الاصطناعي",
     eyebrow: "مختبر Alibaba ATH · أُطلق في 8 ديسمبر 2026",
@@ -839,7 +839,7 @@ const LOCALE_OVERRIDES: Partial<Record<Locale, LocaleOverride>> = {
     ctaText: "نص إلى فيديو",
     ctaImage: "صورة إلى فيديو (بداية/نهاية)",
     ctaReference: "فيديو بـ 70 مرجعاً",
-    promoBanner: "خصم 50% للإطلاق حتى 14 ديسمبر 2026 UTC · دقة 480p لمدة 4 ثوانٍ من 15 رصيداً",
+    promoBanner: "خصم 50% مستمر حتى 14 يناير 2027 UTC · دقة 480p لمدة 4 ثوانٍ من 15 رصيداً",
     availability: "متاح الآن في DreamFace Studio عبر fal.ai · بدون اشتراك.",
     jumpToFaq: "اقرأ جميع الأسئلة الـ 18",
     nav: { overview: "نظرة عامة", capabilities: "حالات الاستخدام", specifications: "المواصفات", pricing: "الأسعار", promptGuide: "دليل الأوامر", faq: "الأسئلة (18)" },
@@ -858,7 +858,7 @@ const LOCALE_OVERRIDES: Partial<Record<Locale, LocaleOverride>> = {
   he: {
     pageTitle: "מודל הווידאו HappyWan AI: עד 45 שניות, 70 רפרנסים, מחירים ושאלות נפוצות | DreamFace",
     pageDescription:
-      "צרו סרטונים עם HappyWan של Alibaba ATH Lab ב-DreamFace: עד 45 שניות במעבר אחד, 70 קובצי ייחוס מולטימודאליים, פריים התחלה וסיום, שמע מובנה ב-30+ שפות ו-50% הנחה עד 14 בדצמבר 2026.",
+      "צרו סרטונים עם HappyWan של Alibaba ATH Lab ב-DreamFace: עד 45 שניות במעבר אחד, 70 קובצי ייחוס מולטימודאליים, פריים התחלה וסיום, שמע מובנה ב-30+ שפות ו-50% הנחה עד 14 בינואר 2027.",
     breadcrumbHome: "בית",
     breadcrumbVideo: "וידאו AI",
     eyebrow: "Alibaba ATH Lab · הושק ב-8 בדצמבר 2026",
@@ -869,7 +869,7 @@ const LOCALE_OVERRIDES: Partial<Record<Locale, LocaleOverride>> = {
     ctaText: "טקסט לווידאו",
     ctaImage: "פריים פתיחה וסיום I2V",
     ctaReference: "וידאו עם 70 רפרנסים",
-    promoBanner: "50% הנחת השקה עד 14 בדצמבר 2026 UTC · 480p ל-4 שניות החל מ-15 קרדיטים",
+    promoBanner: "50% הנחה ממשיכה עד 14 בינואר 2027 UTC · 480p ל-4 שניות החל מ-15 קרדיטים",
     availability: "זמין כעת ב-DreamFace Studio דרך fal.ai · ללא מנוי.",
     jumpToFaq: "קראו את כל 18 השאלות",
     nav: { overview: "סקירה", capabilities: "שימושים", specifications: "מפרט", pricing: "מחירים", promptGuide: "פרומפטים", faq: "שאלות (18)" },

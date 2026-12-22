@@ -1,6 +1,7 @@
 import { MODEL_PRICING_ROWS, estimateGenerationCredits } from "./model-pricing";
 import { SEEDANCE_FLASH_PROVIDER, seedanceFlashEndpoint } from "./seedance-flash";
 import { HAPPY_WAN_PROVIDER, happyWanEndpoint } from "./happy-wan";
+import { MUSE_VIDEO_2_PROVIDER, museVideo2Endpoint } from "./muse-video";
 import { SEEDREAM_55_PROVIDER, seedream55Endpoint } from "./seedream-55";
 import { MISCHIEF_PROVIDER, MISCHIEF_MODEL } from "./mischief";
 import { GEMINI_TTS_PROVIDER, GEMINI_TTS_MODEL } from "./gemini-tts";
@@ -56,6 +57,7 @@ const EXTRA_PRICING_ENDPOINT_IDS = [
 function endpointForProvider(provider: string, hasReferences = false) {
   if (provider === SEEDANCE_FLASH_PROVIDER) return seedanceFlashEndpoint(hasReferences ? "image-to-video" : "text-to-video");
   if (provider === HAPPY_WAN_PROVIDER) return happyWanEndpoint(hasReferences ? "image-to-video" : "text-to-video");
+  if (provider === MUSE_VIDEO_2_PROVIDER) return museVideo2Endpoint(hasReferences ? "image-to-video" : "text-to-video");
   if (provider === SEEDREAM_55_PROVIDER) return seedream55Endpoint(hasReferences);
   if (provider === HEYGEN_VOICE_PROVIDER) return HEYGEN_VOICE_MODEL;
   if (provider === GEMINI_TTS_PROVIDER) return GEMINI_TTS_MODEL;
@@ -290,7 +292,9 @@ export async function estimateGenerationCreditsWithLivePricing(input: {
     ? seedanceFlashEndpoint("reference-to-video")
     : input.provider === HAPPY_WAN_PROVIDER && input.videoWorkflow === "reference-to-video"
       ? happyWanEndpoint("reference-to-video")
-      : input.provider === "heygen-video" && input.videoWorkflow === "reference-to-video"
+      : input.provider === MUSE_VIDEO_2_PROVIDER && input.videoWorkflow === "reference-to-video"
+        ? museVideo2Endpoint("reference-to-video")
+        : input.provider === "heygen-video" && input.videoWorkflow === "reference-to-video"
         ? "heygen/heygen-video/reference-to-video"
         : endpointForProvider(input.provider, input.hasReferences);
   const livePricing = endpointId ? await getFalModelPricing(endpointId) : null;

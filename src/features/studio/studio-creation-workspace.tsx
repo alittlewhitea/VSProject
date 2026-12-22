@@ -123,6 +123,9 @@ export default function StudioCreationWorkspace({ model }: { model: StudioContro
     happyWanAudioUrls,
     happyWanValidationError,
     setHappyWanAudioUrls,
+    museVideo2AudioUrls,
+    museVideo2ValidationError,
+    setMuseVideo2AudioUrls,
     setAcceleration,
     setAudioVoiceGender,
     setAvatarVoiceGender,
@@ -521,6 +524,9 @@ export default function StudioCreationWorkspace({ model }: { model: StudioContro
             happyWanAudioUrls={happyWanAudioUrls}
             happyWanValidationError={happyWanValidationError}
             onHappyWanAudioUrlsChange={setHappyWanAudioUrls}
+            museVideo2AudioUrls={museVideo2AudioUrls}
+            museVideo2ValidationError={museVideo2ValidationError}
+            onMuseVideo2AudioUrlsChange={setMuseVideo2AudioUrls}
             locale={studioI18n.locale}
             pricingTime={model.pricingTime}
             onReferenceVideoUrlChange={setReferenceVideoUrl}

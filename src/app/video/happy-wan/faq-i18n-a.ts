@@ -17,7 +17,7 @@ export function buildFaqSetA(entryCredits4s: number): Record<"en" | "zh-CN" | "z
       ["Is there an uncensored HappyWan?", "No official uncensored version exists. Alibaba, fal.ai, and DreamFace enforce mandatory safety filtering to block explicit/NSFW, violent/gore, non-consensual deepfake, and illegal content."],
       ["What’s the difference between HappyWan and Wan 3?", "HappyWan is the next-generation successor built by merging Alibaba’s Wan and HappyHorse teams. Compared with Wan 3.0’s 30-second cap, HappyWan extends single-pass output to 45 seconds, expands reference conditioning up to 70 assets, and upgrades realism, multi-shot consistency, and multilingual audio/text rendering."],
       ["What is HappyHorse?", "HappyHorse (including Happy Horse 1.1) is Alibaba’s earlier audio-synchronized video model line recognized for realistic physical motion and multilingual lip-sync. The HappyHorse team merged with the Wan team inside Alibaba ATH Lab to create HappyWan."],
-      ["Is HappyWan free?", `HappyWan is a commercial pay-as-you-go cloud model, not permanently free. On DreamFace there is no subscription required — you pay per clip with non-expiring credits, starting at ${entryCredits4s} credits for a 480p 4-second video (with fal.ai’s 50% launch discount passed through until December 14, 2026 UTC).`],
+      ["Is HappyWan free?", `HappyWan is a commercial pay-as-you-go cloud model, not permanently free. On DreamFace there is no subscription required — you pay per clip with non-expiring credits, starting at ${entryCredits4s} credits for a 480p 4-second video (with fal.ai’s 50% discount passed through until January 14, 2027 UTC).`],
       ["Is HappyWan open source?", "No. Unlike earlier open-weight Wan releases, HappyWan is currently offered as a hosted commercial model via cloud APIs such as fal.ai, Alibaba Model Studio, and browser workspaces like DreamFace."],
       ["How do I use the HappyWan API?", "Developers can call fal.ai’s queue endpoints — alibaba/happy-wan/text-to-video, alibaba/happy-wan/image-to-video, and alibaba/happy-wan/reference-to-video — using a fal API key and JSON parameters such as prompt, resolution, aspect_ratio, duration, audio, start_image_url, end_image_url, and reference_*_urls."],
       ["Can I use HappyWan without coding?", "Yes. Open DreamFace Studio in any browser, choose Happy Wan in Text to Video, Image to Video, or Reference Video, upload your references visually, pick 480p/720p/1080p and 4–45s duration, and click Generate — zero code or API keys needed."]
@@ -37,7 +37,7 @@ export function buildFaqSetA(entryCredits4s: number): Record<"en" | "zh-CN" | "z
       ["有没有无审查（uncensored）版 HappyWan？", "没有官方无审查版本。阿里巴巴官方、fal.ai 以及 DreamFace 均强制启用安全审核机制，禁止生成色情低俗、极端暴力血腥、未经授权的深度伪造或违法内容。"],
       ["HappyWan 和 Wan 3 有什么区别？", "HappyWan 是融合通义万相 Wan 与 HappyHorse 团队后推出的新一代升级旗舰：单次直出时长从 Wan 3.0 的 30 秒提升至 45 秒，全模态参考能力扩展到最多 70 组素材，并全面增强了真实物理质感、多镜头一致性与多语种音画同步。"],
       ["什么是 HappyHorse？", "HappyHorse（含 Happy Horse 1.1）是阿里巴巴早先推出的原生音画同步视频模型系列，以自然动态与多语言口型同步见长。此后 HappyHorse 团队与 Wan 团队在阿里 ATH 实验室合并，共同打造了 HappyWan。"],
-      ["HappyWan 免费吗？", `HappyWan 属于商用按量计费的云端大模型，并非永久免费。在 DreamFace 无需开通订阅，按次消耗永久有效的积分，480p 4 秒默认规格当前低至 ${entryCredits4s} 积分（2026 年 12 月 14 日 UTC 前直接享有 fal.ai 首发 5 折优惠）。`],
+      ["HappyWan 免费吗？", `HappyWan 属于商用按量计费的云端大模型，并非永久免费。在 DreamFace 无需开通订阅，按次消耗永久有效的积分，480p 4 秒默认规格当前低至 ${entryCredits4s} 积分（2027 年 1 月 14 日 UTC 前持续享有 fal.ai 5 折优惠）。`],
       ["HappyWan 开源吗？", "目前不开源。虽然阿里早期 Wan 系列曾开源过部分权重，但 HappyWan 现阶段以云端商用模型形式通过 fal.ai、阿里云百炼及 DreamFace 等平台提供服务，未开放权重下载。"],
       ["如何调用 HappyWan API？", "开发者可使用 fal.ai API Key 调用队列接口 alibaba/happy-wan/text-to-video、alibaba/happy-wan/image-to-video 或 alibaba/happy-wan/reference-to-video，传入 prompt、resolution、aspect_ratio、duration、audio 以及图片/视频/音频 URL 即可，也可通过阿里云百炼接入。"],
       ["不会写代码也能用 HappyWan 吗？", "完全可以。打开浏览器进入 DreamFace 工作台，在文生视频、图生视频或参考生视频中选择 Happy Wan，可视化上传素材、选好 480p/720p/1080p 与 4–45 秒时长后点击生成即可，全程零代码、无需申请 API Key。"]
@@ -57,7 +57,7 @@ export function buildFaqSetA(entryCredits4s: number): Record<"en" | "zh-CN" | "z
       ["有沒有無審查版 HappyWan？", "沒有官方無審查版本。阿里巴巴、fal.ai 與 DreamFace 均強制啟用內容安全審核，封鎖色情、血腥暴力與未授權深偽等違規內容。"],
       ["HappyWan 和 Wan 3 有什麼不同？", "HappyWan 合併了 Wan 與 HappyHorse 團隊，單次長度從 Wan 3.0 的 30 秒升級至 45 秒、支援最多 70 組全模態參考，並強化真實物理細節與多語言影音同步。"],
       ["什麼是 HappyHorse？", "HappyHorse（含 Happy Horse 1.1）是阿里巴巴早先推出的原生影音同步影片模型系列，之後與 Wan 團隊合併於 ATH 實驗室共同開發 HappyWan。"],
-      ["HappyWan 免費嗎？", `屬於商用按量計費的雲端模型，非永久免費。在 DreamFace 免訂閱即可按次使用，480p 4 秒預設規格目前只要 ${entryCredits4s} 點數（2026 年 12 月 14 日 UTC 前享有首發 5 折）。`],
+      ["HappyWan 免費嗎？", `屬於商用按量計費的雲端模型，非永久免費。在 DreamFace 免訂閱即可按次使用，480p 4 秒預設規格目前只要 ${entryCredits4s} 點數（2027 年 1 月 14 日 UTC 前持續享有 5 折）。`],
       ["HappyWan 開源嗎？", "目前未開源，現階段僅透過 fal.ai、阿里雲 Model Studio 與 DreamFace 等雲端服務提供，未開放權重下載。"],
       ["如何使用 HappyWan API？", "開發者可透過 fal.ai API Key 呼叫 alibaba/happy-wan/text-to-video、image-to-video 或 reference-to-video 端點，帶入 prompt、resolution、duration、audio 與媒體連結即可。"],
       ["不會寫程式也能用 HappyWan 嗎？", "可以。直接開啟 DreamFace Studio 選擇 Happy Wan，拖放上傳圖片/影片/音訊並選擇解析度與秒數即可一鍵生成，完全免程式碼。"]
@@ -77,7 +77,7 @@ export function buildFaqSetA(entryCredits4s: number): Record<"en" | "zh-CN" | "z
       ["無検閲（uncensored）版の HappyWan はありますか？", "公式の無検閲版はありません。Alibaba・fal.ai・DreamFace のいずれも安全フィルターを必須で有効にし、NSFW・残虐表現・無断ディープフェイクを防止しています。"],
       ["HappyWan と Wan 3 の違いは？", "HappyWan は Wan と HappyHorse の統合後継モデルで、単発生成上限を Wan 3.0 の30秒から45秒へ拡張し、最大70素材のマルチモーダル制御と多言語音声・リアリズムを大幅に強化しています。"],
       ["HappyHorse とは何ですか？", "HappyHorse（Happy Horse 1.1 等）は、自然な動きと多言語リップシンクで評価された Alibaba の従来動画モデル系列で、Wan チームと合流して HappyWan を生み出しました。"],
-      ["HappyWan は無料ですか？", `商用クラウドモデルのため完全無料ではありませんが、DreamFace ではサブスク不要・従量課金で利用でき、480p 4秒は ${entryCredits4s} クレジットから（2026年12月14日 UTC まで50% OFF 適用）。`],
+      ["HappyWan は無料ですか？", `商用クラウドモデルのため完全無料ではありませんが、DreamFace ではサブスク不要・従量課金で利用でき、480p 4秒は ${entryCredits4s} クレジットから（2027年1月14日 UTC まで50% OFF 適用）。`],
       ["HappyWan はオープンソースですか？", "いいえ。現時点ではウェイト非公開の商用モデルであり、fal.ai・Alibaba Model Studio・DreamFace などのクラウド環境で提供されています。"],
       ["HappyWan API の使い方は？", "fal API キーを使って alibaba/happy-wan/text-to-video / image-to-video / reference-to-video の各キュー API に prompt、resolution、duration、audio、メディア URL を送信します。"],
       ["プログラミングなしで HappyWan を使えますか？", "はい。DreamFace Studio をブラウザで開き、Happy Wan を選んで素材をアップロードするだけで、コード不要・APIキー不要でそのまま生成できます。"]
@@ -97,7 +97,7 @@ export function buildFaqSetA(entryCredits4s: number): Record<"en" | "zh-CN" | "z
       ["무검열(uncensored) HappyWan이 있나요?", "공식 무검열 버전은 없습니다. Alibaba, fal.ai, DreamFace 모두 NSFW·잔혹 폭력·무단 딥페이크를 차단하는 안전 필터를 필수 적용합니다."],
       ["HappyWan과 Wan 3의 차이는 무엇인가요?", "HappyWan은 Wan과 HappyHorse 팀이 합쳐진 차세대 후속 모델로, 단일 생성 길이를 Wan 3.0의 30초에서 45초로 늘리고 최대 70개 멀티모달 참조와 사실감·다국어 오디오를 업그레이드했습니다."],
       ["HappyHorse는 무엇인가요?", "HappyHorse(Happy Horse 1.1 등)는 자연스러운 모션과 다국어 립싱크로 알려진 Alibaba의 이전 영상 모델 라인업으로, Wan 팀과 통합되어 HappyWan을 탄생시켰습니다."],
-      ["HappyWan은 무료인가요?", `유료 클라우드 모델로 영구 무료는 아닙니다. DreamFace에서는 구독 없이 종량제로 이용할 수 있으며 480p 4초 기준 ${entryCredits4s}크레딧부터 시작합니다(2026년 12월 14일 UTC까지 출시 50% 할인 적용).`],
+      ["HappyWan은 무료인가요?", `유료 클라우드 모델로 영구 무료는 아닙니다. DreamFace에서는 구독 없이 종량제로 이용할 수 있으며 480p 4초 기준 ${entryCredits4s}크레딧부터 시작합니다(2027년 1월 14일 UTC까지 50% 할인 적용).`],
       ["HappyWan은 오픈소스인가요?", "아니요. 이전 일부 Wan 모델과 달리 HappyWan은 가중치가 공개되지 않은 상용 클라우드 모델로 fal.ai, Alibaba Model Studio, DreamFace에서 호스팅됩니다."],
       ["HappyWan API는 어떻게 사용하나요?", "fal API 키로 alibaba/happy-wan/text-to-video, image-to-video, reference-to-video 엔드포인트에 prompt, resolution, duration, audio 및 미디어 URL을 전달하면 됩니다."],
       ["코딩 없이 HappyWan을 사용할 수 있나요?", "네. 브라우저에서 DreamFace Studio를 열고 Happy Wan을 선택한 뒤 소재를 업로드해 클릭 한 번으로 생성할 수 있습니다."]
@@ -117,7 +117,7 @@ export function buildFaqSetA(entryCredits4s: number): Record<"en" | "zh-CN" | "z
       ["¿Existe un HappyWan sin censura (uncensored)?", "No existe una versión oficial sin censura. Alibaba, fal.ai y DreamFace aplican filtros de seguridad obligatorios contra contenido explícito, violencia extrema y deepfakes no consensuados."],
       ["¿Cuál es la diferencia entre HappyWan y Wan 3?", "HappyWan es el sucesor creado al unir los equipos Wan y HappyHorse: amplía el límite de 30s de Wan 3.0 a 45s, eleva las referencias hasta 70 activos y mejora el realismo físico y el audio multilingüe."],
       ["¿Qué es HappyHorse?", "HappyHorse (incluido Happy Horse 1.1) es la línea anterior de modelos de video con audio nativo de Alibaba, cuyo equipo se fusionó con Wan en ATH Lab para construir HappyWan."],
-      ["¿Es gratis HappyWan?", `Es un modelo comercial de pago por uso en la nube, no gratuito permanentemente. En DreamFace no requiere suscripción y un clip 480p de 4s cuesta desde ${entryCredits4s} créditos (con 50% OFF hasta el 14 de dic de 2026 UTC).`],
+      ["¿Es gratis HappyWan?", `Es un modelo comercial de pago por uso en la nube, no gratuito permanentemente. En DreamFace no requiere suscripción y un clip 480p de 4s cuesta desde ${entryCredits4s} créditos (con 50% OFF hasta el 14 de ene de 2027 UTC).`],
       ["¿Es HappyWan de código abierto?", "No. A diferencia de versiones anteriores de Wan, HappyWan se ofrece hoy como modelo comercial alojado en la nube mediante APIs como fal.ai, Alibaba Model Studio y estudios como DreamFace."],
       ["¿Cómo uso la API de HappyWan?", "Con una clave API de fal.ai llama a alibaba/happy-wan/text-to-video, image-to-video o reference-to-video enviando prompt, resolution, aspect_ratio, duration, audio y URLs de medios."],
       ["¿Puedo usar HappyWan sin programar?", "Sí. Abre DreamFace Studio en tu navegador, selecciona Happy Wan, sube tus referencias visualmente y haz clic en Generar sin escribir código ni gestionar claves API."]
@@ -137,7 +137,7 @@ export function buildFaqSetA(entryCredits4s: number): Record<"en" | "zh-CN" | "z
       ["Existe-t-il un HappyWan non censuré (uncensored) ?", "Non, aucune version officielle non censurée n’existe. Alibaba, fal.ai et DreamFace imposent un filtre de sécurité bloquant contenus explicites, violence extrême et deepfakes non consentis."],
       ["Quelle est la différence entre HappyWan et Wan 3 ?", "HappyWan succède à Wan 3.0 en unissant les équipes Wan et HappyHorse : la durée passe de 30s à 45s en une passe, les références montent à 70 actifs, et le réalisme ainsi que l’audio multilingue progressent nettement."],
       ["Qu’est-ce que HappyHorse ?", "HappyHorse (dont Happy Horse 1.1) est la lignée antérieure de modèles vidéo audio-synchronisés d’Alibaba, dont l’équipe a fusionné avec Wan au sein d’ATH Lab pour créer HappyWan."],
-      ["HappyWan est-il gratuit ?", `C’est un modèle cloud commercial à l’usage, pas gratuit en permanence. Sur DreamFace, aucun abonnement n’est requis : un clip 480p de 4s commence à ${entryCredits4s} crédits (avec -50% jusqu’au 14 déc 2026 UTC).`],
+      ["HappyWan est-il gratuit ?", `C’est un modèle cloud commercial à l’usage, pas gratuit en permanence. Sur DreamFace, aucun abonnement n’est requis : un clip 480p de 4s commence à ${entryCredits4s} crédits (avec -50% jusqu’au 14 janv 2027 UTC).`],
       ["HappyWan est-il open source ?", "Non. Contrairement à d’anciens modèles Wan à poids ouverts, HappyWan est actuellement proposé uniquement comme modèle commercial hébergé via fal.ai, Alibaba Model Studio et DreamFace."],
       ["Comment utiliser l’API HappyWan ?", "Avec une clé API fal.ai, appelez alibaba/happy-wan/text-to-video, image-to-video ou reference-to-video en passant prompt, resolution, aspect_ratio, duration, audio et vos URL médias."],
       ["Puis-je utiliser HappyWan sans coder ?", "Oui. Ouvrez DreamFace Studio dans votre navigateur, sélectionnez Happy Wan, importez vos visuels ou audios et cliquez sur Générer sans aucune ligne de code."]
@@ -157,7 +157,7 @@ export function buildFaqSetA(entryCredits4s: number): Record<"en" | "zh-CN" | "z
       ["Gibt es eine unzensierte (uncensored) HappyWan-Version?", "Nein, eine offizielle unzensierte Version existiert nicht. Alibaba, fal.ai und DreamFace aktivieren verbindliche Sicherheitsfilter gegen NSFW-, Gewalt- und nicht einvernehmliche Deepfake-Inhalte."],
       ["Was ist der Unterschied zwischen HappyWan und Wan 3?", "HappyWan ist der Nachfolger aus der Zusammenlegung von Wan und HappyHorse: die Einzellänge wächst von 30s (Wan 3.0) auf 45s, Referenzen steigen auf 70 Assets, dazu kommen realistischere Physik und besseres mehrsprachiges Audio."],
       ["Was ist HappyHorse?", "HappyHorse (u. a. Happy Horse 1.1) ist Alibabas frühere Videomodell-Reihe mit nativer Audiosynchronisation und Lippensync, deren Team im ATH Lab mit dem Wan-Team für HappyWan zusammengeführt wurde."],
-      ["Ist HappyWan kostenlos?", `HappyWan ist ein kommerzielles Pay-as-you-go-Cloudmodell, nicht dauerhaft kostenlos. In DreamFace brauchst du kein Abo: Ein 480p-4s-Clip startet ab ${entryCredits4s} Credits (inkl. 50% Launch-Rabatt bis 14. Dez 2026 UTC).`],
+      ["Ist HappyWan kostenlos?", `HappyWan ist ein kommerzielles Pay-as-you-go-Cloudmodell, nicht dauerhaft kostenlos. In DreamFace brauchst du kein Abo: Ein 480p-4s-Clip startet ab ${entryCredits4s} Credits (inkl. 50% Rabatt bis 14. Jan 2027 UTC).`],
       ["Ist HappyWan Open Source?", "Nein. Anders als frühere Open-Weight-Releases von Wan wird HappyWan derzeit ausschließlich als gehostetes kommerzielles Modell über fal.ai, Alibaba Model Studio und DreamFace angeboten."],
       ["Wie nutze ich die HappyWan-API?", "Über fal.ai rufst du mit einem API-Key alibaba/happy-wan/text-to-video, image-to-video oder reference-to-video auf und übergibst prompt, resolution, aspect_ratio, duration, audio sowie Medien-URLs."],
       ["Kann ich HappyWan ohne Programmieren nutzen?", "Ja. Öffne DreamFace Studio im Browser, wähle Happy Wan, lade Referenzen per Klick hoch und starte die Generierung komplett ohne Code oder API-Key."]

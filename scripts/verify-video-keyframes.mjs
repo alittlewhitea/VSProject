@@ -19,6 +19,7 @@ const heygenVoice = projectLoader()('src/lib/heygen-voice.ts');
 const providerHelpers = {
   ...projectLoader()('src/lib/seedance-flash.ts'),
   ...projectLoader()('src/lib/happy-wan.ts'),
+  ...projectLoader()('src/lib/muse-video.ts'),
   ...projectLoader()('src/lib/seedream-55.ts'),
   ...projectLoader()('src/lib/topaz-video-upscale.ts'),
   ...projectLoader()('src/lib/seed-audio-translation.ts')
@@ -94,4 +95,9 @@ const happyWanI2v = builders.buildFalInput({ mode: 'video', provider: 'happy-wan
 assert.equal(builders.getModelId('video', 'happy-wan-video', true), 'alibaba/happy-wan/image-to-video');
 assert.equal(builders.getModelId('video', 'happy-wan-video', false), 'alibaba/happy-wan/text-to-video');
 assert.equal(happyWanI2v.start_image_url, start); assert.equal(happyWanI2v.end_image_url, end); assert.equal(happyWanI2v.audio, true); assert.equal(happyWanI2v.duration, 4); assert.equal(happyWanI2v.resolution, '480p');
-console.log('Video keyframe checks passed: actual payloads, frame ordering, single-image restrictions, Gemini 1.2 endpoints, Happy Wan keyframes and unchanged H3 safety/Avatar. No paid calls.');
+assert.equal(frames.videoSupportsEndFrame('muse-video-2'), false);
+const museI2v = builders.buildFalInput({ mode: 'video', provider: 'muse-video-2', videoWorkflow: 'image-to-video', imageUrls: [start], duration: '4s', ratio: 'source', resolution: '720p' }, 'Animate painting');
+assert.equal(builders.getModelId('video', 'muse-video-2', true), 'meta/muse-video-2/image-to-video');
+assert.equal(builders.getModelId('video', 'muse-video-2', false), 'meta/muse-video-2/text-to-video');
+assert.equal(museI2v.image_url, start); assert.equal(museI2v.duration, 4); assert.equal(museI2v.resolution, '720p'); assert.equal('aspect_ratio' in museI2v, false);
+console.log('Video keyframe checks passed: actual payloads, frame ordering, single-image restrictions, Gemini 1.2 endpoints, Happy Wan keyframes, Muse Video 2 payloads and unchanged H3 safety/Avatar. No paid calls.');

@@ -124,7 +124,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     },
     ...locales.map((locale) => ({
       url: absoluteUrl(baseUrl, locale === defaultLocale ? "/video/happy-wan" : `/${locale}/video/happy-wan`),
-      lastModified: "2026-12-08",
+      lastModified: "2026-12-22",
       changeFrequency: "weekly" as const,
       priority: 0.88,
       alternates: {
@@ -133,6 +133,20 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
             locales.map((code) => [code, absoluteUrl(baseUrl, code === defaultLocale ? "/video/happy-wan" : `/${code}/video/happy-wan`)])
           ),
           "x-default": absoluteUrl(baseUrl, "/video/happy-wan")
+        }
+      }
+    })),
+    ...locales.map((locale) => ({
+      url: absoluteUrl(baseUrl, locale === defaultLocale ? "/video/muse-video-2" : `/${locale}/video/muse-video-2`),
+      lastModified: "2026-12-22",
+      changeFrequency: "weekly" as const,
+      priority: 0.88,
+      alternates: {
+        languages: {
+          ...Object.fromEntries(
+            locales.map((code) => [code, absoluteUrl(baseUrl, code === defaultLocale ? "/video/muse-video-2" : `/${code}/video/muse-video-2`)])
+          ),
+          "x-default": absoluteUrl(baseUrl, "/video/muse-video-2")
         }
       }
     })),

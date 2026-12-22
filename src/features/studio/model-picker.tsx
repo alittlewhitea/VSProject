@@ -329,6 +329,9 @@ export function ModelPicker({ value, options, translate, onChange, compact = fal
     const creditTag = selected.credits === 0
       ? translate("studio.modelPicker.filter.free")
       : `${selected.credits}`;
+    const showInlineBadge = Boolean(
+      selected.badge && selected.badge.trim().toLowerCase() !== selected.group.trim().toLowerCase()
+    );
     return <>
       <button
         ref={triggerRef}
@@ -362,6 +365,11 @@ export function ModelPicker({ value, options, translate, onChange, compact = fal
           <span className="df-model-trigger-eyebrow">
             <span>{translate("studio.modelPicker.label")}</span>
             {hasChoices ? <span className="df-model-trigger-count">{options.length}</span> : null}
+            {showInlineBadge ? (
+              <span className="inline-flex items-center rounded-full bg-orange-500/15 px-1.5 py-0.5 text-[9.5px] font-bold leading-none text-orange-600 dark:text-orange-300">
+                {selected.badge}
+              </span>
+            ) : null}
           </span>
           <span className="df-model-trigger-name" title={selected.label}>{selected.label}</span>
         </span>

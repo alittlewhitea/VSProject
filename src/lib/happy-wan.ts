@@ -18,7 +18,7 @@ export function happyWanStudioHref(
     ...settings
   })}`;
 }
-export const HAPPY_WAN_PROMOTION_END = Date.parse("2026-12-14T00:00:00Z");
+export const HAPPY_WAN_PROMOTION_END = Date.parse("2027-01-15T00:00:00Z");
 
 export const HAPPY_WAN_RESOLUTIONS = ["480p", "720p", "1080p"] as const;
 export type HappyWanResolution = (typeof HAPPY_WAN_RESOLUTIONS)[number];

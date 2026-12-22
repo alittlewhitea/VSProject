@@ -1,4 +1,5 @@
 import { GEMINI_TTS_PROVIDER } from "../../lib/gemini-tts";
+import { HAPPY_WAN_PROVIDER } from "../../lib/happy-wan";
 import { SEEDREAM_55_PROVIDER } from "../../lib/seedream-55";
 import { HEYGEN_VOICE_PROVIDER } from "../../lib/heygen-voice";
 import { GPT_IMAGE_EXAMPLE_PROMPTS,GPT_IMAGE_SIZES,isGptImageProvider,normalizeGptImageProvider } from "../../lib/gpt-image-models";
@@ -329,18 +330,18 @@ export const WORKFLOW_META: Record<
   "text-to-video": {
     label: "Text to Video",
     description: "Turn a written scene into a short video.",
-    recommendedProvider: "grok-video",
+    recommendedProvider: HAPPY_WAN_PROVIDER,
     providers: VIDEO_PROVIDERS_BY_WORKFLOW["text-to-video"]
   },
   "image-to-video": {
     label: "Image to Video",
     description: "Animate a reference image into a short video.",
-    recommendedProvider: "grok-video",
+    recommendedProvider: HAPPY_WAN_PROVIDER,
     providers: VIDEO_PROVIDERS_BY_WORKFLOW["image-to-video"]
   },
   "reference-to-video": {
     label: "Reference Video", description: "Create a new video using a reference video and optional subject images.",
-    recommendedProvider: "heygen-video", providers: VIDEO_PROVIDERS_BY_WORKFLOW["reference-to-video"]
+    recommendedProvider: HAPPY_WAN_PROVIDER, providers: VIDEO_PROVIDERS_BY_WORKFLOW["reference-to-video"]
   },
   "video-upscale": {
     label: "Video Upscale",

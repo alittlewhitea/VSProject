@@ -1,6 +1,7 @@
 import { GEMINI_OMNI_RESOLUTIONS } from "../../lib/gemini-omni";
 import { SEEDANCE_FLASH_PROVIDER, SEEDANCE_FLASH_DURATIONS, SEEDANCE_FLASH_RATIOS, SEEDANCE_FLASH_RESOLUTIONS } from "../../lib/seedance-flash";
 import { HAPPY_WAN_PROVIDER, HAPPY_WAN_DURATIONS, HAPPY_WAN_RATIOS, HAPPY_WAN_RESOLUTIONS } from "../../lib/happy-wan";
+import { MUSE_VIDEO_2_PROVIDER, MUSE_VIDEO_2_DURATIONS, MUSE_VIDEO_2_I2V_RATIOS, MUSE_VIDEO_2_RATIOS, MUSE_VIDEO_2_RESOLUTIONS } from "../../lib/muse-video";
 import { HEYGEN_HD_ASPECT_RATIOS, heygenRequiresHdAspectRatio } from "../../lib/heygen-video-options";
 
 export type StudioVideoWorkflow = "text-to-video" | "image-to-video" | "reference-to-video";
@@ -265,6 +266,28 @@ export const VIDEO_MODEL_CONFIGS: Record<string, VideoModelConfig> = {
       "image-to-video": { provider: "happy-horse-video", workflow: "image-to-video", modelLabel: "Happy Horse 1.1", prompts: [HAPPY_HORSE_IMAGE_PROMPT], videoUrl: "https://v3b.fal.media/files/b/0a9f39fd/N9U9ZDVOZvX13yQTzx0wN_NrDUbOAF.mp4", posterUrl: "https://refinery.fal.media/url/https%3A%2F%2Fv3b.fal.media%2Ffiles%2Fb%2F0a9f39fd%2FN9U9ZDVOZvX13yQTzx0wN_NrDUbOAF.mp4/tr:so-0,w-1024,q-80/N9U9ZDVOZvX13yQTzx0wN_NrDUbOAF.webp", sourceImageUrl: HAPPY_HORSE_IMAGE_URL, sourceImageShape: "portrait", videoShape: "portrait", badgeParts: ["1080p", "3:4"], badgeHasAudio: true, settings: { duration: "10s", ratio: "3:4", resolution: "1080p", generateAudio: true } }
     }
   },
+  [MUSE_VIDEO_2_PROVIDER]: {
+    id: MUSE_VIDEO_2_PROVIDER,
+    meta: {
+      label: "Meta Muse Video 2",
+      shortLabel: "Muse Video 2",
+      speed: "Fast",
+      quality: "Audio + 20 Refs",
+      bestFor: "Meta text-to-video, image-to-video, and multi-reference video (4–30s at 720p) with native synchronized dialogue and audio"
+    },
+    group: "betterQuality",
+    workflows: {
+      "text-to-video": { ratios: [...MUSE_VIDEO_2_RATIOS] },
+      "image-to-video": { ratios: [...MUSE_VIDEO_2_I2V_RATIOS] },
+      "reference-to-video": { ratios: [...MUSE_VIDEO_2_RATIOS] }
+    },
+    durations: [...MUSE_VIDEO_2_DURATIONS],
+    resolutions: [...MUSE_VIDEO_2_RESOLUTIONS],
+    defaultDuration: "4s",
+    defaultResolution: "720p",
+    showResolutionControl: false,
+    showAudioControl: false
+  },
   [HAPPY_WAN_PROVIDER]: {
     id: HAPPY_WAN_PROVIDER,
     meta: {
@@ -340,9 +363,9 @@ export const VIDEO_PROVIDER_META: Record<string, VideoProviderMeta> = {
 };
 
 export const VIDEO_PROVIDERS_BY_WORKFLOW: Record<StudioVideoWorkflow, string[]> = {
-  "reference-to-video": ["heygen-video", HAPPY_WAN_PROVIDER, SEEDANCE_FLASH_PROVIDER],
-  "text-to-video": ["grok-video", HAPPY_WAN_PROVIDER, "heygen-video", "minimax-h3-max-turbo-video", "minimax-h3-max-video", "flux-3-max-video", "gemini-omni-flash-video", "seedance-mini-video", "happy-horse-video", "kling-video", "seedance-video", SEEDANCE_FLASH_PROVIDER],
-  "image-to-video": ["grok-video", HAPPY_WAN_PROVIDER, "heygen-video", "minimax-h3-max-turbo-video", "minimax-h3-max-video", "flux-3-max-video", "gemini-omni-flash-video", "seedance-mini-video", "happy-horse-video", "kling-video", "seedance-video", SEEDANCE_FLASH_PROVIDER]
+  "reference-to-video": [HAPPY_WAN_PROVIDER, MUSE_VIDEO_2_PROVIDER, "heygen-video", SEEDANCE_FLASH_PROVIDER],
+  "text-to-video": [HAPPY_WAN_PROVIDER, MUSE_VIDEO_2_PROVIDER, "grok-video", "heygen-video", "minimax-h3-max-turbo-video", "minimax-h3-max-video", "flux-3-max-video", "gemini-omni-flash-video", "seedance-mini-video", "happy-horse-video", "kling-video", "seedance-video", SEEDANCE_FLASH_PROVIDER],
+  "image-to-video": [HAPPY_WAN_PROVIDER, MUSE_VIDEO_2_PROVIDER, "grok-video", "heygen-video", "minimax-h3-max-turbo-video", "minimax-h3-max-video", "flux-3-max-video", "gemini-omni-flash-video", "seedance-mini-video", "happy-horse-video", "kling-video", "seedance-video", SEEDANCE_FLASH_PROVIDER]
 };
 
 export const VIDEO_EXAMPLE_PROMPTS = Object.values(VIDEO_MODEL_CONFIGS)
@@ -368,6 +391,7 @@ export function videoModelDefaultResolution(provider: string) {
 
 export function videoModelDefaultGenerateAudio(provider: string) {
   return (
+    provider === MUSE_VIDEO_2_PROVIDER ||
     provider === HAPPY_WAN_PROVIDER ||
     provider === "flux-3-max-video" ||
     provider === SEEDANCE_FLASH_PROVIDER ||

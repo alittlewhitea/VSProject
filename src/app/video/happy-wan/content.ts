@@ -9,7 +9,7 @@ import { estimateGenerationCredits } from "../../../lib/model-pricing";
 
 export const PAGE_PATH = HAPPY_WAN_GUIDE_PATH;
 export const RELEASED_AT = "2026-12-08";
-export const UPDATED_AT = "2026-12-08";
+export const UPDATED_AT = "2026-12-22";
 export const PROMO_END_ISO = new Date(HAPPY_WAN_PROMOTION_END).toISOString();
 
 export const OFFICIAL_DOC_URL = "https://alidocs.dingtalk.com/i/nodes/Gl6Pm2Db8DMGQKRatyO5jnrBWxLq0Ee4";
