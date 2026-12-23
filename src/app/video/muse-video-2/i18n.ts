@@ -95,7 +95,7 @@ export type MuseVideo2PageCopy = {
 const EN: MuseVideo2PageCopy = {
   pageTitle: "Meta Muse Video 2: Synchronized Audio, 20 Image Refs, 4–30s Pricing & FAQ | DreamFace",
   pageDescription:
-    "Generate videos with Meta Muse Video 2 on DreamFace: 4–30s 720p clips with synchronized audio & dialogue, up to 20 reference images + 5 audio clips, 6 aspect ratios, and at-cost 4s entry pricing.",
+    "Generate videos with Meta Muse Video 2 on DreamFace: 4–30s 720p clips with synchronized audio & dialogue, up to 20 reference images + 5 audio clips, 6 aspect ratios, and 50% OFF through Jan 1, 2027 (4s from 24 credits).",
   breadcrumbHome: "Home",
   breadcrumbVideo: "AI Video",
   eyebrow: "Meta AI Research · Released Dec 16, 2026",
@@ -107,11 +107,11 @@ const EN: MuseVideo2PageCopy = {
   ctaText: "Text to Video",
   ctaImage: "Image to Video",
   ctaReference: "20-Image Reference Video",
-  promoBanner: "Default 720p · 4s priced at cost (48 credits) · Native synchronized audio included",
+  promoBanner: "50% OFF through Jan 1, 2027 UTC · 720p 4s from 24 credits (at cost) · Native audio included",
   availability: "Live now in DreamFace Studio via fal.ai · No subscription required.",
   jumpToFaq: "Read all 10 FAQs",
   visualHeader: "META/MUSE-VIDEO-2 · 3 STUDIO WORKFLOWS",
-  visualBadge: "720p · 4–30s",
+  visualBadge: "50% OFF · JAN 1",
   flowSteps: [
     { title: "Text to Video", subtitle: "4–30s scenes with synchronized dialogue, foley & music", tag: "6 Ratios" },
     { title: "Image to Video", subtitle: "Animate any opening frame with camera & expression direction", tag: "First Frame" },
@@ -122,7 +122,7 @@ const EN: MuseVideo2PageCopy = {
     { value: "4–30s", label: "configurable clip duration" },
     { value: "20 + 5", label: "max image & audio references" },
     { value: "6", label: "aspect ratios (16:9 to 21:9)" },
-    { value: "$0.08/s", label: "transparent base rate (48 cr / 4s)" }
+    { value: "$0.04/s", label: "50% OFF thru Jan 1 (24 cr / 4s)" }
   ],
   nav: {
     examples: "Video Demos",
@@ -207,14 +207,14 @@ const EN: MuseVideo2PageCopy = {
     ["Providers", "Developed by Meta (1 provider on OpenRouter: Meta); hosted on fal.ai & live in DreamFace Studio"]
   ],
   pricingEyebrow: "Transparent pay-as-you-go pricing",
-  pricingTitle: "Lowest 720p 4s tier priced at cost — zero markup to test.",
+  pricingTitle: "50% OFF through Jan 1 — lowest 720p 4s tier from 24 credits.",
   pricingP1:
-    "Muse Video 2’s base API rate is $0.08 per second for 720p video output (and $0.08/s for video input). On DreamFace, our default 720p 4-second clip is priced right at break-even (48 credits = $0.32 equivalent) so you can draft prompts, motion, and voice direction with minimal spend.",
+    "Muse Video 2’s list API rate is $0.08/s for 720p video output, and fal.ai’s 50% OFF promotion brings it down to $0.04/s through January 1, 2027 UTC. DreamFace passes that full 50% discount directly through — pricing the default 720p 4-second clip at cost (24 credits during promo; 48 credits list).",
   pricingP2:
     "Need 5–30 second cuts? Longer durations scale transparently per second with non-expiring credits, zero subscription lock-in, and automatic full credit refunds if any job fails.",
   pricingCta: "Launch Muse Video 2 in Studio",
   pricingCardTitle: "720p · 4-second video (default)",
-  pricingCardPromoTag: "Break-even entry tier · Native audio included",
+  pricingCardPromoTag: "50% OFF through Jan 1, 2027 UTC · At-cost 4s",
   pricingCardSub: "No subscription · Non-expiring credits · Auto-refund on failure",
   creditsUnit: "credits",
   entryTierBadge: "At-cost entry",
@@ -261,7 +261,7 @@ const EN: MuseVideo2PageCopy = {
 const ZH_CN: MuseVideo2PageCopy = {
   pageTitle: "Meta Muse Video 2 视频大模型：音画同步、20 图参考、4–30 秒成本价试稿与 FAQ | DreamFace",
   pageDescription:
-    "在 DreamFace 立即体验 Meta 官方发布的 Muse Video 2：720p 原生音画同步、4–30 秒自由时长、最多 20 张参考图 + 5 条参考音频、6 种画幅比例，默认 720p 4 秒按成本价仅 48 积分。",
+    "在 DreamFace 立即体验 Meta 官方发布的 Muse Video 2：720p 原生音画同步、4–30 秒自由时长、最多 20 张参考图 + 5 条参考音频、6 种画幅比例，限时 5 折至 1 月 1 日，默认 720p 4 秒成本价仅 24 积分。",
   breadcrumbHome: "首页",
   breadcrumbVideo: "AI 视频",
   eyebrow: "Meta AI Research · 2026 年 12 月 16 日正式发布",
@@ -273,11 +273,11 @@ const ZH_CN: MuseVideo2PageCopy = {
   ctaText: "文生视频",
   ctaImage: "图生视频",
   ctaReference: "20 图 + 5 音频参考生视频",
-  promoBanner: "默认 720p · 4 秒按成本价让利（48 积分）· 原生同步音轨免加价",
+  promoBanner: "限时 5 折至 2027 年 1 月 1 日 UTC · 默认 720p 4 秒成本价仅 24 积分 · 原生音轨免加价",
   availability: "现已通过 fal.ai 全量上线 DreamFace 工作台 · 免订阅按次计费。",
   jumpToFaq: "查看 10 个核心 FAQ",
   visualHeader: "META/MUSE-VIDEO-2 · 三大工作流已上线",
-  visualBadge: "720p · 4–30s",
+  visualBadge: "限时 5 折 · 至 1/1",
   flowSteps: [
     { title: "文生视频（Text to Video）", subtitle: "4–30 秒场景直出，原生同步对白、环境音效与背景配乐", tag: "6 种画幅" },
     { title: "图生视频（Image to Video）", subtitle: "单张首帧驱动自然动作、眼神表情与镜头运动", tag: "首帧驱动" },
@@ -288,7 +288,7 @@ const ZH_CN: MuseVideo2PageCopy = {
     { value: "4–30s", label: "单次自由配置时长" },
     { value: "20 + 5", label: "最多参考图与参考音频" },
     { value: "6", label: "画幅比例（16:9 至 21:9）" },
-    { value: "$0.08/s", label: "基准费率（4 秒成本价 48 积分）" }
+    { value: "$0.04/s", label: "5 折至 1/1（4 秒成本价 24 积分）" }
   ],
   nav: {
     examples: "实拍级视频演示",
@@ -373,14 +373,14 @@ const ZH_CN: MuseVideo2PageCopy = {
     ["提供方", "由 Meta 研发（OpenRouter 由 Meta 1 家提供）；托管于 fal.ai 并已接入 DreamFace Studio"]
   ],
   pricingEyebrow: "透明按次积分计费",
-  pricingTitle: "最低 720p 4 秒档按成本价直出，零加价低门槛试稿。",
+  pricingTitle: "限时 5 折至 1 月 1 日，默认 720p 4 秒低至 24 积分。",
   pricingP1:
-    "Muse Video 2 的官方 API 基准价为 720p 视频输出 $0.08/秒（视频输入同为 $0.08/秒）。在 DreamFace，我们将默认最低规格 720p 4 秒（上游成本 $0.32）直接按 1:1 成本价定为 48 积分，方便你零负担验证提示词、镜头与对白效果。",
+    "Muse Video 2 官方基准价为 720p 视频输出 $0.08/秒；2027 年 1 月 1 日 UTC 前 fal.ai 提供限时 5 折（$0.04/秒），DreamFace 全额同步让利，默认 720p 4 秒按成本价仅需 24 积分（活动结束后恢复 48 积分成本价）。",
   pricingP2:
     "需要 5–30 秒更长成片时，按秒透明阶梯计费；全程免订阅、购买积分永久有效，任务失败系统自动全额退还积分。",
   pricingCta: "前往工作台使用 Muse Video 2",
   pricingCardTitle: "720p · 4 秒默认规格",
-  pricingCardPromoTag: "最低档成本价直出 · 含原生同步音轨",
+  pricingCardPromoTag: "2027 年 1 月 1 日 UTC 前限时 5 折 · 4 秒成本价",
   pricingCardSub: "免订阅 · 积分永久有效 · 生成失败自动全额退回",
   creditsUnit: "积分",
   entryTierBadge: "成本价试稿",
@@ -390,7 +390,7 @@ const ZH_CN: MuseVideo2PageCopy = {
   steps: [
     {
       title: "先用 720p 4 秒成本价试镜",
-      body: "先用 48 积分的 4 秒默认档测试构图、光线、角色神态与音色，满意后再拉长到 10–30 秒出最终成片。"
+      body: "先用 24 积分的 4 秒 5 折默认档测试构图、光线、角色神态与音色，满意后再拉长到 10–30 秒出最终成片。"
     },
     {
       title: "用 @Image1 和 @Audio1 精准点名素材",
@@ -428,7 +428,7 @@ const ZH_TW: MuseVideo2PageCopy = {
   ...ZH_CN,
   pageTitle: "Meta Muse Video 2 影片大模型：影音同步、20 圖參考、4–30 秒成本價試稿與 FAQ | DreamFace",
   pageDescription:
-    "在 DreamFace 體驗 Meta 官方 Muse Video 2：720p 原生影音同步、4–30 秒長度、最多 20 張參考圖 + 5 條音訊、6 種畫幅，預設 720p 4 秒成本價只要 48 點數。",
+    "在 DreamFace 體驗 Meta 官方 Muse Video 2：720p 原生影音同步、4–30 秒長度、最多 20 張參考圖 + 5 條音訊、6 種畫幅，限時 5 折至 1 月 1 日，預設 720p 4 秒成本價只要 24 點數。",
   breadcrumbHome: "首頁",
   breadcrumbVideo: "AI 影片",
   eyebrow: "Meta AI Research · 2026 年 12 月 16 日正式發布",
@@ -438,7 +438,7 @@ const ZH_TW: MuseVideo2PageCopy = {
   ctaText: "文生影片",
   ctaImage: "圖生影片",
   ctaReference: "20 圖 + 5 音訊參考生影片",
-  promoBanner: "預設 720p · 4 秒成本價回饋（48 點數）· 內建原生同步音軌",
+  promoBanner: "限時 5 折至 2027 年 1 月 1 日 UTC · 預設 720p 4 秒成本價只要 24 點數 · 內建同步音軌",
   availability: "現已透過 fal.ai 全面上線 DreamFace 工作台 · 免訂閱按次計費。",
   jumpToFaq: "查看 10 個常見問題",
   visualHeader: "META/MUSE-VIDEO-2 · 三大工作流已上線",
@@ -458,7 +458,7 @@ const ZH_TW: MuseVideo2PageCopy = {
   tryPromptInStudio: "帶入 Studio 生成",
   pricingCta: "前往工作台使用 Muse Video 2",
   pricingCardTitle: "720p · 4 秒預設規格",
-  pricingCardPromoTag: "最低檔成本價直出 · 含原生同步音軌",
+  pricingCardPromoTag: "2027 年 1 月 1 日 UTC 前限時 5 折 · 4 秒成本價",
   pricingCardSub: "免訂閱 · 點數永久有效 · 生成失敗自動全額退還",
   creditsUnit: "點數",
   entryTierBadge: "成本價試稿",
@@ -479,7 +479,7 @@ const LOCALE_OVERRIDES: Partial<Record<Locale, LocaleOverride>> = {
   ja: {
     pageTitle: "Meta Muse Video 2：音声同期・最大20枚画像参照・4〜30秒動画生成＆FAQ | DreamFace",
     pageDescription:
-      "Meta の Muse Video 2 を DreamFace で体験。720p・4〜30秒の音声同期動画、最大20枚の参照画像＋5件の音声、6種類のアスペクト比に対応。標準4秒は原価水準の48クレジット。",
+      "Meta の Muse Video 2 を DreamFace で体験。720p・4〜30秒の音声同期動画、最大20枚の参照画像＋5件の音声、6種類のアスペクト比に対応。2027年1月1日まで50% OFF（4秒 24クレジット）。",
     breadcrumbHome: "ホーム",
     breadcrumbVideo: "AI動画",
     eyebrow: "Meta AI Research · 2026年12月16日リリース",
@@ -487,7 +487,7 @@ const LOCALE_OVERRIDES: Partial<Record<Locale, LocaleOverride>> = {
     ctaText: "テキストから動画",
     ctaImage: "画像から動画",
     ctaReference: "20画像リファレンス動画",
-    promoBanner: "標準 720p・4秒は原価水準（48クレジット）· ネイティブ音声同期",
+    promoBanner: "2027年1月1日 UTCまで50% OFF · 720p 4秒 24クレジット〜 · 音声同期",
     availability: "fal.ai経由でDreamFace Studioにて利用可能 · サブスク不要。",
     jumpToFaq: "全10件のFAQを読む",
     nav: { examples: "動画デモ", overview: "概要", capabilities: "活用シーン", specifications: "仕様", pricing: "料金", promptGuide: "プロンプト", faq: "FAQ (10)" },
@@ -499,7 +499,7 @@ const LOCALE_OVERRIDES: Partial<Record<Locale, LocaleOverride>> = {
   ko: {
     pageTitle: "Meta Muse Video 2: 오디오 동기화, 최대 20개 이미지 레퍼런스, 4~30초 가격 및 FAQ | DreamFace",
     pageDescription:
-      "Meta의 Muse Video 2를 DreamFace에서 바로 사용하세요. 720p 4~30초 오디오 동기화 영상, 최대 20장 이미지 + 5개 오디오 레퍼런스, 6가지 비율, 기본 4초 원가 48크레딧.",
+      "Meta의 Muse Video 2를 DreamFace에서 바로 사용하세요. 720p 4~30초 오디오 동기화 영상, 최대 20장 이미지 + 5개 오디오 레퍼런스, 2027년 1월 1일까지 50% 할인(4초 24크레딧).",
     breadcrumbHome: "홈",
     breadcrumbVideo: "AI 영상",
     eyebrow: "Meta AI Research · 2026년 12월 16일 출시",
@@ -507,7 +507,7 @@ const LOCALE_OVERRIDES: Partial<Record<Locale, LocaleOverride>> = {
     ctaText: "텍스트 → 영상",
     ctaImage: "이미지 → 영상",
     ctaReference: "20개 이미지 레퍼런스 영상",
-    promoBanner: "기본 720p · 4초 원가 제공(48크레딧) · 네이티브 오디오 포함",
+    promoBanner: "2027년 1월 1일 UTC까지 50% 할인 · 720p 4초 24크레딧 · 네이티브 오디오 포함",
     availability: "fal.ai 연동으로 DreamFace Studio에서 즉시 사용 · 구독 불필요.",
     jumpToFaq: "10개 FAQ 보기",
     nav: { examples: "영상 데모", overview: "개요", capabilities: "활용 사례", specifications: "사양", pricing: "가격", promptGuide: "프롬프트", faq: "FAQ (10)" },
@@ -519,7 +519,7 @@ const LOCALE_OVERRIDES: Partial<Record<Locale, LocaleOverride>> = {
   es: {
     pageTitle: "Meta Muse Video 2: Audio Sincronizado, 20 Imágenes de Referencia, Precios y FAQ | DreamFace",
     pageDescription:
-      "Crea videos con Meta Muse Video 2 en DreamFace: clips 720p de 4–30s con audio sincronizado, hasta 20 imágenes + 5 audios de referencia y nivel inicial 4s a precio de costo (48 créditos).",
+      "Crea videos con Meta Muse Video 2 en DreamFace: clips 720p de 4–30s con audio sincronizado, hasta 20 imágenes + 5 audios de referencia y 50% OFF hasta el 1 ene 2027 (4s desde 24 créditos).",
     breadcrumbHome: "Inicio",
     breadcrumbVideo: "Video IA",
     eyebrow: "Meta AI Research · Lanzado el 16 de dic de 2026",
@@ -527,7 +527,7 @@ const LOCALE_OVERRIDES: Partial<Record<Locale, LocaleOverride>> = {
     ctaText: "Texto a Video",
     ctaImage: "Imagen a Video",
     ctaReference: "Video con 20 Imágenes",
-    promoBanner: "720p · 4s a precio de costo (48 créditos) · Audio nativo incluido",
+    promoBanner: "50% OFF hasta el 1 ene 2027 UTC · 720p 4s desde 24 créditos · Audio nativo",
     availability: "Disponible en DreamFace Studio vía fal.ai · Sin suscripción.",
     jumpToFaq: "Leer las 10 FAQs",
     nav: { examples: "Demos", overview: "Resumen", capabilities: "Casos de uso", specifications: "Especificaciones", pricing: "Precios", promptGuide: "Prompts", faq: "FAQ (10)" },
@@ -539,7 +539,7 @@ const LOCALE_OVERRIDES: Partial<Record<Locale, LocaleOverride>> = {
   fr: {
     pageTitle: "Meta Muse Video 2 : Audio Synchronisé, 20 Images de Référence, Tarifs & FAQ | DreamFace",
     pageDescription:
-      "Créez des vidéos avec Meta Muse Video 2 sur DreamFace : clips 720p de 4 à 30s avec audio synchronisé, jusqu’à 20 images + 5 audios et tarif 4s à prix coûtant (48 crédits).",
+      "Créez des vidéos avec Meta Muse Video 2 sur DreamFace : clips 720p de 4 à 30s avec audio synchronisé, jusqu’à 20 images + 5 audios et -50% jusqu’au 1 janv 2027 (4s dès 24 crédits).",
     breadcrumbHome: "Accueil",
     breadcrumbVideo: "Vidéo IA",
     eyebrow: "Meta AI Research · Sorti le 16 déc 2026",
@@ -547,7 +547,7 @@ const LOCALE_OVERRIDES: Partial<Record<Locale, LocaleOverride>> = {
     ctaText: "Texte en Vidéo",
     ctaImage: "Image en Vidéo",
     ctaReference: "Vidéo 20 Références",
-    promoBanner: "720p · 4s à prix coûtant (48 crédits) · Audio natif inclus",
+    promoBanner: "-50% jusqu’au 1 janv 2027 UTC · 720p 4s dès 24 crédits · Audio natif inclus",
     availability: "Disponible dans DreamFace Studio via fal.ai · Sans abonnement.",
     jumpToFaq: "Lire les 10 questions FAQ",
     nav: { examples: "Démos", overview: "Aperçu", capabilities: "Cas d’usage", specifications: "Spécifications", pricing: "Tarifs", promptGuide: "Prompts", faq: "FAQ (10)" },
@@ -559,7 +559,7 @@ const LOCALE_OVERRIDES: Partial<Record<Locale, LocaleOverride>> = {
   de: {
     pageTitle: "Meta Muse Video 2: Synchrones Audio, 20 Referenzbilder, Preise & FAQ | DreamFace",
     pageDescription:
-      "Erstelle Videos mit Meta Muse Video 2 in DreamFace: 4–30s 720p Clips mit synchronem Audio, bis zu 20 Referenzbildern + 5 Audios und 4s Standard zum Selbstkostenpreis (48 Credits).",
+      "Erstelle Videos mit Meta Muse Video 2 in DreamFace: 4–30s 720p Clips mit synchronem Audio, bis zu 20 Referenzbildern + 5 Audios und 50% Rabatt bis 1. Jan 2027 (4s ab 24 Credits).",
     breadcrumbHome: "Startseite",
     breadcrumbVideo: "KI-Video",
     eyebrow: "Meta AI Research · Veröffentlicht am 16. Dez 2026",
@@ -567,7 +567,7 @@ const LOCALE_OVERRIDES: Partial<Record<Locale, LocaleOverride>> = {
     ctaText: "Text zu Video",
     ctaImage: "Bild zu Video",
     ctaReference: "20-Bilder Referenz-Video",
-    promoBanner: "Standard 720p · 4s zum Selbstkostenpreis (48 Credits) · Inkl. Audio",
+    promoBanner: "50% Rabatt bis 1. Jan 2027 UTC · 720p 4s ab 24 Credits · Inkl. Audio",
     availability: "Jetzt live im DreamFace Studio über fal.ai · Ohne Abo.",
     jumpToFaq: "Alle 10 FAQs lesen",
     nav: { examples: "Video-Demos", overview: "Überblick", capabilities: "Anwendungen", specifications: "Spezifikationen", pricing: "Preise", promptGuide: "Prompts", faq: "FAQ (10)" },
@@ -579,7 +579,7 @@ const LOCALE_OVERRIDES: Partial<Record<Locale, LocaleOverride>> = {
   "pt-BR": {
     pageTitle: "Meta Muse Video 2: Áudio Sincronizado, 20 Imagens de Referência, Preços e FAQ | DreamFace",
     pageDescription:
-      "Crie vídeos com Meta Muse Video 2 no DreamFace: clipes 720p de 4–30s com áudio sincronizado, até 20 imagens + 5 áudios de referência e 4s padrão a preço de custo (48 créditos).",
+      "Crie vídeos com Meta Muse Video 2 no DreamFace: clipes 720p de 4–30s com áudio sincronizado, até 20 imagens + 5 áudios de referência e 50% OFF até 1 jan 2027 (4s por 24 créditos).",
     breadcrumbHome: "Início",
     breadcrumbVideo: "Vídeo IA",
     eyebrow: "Meta AI Research · Lançado em 16 dez 2026",
@@ -587,7 +587,7 @@ const LOCALE_OVERRIDES: Partial<Record<Locale, LocaleOverride>> = {
     ctaText: "Texto para Vídeo",
     ctaImage: "Imagem para Vídeo",
     ctaReference: "Vídeo com 20 Imagens",
-    promoBanner: "720p · 4s a preço de custo (48 créditos) · Áudio nativo incluso",
+    promoBanner: "50% OFF até 1 jan 2027 UTC · 720p 4s por 24 créditos · Áudio nativo",
     availability: "Disponível no DreamFace Studio via fal.ai · Sem assinatura.",
     jumpToFaq: "Ler todas as 10 FAQs",
     nav: { examples: "Demos", overview: "Visão geral", capabilities: "Casos de uso", specifications: "Especificações", pricing: "Preços", promptGuide: "Prompts", faq: "FAQ (10)" },
@@ -599,7 +599,7 @@ const LOCALE_OVERRIDES: Partial<Record<Locale, LocaleOverride>> = {
   ru: {
     pageTitle: "Meta Muse Video 2: Синхронный звук, 20 референсов, цены 4–30с и FAQ | DreamFace",
     pageDescription:
-      "Создавайте видео с Meta Muse Video 2 в DreamFace: ролики 720p 4–30с с синхронным звуком, до 20 изображений + 5 аудио и базовый ролик 4с по себестоимости (48 кредитов).",
+      "Создавайте видео с Meta Muse Video 2 в DreamFace: ролики 720p 4–30с с синхронным звуком, до 20 изображений + 5 аудио и скидка 50% до 1 янв 2027 (4с от 24 кредитов).",
     breadcrumbHome: "Главная",
     breadcrumbVideo: "ИИ-видео",
     eyebrow: "Meta AI Research · Релиз 16 дек 2026",
@@ -607,7 +607,7 @@ const LOCALE_OVERRIDES: Partial<Record<Locale, LocaleOverride>> = {
     ctaText: "Текст в видео",
     ctaImage: "Изображение в видео",
     ctaReference: "Видео по 20 фото",
-    promoBanner: "720p · 4с по себестоимости (48 кредитов) · Синхронный звук включён",
+    promoBanner: "Скидка 50% до 1 янв 2027 UTC · 720p 4с от 24 кредитов · Синхронный звук",
     availability: "Доступно в DreamFace Studio через fal.ai · Без подписки.",
     jumpToFaq: "Читать все 10 вопросов FAQ",
     nav: { examples: "Демо", overview: "Обзор", capabilities: "Сценарии", specifications: "Характеристики", pricing: "Цены", promptGuide: "Промпты", faq: "FAQ (10)" },
@@ -619,7 +619,7 @@ const LOCALE_OVERRIDES: Partial<Record<Locale, LocaleOverride>> = {
   vi: {
     pageTitle: "Meta Muse Video 2: Âm thanh đồng bộ, 20 ảnh tham chiếu, giá 4–30s & FAQ | DreamFace",
     pageDescription:
-      "Tạo video bằng Meta Muse Video 2 trên DreamFace: clip 720p 4–30 giây có âm thanh đồng bộ, tối đa 20 ảnh + 5 âm thanh tham chiếu, gói mặc định 4s giá gốc 48 tín dụng.",
+      "Tạo video bằng Meta Muse Video 2 trên DreamFace: clip 720p 4–30 giây có âm thanh đồng bộ, tối đa 20 ảnh + 5 âm thanh tham chiếu, giảm 50% đến 01/01/2027 (4s chỉ 24 tín dụng).",
     breadcrumbHome: "Trang chủ",
     breadcrumbVideo: "Video AI",
     eyebrow: "Meta AI Research · Ra mắt 16/12/2026",
@@ -627,7 +627,7 @@ const LOCALE_OVERRIDES: Partial<Record<Locale, LocaleOverride>> = {
     ctaText: "Văn bản thành Video",
     ctaImage: "Ảnh thành Video",
     ctaReference: "Video 20 ảnh tham chiếu",
-    promoBanner: "Mặc định 720p · 4s ngang giá gốc (48 tín dụng) · Kèm âm thanh gốc",
+    promoBanner: "Giảm 50% đến 01/01/2027 UTC · 720p 4s chỉ 24 tín dụng · Kèm âm thanh gốc",
     availability: "Đã có trên DreamFace Studio qua fal.ai · Không cần gói tháng.",
     jumpToFaq: "Xem đủ 10 câu FAQ",
     nav: { examples: "Video mẫu", overview: "Tổng quan", capabilities: "Ứng dụng", specifications: "Thông số", pricing: "Bảng giá", promptGuide: "Prompt", faq: "FAQ (10)" },
@@ -639,7 +639,7 @@ const LOCALE_OVERRIDES: Partial<Record<Locale, LocaleOverride>> = {
   th: {
     pageTitle: "Meta Muse Video 2: เสียงซิงค์ในตัว อ้างอิง 20 ภาพ ราคา 4–30 วิ และ FAQ | DreamFace",
     pageDescription:
-      "สร้างวิดีโอด้วย Meta Muse Video 2 บน DreamFace: 720p ยาว 4–30 วินาทีพร้อมเสียงซิงค์ ภาพอ้างอิงสูงสุด 20 ภาพ + เสียง 5 ไฟล์ เริ่มต้น 4 วิราคาเท่าทุน 48 เครดิต",
+      "สร้างวิดีโอด้วย Meta Muse Video 2 บน DreamFace: 720p ยาว 4–30 วินาทีพร้อมเสียงซิงค์ ภาพอ้างอิงสูงสุด 20 ภาพ + เสียง 5 ไฟล์ ลด 50% ถึง 1 ม.ค. 2027 (4 วิ เพียง 24 เครดิต)",
     breadcrumbHome: "หน้าแรก",
     breadcrumbVideo: "วิดีโอ AI",
     eyebrow: "Meta AI Research · เปิดตัว 16 ธ.ค. 2026",
@@ -647,7 +647,7 @@ const LOCALE_OVERRIDES: Partial<Record<Locale, LocaleOverride>> = {
     ctaText: "ข้อความเป็นวิดีโอ",
     ctaImage: "ภาพเป็นวิดีโอ",
     ctaReference: "วิดีโออ้างอิง 20 ภาพ",
-    promoBanner: "มาตรฐาน 720p · 4 วิ ราคาเท่าทุน (48 เครดิต) · รวมเสียงซิงค์",
+    promoBanner: "ลด 50% ถึง 1 ม.ค. 2027 UTC · 720p 4 วิ เพียง 24 เครดิต · รวมเสียงซิงค์",
     availability: "ใช้งานได้แล้วใน DreamFace Studio ผ่าน fal.ai · ไม่ต้องสมัครรายเดือน",
     jumpToFaq: "อ่านคำถามที่พบบ่อย 10 ข้อ",
     nav: { examples: "ตัวอย่างวิดีโอ", overview: "ภาพรวม", capabilities: "การใช้งาน", specifications: "สเปก", pricing: "ราคา", promptGuide: "พรอมต์", faq: "FAQ (10)" },
@@ -659,7 +659,7 @@ const LOCALE_OVERRIDES: Partial<Record<Locale, LocaleOverride>> = {
   nl: {
     pageTitle: "Meta Muse Video 2: Gesynchroniseerde Audio, 20 Referentiebeelden, Prijzen & FAQ | DreamFace",
     pageDescription:
-      "Maak video’s met Meta Muse Video 2 in DreamFace: 4–30s 720p clips met gesynchroniseerde audio, tot 20 referentiebeelden + 5 audio’s en 4s standaard tegen kostprijs (48 credits).",
+      "Maak video’s met Meta Muse Video 2 in DreamFace: 4–30s 720p clips met gesynchroniseerde audio, tot 20 referentiebeelden + 5 audio’s en 50% korting tot 1 jan 2027 (4s vanaf 24 credits).",
     breadcrumbHome: "Home",
     breadcrumbVideo: "AI-video",
     eyebrow: "Meta AI Research · Uitgebracht op 16 dec 2026",
@@ -667,7 +667,7 @@ const LOCALE_OVERRIDES: Partial<Record<Locale, LocaleOverride>> = {
     ctaText: "Tekst naar Video",
     ctaImage: "Beeld naar Video",
     ctaReference: "20-Beelden Referentievideo",
-    promoBanner: "Standaard 720p · 4s tegen kostprijs (48 credits) · Incl. audio",
+    promoBanner: "50% korting tot 1 jan 2027 UTC · 720p 4s vanaf 24 credits · Incl. audio",
     availability: "Nu live in DreamFace Studio via fal.ai · Geen abonnement nodig.",
     jumpToFaq: "Lees alle 10 FAQs",
     nav: { examples: "Demo’s", overview: "Overzicht", capabilities: "Toepassingen", specifications: "Specificaties", pricing: "Prijzen", promptGuide: "Prompts", faq: "FAQ (10)" },
@@ -679,7 +679,7 @@ const LOCALE_OVERRIDES: Partial<Record<Locale, LocaleOverride>> = {
   it: {
     pageTitle: "Meta Muse Video 2: Audio Sincronizzato, 20 Immagini di Riferimento, Prezzi e FAQ | DreamFace",
     pageDescription:
-      "Crea video con Meta Muse Video 2 su DreamFace: clip 720p da 4–30s con audio sincronizzato, fino a 20 immagini + 5 audio e livello base 4s a prezzo di costo (48 crediti).",
+      "Crea video con Meta Muse Video 2 su DreamFace: clip 720p da 4–30s con audio sincronizzato, fino a 20 immagini + 5 audio e 50% OFF fino al 1 gen 2027 (4s da 24 crediti).",
     breadcrumbHome: "Home",
     breadcrumbVideo: "Video IA",
     eyebrow: "Meta AI Research · Rilasciato il 16 dic 2026",
@@ -687,7 +687,7 @@ const LOCALE_OVERRIDES: Partial<Record<Locale, LocaleOverride>> = {
     ctaText: "Testo in Video",
     ctaImage: "Immagine in Video",
     ctaReference: "Video 20 Riferimenti",
-    promoBanner: "720p · 4s a prezzo di costo (48 crediti) · Audio nativo incluso",
+    promoBanner: "50% OFF fino al 1 gen 2027 UTC · 720p 4s da 24 crediti · Audio nativo",
     availability: "Disponibile su DreamFace Studio tramite fal.ai · Senza abbonamento.",
     jumpToFaq: "Leggi tutte le 10 FAQ",
     nav: { examples: "Demo", overview: "Panoramica", capabilities: "Casi d’uso", specifications: "Specifiche", pricing: "Prezzi", promptGuide: "Prompt", faq: "FAQ (10)" },
@@ -699,7 +699,7 @@ const LOCALE_OVERRIDES: Partial<Record<Locale, LocaleOverride>> = {
   ar: {
     pageTitle: "Meta Muse Video 2: صوت متزامن و20 صورة مرجعية وأسعار 4–30 ثانية والأسئلة الشائعة | DreamFace",
     pageDescription:
-      "أنشئ فيديوهات باستخدام Meta Muse Video 2 على DreamFace: مقاطع 720p لمدة 4–30 ثانية بصوت متزامن وحتى 20 صورة + 5 ملفات صوتية ومقطع 4 ثوانٍ بسعر التكلفة (48 رصيداً).",
+      "أنشئ فيديوهات باستخدام Meta Muse Video 2 على DreamFace: مقاطع 720p لمدة 4–30 ثانية بصوت متزامن وحتى 20 صورة + 5 ملفات صوتية وخصم 50% حتى 1 يناير 2027 (4 ثوانٍ بـ 24 رصيداً).",
     breadcrumbHome: "الرئيسية",
     breadcrumbVideo: "فيديو الذكاء الاصطناعي",
     eyebrow: "Meta AI Research · أُطلق في 16 ديسمبر 2026",
@@ -707,7 +707,7 @@ const LOCALE_OVERRIDES: Partial<Record<Locale, LocaleOverride>> = {
     ctaText: "نص إلى فيديو",
     ctaImage: "صورة إلى فيديو",
     ctaReference: "فيديو بـ 20 صورة مرجعية",
-    promoBanner: "الافتراضي 720p · 4 ثوانٍ بسعر التكلفة (48 رصيداً) · صوت متزامن أصلي",
+    promoBanner: "خصم 50% حتى 1 يناير 2027 UTC · 720p 4 ثوانٍ بـ 24 رصيداً · صوت متزامن",
     availability: "متاح الآن في DreamFace Studio عبر fal.ai · بدون اشتراك.",
     jumpToFaq: "اقرأ جميع الأسئلة الـ 10",
     nav: { examples: "العروض", overview: "نظرة عامة", capabilities: "حالات الاستخدام", specifications: "المواصفات", pricing: "الأسعار", promptGuide: "الأوامر", faq: "الأسئلة (10)" },
@@ -719,7 +719,7 @@ const LOCALE_OVERRIDES: Partial<Record<Locale, LocaleOverride>> = {
   he: {
     pageTitle: "Meta Muse Video 2: אודיו מסונכרן, 20 תמונות ייחוס, מחירים ל-4–30 שניות ושאלות נפוצות | DreamFace",
     pageDescription:
-      "צרו סרטונים עם Meta Muse Video 2 ב-DreamFace: קליפים ב-720p באורך 4–30 שניות עם אודיו מסונכרן, עד 20 תמונות + 5 קטעי שמע וקליפ 4 שניות במחיר עלות (48 קרדיטים).",
+      "צרו סרטונים עם Meta Muse Video 2 ב-DreamFace: קליפים ב-720p באורך 4–30 שניות עם אודיו מסונכרן, עד 20 תמונות + 5 קטעי שמע ו-50% הנחה עד 1 בינואר 2027 (4 שניות ב-24 קרדיטים).",
     breadcrumbHome: "בית",
     breadcrumbVideo: "וידאו AI",
     eyebrow: "Meta AI Research · הושק ב-16 בדצמבר 2026",
@@ -727,7 +727,7 @@ const LOCALE_OVERRIDES: Partial<Record<Locale, LocaleOverride>> = {
     ctaText: "טקסט לווידאו",
     ctaImage: "תמונה לווידאו",
     ctaReference: "וידאו עם 20 תמונות",
-    promoBanner: "ברירת מחדל 720p · 4 שניות במחיר עלות (48 קרדיטים) · כולל אודיו מסונכרן",
+    promoBanner: "50% הנחה עד 1 בינואר 2027 UTC · 720p 4 שניות ב-24 קרדיטים · אודיו מסונכרן",
     availability: "זמין כעת ב-DreamFace Studio דרך fal.ai · ללא מנוי.",
     jumpToFaq: "קראו את כל 10 השאלות",
     nav: { examples: "הדגמות", overview: "סקירה", capabilities: "שימושים", specifications: "מפרט", pricing: "מחירים", promptGuide: "פרומפטים", faq: "שאלות (10)" },

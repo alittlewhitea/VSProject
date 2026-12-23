@@ -3,8 +3,9 @@ import { headers } from "next/headers";
 import Link from "next/link";
 import { TopNav } from "../../../components/top-nav";
 import { SiteFooter } from "../../../components/site-footer";
+import { MarketingStudioBar } from "../../../components/marketing-studio-bar";
 import { defaultLocale, locales, type Locale } from "../../../i18n/routing";
-import { museVideo2StudioHref } from "../../../lib/muse-video";
+import { MUSE_VIDEO_2_PROVIDER, museVideo2StudioHref } from "../../../lib/muse-video";
 import { absoluteUrl, siteUrl } from "../../../lib/site-url";
 import {
   ALL_MUSE_VIDEO_2_DEMOS,
@@ -205,7 +206,7 @@ export function MuseVideo2PageContent({ locale: rawLocale }: { locale?: Locale |
   const { locale, copy } = getMuseVideo2PageCopy(rawLocale);
   const isChinese = locale === "zh-CN" || locale === "zh-TW";
   const homeHref = `/${locale}`;
-  const { rows: creditRows } = getMuseVideo2CreditExamples();
+  const { promoActive, rows: creditRows } = getMuseVideo2CreditExamples();
   const entry4s = creditRows[0];
   const faqs = getMuseVideo2Faqs(locale, entry4s.credits);
   const happyWanHref = locale === defaultLocale ? "/video/happy-wan" : `/${locale}/video/happy-wan`;
@@ -542,6 +543,13 @@ export function MuseVideo2PageContent({ locale: rawLocale }: { locale?: Locale |
 
         <SiteFooter />
       </div>
+      <MarketingStudioBar
+        locale={locale}
+        provider={MUSE_VIDEO_2_PROVIDER}
+        modelName="Meta Muse Video 2"
+        defaultResolution="720p"
+        promoLabel={promoActive ? `${copy.visualBadge} · ${entry4s.credits} ${copy.creditsUnit}` : `${entry4s.credits} ${copy.creditsUnit}`}
+      />
     </main>
   );
 }

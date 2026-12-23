@@ -17,7 +17,7 @@ import { MISCHIEF_MAX_IMAGE_BYTES,MISCHIEF_PROVIDER } from "../../lib/mischief";
 import { CREDIT_LOW_BALANCE_THRESHOLD,estimateGenerationCredits } from "../../lib/model-pricing";
 import { SEEDANCE_FLASH_PROVIDER, DEFAULT_SEEDANCE_FLASH_OPTIONS, SEEDANCE_FLASH_IMAGE_LIMIT, parseReferenceMediaUrls, seedanceFlashValidationKey, type SeedanceFlashOptions } from "../../lib/seedance-flash";
 import { HAPPY_WAN_PROVIDER, HAPPY_WAN_IMAGE_LIMIT, HAPPY_WAN_PROMOTION_END, isHappyWanPromotion, happyWanValidationKey } from "../../lib/happy-wan";
-import { MUSE_VIDEO_2_PROVIDER, MUSE_VIDEO_2_IMAGE_LIMIT, museVideo2ValidationKey } from "../../lib/muse-video";
+import { MUSE_VIDEO_2_PROVIDER, MUSE_VIDEO_2_IMAGE_LIMIT, MUSE_VIDEO_2_PROMOTION_END, isMuseVideo2Promotion, museVideo2ValidationKey } from "../../lib/muse-video";
 import { SEEDREAM_55_PROVIDER, SEEDREAM_55_SIZES, seedream55Error } from "../../lib/seedream-55";
 import { useStudioI18n } from "../../lib/studio-i18n";
 import { navigateStudio } from "../../lib/studio-navigation";
@@ -170,7 +170,7 @@ export function useStudioController({ initialLocale, initialMessages, initialVie
     const refresh=()=>setPricingTime(Date.now());
     const interval=window.setInterval(refresh,60000);
     const now=Date.now();
-    const timeouts=[FLUX3_MAX_PROMO_END,HAPPY_WAN_PROMOTION_END]
+    const timeouts=[FLUX3_MAX_PROMO_END,HAPPY_WAN_PROMOTION_END,MUSE_VIDEO_2_PROMOTION_END]
       .map(end=>end-now)
       .filter(remaining=>remaining>0&&remaining<2147483647)
       .map(remaining=>window.setTimeout(refresh,remaining+20));
@@ -657,7 +657,7 @@ export function useStudioController({ initialLocale, initialMessages, initialVie
           : optionDuration
         : undefined,
       credits: optionCredits,
-      badge: option.value===HEYGEN_VOICE_PROVIDER&&isHeygenVoiceFree(pricingTime)?st("studio.heygenVoice.freeBadge"):option.value === HAPPY_WAN_PROVIDER && isHappyWanPromotion(pricingTime) ? st("studio.happyWan.promotion") : option.value === MUSE_VIDEO_2_PROVIDER ? st("studio.museVideo2.badge") : option.value === "flux-3-max-video" && isFlux3MaxPromotion(pricingTime) ? st("studio.flux3.promotion") : badgeKey ? st(badgeKey) : undefined,
+      badge: option.value===HEYGEN_VOICE_PROVIDER&&isHeygenVoiceFree(pricingTime)?st("studio.heygenVoice.freeBadge"):option.value === HAPPY_WAN_PROVIDER && isHappyWanPromotion(pricingTime) ? st("studio.happyWan.promotion") : option.value === MUSE_VIDEO_2_PROVIDER ? st(isMuseVideo2Promotion(pricingTime) ? "studio.museVideo2.promotion" : "studio.museVideo2.badge") : option.value === "flux-3-max-video" && isFlux3MaxPromotion(pricingTime) ? st("studio.flux3.promotion") : badgeKey ? st(badgeKey) : undefined,
       group: st(groupKey),
       capabilities
     };

@@ -52,7 +52,7 @@ assert.deepEqual(videos.VIDEO_MODEL_CONFIGS['grok-video'].resolutions,['480p','7
 assert.equal(videos.VIDEO_MODEL_CONFIGS['grok-video'].defaultDuration,'4s');
 assert.equal(videos.VIDEO_MODEL_CONFIGS['grok-video'].durations[0],'4s');
 assert.equal(videos.VIDEO_MODEL_CONFIGS['grok-video'].group,'freeDraft');
-for(const workflow of ['text-to-video','image-to-video']){assert.equal(videos.VIDEO_PROVIDERS_BY_WORKFLOW[workflow][0],'happy-wan-video');assert.ok(videos.VIDEO_PROVIDERS_BY_WORKFLOW[workflow].includes('grok-video'));assert.ok(videos.VIDEO_PROVIDERS_BY_WORKFLOW[workflow].includes('muse-video-2'));}
+for(const workflow of ['text-to-video','image-to-video']){assert.equal(videos.VIDEO_PROVIDERS_BY_WORKFLOW[workflow][0],'muse-video-2');assert.equal(videos.VIDEO_PROVIDERS_BY_WORKFLOW[workflow][1],'happy-wan-video');assert.ok(videos.VIDEO_PROVIDERS_BY_WORKFLOW[workflow].includes('grok-video'));}
 assert.deepEqual(videos.VIDEO_MODEL_CONFIGS['grok-video'].workflows['image-to-video'].ratios,['source']);
 const workspaceConfig=load('src/features/studio/studio-workspace-config.ts');
 assert.equal(workspaceConfig.WORKFLOW_META['avatar-video'].recommendedProvider,'grok-video');

@@ -32,11 +32,19 @@ test("Muse Video 2 landing page resolves copy, R2 demos, pricing, and FAQs acros
     assert.ok(item.posterUrl.endsWith(".jpg"), `${item.id} poster must be jpg`);
   }
 
-  const { rows } = getMuseVideo2CreditExamples();
-  assert.equal(rows[0].resolution, "720p");
-  assert.equal(rows[0].duration, "4s");
-  assert.equal(rows[0].credits, 48);
-  assert.equal(rows[0].falUsd, 0.32);
+  const promo = getMuseVideo2CreditExamples(Date.parse("2026-12-23T12:00:00Z"));
+  assert.equal(promo.promoActive, true);
+  assert.equal(promo.rows[0].resolution, "720p");
+  assert.equal(promo.rows[0].duration, "4s");
+  assert.equal(promo.rows[0].credits, 24);
+  assert.equal(promo.rows[0].falUsd, 0.16);
+
+  const postPromo = getMuseVideo2CreditExamples(Date.parse("2027-01-02T00:00:00Z"));
+  assert.equal(postPromo.promoActive, false);
+  assert.equal(postPromo.rows[0].credits, 48);
+  assert.equal(postPromo.rows[0].falUsd, 0.32);
+
+  const { rows } = promo;
 
   const requiredEnglishQuestions = [
     "What is Muse Video 2?",

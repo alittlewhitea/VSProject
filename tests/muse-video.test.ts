@@ -2,8 +2,10 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
   MUSE_VIDEO_2_PROVIDER,
+  MUSE_VIDEO_2_PROMOTION_END,
   buildMuseVideo2Input,
   isMuseVideo2EntryTier,
+  isMuseVideo2Promotion,
   museVideo2CostUsd,
   museVideo2Endpoint,
   museVideo2Error,
@@ -13,6 +15,7 @@ import { creditsFromFalUsd, estimateGenerationCostUsd, estimateGenerationCredits
 import { seedModelCreditsFromCostUsd } from "../src/lib/seed-model-pricing";
 import { normalizeBillableRequest } from "../src/lib/generation-billing-normalize";
 import { videoSupportsEndFrame } from "../src/lib/video-keyframes";
+import { WORKFLOW_META } from "../src/features/studio/studio-workspace-config";
 import {
   VIDEO_MODEL_CONFIGS,
   VIDEO_PROVIDERS_BY_WORKFLOW,
@@ -20,6 +23,9 @@ import {
   videoModelDefaultGenerateAudio,
   videoModelDefaultResolution
 } from "../src/features/studio/video-models";
+
+const PROMO_TIME = Date.parse("2026-12-23T12:00:00Z");
+const POST_PROMO_TIME = Date.parse("2027-01-02T00:00:00Z");
 
 const IMG_1 = "https://example.invalid/character.png";
 const IMG_2 = "https://example.invalid/cafe.png";
@@ -42,44 +48,87 @@ test("Muse Video 2 endpoints, defaults, and workflow availability", () => {
 
   for (const workflow of ["text-to-video", "image-to-video", "reference-to-video"] as const) {
     assert.ok(VIDEO_PROVIDERS_BY_WORKFLOW[workflow].includes(MUSE_VIDEO_2_PROVIDER));
+    assert.equal(VIDEO_PROVIDERS_BY_WORKFLOW[workflow][0], MUSE_VIDEO_2_PROVIDER);
+    assert.equal(WORKFLOW_META[workflow].recommendedProvider, MUSE_VIDEO_2_PROVIDER);
   }
 });
 
-test("Muse Video 2 pricing: break-even at 720p 4s and standard margin for 5s-30s", () => {
+test("Muse Video 2 pricing: 50% OFF through Jan 1, break-even at 720p 4s, and standard margin for 5s-30s", () => {
+  assert.equal(isMuseVideo2Promotion(PROMO_TIME), true);
+  assert.equal(isMuseVideo2Promotion(MUSE_VIDEO_2_PROMOTION_END - 1), true);
+  assert.equal(isMuseVideo2Promotion(POST_PROMO_TIME), false);
+
   assert.equal(isMuseVideo2EntryTier({ resolution: "720p", duration: "4s" }), true);
   assert.equal(isMuseVideo2EntryTier({ resolution: "720p", duration: "5s" }), false);
   assert.equal(isMuseVideo2EntryTier({ resolution: "720p", duration: "10s" }), false);
 
-  assert.equal(museVideo2CostUsd({ duration: "4s" }), 0.32);
-  assert.equal(museVideo2CostUsd({ duration: "5s" }), 0.40);
-  assert.equal(museVideo2CostUsd({ duration: "10s" }), 0.80);
-  assert.equal(museVideo2CostUsd({ duration: "30s" }), 2.40);
+  // During 50% OFF promo ($0.04/s): 4s = $0.16 -> 24 credits break-even
+  assert.equal(museVideo2CostUsd({ duration: "4s", pricingTime: PROMO_TIME }), 0.16);
+  assert.equal(museVideo2CostUsd({ duration: "5s", pricingTime: PROMO_TIME }), 0.20);
+  assert.equal(museVideo2CostUsd({ duration: "10s", pricingTime: PROMO_TIME }), 0.40);
+  assert.equal(museVideo2CostUsd({ duration: "30s", pricingTime: PROMO_TIME }), 1.20);
 
-  // Entry 720p 4s: break-even ($0.32 * 150 = 48 credits)
-  const credits4s = estimateGenerationCredits({
+  const promoCredits4s = estimateGenerationCredits({
     mode: "video",
     provider: MUSE_VIDEO_2_PROVIDER,
     duration: "4s",
-    resolution: "720p"
+    resolution: "720p",
+    pricingTime: PROMO_TIME
   });
-  assert.equal(credits4s, creditsFromFalUsd(0.32, 1, 1));
-  assert.equal(credits4s, 48);
+  assert.equal(promoCredits4s, creditsFromFalUsd(0.16, 1, 1));
+  assert.equal(promoCredits4s, 24);
 
-  // Longer clips (5s, 10s, 30s) use standard 20% net margin
   for (const [duration, cost] of [
-    ["5s", 0.40],
-    ["10s", 0.80],
-    ["30s", 2.40]
+    ["5s", 0.20],
+    ["10s", 0.40],
+    ["30s", 1.20]
   ] as const) {
     assert.equal(
-      estimateGenerationCostUsd({ mode: "video", provider: MUSE_VIDEO_2_PROVIDER, duration, resolution: "720p" }),
+      estimateGenerationCostUsd({ mode: "video", provider: MUSE_VIDEO_2_PROVIDER, duration, resolution: "720p", pricingTime: PROMO_TIME }),
       cost
     );
     const credits = estimateGenerationCredits({
       mode: "video",
       provider: MUSE_VIDEO_2_PROVIDER,
       duration,
-      resolution: "720p"
+      resolution: "720p",
+      pricingTime: PROMO_TIME
+    });
+    assert.equal(credits, seedModelCreditsFromCostUsd(cost));
+    assert.ok(credits > creditsFromFalUsd(cost, 1, 1));
+  }
+
+  // After Jan 1, 2027 UTC ($0.08/s list): 4s = $0.32 -> 48 credits break-even
+  assert.equal(museVideo2CostUsd({ duration: "4s", pricingTime: POST_PROMO_TIME }), 0.32);
+  assert.equal(museVideo2CostUsd({ duration: "5s", pricingTime: POST_PROMO_TIME }), 0.40);
+  assert.equal(museVideo2CostUsd({ duration: "10s", pricingTime: POST_PROMO_TIME }), 0.80);
+  assert.equal(museVideo2CostUsd({ duration: "30s", pricingTime: POST_PROMO_TIME }), 2.40);
+
+  const listCredits4s = estimateGenerationCredits({
+    mode: "video",
+    provider: MUSE_VIDEO_2_PROVIDER,
+    duration: "4s",
+    resolution: "720p",
+    pricingTime: POST_PROMO_TIME
+  });
+  assert.equal(listCredits4s, creditsFromFalUsd(0.32, 1, 1));
+  assert.equal(listCredits4s, 48);
+
+  for (const [duration, cost] of [
+    ["5s", 0.40],
+    ["10s", 0.80],
+    ["30s", 2.40]
+  ] as const) {
+    assert.equal(
+      estimateGenerationCostUsd({ mode: "video", provider: MUSE_VIDEO_2_PROVIDER, duration, resolution: "720p", pricingTime: POST_PROMO_TIME }),
+      cost
+    );
+    const credits = estimateGenerationCredits({
+      mode: "video",
+      provider: MUSE_VIDEO_2_PROVIDER,
+      duration,
+      resolution: "720p",
+      pricingTime: POST_PROMO_TIME
     });
     assert.equal(credits, seedModelCreditsFromCostUsd(cost));
     assert.ok(credits > creditsFromFalUsd(cost, 1, 1));

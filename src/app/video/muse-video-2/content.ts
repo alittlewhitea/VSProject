@@ -1,6 +1,8 @@
 import {
   MUSE_VIDEO_2_GUIDE_PATH,
   MUSE_VIDEO_2_PROVIDER,
+  isMuseVideo2Promotion,
+  museVideo2CostUsd,
   museVideo2Endpoint,
   type MuseVideoWorkflow
 } from "../../../lib/muse-video";
@@ -8,7 +10,7 @@ import { estimateGenerationCredits } from "../../../lib/model-pricing";
 
 export const PAGE_PATH = MUSE_VIDEO_2_GUIDE_PATH;
 export const RELEASED_AT = "2026-12-16";
-export const UPDATED_AT = "2026-12-22";
+export const UPDATED_AT = "2026-12-23";
 
 export const META_RESEARCH_BLOG_URL = "https://research.meta.ai/blog/muse-video2-and-image2";
 export const FAL_T2V_URL = `https://fal.ai/models/${museVideo2Endpoint("text-to-video")}`;
@@ -171,7 +173,8 @@ export const ALL_MUSE_VIDEO_2_DEMOS: readonly MuseVideo2DemoVideo[] = [
 export const SUGGESTED_PROMPT =
   "A warm golden-hour commercial shot inside a minimalist Tokyo coffee bar. The barista pours a glossy latte art heart into a ceramic cup, looks up with a friendly smile, and says: \"Fresh roast, just for you.\" Shot on 35mm cinema lens, shallow depth of field, steaming crema, soft espresso machine hiss, clinking porcelain, and gentle lo-fi jazz ambience.";
 
-export function getMuseVideo2CreditExamples() {
+export function getMuseVideo2CreditExamples(pricingTime = Date.now()) {
+  const promoActive = isMuseVideo2Promotion(pricingTime);
   const rows = [
     { resolution: "720p", duration: "4s", tier: "entry" as const },
     { resolution: "720p", duration: "5s", tier: "standard" as const },
@@ -181,15 +184,16 @@ export function getMuseVideo2CreditExamples() {
     { resolution: "720p", duration: "30s", tier: "standard" as const }
   ].map((item) => ({
     ...item,
-    falUsd: Number((Number.parseInt(item.duration, 10) * 0.08).toFixed(2)),
+    falUsd: museVideo2CostUsd({ duration: item.duration, pricingTime }),
     credits: estimateGenerationCredits({
       mode: "video",
       provider: MUSE_VIDEO_2_PROVIDER,
       duration: item.duration,
-      resolution: item.resolution
+      resolution: item.resolution,
+      pricingTime
     })
   }));
-  return { rows };
+  return { promoActive, rows };
 }
 
 export const MUSE_VIDEO_2_MODEL_IDS = [

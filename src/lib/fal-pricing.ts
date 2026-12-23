@@ -324,7 +324,7 @@ export async function getLiveModelPricingRows(): Promise<LiveModelPricingRow[]> 
 
       return {
         ...row,
-        fallbackCredits: row.provider === "flux-3-max-video" || row.provider === HEYGEN_VOICE_PROVIDER ? typicalCredits : row.typicalCredits,
+        fallbackCredits: row.provider === "flux-3-max-video" || row.provider === HEYGEN_VOICE_PROVIDER || row.provider === HAPPY_WAN_PROVIDER || row.provider === MUSE_VIDEO_2_PROVIDER ? typicalCredits : row.typicalCredits,
         typicalCredits,
         liveUnitPriceUsd: live?.unit_price ?? null,
         unit: live?.unit || null,

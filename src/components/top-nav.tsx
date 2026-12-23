@@ -201,10 +201,10 @@ export function TopNav({ compact = false, theme = "obsidian" }: { compact?: bool
                             [
                               locale === "zh-CN" ? "Meta Muse Video 2" : locale === "zh-TW" ? "Meta Muse Video 2" : "Meta Muse Video 2",
                               locale === "zh-CN"
-                                ? "Meta 原生音画同步 4–30 秒视频，支持 20 图 + 5 音频参考 · 4 秒成本价"
+                                ? "Meta 原生音画同步 4–30 秒视频，20 图 + 5 音频参考 · 5 折至 1 月 1 日"
                                 : locale === "zh-TW"
-                                  ? "Meta 原生影音同步 4–30 秒影片，支援 20 圖 + 5 音訊參考 · 4 秒成本價"
-                                  : "Meta 4–30s synchronized-audio video with up to 20 image + 5 audio refs · 4s at cost",
+                                  ? "Meta 原生影音同步 4–30 秒影片，20 圖 + 5 音訊參考 · 5 折至 1 月 1 日"
+                                  : "Meta 4–30s synchronized-audio video with 20 image + 5 audio refs · 50% OFF through Jan 1",
                               locale === defaultLocale ? "/video/muse-video-2" : `/${locale}/video/muse-video-2`
                             ],
                             ["AI Video Translator", "Dub videos into 30 languages with Seed Audio 1.5", "/video/seed-audio-1-5"]

@@ -43,6 +43,17 @@ export const MUSE_VIDEO_2_AUDIO_BYTES = 15 * 1024 * 1024;
 export const MUSE_VIDEO_2_PROMPT_LIMIT = 32000;
 export const MUSE_VIDEO_2_I2V_PROMPT_LIMIT = 31964;
 export const MUSE_VIDEO_2_SECOND_PRICE_USD = 0.08;
+export const MUSE_VIDEO_2_PROMO_SECOND_PRICE_USD = 0.04;
+/** 50% OFF fal.ai promotion through Jan 1, 2027 UTC (inclusive). */
+export const MUSE_VIDEO_2_PROMOTION_END = Date.parse("2027-01-02T00:00:00Z");
+
+export function isMuseVideo2Promotion(pricingTime = Date.now()) {
+  return pricingTime < MUSE_VIDEO_2_PROMOTION_END;
+}
+
+export function museVideo2SecondPriceUsd(pricingTime = Date.now()) {
+  return isMuseVideo2Promotion(pricingTime) ? MUSE_VIDEO_2_PROMO_SECOND_PRICE_USD : MUSE_VIDEO_2_SECOND_PRICE_USD;
+}
 
 export type MuseVideoRequest = {
   mode: string;
@@ -75,15 +86,16 @@ export function museVideo2Duration(value?: string | null): number {
     : MUSE_VIDEO_2_DEFAULT_DURATION;
 }
 
-export function museVideo2CostUsd(input: { duration?: string | null }): number {
+export function museVideo2CostUsd(input: { duration?: string | null; pricingTime?: number }): number {
   const seconds = museVideo2Duration(input.duration);
-  return Math.round(seconds * MUSE_VIDEO_2_SECOND_PRICE_USD * 10_000) / 10_000;
+  const rate = museVideo2SecondPriceUsd(input.pricingTime);
+  return Math.round(seconds * rate * 10_000) / 10_000;
 }
 
 /**
- * Entry breakeven tier (1x fal cost = $0.32 -> 48 credits) applies to the
- * default lowest tier (720p, 4s). Longer clips (5s-30s) use the standard
- * profitable margin tier.
+ * Entry breakeven tier (1x fal cost: $0.16 -> 24 credits during 50% promo;
+ * $0.32 -> 48 credits after Jan 1, 2027 UTC) applies to the default lowest
+ * tier (720p, 4s). Longer clips (5s-30s) use the standard profitable margin tier.
  */
 export function isMuseVideo2EntryTier(input: {
   duration?: string | null;

@@ -1,7 +1,7 @@
 "use client";
 import { SEEDANCE_FLASH_PROVIDER, SEEDANCE_FLASH_GUIDE_PATH, parseReferenceMediaUrls, seedanceFlashNoticeKeys, type SeedanceFlashOptions } from "../../lib/seedance-flash";
 import { HAPPY_WAN_GUIDE_PATH, HAPPY_WAN_PROVIDER, isHappyWanPromotion } from "../../lib/happy-wan";
-import { MUSE_VIDEO_2_GUIDE_PATH, MUSE_VIDEO_2_PROVIDER } from "../../lib/muse-video";
+import { MUSE_VIDEO_2_GUIDE_PATH, MUSE_VIDEO_2_PROVIDER, isMuseVideo2Promotion } from "../../lib/muse-video";
 import { defaultLocale, type Locale } from "../../i18n/routing";
 import { SeedanceReferencePanel } from "./seedance-reference-panel";
 import { HappyWanReferencePanel } from "./happy-wan-reference-panel";
@@ -103,7 +103,7 @@ const PRESETS = [
   { id: "minimal", label: "Minimal", icon: "\u2728", ratio: "16:9", showcaseIndex: 0, title: "Nature Escape", prompt: "A quiet mountain landscape with a lone figure, clean composition, slow aerial drift, soft clouds, muted color palette, minimal framing, serene mood, highly realistic environmental detail." }
 ] as const;
 
-const HAPPY_WAN_BANNER_DISMISSED_KEY = "dreamface_happy_wan_banner_dismissed_v2";
+const VIDEO_PROMO_BAR_DISMISSED_KEY = "dreamface_video_promo_bar_dismissed_v1";
 
 export function VideoSettings({
   heygenReferenceOptions = DEFAULT_HEYGEN_REFERENCE_OPTIONS, onHeygenReferenceOptionsChange, heygenValidationError,
@@ -124,24 +124,29 @@ export function VideoSettings({
   const [activePreset, setActivePreset] = useState("cinematic");
   const [moreSettingsOpen, setMoreSettingsOpen] = useState(false);
   const [referenceNotice, setReferenceNotice] = useState("");
-  const [happyWanBannerDismissed, setHappyWanBannerDismissed] = useState(false);
+  const [promoBarDismissed, setPromoBarDismissed] = useState(false);
   useEffect(() => {
     try {
-      if (window.localStorage.getItem(HAPPY_WAN_BANNER_DISMISSED_KEY) === "1") {
-        setHappyWanBannerDismissed(true);
+      if (window.localStorage.getItem(VIDEO_PROMO_BAR_DISMISSED_KEY) === "1") {
+        setPromoBarDismissed(true);
       }
     } catch {}
   }, []);
-  const dismissHappyWanBanner = () => {
-    setHappyWanBannerDismissed(true);
+  const dismissPromoBar = () => {
+    setPromoBarDismissed(true);
     try {
-      window.localStorage.setItem(HAPPY_WAN_BANNER_DISMISSED_KEY, "1");
+      window.localStorage.setItem(VIDEO_PROMO_BAR_DISMISSED_KEY, "1");
     } catch {}
   };
   const happyWanPromoActive = isHappyWanPromotion(pricingTime);
-  const happyWanGuideHref = locale === defaultLocale ? HAPPY_WAN_GUIDE_PATH : `/${locale}${HAPPY_WAN_GUIDE_PATH}`;
-  const museVideo2GuideHref = locale === defaultLocale ? MUSE_VIDEO_2_GUIDE_PATH : `/${locale}${MUSE_VIDEO_2_GUIDE_PATH}`;
-  const showHappyWanPromoBanner = !happyWanBannerDismissed && (provider !== HAPPY_WAN_PROVIDER || happyWanPromoActive);
+  const museVideo2PromoActive = isMuseVideo2Promotion(pricingTime);
+  const studioSourceQuery = `?from=studio&workflow=${encodeURIComponent(workflow)}`;
+  const happyWanGuideHref = `${locale === defaultLocale ? HAPPY_WAN_GUIDE_PATH : `/${locale}${HAPPY_WAN_GUIDE_PATH}`}${studioSourceQuery}`;
+  const museVideo2GuideHref = `${locale === defaultLocale ? MUSE_VIDEO_2_GUIDE_PATH : `/${locale}${MUSE_VIDEO_2_GUIDE_PATH}`}${studioSourceQuery}`;
+  const activePromoDetailsHref = provider === HAPPY_WAN_PROVIDER || (!museVideo2PromoActive && happyWanPromoActive)
+    ? happyWanGuideHref
+    : museVideo2GuideHref;
+  const showVideoPromoBar = !promoBarDismissed && (museVideo2PromoActive || happyWanPromoActive);
   const supportsEndFrame = videoSupportsEndFrame(provider);
   const showSeedanceNotices = provider === SEEDANCE_FLASH_PROVIDER && workflow === "reference-to-video";
   const isHappyWanReference = provider === HAPPY_WAN_PROVIDER && workflow === "reference-to-video";
@@ -209,48 +214,62 @@ export function VideoSettings({
     >
       <fieldset disabled={isSubmitting || promptAI.busy} className={styles.formGrid}>
           <div className={styles.content} data-video-prompt-section>
-          {showHappyWanPromoBanner ? (
+          {showVideoPromoBar ? (
             <div
-              data-happy-wan-promo-banner
-              data-happy-wan-banner-mode={provider === HAPPY_WAN_PROVIDER ? "active" : "switch"}
-              className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-sky-400/25 bg-gradient-to-r from-sky-500/[0.08] via-cyan-500/[0.05] to-orange-500/[0.08] px-3 py-2 text-xs"
+              data-video-promo-bar
+              className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-sky-400/25 bg-gradient-to-r from-sky-500/[0.06] via-cyan-500/[0.04] to-orange-500/[0.06] px-2.5 py-1.5 text-xs"
             >
-              <div className="flex min-w-0 flex-wrap items-center gap-2">
+              <div className="flex min-w-0 flex-wrap items-center gap-1.5">
                 <span className="inline-flex shrink-0 items-center rounded-full bg-gradient-to-r from-orange-500/20 to-sky-500/20 px-2 py-0.5 text-[10.5px] font-bold tracking-wide text-orange-600 dark:text-orange-300">
-                  {translate(happyWanPromoActive ? "studio.happyWan.bannerPromoBadge" : "studio.happyWan.bannerBadge")}
+                  {translate("studio.videoPromo.badge")}
                 </span>
-                <span className="leading-snug font-medium text-[var(--studio-text)] sm:truncate">
-                  {translate(
-                    provider === HAPPY_WAN_PROVIDER
-                      ? `studio.happyWan.bannerActive.${workflow}`
-                      : `studio.happyWan.bannerCopy.${workflow}`
-                  )}
-                </span>
-              </div>
-              <div className="flex shrink-0 items-center gap-2">
-                {provider !== HAPPY_WAN_PROVIDER ? (
+                {museVideo2PromoActive ? (
                   <button
                     type="button"
-                    data-happy-wan-switch
-                    onClick={() => onProviderChange(HAPPY_WAN_PROVIDER)}
-                    className="inline-flex min-h-7 items-center rounded-lg bg-[var(--studio-primary)] px-2.5 text-[11.5px] font-semibold text-white transition hover:opacity-90"
+                    data-promo-switch-muse
+                    aria-pressed={provider === MUSE_VIDEO_2_PROVIDER}
+                    onClick={() => { if (provider !== MUSE_VIDEO_2_PROVIDER) onProviderChange(MUSE_VIDEO_2_PROVIDER); }}
+                    className={`inline-flex min-h-6 items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold transition ${
+                      provider === MUSE_VIDEO_2_PROVIDER
+                        ? "border-sky-500/50 bg-sky-500/15 text-sky-700 dark:text-sky-200"
+                        : "border-[var(--studio-border)] bg-[var(--studio-panel)] text-[var(--studio-muted)] hover:border-sky-400/50 hover:text-[var(--studio-text)]"
+                    }`}
                   >
-                    {translate("studio.happyWan.bannerTry")}
+                    {provider === MUSE_VIDEO_2_PROVIDER ? <span className="h-1.5 w-1.5 rounded-full bg-sky-500" aria-hidden="true" /> : null}
+                    <span>{translate("studio.videoPromo.museChip")}</span>
                   </button>
-                ) : (
-                  <a
-                    href={happyWanGuideHref}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="inline-flex min-h-7 items-center rounded-lg border border-orange-400/35 bg-orange-500/10 px-2.5 text-[11.5px] font-semibold text-orange-700 transition hover:bg-orange-500/20 dark:text-orange-300"
+                ) : null}
+                {happyWanPromoActive ? (
+                  <button
+                    type="button"
+                    data-promo-switch-happywan
+                    aria-pressed={provider === HAPPY_WAN_PROVIDER}
+                    onClick={() => { if (provider !== HAPPY_WAN_PROVIDER) onProviderChange(HAPPY_WAN_PROVIDER); }}
+                    className={`inline-flex min-h-6 items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold transition ${
+                      provider === HAPPY_WAN_PROVIDER
+                        ? "border-orange-500/50 bg-orange-500/15 text-orange-700 dark:text-orange-200"
+                        : "border-[var(--studio-border)] bg-[var(--studio-panel)] text-[var(--studio-muted)] hover:border-orange-400/50 hover:text-[var(--studio-text)]"
+                    }`}
                   >
-                    {translate("studio.happyWan.bannerLearn")} ↗
-                  </a>
-                )}
+                    {provider === HAPPY_WAN_PROVIDER ? <span className="h-1.5 w-1.5 rounded-full bg-orange-500" aria-hidden="true" /> : null}
+                    <span>{translate("studio.videoPromo.happyWanChip")}</span>
+                  </button>
+                ) : null}
+              </div>
+              <div className="flex shrink-0 items-center gap-1.5">
+                <a
+                  href={activePromoDetailsHref}
+                  target="_blank"
+                  rel="noreferrer"
+                  data-video-promo-details
+                  className="inline-flex min-h-6 items-center rounded-full px-2 text-[11px] font-semibold text-[var(--studio-muted)] transition hover:bg-black/5 hover:text-[var(--studio-text)] dark:hover:bg-white/10"
+                >
+                  {translate("studio.videoPromo.details")} ↗
+                </a>
                 <button
                   type="button"
                   aria-label={translate("studio.mention.close")}
-                  onClick={dismissHappyWanBanner}
+                  onClick={dismissPromoBar}
                   className="inline-flex h-6 w-6 items-center justify-center rounded-md text-[var(--studio-muted)] transition hover:bg-black/5 hover:text-[var(--studio-text)] dark:hover:bg-white/10"
                 >
                   <StudioIcon name="x" className="h-3.5 w-3.5" />
@@ -275,34 +294,8 @@ export function VideoSettings({
             audioUrls={heygenReferenceOptions.audioUrls} onAudioUrlsChange={changeReferenceAudioUrls} translate={translate}
             onVideoUrlChange={changeReferenceVideoUrls} onFiles={onReferenceFiles} onRemove={removeReferenceImage}
             onFileError={onFileError} onMediaUpload={onMediaUpload} authenticated={isAuthenticated} /> : null}
-          <div className="df-composer-prompt-label mb-2.5 flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5">
-            <div className="flex min-w-0 flex-wrap items-center gap-2">
-              <label htmlFor="video-studio-prompt" className="shrink-0 text-sm font-medium text-[var(--studio-text)]">{translate("studio.field.prompt")}</label>
-              {provider !== MUSE_VIDEO_2_PROVIDER ? (
-                <button
-                  type="button"
-                  data-muse-video-2-nudge
-                  onClick={() => onProviderChange(MUSE_VIDEO_2_PROVIDER)}
-                  className="inline-flex max-w-full items-center gap-1.5 rounded-full border border-sky-400/25 bg-sky-500/[0.06] px-2.5 py-0.5 text-[11px] font-medium text-[var(--studio-muted)] transition hover:border-sky-400/45 hover:bg-sky-500/[0.12] hover:text-[var(--studio-text)]"
-                >
-                  <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-sky-500" aria-hidden="true" />
-                  <span className="shrink-0 font-bold text-sky-600 dark:text-sky-300">{translate("studio.museVideo2.badge")}</span>
-                  <span className="truncate">{translate("studio.museVideo2.hintSwitch")}</span>
-                </button>
-              ) : (
-                <a
-                  href={museVideo2GuideHref}
-                  target="_blank"
-                  rel="noreferrer"
-                  data-muse-video-2-nudge
-                  className="inline-flex max-w-full items-center gap-1.5 rounded-full border border-sky-400/30 bg-sky-500/[0.08] px-2.5 py-0.5 text-[11px] font-medium text-sky-700 transition hover:bg-sky-500/[0.15] dark:text-sky-300"
-                >
-                  <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-sky-500" aria-hidden="true" />
-                  <span className="shrink-0 font-bold">{translate("studio.museVideo2.badge")}</span>
-                  <span className="truncate">{translate("studio.museVideo2.hintActive")} ↗</span>
-                </a>
-              )}
-            </div>
+          <div className="df-composer-prompt-label mb-2.5 flex items-center justify-between gap-3">
+            <div className="flex min-w-0 items-center gap-2.5"><label htmlFor="video-studio-prompt" className="shrink-0 text-sm font-medium text-[var(--studio-text)]">{translate("studio.field.prompt")}</label></div>
             <span className="shrink-0 text-xs tabular-nums text-[var(--studio-muted)]">{translate("studio.workbench.characters", { count: prompt.length.toLocaleString() })}{provider === "heygen-video" && workflow === "reference-to-video" ? ` / ${HEYGEN_REFERENCE_PROMPT_LIMIT.toLocaleString("en-US")}` : ""}</span>
           </div>
 
@@ -383,7 +376,7 @@ export function VideoSettings({
           {showSeedanceNotices && seedanceValidationError ? <p data-seedance-validation role={flashNeedsInput ? "status" : "alert"} className={`mt-2 text-xs ${flashNeedsInput ? "text-[var(--studio-muted)]" : "text-red-600"}`}>{translate(seedanceValidationError)}</p> : null}
           {isHappyWanReference && referenceVideos.length ? <p data-happy-wan-quote className="mt-2 text-xs leading-5 text-[var(--studio-muted)]">{translate("studio.happyWan.videoQuote")}</p> : null}
           {provider === HAPPY_WAN_PROVIDER && happyWanValidationError && happyWanValidationError !== "studio.mention.missing" ? <p data-happy-wan-validation role={happyWanNeedsInput ? "status" : "alert"} className={`mt-2 text-xs ${happyWanNeedsInput ? "text-[var(--studio-muted)]" : "text-red-600"}`}>{translate(happyWanValidationError)}</p> : null}
-          {provider === MUSE_VIDEO_2_PROVIDER ? <a data-muse-video-2-guide href={MUSE_VIDEO_2_GUIDE_PATH} target="_blank" rel="noopener noreferrer" className="mt-2 inline-flex min-h-8 items-center gap-1 rounded-lg text-xs font-medium text-[var(--studio-accent)] underline underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2">{translate("studio.museVideo2.guide")}<span aria-hidden="true">↗</span></a> : null}
+          {provider === MUSE_VIDEO_2_PROVIDER && promoBarDismissed ? <a data-muse-video-2-guide href={museVideo2GuideHref} target="_blank" rel="noopener noreferrer" className="mt-2 inline-flex min-h-8 items-center gap-1 rounded-lg text-xs font-medium text-[var(--studio-accent)] underline underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2">{translate("studio.museVideo2.guide")}<span aria-hidden="true">↗</span></a> : null}
           {provider === MUSE_VIDEO_2_PROVIDER && museVideo2ValidationError && museVideo2ValidationError !== "studio.mention.missing" ? <p data-muse-video-2-validation role={museVideo2NeedsInput ? "status" : "alert"} className={`mt-2 text-xs ${museVideo2NeedsInput ? "text-[var(--studio-muted)]" : "text-red-600"}`}>{translate(museVideo2ValidationError)}</p> : null}
           {provider === "mischief-video" ? <p data-mischief-notice className="mt-2 text-xs leading-5 text-[var(--studio-muted)]">{translate("studio.model.mischief-video")}</p> : null}
 

@@ -48,8 +48,8 @@ test("Happy Wan studio defaults, endpoints, and keyframes", () => {
 
   for (const workflow of ["text-to-video", "image-to-video", "reference-to-video"] as const) {
     assert.ok(VIDEO_PROVIDERS_BY_WORKFLOW[workflow].includes(HAPPY_WAN_PROVIDER));
-    assert.equal(VIDEO_PROVIDERS_BY_WORKFLOW[workflow][0], HAPPY_WAN_PROVIDER);
-    assert.equal(WORKFLOW_META[workflow].recommendedProvider, HAPPY_WAN_PROVIDER);
+    assert.equal(VIDEO_PROVIDERS_BY_WORKFLOW[workflow][1], HAPPY_WAN_PROVIDER);
+    assert.ok(WORKFLOW_META[workflow].providers.includes(HAPPY_WAN_PROVIDER));
   }
 });
 

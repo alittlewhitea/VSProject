@@ -3,8 +3,9 @@ import { headers } from "next/headers";
 import Link from "next/link";
 import { TopNav } from "../../../components/top-nav";
 import { SiteFooter } from "../../../components/site-footer";
+import { MarketingStudioBar } from "../../../components/marketing-studio-bar";
 import { defaultLocale, locales, type Locale } from "../../../i18n/routing";
-import { happyWanStudioHref } from "../../../lib/happy-wan";
+import { HAPPY_WAN_PROVIDER, happyWanStudioHref } from "../../../lib/happy-wan";
 import { absoluteUrl, siteUrl } from "../../../lib/site-url";
 import {
   ALL_HAPPY_WAN_DEMOS,
@@ -536,6 +537,13 @@ export function HappyWanPageContent({ locale: rawLocale }: { locale?: Locale | s
 
         <SiteFooter />
       </div>
+      <MarketingStudioBar
+        locale={locale}
+        provider={HAPPY_WAN_PROVIDER}
+        modelName="HappyWan"
+        defaultResolution="480p"
+        promoLabel={promoActive ? `${copy.visualBadge} · ${entry4s.credits} ${copy.creditsUnit}` : null}
+      />
     </main>
   );
 }
