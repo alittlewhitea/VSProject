@@ -1,5 +1,6 @@
 import { estimateGenerationCredits } from "../../lib/model-pricing";
 import { HAPPY_WAN_PROVIDER } from "../../lib/happy-wan";
+import { MUSE_IMAGE_2_PROVIDER } from "../../lib/muse-image";
 import { SEEDANCE_FLASH_PROVIDER } from "../../lib/seedance-flash";
 import {
   videoModelConfig,
@@ -83,9 +84,8 @@ export const VIDEO_TRANSLATION_APP_ID: StudioAppId = "video-translation";
 
 export const PET_APP_DEFAULT_PROVIDER = "grok-video";
 
-export const PET_SCENE_SWAP_PROVIDER = "nano-banana-lite" as const;
+export const PET_SCENE_SWAP_PROVIDER = MUSE_IMAGE_2_PROVIDER;
 export const PET_SCENE_SWAP_RATIO = "9:16" as const;
-export const PET_SCENE_SWAP_THINKING_LEVEL = "minimal" as const;
 export const PET_SCENE_SWAP_OUTPUT_FORMAT = "png" as const;
 
 export const PET_APP_PROVIDER_IDS = [
@@ -394,7 +394,6 @@ export function estimatePetSceneSwapCredits(
     mode: "image",
     provider: PET_SCENE_SWAP_PROVIDER,
     outputFormat: PET_SCENE_SWAP_OUTPUT_FORMAT,
-    thinkingLevel: PET_SCENE_SWAP_THINKING_LEVEL,
     hasReferences: true,
     referenceCount: 2,
     numImages: 1,

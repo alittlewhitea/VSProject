@@ -3,12 +3,12 @@ import { test } from "node:test";
 import { locales } from "../src/i18n/routing";
 import { estimateGenerationCredits } from "../src/lib/model-pricing";
 import { HAPPY_WAN_PROVIDER } from "../src/lib/happy-wan";
+import { MUSE_IMAGE_2_PROVIDER } from "../src/lib/muse-image";
 import {
   PET_APP_DEFAULT_PROVIDER,
   PET_APP_PROVIDER_IDS,
   PET_AUDIO_VIBES,
   PET_SCENE_SWAP_PROVIDER,
-  PET_SCENE_SWAP_THINKING_LEVEL,
   PET_SING_DANCE_TEMPLATES,
   buildPetSceneSwapPrompt,
   buildPetVideoAnimationPrompt,
@@ -56,8 +56,7 @@ test("Pet Sing & Dance templates cover dance and sing styles with detailed nativ
 
 test("Pet Sing & Dance providers match active image-to-video capabilities and 2-step pricing", () => {
   assert.equal(PET_APP_DEFAULT_PROVIDER, "grok-video");
-  assert.equal(PET_SCENE_SWAP_PROVIDER, "nano-banana-lite");
-  assert.equal(PET_SCENE_SWAP_THINKING_LEVEL, "minimal");
+  assert.equal(PET_SCENE_SWAP_PROVIDER, MUSE_IMAGE_2_PROVIDER);
   assert.ok(PET_APP_PROVIDER_IDS.includes(PET_APP_DEFAULT_PROVIDER));
   assert.ok(PET_APP_PROVIDER_IDS.includes(HAPPY_WAN_PROVIDER));
 
@@ -84,7 +83,7 @@ test("Pet Sing & Dance providers match active image-to-video capabilities and 2-
   assert.match(richSingPrompt, /composited first frame/i);
 
   const swapCredits = estimatePetSceneSwapCredits(sampleTemplate);
-  assert.ok(Number.isInteger(swapCredits) && swapCredits > 0);
+  assert.equal(swapCredits, 3);
 
   for (const provider of PET_APP_PROVIDER_IDS) {
     const config = VIDEO_MODEL_CONFIGS[provider];
