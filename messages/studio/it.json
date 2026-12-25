@@ -215,6 +215,7 @@
   "studio.cost.shortfall": "Crediti mancanti",
   "studio.cost.valueDisclaimer": "Stima basata su Studio Pack; le tariffe variano per pacchetto. Nessun addebito extra.",
   "studio.error.contentRejected": "Il fornitore non è riuscito a elaborare questa richiesta. Si prega di modificare i contenuti che potrebbero essere in conflitto con la sua politica di sicurezza e riprovare.",
+  "studio.error.imageTooLarge": "Le dimensioni dell'immagine di riferimento sono troppo grandi. Usa un'immagine fino a 4096×4096px e riprova.",
   "studio.error.notEnoughCredits": "Il tuo saldo è troppo basso per questa generazione. Aggiungi crediti e riprova.",
   "studio.error.providerUnavailable": "Il servizio è temporaneamente non disponibile. Si prega di riprovare tra poco.",
   "studio.error.referenceSubjectNotVisible": "Non siamo riusciti a trovare un soggetto chiaramente visibile nell'immagine di riferimento. Utilizza un'immagine più chiara con il volto o il soggetto visibile e riprova.",

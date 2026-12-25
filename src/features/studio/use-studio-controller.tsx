@@ -23,6 +23,7 @@ import { useStudioI18n } from "../../lib/studio-i18n";
 import { navigateStudio } from "../../lib/studio-navigation";
 import { parseStudioReferenceImages,referenceTextWithoutExamples,shouldApplyUrlInput,type AppliedUrlInput } from "../../lib/studio-workspace-inputs";
 import { uploadStudioDataUrl, uploadStudioMedia } from "./upload-studio-media";
+import { VIDEO_UPLOAD_MAX_IMAGE_EDGE, canResizeStudioImageFile, prepareStudioImageFile } from "./studio-image-resize";
 import type { StudioMediaKind } from "../../lib/studio-media";
 import { TOPAZ_VIDEO_PROVIDER, defaultTopazVideoOptions, parseTopazVideoOptions, topazVideoQuote, type TopazVideoSource } from "../../lib/topaz-video-upscale";
 import { videoSupportsEndFrame } from "../../lib/video-keyframes";
@@ -499,7 +500,7 @@ export function useStudioController({ initialLocale, initialMessages, initialVie
     ...parseStudioReferenceImages(referenceImagesText),
     ...referenceImageFiles
   ], [referenceImagesText,referenceImageFiles]);
-  const referenceImageUrls = useMemo(() => allReferenceImageUrls.slice(0, isPromptlessImageWorkflow ? 1 : isGptImageProvider(provider) ? 16 : 14),[allReferenceImageUrls,isPromptlessImageWorkflow,provider]);
+  const referenceImageUrls = useMemo(() => allReferenceImageUrls.slice(0, isPromptlessImageWorkflow ? 1 : provider === MUSE_VIDEO_2_PROVIDER ? MUSE_VIDEO_2_IMAGE_LIMIT : isGptImageProvider(provider) ? 16 : 14),[allReferenceImageUrls,isPromptlessImageWorkflow,provider]);
   const isAvatarWorkflow = mode === "avatar" || activeWorkflow === "avatar-video";
 
   const isH3MaxAvatar = isAvatarWorkflow && isH3MaxProvider(provider);
@@ -1018,15 +1019,19 @@ export function useStudioController({ initialLocale, initialMessages, initialVie
     if (!files?.length) return;
     const uploadScope = referenceUploadScopeRef.current;
     const readImage = async (file: File) => {
+      const prepared =
+        mode === "video" && canResizeStudioImageFile(file)
+          ? await prepareStudioImageFile(file, VIDEO_UPLOAD_MAX_IMAGE_EDGE)
+          : file;
       if (cloudMediaEnabled && accessToken) {
-        const url = await uploadStudioMedia(file, "image", accessToken);
+        const url = await uploadStudioMedia(prepared, "image", accessToken);
         if (url) return url;
       }
       return new Promise<string>((resolve, reject) => {
         const reader = new FileReader();
         reader.onload = () => resolve(String(reader.result));
         reader.onerror = () => reject(new Error("Image file could not be read."));
-        reader.readAsDataURL(file);
+        reader.readAsDataURL(prepared);
       });
     };
     if (mode === "video" && videoWorkflow === "reference-to-video") {

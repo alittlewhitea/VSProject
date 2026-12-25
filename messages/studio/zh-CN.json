@@ -215,6 +215,7 @@
   "studio.cost.shortfall": "积分缺口",
   "studio.cost.valueDisclaimer": "按 Studio Pack 估算，各积分包单价不同，不会额外扣款",
   "studio.error.contentRejected": "服务商无法处理这次请求。请调整可能不符合其安全政策的内容后重试。",
+  "studio.error.imageTooLarge": "参考图片像素尺寸过大，请使用 4096×4096 像素以内的图片后重试。",
   "studio.error.notEnoughCredits": "当前积分不足以完成本次生成，请充值后再试。",
   "studio.error.providerUnavailable": "服务暂时不可用，请稍后再试。",
   "studio.error.referenceSubjectNotVisible": "参考图中没有识别到清晰可见的主体。请换一张脸部或主体更清楚的图片后再试。",

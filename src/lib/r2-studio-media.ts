@@ -178,3 +178,51 @@ export async function saveStudioWav(userId: string, wav: Buffer, digest: string)
   }));
   return studioMediaUrl(id);
 }
+
+export async function readStudioImage(userId: string, id: string): Promise<Buffer> {
+  const media = asset(id, true);
+  if (mediaFormats[media.extension].kind !== "image") throw new StudioMediaError("Upload an image file.", 400);
+  const { client, bucket } = storage();
+  try {
+    const object = await client.send(new GetObjectCommand({ Bucket: bucket, Key: objectKey(userId, id) }), {
+      abortSignal: AbortSignal.timeout(20_000)
+    });
+    if (!object.Body || object.ContentLength !== media.size) throw new StudioMediaError("Image could not be read.", 400);
+    const chunks: Buffer[] = [];
+    let total = 0;
+    for await (const chunk of object.Body as AsyncIterable<Uint8Array>) {
+      total += chunk.length;
+      if (total > mediaUploadLimits.image) throw new StudioMediaError("Image exceeds the upload size limit.", 400);
+      chunks.push(Buffer.from(chunk));
+    }
+    return Buffer.concat(chunks);
+  } catch (error) {
+    if (error instanceof StudioMediaError) throw error;
+    if (isMissing(error)) throw new StudioMediaError("Media not found.", 404);
+    throw new StudioMediaError("Media storage is temporarily unavailable.", 503);
+  }
+}
+
+export async function saveStudioImage(
+  userId: string,
+  image: Buffer,
+  extension: "jpg" | "png" | "webp",
+  digest: string
+): Promise<{ id: string; url: string }> {
+  if (!image.length || image.length > mediaUploadLimits.image) {
+    throw new StudioMediaError("Image exceeds the upload size limit.", 400);
+  }
+  const { client, bucket } = storage();
+  const id = `${digest.slice(0, 8)}-${digest.slice(8, 12)}-${digest.slice(12, 16)}-${digest.slice(16, 20)}-${digest.slice(20, 32)}-${image.length}-${digest.slice(32)}.${extension}`;
+  const key = objectKey(userId, id);
+  try {
+    await client.send(new HeadObjectCommand({ Bucket: bucket, Key: key }));
+    return { id, url: studioMediaUrl(id) };
+  } catch (error) {
+    if (!isMissing(error)) throw error;
+  }
+  await client.send(new PutObjectCommand({
+    Bucket: bucket, Key: key, ContentType: mediaFormats[extension].type, Body: image
+  }));
+  return { id, url: studioMediaUrl(id) };
+}

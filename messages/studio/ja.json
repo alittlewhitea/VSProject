@@ -215,6 +215,7 @@
   "studio.cost.shortfall": "不足分",
   "studio.cost.valueDisclaimer": "Studio Packを基準にした目安です。パックごとに単価が異なり、追加請求はありません。",
   "studio.error.contentRejected": "プロバイダーはこのリクエストを処理できませんでした。安全ポリシーに抵触する可能性のある内容を調整して、再度お試しください。",
+  "studio.error.imageTooLarge": "参照画像の解像度が大きすぎます。4096×4096px以内の画像を使用して再試行してください。",
   "studio.error.notEnoughCredits": "この生成に対して残高が不足しています。クレジットを追加して再試行してください。",
   "studio.error.providerUnavailable": "サービスは一時的に利用できません。しばらくしてから再度お試しください。",
   "studio.error.referenceSubjectNotVisible": "参照画像に明確に見える被写体が見つかりませんでした。顔や被写体がはっきり見える画像を使用して、もう一度お試しください。",

@@ -215,6 +215,7 @@
   "studio.cost.shortfall": "點數缺口",
   "studio.cost.valueDisclaimer": "依 Studio Pack 估算，各點數包單價不同，不會額外收費",
   "studio.error.contentRejected": "服務供應商無法處理這次請求。請調整可能不符合其安全政策的內容後重試。",
+  "studio.error.imageTooLarge": "參考圖片像素尺寸過大，請使用 4096×4096 像素以內的圖片後重試。",
   "studio.error.notEnoughCredits": "目前積分不足以完成本次生成，請儲值後再試。",
   "studio.error.providerUnavailable": "服務暫時不可用，請稍後再試。",
   "studio.error.referenceSubjectNotVisible": "參考圖中沒有識別到清晰可見的主體。請換一張臉部或主體更清楚的圖片後再試。",

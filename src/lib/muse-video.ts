@@ -38,6 +38,8 @@ export const MUSE_VIDEO_2_DURATIONS = Array.from(
 );
 
 export const MUSE_VIDEO_2_IMAGE_LIMIT = 20;
+export const MUSE_VIDEO_2_MAX_IMAGE_EDGE = 4096;
+export const MUSE_VIDEO_2_TARGET_IMAGE_EDGE = 2048;
 export const MUSE_VIDEO_2_AUDIO_LIMIT = 5;
 export const MUSE_VIDEO_2_AUDIO_BYTES = 15 * 1024 * 1024;
 export const MUSE_VIDEO_2_PROMPT_LIMIT = 32000;

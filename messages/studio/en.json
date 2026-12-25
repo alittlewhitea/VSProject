@@ -215,6 +215,7 @@
   "studio.cost.shortfall": "Credits needed",
   "studio.cost.valueDisclaimer": "Estimate based on Studio Pack; pack rates vary. No extra charge.",
   "studio.error.contentRejected": "The provider could not process this request. Please adjust content that may conflict with its safety policy and try again.",
+  "studio.error.imageTooLarge": "The reference image dimensions are too large. Please use an image within 4096×4096px and try again.",
   "studio.error.notEnoughCredits": "Your balance is too low for this generation. Add credits and try again.",
   "studio.error.providerUnavailable": "The service is temporarily unavailable. Please try again shortly.",
   "studio.error.referenceSubjectNotVisible": "We could not find a clearly visible subject in the reference image. Please use a clearer image with the face or subject visible and try again.",

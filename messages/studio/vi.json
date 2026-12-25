@@ -215,6 +215,7 @@
   "studio.cost.shortfall": "Còn thiếu",
   "studio.cost.valueDisclaimer": "Ước tính theo Studio Pack; đơn giá tùy gói. Không tính thêm phí.",
   "studio.error.contentRejected": "Provider không thể xử lý yêu cầu này. Hãy điều chỉnh nội dung có thể không phù hợp với chính sách an toàn rồi thử lại.",
+  "studio.error.imageTooLarge": "Kích thước ảnh tham chiếu quá lớn. Hãy dùng ảnh trong giới hạn 4096×4096px rồi thử lại.",
   "studio.error.notEnoughCredits": "Bạn không đủ credit cho lần tạo này. Hãy nạp thêm rồi thử lại.",
   "studio.error.providerUnavailable": "Dịch vụ đang tạm thời không khả dụng. Vui lòng thử lại sau.",
   "studio.error.referenceSubjectNotVisible": "Không tìm thấy chủ thể rõ ràng trong ảnh tham chiếu. Hãy dùng ảnh rõ hơn, có khuôn mặt hoặc chủ thể dễ nhìn, rồi thử lại.",

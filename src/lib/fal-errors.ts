@@ -155,9 +155,14 @@ function userMessageForError(code: string, modelError: FalModelError | null, raw
     const height = ctx.min_height;
     return `The reference image is too small.${width && height ? ` Please use an image at least ${width}x${height}px.` : " Please use a larger image."}`;
   }
-  if (code === "image_too_large") {
-    const width = ctx.max_width;
-    const height = ctx.max_height;
+  if (
+    code === "image_too_large" ||
+    normalizedMessage.includes("image dimensions are too large") ||
+    normalizedMessage.includes("maximum dimensions are")
+  ) {
+    const dimMatch = /(\d{3,5})\s*x\s*(\d{3,5})/i.exec(`${modelError?.msg || ""} ${rawMessage}`);
+    const width = ctx.max_width || dimMatch?.[1];
+    const height = ctx.max_height || dimMatch?.[2];
     return `The reference image is too large.${width && height ? ` Please use an image up to ${width}x${height}px.` : " Please use a smaller image."}`;
   }
   if (code === "file_too_large") {

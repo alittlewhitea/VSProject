@@ -215,6 +215,7 @@
   "studio.cost.shortfall": "Tekort",
   "studio.cost.valueDisclaimer": "Schatting op basis van Studio Pack; tarieven verschillen per pakket. Geen extra kosten.",
   "studio.error.contentRejected": "De provider kon dit verzoek niet verwerken. Pas inhoud aan die in strijd kan zijn met het veiligheidsbeleid en probeer het opnieuw.",
+  "studio.error.imageTooLarge": "De afmetingen van de referentieafbeelding zijn te groot. Gebruik een afbeelding van maximaal 4096×4096px en probeer het opnieuw.",
   "studio.error.notEnoughCredits": "Je saldo is te laag voor deze generatie. Voeg credits toe en probeer het opnieuw.",
   "studio.error.providerUnavailable": "De service is tijdelijk niet beschikbaar. Probeer het later opnieuw.",
   "studio.error.referenceSubjectNotVisible": "We konden geen duidelijk zichtbaar onderwerp in de referentieafbeelding vinden. Gebruik een duidelijkere afbeelding met het gezicht of onderwerp zichtbaar en probeer het opnieuw.",

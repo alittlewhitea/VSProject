@@ -215,6 +215,7 @@
   "studio.cost.shortfall": "Fehlende Credits",
   "studio.cost.valueDisclaimer": "Schätzung anhand des Studio Pack; Paketpreise variieren. Keine Zusatzkosten.",
   "studio.error.contentRejected": "Der Anbieter konnte diese Anfrage nicht verarbeiten. Passe möglicherweise problematische Inhalte an.",
+  "studio.error.imageTooLarge": "Die Abmessungen des Referenzbildes sind zu groß. Bitte verwende ein Bild mit maximal 4096×4096px und versuche es erneut.",
   "studio.error.notEnoughCredits": "Dein Guthaben reicht für diese Erstellung nicht aus. Lade Credits auf und versuche es erneut.",
   "studio.error.providerUnavailable": "Der Dienst ist vorübergehend nicht verfügbar. Versuche es gleich noch einmal.",
   "studio.error.referenceSubjectNotVisible": "Im Referenzbild wurde kein klar erkennbares Motiv gefunden. Bitte verwende ein klareres Bild mit sichtbarem Gesicht oder Motiv und versuche es erneut.",

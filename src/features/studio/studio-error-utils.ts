@@ -11,6 +11,14 @@ export function localizeStudioErrorMessage(st: Translate, message: string, statu
   if (normalized.includes("not enough credits") || normalized.includes("insufficient_credits")) {
     return st("studio.error.notEnoughCredits");
   }
+  if (
+    normalized.includes("image dimensions are too large") ||
+    normalized.includes("reference image is too large") ||
+    normalized.includes("image is too large") ||
+    normalized.includes("maximum dimensions are")
+  ) {
+    return st("studio.error.imageTooLarge");
+  }
   if (status === 413 || normalized.includes("file is too large") || normalized.includes("uploaded file is too large")) {
     return st("studio.error.uploadTooLarge");
   }

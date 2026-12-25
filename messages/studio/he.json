@@ -215,6 +215,7 @@
   "studio.cost.shortfall": "קרדיטים חסרים",
   "studio.cost.valueDisclaimer": "הערכה לפי Studio Pack; המחיר משתנה בין חבילות. ללא חיוב נוסף.",
   "studio.error.contentRejected": "הספק לא הצליח לעבד את הבקשה הזו. שנה תוכן שעשוי לסתור את מדיניות הבטיחות שלו ונסה שוב.",
+  "studio.error.imageTooLarge": "ממדי תמונת הייחוס גדולים מדי. השתמש בתמונה בגודל של עד 4096×4096 פיקסלים ונסה שוב.",
   "studio.error.notEnoughCredits": "היתרה שלך נמוכה מדי ליצירה זו. הוסף קרדיטים ונסה שוב.",
   "studio.error.providerUnavailable": "השירות לא זמין זמנית. נא לנסות שוב בקרוב.",
   "studio.error.referenceSubjectNotVisible": "לא הצלחנו למצוא נושא ברור בתמונה המוטבעת. אנא השתמש בתמונה ברורה יותר שבה הפנים או הנושא נראים ונסה שוב.",

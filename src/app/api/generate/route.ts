@@ -2,6 +2,7 @@ import { validateVideoImages, videoEndFrameInput } from "../../../lib/video-keyf
 import { SEEDANCE_FLASH_PROVIDER, seedanceFlashEndpoint, seedanceFlashError, seedanceFlashDuration, seedanceFlashResolution, buildSeedanceFlashInput } from "../../../lib/seedance-flash";
 import { HAPPY_WAN_PROVIDER, HAPPY_WAN_IMAGE_LIMIT, happyWanEndpoint, happyWanError, happyWanDuration, happyWanResolution, buildHappyWanInput } from "../../../lib/happy-wan";
 import { MUSE_VIDEO_2_PROVIDER, MUSE_VIDEO_2_IMAGE_LIMIT, museVideo2Endpoint, museVideo2Error, museVideo2Duration, museVideo2Resolution, buildMuseVideo2Input } from "../../../lib/muse-video";
+import { MuseVideoImageError, prepareMuseVideo2Images } from "../../../lib/muse-video-image";
 import { SEEDREAM_55_PROVIDER, seedream55Endpoint, seedream55Error, buildSeedream55Input } from "../../../lib/seedream-55";
 import { GEMINI_OMNI_TEXT_MODEL, GEMINI_OMNI_IMAGE_MODEL, geminiOmniDuration, geminiOmniResolution } from "../../../lib/gemini-omni";
 import { HEYGEN_REFERENCE_RATIOS, HEYGEN_REFERENCE_PROMPT_LIMIT, HEYGEN_PROMPT_ENHANCEMENTS, prepareHeygenReferencePrompt, validateHeygenReferences } from "../../../lib/heygen-reference-video";
@@ -1244,7 +1245,11 @@ export async function POST(request: Request) {
       ...(body.dailyFree === true ? { free_program: H3_DAILY_FREE_PROGRAM } : {})
     };
     const [providerImages, providerVideos, providerAudio, providerAvatarAudio, providerMask, providerMarkup, providerVoiceAudio, providerSubtitleUrl] = await Promise.all([
-      Array.isArray(body.imageUrls) ? Promise.all(body.imageUrls.map(url => signGenerationMedia(user.id, url, "image"))) : body.imageUrls,
+      Array.isArray(body.imageUrls)
+        ? body.provider === MUSE_VIDEO_2_PROVIDER && transport === "real"
+          ? prepareMuseVideo2Images(user.id, body.imageUrls)
+          : Promise.all(body.imageUrls.map(url => signGenerationMedia(user.id, url, "image")))
+        : body.imageUrls,
       Array.isArray(body.videoUrls) ? Promise.all(body.videoUrls.map(url => signGenerationMedia(user.id, url, "video"))) : body.videoUrls,
       Array.isArray(body.audioUrls) ? Promise.all(body.audioUrls.map(url => signGenerationMedia(user.id, url, "audio"))) : body.audioUrls,
       body.audioUrl && signGenerationMedia(user.id, body.audioUrl, "audio"),
@@ -1448,6 +1453,7 @@ export async function POST(request: Request) {
     });
   } catch (error) {
     if (error instanceof AvatarAudioError) return NextResponse.json({error:error.message, code:"audio_verification_failed"}, {status:error.status});
+    if (error instanceof MuseVideoImageError) return NextResponse.json({error:error.message, code:"image_verification_failed"}, {status:error.status});
     if (error instanceof StudioMediaError) return NextResponse.json({ error: error.message, code: "media_reference_unavailable" }, { status: error.status });
     if (error instanceof GenerationCapacityError) return NextResponse.json({error:error.message, code:"generation_concurrency_limit"}, {status:429, headers:rateLimitHeaders(30)});
     return NextResponse.json(

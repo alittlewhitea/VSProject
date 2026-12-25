@@ -215,6 +215,7 @@
   "studio.cost.shortfall": "부족 크레딧",
   "studio.cost.valueDisclaimer": "Studio Pack 기준 예상치이며 팩마다 단가가 다릅니다. 추가 결제는 없습니다.",
   "studio.error.contentRejected": "제공자가 이 요청을 처리할 수 없습니다. 안전 정책과 충돌할 수 있는 콘텐츠를 조정하고 다시 시도하세요.",
+  "studio.error.imageTooLarge": "참고 이미지의 해상도가 너무 큽니다. 4096×4096px 이내의 이미지를 사용하여 다시 시도해 주세요.",
   "studio.error.notEnoughCredits": "이 생성에 대한 잔액이 부족합니다. 크레딧을 추가하고 다시 시도하세요.",
   "studio.error.providerUnavailable": "서비스가 일시적으로 이용 불가입니다. 잠시 후 다시 시도하세요.",
   "studio.error.referenceSubjectNotVisible": "참고 이미지에서 명확하게 보이는 피사체를 찾을 수 없습니다. 얼굴이나 피사체가 보이는 더 선명한 이미지를 사용하여 다시 시도해 주세요.",
