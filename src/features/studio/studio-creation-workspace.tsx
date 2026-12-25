@@ -5,6 +5,7 @@ import dynamic from "next/dynamic";
 import { trackEvent } from "../../lib/analytics";
 import { requestSignIn } from "../../lib/auth-navigation";
 import { GPT_IMAGE_SIZES, isGptImageProvider } from "../../lib/gpt-image-models";
+import { MUSE_IMAGE_2_PROVIDER, MUSE_IMAGE_2_RATIOS } from "../../lib/muse-image";
 import { HEYGEN_VOICE_MAX_CHARACTERS } from "../../lib/heygen-voice";
 import { parseStudioReferenceImages } from "../../lib/studio-workspace-inputs";
 import { ModelPicker } from "./model-picker";
@@ -279,6 +280,7 @@ export default function StudioCreationWorkspace({ model }: { model: StudioContro
             }
             settings={
               <ImageSettings
+                locale={studioI18n.locale}
                 gptOptions={gptImageOptions}
                 referenceImageUrls={referenceImageUrls}
                 onGptOptionsChange={setGptImageOptions}
@@ -291,9 +293,11 @@ export default function StudioCreationWorkspace({ model }: { model: StudioContro
                 isNanoBananaLite={isNanoBananaLiteProvider(provider)}
                 ratio={ratio}
                 ratioOptions={
-                  provider === "nano-banana-pro" || provider === "nano-banana-2-lite"
-                    ? NANO_ASPECT_RATIO_OPTIONS.filter((item) => !["4:1", "1:4", "8:1", "1:8"].includes(item))
-                    : NANO_ASPECT_RATIO_OPTIONS
+                  provider === MUSE_IMAGE_2_PROVIDER
+                    ? [...MUSE_IMAGE_2_RATIOS]
+                    : provider === "nano-banana-pro" || provider === "nano-banana-2-lite"
+                      ? NANO_ASPECT_RATIO_OPTIONS.filter((item) => !["4:1", "1:4", "8:1", "1:8"].includes(item))
+                      : NANO_ASPECT_RATIO_OPTIONS
                 }
                 imageSize={imageSize}
                 imageSizePresets={isGptImageProvider(provider) ? GPT_IMAGE_SIZES : IMAGE_SIZE_PRESETS}
@@ -607,6 +611,17 @@ export default function StudioCreationWorkspace({ model }: { model: StudioContro
         <StudioDeferredSection>
           <ImagePromptGallery
             translate={st}
+            onUsePrompt={(item) => {
+              setPrompt(item.prompt);
+              if (item.model === "Meta Muse Image 2" && provider !== MUSE_IMAGE_2_PROVIDER) {
+                applyProvider(MUSE_IMAGE_2_PROVIDER);
+              }
+              if (item.aspectRatio && (MUSE_IMAGE_2_RATIOS as readonly string[]).includes(item.aspectRatio)) {
+                setRatio(item.aspectRatio);
+              }
+              window.scrollTo({ top: 0, behavior: "smooth" });
+              trackEvent("gallery_prompt_applied", { gallery_item_id: item.id, category: item.category, model: item.model || null, surface: "studio" }, accessToken);
+            }}
             onPromptCopied={(item) => {
               trackEvent("gallery_prompt_copied", { gallery_item_id: item.id, category: item.category, surface: "studio" }, accessToken);
             }}

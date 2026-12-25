@@ -21,6 +21,7 @@ const FEATURE_LANDING_PATHS = [
 ] as const;
 
 const FULL_LOCALE_LANDING_PATHS = [
+  "/image/muse-image-2",
   "/video/muse-video-2",
   "/video/happy-wan",
   "/video/seedance-2",

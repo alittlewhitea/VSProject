@@ -1,6 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { defaultLocale, type Locale } from "../../i18n/routing";
+import { MUSE_IMAGE_2_GUIDE_PATH, MUSE_IMAGE_2_PROVIDER } from "../../lib/muse-image";
 import { SEEDREAM_55_PROVIDER } from "../../lib/seedream-55";
 import { StudioSelectField } from "./studio-primitives";
 import { isGptImageProvider, GPT_IMAGE_SIZES, type GptImageOptions, type GptImageQuality } from "../../lib/gpt-image-models";
@@ -19,6 +21,7 @@ type ImageSizePreset = { value: string; label: string };
 type ImageQuality = GptImageQuality;
 
 type ImageSettingsProps = {
+  locale?: Locale;
   provider: string;
   gptOptions: GptImageOptions;
   referenceImageUrls: string[];
@@ -129,6 +132,7 @@ function ChoiceButtons({
 }
 
 export function ImageSettings({
+  locale = defaultLocale,
   provider,
   gptOptions, referenceImageUrls, onGptOptionsChange, gptValidationError,
   providerOptions,
@@ -182,18 +186,79 @@ export function ImageSettings({
   const isUtility = utilityWorkflow !== null;
   const isFlux = provider === "flux-image" || provider === "flux-dev";
   const isSeedream = provider === SEEDREAM_55_PROVIDER;
+  const isMuseImage2 = provider === MUSE_IMAGE_2_PROVIDER;
   const isNano3 = provider === "nano-banana-image" || provider === "nano-banana-edit";
   const [moreSettingsOpen, setMoreSettingsOpen] = useState(false);
   const [gptGuideBusy,setGptGuideBusy]=useState(false);
+  const [musePromoDismissed, setMusePromoDismissed] = useState(false);
+  useEffect(() => {
+    try {
+      if (window.localStorage.getItem("dreamface_image_muse2_bar_dismissed_v1") === "1") {
+        setMusePromoDismissed(true);
+      }
+    } catch {}
+  }, []);
+  const dismissMusePromo = () => {
+    setMusePromoDismissed(true);
+    try {
+      window.localStorage.setItem("dreamface_image_muse2_bar_dismissed_v1", "1");
+    } catch {}
+  };
+  const museGuideHref = `${locale === defaultLocale ? MUSE_IMAGE_2_GUIDE_PATH : `/${locale}${MUSE_IMAGE_2_GUIDE_PATH}`}?from=studio&workflow=${isImageToImage ? "image-to-image" : "text-to-image"}`;
 
   return (
     <div className="df-image-settings df-composer-settings" data-utility-workflow={utilityWorkflow || undefined}>
+      {!isUtility && !musePromoDismissed ? (
+        <div
+          data-image-promo-bar
+          className="mb-2.5 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-sky-400/25 bg-gradient-to-r from-sky-500/[0.06] via-cyan-500/[0.04] to-indigo-500/[0.06] px-2.5 py-1.5 text-xs"
+        >
+          <div className="flex min-w-0 flex-wrap items-center gap-1.5">
+            <span className="inline-flex shrink-0 items-center rounded-full bg-sky-500/15 px-2 py-0.5 text-[10.5px] font-bold tracking-wide text-sky-600 dark:text-sky-300">
+              {translate("studio.museImage2.badge")}
+            </span>
+            <button
+              type="button"
+              data-promo-switch-muse-image
+              aria-pressed={isMuseImage2}
+              onClick={() => { if (!isMuseImage2) onProviderChange(MUSE_IMAGE_2_PROVIDER); }}
+              className={`inline-flex min-h-6 items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold transition ${
+                isMuseImage2
+                  ? "border-sky-500/50 bg-sky-500/15 text-sky-700 dark:text-sky-200"
+                  : "border-[var(--studio-border)] bg-[var(--studio-panel)] text-[var(--studio-muted)] hover:border-sky-400/50 hover:text-[var(--studio-text)]"
+              }`}
+            >
+              {isMuseImage2 ? <span className="h-1.5 w-1.5 rounded-full bg-sky-500" aria-hidden="true" /> : null}
+              <span>{translate("studio.imagePromo.museChip")}</span>
+            </button>
+          </div>
+          <div className="flex shrink-0 items-center gap-1.5">
+            <a
+              href={museGuideHref}
+              target="_blank"
+              rel="noreferrer"
+              data-image-promo-details
+              className="inline-flex min-h-6 items-center rounded-full px-2 text-[11px] font-semibold text-[var(--studio-muted)] transition hover:bg-black/5 hover:text-[var(--studio-text)] dark:hover:bg-white/10"
+            >
+              {translate("studio.videoPromo.details")} ↗
+            </a>
+            <button
+              type="button"
+              aria-label={translate("studio.mention.close")}
+              onClick={dismissMusePromo}
+              className="inline-flex h-6 w-6 items-center justify-center rounded-md text-[var(--studio-muted)] transition hover:bg-black/5 hover:text-[var(--studio-text)] dark:hover:bg-white/10"
+            >
+              <StudioIcon name="x" className="h-3.5 w-3.5" />
+            </button>
+          </div>
+        </div>
+      ) : null}
       <div className="df-composer-toolbar">
       {!isUtility || providerOptions.length > 1 ? <ModelPicker inline value={provider} options={providerOptions} translate={translate} onChange={onProviderChange} /> : null}
         <div className="df-composer-parameters" data-image-parameters>
           {utilityWorkflow === "enhance-cleanup" ? (
             <StudioSelectField icon="format" label={translate("studio.field.outputFormat")} value={outputFormat === "png" ? "png" : "jpeg"} options={[{ value: "jpeg", label: "JPEG" }, { value: "png", label: "PNG" }]} onValueChange={onOutputFormatChange} />
-          ) : !isUtility && isNanoBanana ? (
+          ) : !isUtility && (isNanoBanana || isMuseImage2) ? (
             <StudioSelectField icon="ratio" label={translate("studio.field.aspectRatio")} value={ratio} options={ratioOptions.map(value => ({ value, label: value === "auto" ? translate("studio.option.autoRatio") : value }))} onValueChange={onRatioChange} />
           ) : !isUtility ? (
             <StudioSelectField icon="resolution" label={translate("studio.field.resolution")} value={imageSize} options={isSeedream?[{value:"auto_1K",label:"1K"},{value:"auto_1.5K",label:"1.5K"},{value:"auto_2K",label:"2K"},{value:"custom",label:translate("studio.gpt26.customSize")}]:isGptImageProvider(provider)?[...GPT_IMAGE_SIZES,{value:"auto",label:translate("studio.option.automatic")},{value:"custom",label:translate("studio.gpt26.customSize")}]:imageSizePresets} onValueChange={value=>{onImageSizeChange(value);if(value==="custom")setMoreSettingsOpen(true);}} />
@@ -263,7 +328,7 @@ export function ImageSettings({
         {!isGptImageProvider(provider)?<SettingCard label={translate("studio.field.count")} value={translate("studio.textImage.images")}>
           <ChoiceButtons values={(isSeedream?[1,2,3,4,5,6]:[1, 2, 3, 4]).map((value) => ({ value: String(value) }))} selected={String(numImages)} columns={isSeedream?6:4} onChange={(value) => onNumImagesChange(Number(value))} />
         </SettingCard>:null}
-        {!isGptImageProvider(provider) && !isSeedream ? <SettingCard label={translate("studio.field.seed")} value={translate("studio.textImage.optional")}>
+        {!isGptImageProvider(provider) && !isSeedream && !isMuseImage2 ? <SettingCard label={translate("studio.field.seed")} value={translate("studio.textImage.optional")}>
           <input value={seed} onChange={(event) => onSeedChange(event.target.value.replace(/[^\d]/g, "").slice(0, 12))} placeholder={translate("studio.placeholder.random")} inputMode="numeric" className="h-10 w-full rounded-[0.9rem] border border-[var(--studio-border)] bg-[var(--studio-accent-soft)] px-3 text-sm font-semibold text-[var(--studio-muted)] outline-none placeholder:text-[var(--studio-muted)]" />
         </SettingCard> : null}
 

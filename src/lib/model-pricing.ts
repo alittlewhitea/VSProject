@@ -4,6 +4,7 @@ import { isSeedModelProvider, seedModelCreditsFromCostUsd } from "./seed-model-p
 import { SEEDANCE_FLASH_PROVIDER, seedanceFlashEndpoint, seedanceFlashQuoteSeconds, seedanceFlashResolution, SEEDANCE_FLASH_REFERENCE_SECONDS } from "./seedance-flash";
 import { HAPPY_WAN_PROVIDER, happyWanCostUsd, happyWanEndpoint, isHappyWanEntryTier } from "./happy-wan";
 import { MUSE_VIDEO_2_PROVIDER, isMuseVideo2EntryTier, museVideo2CostUsd, museVideo2Endpoint } from "./muse-video";
+import { MUSE_IMAGE_2_PROVIDER, museImage2CostUsd, museImage2Endpoint } from "./muse-image";
 import { flux3MaxDuration, flux3MaxSecondPrice } from "./flux3-max";
 import { lowestPaidCreditPriceUsd, starterPaidCreditPriceUsd } from "./credit-pack-prices";
 import { MISCHIEF_PROVIDER, mischiefCostUsd } from "./mischief";
@@ -184,6 +185,9 @@ export function generationPricingMultiplier(input: GenerationEstimateInput) {
 // Supplier cost estimates, not a promise of the final provider invoice.
 // Token/image reserves and fallback unit rates are deliberately explicit.
 export function estimateGenerationCostUsd(input: GenerationEstimateInput): number {
+  if (input.mode === "image" && input.provider === MUSE_IMAGE_2_PROVIDER) {
+    return museImage2CostUsd(input.numImages);
+  }
   if (input.mode === "image" && input.provider === SEEDREAM_55_PROVIDER) {
     const references = input.hasReferences ? Math.min(10, Math.max(1, input.referenceCount || 1)) : 0;
     return (seedream55OutputCost(input) + references * 0.012) * countMultiplier(input.numImages, 6);
@@ -327,6 +331,9 @@ export function estimateGenerationCredits(input: GenerationEstimateInput) {
   if (input.mode === "image" && isGptImageProvider(input.provider)) {
     return gptImageCreditsFromCostUsd(estimateGenerationCostUsd(unitInput)) * count;
   }
+  if (unitInput.mode === "image" && unitInput.provider === MUSE_IMAGE_2_PROVIDER) {
+    return seedModelCreditsFromCostUsd(estimateGenerationCostUsd(unitInput)) * count;
+  }
   if (unitInput.mode === "image" && ["nano-banana-image", "nano-banana-edit"].includes(unitInput.provider)) {
     return nanoBanana3Credits(unitInput) * count;
   }
@@ -346,6 +353,16 @@ export function estimateGenerationCredits(input: GenerationEstimateInput) {
 }
 
 export const MODEL_PRICING_ROWS: ModelPricingRow[] = [
+  ...[false, true].map((edit): ModelPricingRow => ({
+    provider: MUSE_IMAGE_2_PROVIDER,
+    label: edit ? "Meta Muse Image 2 Edit" : "Meta Muse Image 2",
+    mode: "image",
+    workflow: edit ? "Image to Image" : "Text to Image",
+    endpointId: museImage2Endpoint(edit),
+    falBasis: "$0.01 per generated image across Text to Image and multi-reference Edit (up to 10 reference images); uses the standard 20% net margin credit tier (3 credits/image).",
+    typicalCredits: estimateGenerationCredits({ mode: "image", provider: MUSE_IMAGE_2_PROVIDER, hasReferences: edit, referenceCount: edit ? 1 : 0 }),
+    unitNote: "3 credits per generated image (1–4 images per request)"
+  })),
   ...["text-to-video", "image-to-video", "reference-to-video"].map((workflow): ModelPricingRow => ({
     provider: MUSE_VIDEO_2_PROVIDER, label: "Meta Muse Video 2", mode: "video",
     workflow: workflow === "text-to-video" ? "Text to Video" : workflow === "image-to-video" ? "Image to Video" : "Reference to Video",

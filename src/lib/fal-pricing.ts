@@ -2,6 +2,7 @@ import { MODEL_PRICING_ROWS, estimateGenerationCredits } from "./model-pricing";
 import { SEEDANCE_FLASH_PROVIDER, seedanceFlashEndpoint } from "./seedance-flash";
 import { HAPPY_WAN_PROVIDER, happyWanEndpoint } from "./happy-wan";
 import { MUSE_VIDEO_2_PROVIDER, museVideo2Endpoint } from "./muse-video";
+import { MUSE_IMAGE_2_PROVIDER, museImage2Endpoint } from "./muse-image";
 import { SEEDREAM_55_PROVIDER, seedream55Endpoint } from "./seedream-55";
 import { MISCHIEF_PROVIDER, MISCHIEF_MODEL } from "./mischief";
 import { GEMINI_TTS_PROVIDER, GEMINI_TTS_MODEL } from "./gemini-tts";
@@ -58,6 +59,7 @@ function endpointForProvider(provider: string, hasReferences = false) {
   if (provider === SEEDANCE_FLASH_PROVIDER) return seedanceFlashEndpoint(hasReferences ? "image-to-video" : "text-to-video");
   if (provider === HAPPY_WAN_PROVIDER) return happyWanEndpoint(hasReferences ? "image-to-video" : "text-to-video");
   if (provider === MUSE_VIDEO_2_PROVIDER) return museVideo2Endpoint(hasReferences ? "image-to-video" : "text-to-video");
+  if (provider === MUSE_IMAGE_2_PROVIDER) return museImage2Endpoint(hasReferences);
   if (provider === SEEDREAM_55_PROVIDER) return seedream55Endpoint(hasReferences);
   if (provider === HEYGEN_VOICE_PROVIDER) return HEYGEN_VOICE_MODEL;
   if (provider === GEMINI_TTS_PROVIDER) return GEMINI_TTS_MODEL;
@@ -324,7 +326,7 @@ export async function getLiveModelPricingRows(): Promise<LiveModelPricingRow[]> 
 
       return {
         ...row,
-        fallbackCredits: row.provider === "flux-3-max-video" || row.provider === HEYGEN_VOICE_PROVIDER || row.provider === HAPPY_WAN_PROVIDER || row.provider === MUSE_VIDEO_2_PROVIDER ? typicalCredits : row.typicalCredits,
+        fallbackCredits: row.provider === "flux-3-max-video" || row.provider === HEYGEN_VOICE_PROVIDER || row.provider === HAPPY_WAN_PROVIDER || row.provider === MUSE_VIDEO_2_PROVIDER || row.provider === MUSE_IMAGE_2_PROVIDER ? typicalCredits : row.typicalCredits,
         typicalCredits,
         liveUnitPriceUsd: live?.unit_price ?? null,
         unit: live?.unit || null,

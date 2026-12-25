@@ -18,6 +18,7 @@ import { CREDIT_LOW_BALANCE_THRESHOLD,estimateGenerationCredits } from "../../li
 import { SEEDANCE_FLASH_PROVIDER, DEFAULT_SEEDANCE_FLASH_OPTIONS, SEEDANCE_FLASH_IMAGE_LIMIT, parseReferenceMediaUrls, seedanceFlashValidationKey, type SeedanceFlashOptions } from "../../lib/seedance-flash";
 import { HAPPY_WAN_PROVIDER, HAPPY_WAN_IMAGE_LIMIT, HAPPY_WAN_PROMOTION_END, isHappyWanPromotion, happyWanValidationKey } from "../../lib/happy-wan";
 import { MUSE_VIDEO_2_PROVIDER, MUSE_VIDEO_2_IMAGE_LIMIT, MUSE_VIDEO_2_PROMOTION_END, isMuseVideo2Promotion, museVideo2ValidationKey } from "../../lib/muse-video";
+import { MUSE_IMAGE_2_PROVIDER, MUSE_IMAGE_2_IMAGE_LIMIT, museImage2Error } from "../../lib/muse-image";
 import { SEEDREAM_55_PROVIDER, SEEDREAM_55_SIZES, seedream55Error } from "../../lib/seedream-55";
 import { useStudioI18n } from "../../lib/studio-i18n";
 import { navigateStudio } from "../../lib/studio-navigation";
@@ -658,7 +659,7 @@ export function useStudioController({ initialLocale, initialMessages, initialVie
           : optionDuration
         : undefined,
       credits: optionCredits,
-      badge: option.value===HEYGEN_VOICE_PROVIDER&&isHeygenVoiceFree(pricingTime)?st("studio.heygenVoice.freeBadge"):option.value === HAPPY_WAN_PROVIDER && isHappyWanPromotion(pricingTime) ? st("studio.happyWan.promotion") : option.value === MUSE_VIDEO_2_PROVIDER ? st(isMuseVideo2Promotion(pricingTime) ? "studio.museVideo2.promotion" : "studio.museVideo2.badge") : option.value === "flux-3-max-video" && isFlux3MaxPromotion(pricingTime) ? st("studio.flux3.promotion") : badgeKey ? st(badgeKey) : undefined,
+      badge: option.value===HEYGEN_VOICE_PROVIDER&&isHeygenVoiceFree(pricingTime)?st("studio.heygenVoice.freeBadge"):option.value === HAPPY_WAN_PROVIDER && isHappyWanPromotion(pricingTime) ? st("studio.happyWan.promotion") : option.value === MUSE_VIDEO_2_PROVIDER ? st(isMuseVideo2Promotion(pricingTime) ? "studio.museVideo2.promotion" : "studio.museVideo2.badge") : option.value === MUSE_IMAGE_2_PROVIDER ? st("studio.museImage2.badge") : option.value === "flux-3-max-video" && isFlux3MaxPromotion(pricingTime) ? st("studio.flux3.promotion") : badgeKey ? st(badgeKey) : undefined,
       group: st(groupKey),
       capabilities
     };
@@ -676,7 +677,7 @@ export function useStudioController({ initialLocale, initialMessages, initialVie
   const needsReferenceImage = activeWorkflow === "image-to-image" || activeWorkflow === "enhance-cleanup" || activeWorkflow === "background-remove" || activeWorkflow === "image-to-video" || activeWorkflow === "avatar-video";
   const hasRequiredReference = activeWorkflow === "reference-to-video" || !needsReferenceImage || referenceImageUrls.length > 0;
   const gptRequestOptions = {imageSize,imageWidth:gptImageOptions.width,imageHeight:gptImageOptions.height,quality:imageQuality,outputFormat,numImages,imageUrls:referenceImageUrls,background:gptImageOptions.background,imageReasoningEffort:gptImageOptions.reasoningEffort,...(["jpeg","webp"].includes(outputFormat)?{outputCompression:gptImageOptions.outputCompression}:{}),...(outputFormat==="gif"?{frameCount:gptImageOptions.frameCount,frameDurationMs:gptImageOptions.frameDurationMs}:{}),...(outputFormat==="svg"?{svgModel:gptImageOptions.svgModel}:{}),...(activeWorkflow==="image-to-image"?{maskUrl:gptImageOptions.maskUrl,markupImageUrl:gptImageOptions.markupImageUrl}:{})};
-  const gptValidationError = mode==="image"&&isGptImageProvider(provider)?gptImageOptionError({...gptRequestOptions,prompt}):mode==="image"&&provider===SEEDREAM_55_PROVIDER&&seedream55Error({...gptRequestOptions,mode,imageWorkflow,prompt,imageUrls:allReferenceImageUrls})?"studio.seedream.invalid":null;
+  const gptValidationError = mode==="image"&&isGptImageProvider(provider)?gptImageOptionError({...gptRequestOptions,prompt}):mode==="image"&&provider===SEEDREAM_55_PROVIDER&&seedream55Error({...gptRequestOptions,mode,imageWorkflow,prompt,imageUrls:allReferenceImageUrls})?"studio.seedream.invalid":mode==="image"&&provider===MUSE_IMAGE_2_PROVIDER&&prompt.trim()&&museImage2Error({mode,imageWorkflow,prompt,ratio,outputFormat,numImages,imageUrls:allReferenceImageUrls})?"studio.museImage2.invalid":null;
   const seedanceValidationError = provider === SEEDANCE_FLASH_PROVIDER ? seedanceFlashValidationKey({mode,videoWorkflow,prompt,duration,ratio,resolution:videoResolution,imageUrls:videoWorkflow==="text-to-video"?undefined:allReferenceImageUrls,videoUrls:activeWorkflow==="reference-to-video"?parseReferenceMediaUrls(referenceVideoUrl):undefined,audioUrls:activeWorkflow==="reference-to-video"?parseReferenceMediaUrls(seedanceOptions.audioUrls):undefined,seedanceTask:seedanceOptions.task}) : null;
   const happyWanValidationError = provider === HAPPY_WAN_PROVIDER ? happyWanValidationKey({mode,videoWorkflow,prompt,duration,ratio,resolution:videoResolution,imageUrls:videoWorkflow==="text-to-video"?undefined:allReferenceImageUrls,videoUrls:activeWorkflow==="reference-to-video"?parseReferenceMediaUrls(referenceVideoUrl):undefined,audioUrls:activeWorkflow==="reference-to-video"?parseReferenceMediaUrls(happyWanAudioUrls):undefined,generateAudio}) : null;
   const museVideo2ValidationError = provider === MUSE_VIDEO_2_PROVIDER ? museVideo2ValidationKey({mode,videoWorkflow,prompt,duration,ratio,resolution:videoResolution,imageUrls:videoWorkflow==="text-to-video"?undefined:allReferenceImageUrls,audioUrls:activeWorkflow==="reference-to-video"?parseReferenceMediaUrls(museVideo2AudioUrls):undefined}) : null;
@@ -1067,8 +1068,9 @@ export function useStudioController({ initialLocale, initialMessages, initialVie
       return;
     }
     const singleReferenceWorkflow = isPromptlessImageWorkflow || mode === "video" || mode === "avatar";
-    const maxFiles = singleReferenceWorkflow ? 1 : provider === SEEDREAM_55_PROVIDER ? 10 : 4;
+    const maxFiles = singleReferenceWorkflow ? 1 : provider === SEEDREAM_55_PROVIDER || provider === MUSE_IMAGE_2_PROVIDER ? MUSE_IMAGE_2_IMAGE_LIMIT : 4;
     if (provider === SEEDREAM_55_PROVIDER && (Array.from(files).length + referenceImageUrls.length > 10 || Array.from(files).some(file => !file.type.startsWith("image/") || file.size > 30 * 1024 * 1024))) { setStatusTone("error"); setStatusText(st("studio.seedream.invalid")); return; }
+    if (provider === MUSE_IMAGE_2_PROVIDER && (Array.from(files).length + referenceImageUrls.length > MUSE_IMAGE_2_IMAGE_LIMIT || Array.from(files).some(file => !file.type.startsWith("image/") || file.size > 30 * 1024 * 1024))) { setStatusTone("error"); setStatusText(st("studio.museImage2.invalid")); return; }
     const nextFiles = await Promise.all(
       Array.from(files)
         .filter((file) => file.type.startsWith("image/"))

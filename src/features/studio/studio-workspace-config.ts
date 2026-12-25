@@ -1,5 +1,6 @@
 import { GEMINI_TTS_PROVIDER } from "../../lib/gemini-tts";
 import { MUSE_VIDEO_2_PROVIDER } from "../../lib/muse-video";
+import { MUSE_IMAGE_2_PROVIDER } from "../../lib/muse-image";
 import { SEEDREAM_55_PROVIDER } from "../../lib/seedream-55";
 import { HEYGEN_VOICE_PROVIDER } from "../../lib/heygen-voice";
 import { GPT_IMAGE_EXAMPLE_PROMPTS,GPT_IMAGE_SIZES,isGptImageProvider,normalizeGptImageProvider } from "../../lib/gpt-image-models";
@@ -187,6 +188,13 @@ export const PROVIDER_META: Record<
     bestFor: string;
   }
 > = {
+  [MUSE_IMAGE_2_PROVIDER]: {
+    label: "Meta Muse Image 2",
+    shortLabel: "Muse Image 2",
+    speed: "Fast",
+    quality: "Realism + 10 Refs",
+    bestFor: "Photorealistic text-to-image, sharp typography, and up to 10-image multi-reference editing"
+  },
   [SEEDREAM_55_PROVIDER]: {
     label: "Seedream 5.5", shortLabel: "Seedream 5.5", speed: "Fast", quality: "Multi-reference editing",
     bestFor: "Text to image, up to 10 references and transparent PNG"
@@ -300,14 +308,14 @@ export const WORKFLOW_META: Record<
   "text-to-image": {
     label: "Text to Image",
     description: "Create a new image from a prompt.",
-    recommendedProvider: "chatgpt-image",
-    providers: ["chatgpt-image", "gpt-image-2.6-sunburst", SEEDREAM_55_PROVIDER, "nano-banana-pro", "nano-banana-image", "nano-banana-2-lite", "nano-banana-lite", "flux-dev", "flux-image"]
+    recommendedProvider: MUSE_IMAGE_2_PROVIDER,
+    providers: [MUSE_IMAGE_2_PROVIDER, "chatgpt-image", "gpt-image-2.6-sunburst", SEEDREAM_55_PROVIDER, "nano-banana-pro", "nano-banana-image", "nano-banana-2-lite", "nano-banana-lite", "flux-dev", "flux-image"]
   },
   "image-to-image": {
     label: "Image to Image",
     description: "Upload references and edit, restyle, or extend them.",
-    recommendedProvider: "nano-banana-image",
-    providers: ["chatgpt-image", "gpt-image-2.6-sunburst", SEEDREAM_55_PROVIDER, "nano-banana-image", "nano-banana-lite", "nano-banana-pro"]
+    recommendedProvider: MUSE_IMAGE_2_PROVIDER,
+    providers: [MUSE_IMAGE_2_PROVIDER, "chatgpt-image", "gpt-image-2.6-sunburst", SEEDREAM_55_PROVIDER, "nano-banana-image", "nano-banana-lite", "nano-banana-pro"]
   },
   "enhance-cleanup": {
     label: "Image Enhance",
@@ -364,7 +372,7 @@ export const WORKFLOW_META: Record<
 
 export function lastModelStorageKey(workflow: StudioWorkflow) {
   // Introduce updated defaults once, then continue remembering explicit choices.
-  return `${LAST_MODEL_STORAGE_PREFIX}:${workflow}${["text-to-video", "image-to-video", "text-to-audio", "avatar-video"].includes(workflow) ? ":v2" : ""}`;
+  return `${LAST_MODEL_STORAGE_PREFIX}:${workflow}${["text-to-image", "image-to-image", "text-to-video", "image-to-video", "text-to-audio", "avatar-video"].includes(workflow) ? ":v2" : ""}`;
 }
 
 export function readRememberedModel(workflow: StudioWorkflow) {
@@ -524,6 +532,7 @@ export function isNanoBananaImageToImageProvider(provider: string) {
 }
 
 export function defaultImageRatioForProvider(provider: string, imageSize: string) {
+  if (provider === MUSE_IMAGE_2_PROVIDER) return "auto";
   if (provider === "nano-banana-pro" || provider === "nano-banana-2-lite") return "1:1";
   if (isNanoBananaProvider(provider) || provider === "topaz-image" || provider === "bria-background-remove") return "auto";
   return ratioFromImageSize(imageSize);
@@ -595,7 +604,7 @@ export function isProviderAllowedForMode(provider: string | null, mode: StudioMo
   if (!provider) return false;
   provider=normalizeGptImageProvider(provider);
 
-  if (mode === "image") return [SEEDREAM_55_PROVIDER, "gpt-image-2.6-sunburst", "chatgpt-image", "nano-banana-image", "nano-banana-pro", "nano-banana-lite", "nano-banana-2-lite", "flux-image", "flux-dev", "nano-banana-edit", "recraft-image", "topaz-image", "bria-background-remove"].includes(provider);
+  if (mode === "image") return [MUSE_IMAGE_2_PROVIDER, SEEDREAM_55_PROVIDER, "gpt-image-2.6-sunburst", "chatgpt-image", "nano-banana-image", "nano-banana-pro", "nano-banana-lite", "nano-banana-2-lite", "flux-image", "flux-dev", "nano-banana-edit", "recraft-image", "topaz-image", "bria-background-remove"].includes(provider);
   if (mode === "audio") return [GEMINI_TTS_PROVIDER, HEYGEN_VOICE_PROVIDER, "minimax-music-2.6", "elevenlabs-tts"].includes(provider);
   if (mode === "avatar") return ["grok-video", "heygen-video", "minimax-h3-max-turbo-video", "minimax-h3-max-video", "kling-avatar-standard", "kling-avatar-pro"].includes(provider);
   return provider === "topaz-video" || provider === "seed-audio-1.5-video-translation" || Boolean(videoModelConfig(provider)) || isAvatarProvider(provider);

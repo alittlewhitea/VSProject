@@ -150,6 +150,20 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         }
       }
     })),
+    ...locales.map((locale) => ({
+      url: absoluteUrl(baseUrl, locale === defaultLocale ? "/image/muse-image-2" : `/${locale}/image/muse-image-2`),
+      lastModified: "2026-12-25",
+      changeFrequency: "weekly" as const,
+      priority: 0.88,
+      alternates: {
+        languages: {
+          ...Object.fromEntries(
+            locales.map((code) => [code, absoluteUrl(baseUrl, code === defaultLocale ? "/image/muse-image-2" : `/${code}/image/muse-image-2`)])
+          ),
+          "x-default": absoluteUrl(baseUrl, "/image/muse-image-2")
+        }
+      }
+    })),
     {
       url: absoluteUrl(baseUrl, "/about"),
       changeFrequency: "monthly",

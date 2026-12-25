@@ -77,6 +77,7 @@ export function buildLlmsTxt(baseUrl = siteUrl()): string {
     `- [AI Text to Image](${absoluteUrl(baseUrl, "/image/text-to-image")}): Generate, edit, upscale, and remove backgrounds from images.`,
     `- [Video Model Examples](${absoluteUrl(baseUrl, "/video/examples")}): Curated output showcase across active video models.`,
     `- [HappyWan](${absoluteUrl(baseUrl, "/video/happy-wan")}): Alibaba ATH Lab 45s single-pass video model with up to 70 multimodal references, first/last frame control, 30+ languages, and 50% OFF through Jan 14, 2027.`,
+    `- [Meta Muse Image 2](${absoluteUrl(baseUrl, "/image/muse-image-2")}): Meta's photorealistic image generation and multi-reference editing model (up to 10 reference images, sharp typography, curated aspect ratios) at 3 credits per image.`,
     `- [Meta Muse Video 2](${absoluteUrl(baseUrl, "/video/muse-video-2")}): Meta's 720p synchronized-audio video model (4–30s) supporting text, first-frame, and up to 20 reference images + 5 audio clips across 6 aspect ratios, 50% OFF through Jan 1, 2027.`,
     `- [Seedance 2.5 Flash](${absoluteUrl(baseUrl, "/video/seedance-2-5-flash")}): Fast multimodal text/image/reference-to-video with native audio.`,
     `- [Seedance 2.0](${absoluteUrl(baseUrl, "/video/seedance-2")}): Cinematic motion video generation up to 4K.`,

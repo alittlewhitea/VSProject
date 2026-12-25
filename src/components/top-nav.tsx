@@ -199,6 +199,15 @@ export function TopNav({ compact = false, theme = "obsidian" }: { compact?: bool
                               locale === defaultLocale ? "/video/happy-wan" : `/${locale}/video/happy-wan`
                             ],
                             [
+                              locale === "zh-CN" ? "Meta Muse Image 2" : locale === "zh-TW" ? "Meta Muse Image 2" : "Meta Muse Image 2",
+                              locale === "zh-CN"
+                                ? "Meta 写实摄影、精准文字排版与 10 图参考编辑 · 每张 3 积分"
+                                : locale === "zh-TW"
+                                  ? "Meta 寫實攝影、精準文字排版與 10 圖參考編輯 · 每張 3 點數"
+                                  : "Meta photorealistic AI image generator, sharp typography & 10-ref editing · 3 credits/image",
+                              locale === defaultLocale ? "/image/muse-image-2" : `/${locale}/image/muse-image-2`
+                            ],
+                            [
                               locale === "zh-CN" ? "Meta Muse Video 2" : locale === "zh-TW" ? "Meta Muse Video 2" : "Meta Muse Video 2",
                               locale === "zh-CN"
                                 ? "Meta 原生音画同步 4–30 秒视频，20 图 + 5 音频参考 · 5 折至 1 月 1 日"

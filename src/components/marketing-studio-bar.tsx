@@ -6,12 +6,14 @@ import { Suspense, useEffect, useState } from "react";
 import type { Locale } from "../i18n/routing";
 
 type StudioVideoWorkflow = "text-to-video" | "image-to-video" | "reference-to-video";
+type StudioImageWorkflow = "text-to-image" | "image-to-image";
 
 type MarketingStudioBarProps = {
   locale: Locale;
+  mode?: "video" | "image";
   provider: string;
   modelName: string;
-  defaultResolution: string;
+  defaultResolution?: string;
   promoLabel?: string | null;
 };
 
@@ -114,16 +116,28 @@ function normalizeWorkflow(raw: string | null): StudioVideoWorkflow {
   return "text-to-video";
 }
 
+function normalizeImageWorkflow(raw: string | null): StudioImageWorkflow {
+  return raw === "image-to-image" ? "image-to-image" : "text-to-image";
+}
+
+function imageWorkflowLabel(locale: Locale, workflow: StudioImageWorkflow) {
+  if (locale === "zh-CN") return workflow === "image-to-image" ? "图生图" : "文生图";
+  if (locale === "zh-TW") return workflow === "image-to-image" ? "圖生圖" : "文生圖";
+  return workflow === "image-to-image" ? "Image to Image" : "Text to Image";
+}
+
 function MarketingStudioBarInner({
   locale,
+  mode = "video",
   provider,
   modelName,
-  defaultResolution,
+  defaultResolution = "720p",
   promoLabel
 }: MarketingStudioBarProps) {
   const searchParams = useSearchParams();
   const fromStudio = searchParams.get("from") === "studio";
-  const workflow = normalizeWorkflow(searchParams.get("workflow"));
+  const videoWorkflow = normalizeWorkflow(searchParams.get("workflow"));
+  const imageWorkflow = normalizeImageWorkflow(searchParams.get("workflow"));
   const [dismissed, setDismissed] = useState(false);
   const [scrolled, setScrolled] = useState(false);
 
@@ -138,13 +152,17 @@ function MarketingStudioBarInner({
   if (dismissed || (!fromStudio && !scrolled)) return null;
 
   const copy = copyForLocale(locale);
-  const studioHref = `/studio?${new URLSearchParams({
-    mode: "video",
-    workflow,
-    provider,
-    duration: "4s",
-    resolution: defaultResolution
-  }).toString()}`;
+  const studioHref =
+    mode === "image"
+      ? `/studio?${new URLSearchParams({ mode: "image", workflow: imageWorkflow, provider }).toString()}`
+      : `/studio?${new URLSearchParams({
+          mode: "video",
+          workflow: videoWorkflow,
+          provider,
+          duration: "4s",
+          resolution: defaultResolution
+        }).toString()}`;
+  const workflowBadge = mode === "image" ? imageWorkflowLabel(locale, imageWorkflow) : copy.workflows[videoWorkflow];
 
   return (
     <div
@@ -158,7 +176,7 @@ function MarketingStudioBarInner({
           <strong className="truncate text-[13px] font-bold text-[var(--ob-fg)]">{modelName}</strong>
           {fromStudio ? (
             <span className="hidden rounded-full border border-[var(--ob-line)] bg-[var(--ob-surface)] px-2 py-0.5 text-[11px] font-semibold text-[var(--ob-mute)] sm:inline-flex">
-              {copy.workflows[workflow]}
+              {workflowBadge}
             </span>
           ) : null}
           {promoLabel ? (

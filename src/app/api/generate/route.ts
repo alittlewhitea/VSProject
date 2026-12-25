@@ -2,6 +2,7 @@ import { validateVideoImages, videoEndFrameInput } from "../../../lib/video-keyf
 import { SEEDANCE_FLASH_PROVIDER, seedanceFlashEndpoint, seedanceFlashError, seedanceFlashDuration, seedanceFlashResolution, buildSeedanceFlashInput } from "../../../lib/seedance-flash";
 import { HAPPY_WAN_PROVIDER, HAPPY_WAN_IMAGE_LIMIT, happyWanEndpoint, happyWanError, happyWanDuration, happyWanResolution, buildHappyWanInput } from "../../../lib/happy-wan";
 import { MUSE_VIDEO_2_PROVIDER, MUSE_VIDEO_2_IMAGE_LIMIT, museVideo2Endpoint, museVideo2Error, museVideo2Duration, museVideo2Resolution, buildMuseVideo2Input } from "../../../lib/muse-video";
+import { MUSE_IMAGE_2_PROVIDER, MUSE_IMAGE_2_IMAGE_LIMIT, museImage2Endpoint, museImage2Error, museImage2NumImages, museImage2OutputFormat, buildMuseImage2Input } from "../../../lib/muse-image";
 import { MuseVideoImageError, prepareMuseVideo2Images } from "../../../lib/muse-video-image";
 import { SEEDREAM_55_PROVIDER, seedream55Endpoint, seedream55Error, buildSeedream55Input } from "../../../lib/seedream-55";
 import { GEMINI_OMNI_TEXT_MODEL, GEMINI_OMNI_IMAGE_MODEL, geminiOmniDuration, geminiOmniResolution } from "../../../lib/gemini-omni";
@@ -197,6 +198,7 @@ function getModelId(mode: StoredGenerateMode, provider: string, editImage = fals
     [SEEDANCE_FLASH_PROVIDER]: seedanceFlashEndpoint(editImage ? "image-to-video" : "text-to-video"),
     [HAPPY_WAN_PROVIDER]: happyWanEndpoint(editImage ? "image-to-video" : "text-to-video"),
     [MUSE_VIDEO_2_PROVIDER]: museVideo2Endpoint(editImage ? "image-to-video" : "text-to-video"),
+    [MUSE_IMAGE_2_PROVIDER]: museImage2Endpoint(editImage),
     [SEEDREAM_55_PROVIDER]: seedream55Endpoint(editImage),
     "chatgpt-image": gptImageEndpoint("chatgpt-image", editImage),
     "gpt-image-2.6-sunburst": gptImageEndpoint("gpt-image-2.6-sunburst", editImage),
@@ -353,6 +355,7 @@ function buildFalInput(body: GenerateRequest, prompt: string, endUserId?: string
   if (body.provider === SEEDANCE_FLASH_PROVIDER) return buildSeedanceFlashInput(body, prompt, endUserId);
   if (body.provider === HAPPY_WAN_PROVIDER) return buildHappyWanInput(body, prompt);
   if (body.provider === MUSE_VIDEO_2_PROVIDER) return buildMuseVideo2Input(body, prompt);
+  if (body.provider === MUSE_IMAGE_2_PROVIDER) return buildMuseImage2Input(body, prompt);
   if (body.provider === SEEDREAM_55_PROVIDER) return buildSeedream55Input(body, prompt);
   if ((body.mode === "video" || body.mode === "avatar") && body.provider === "heygen-video") {
     const seed = optionalSeed(body.seed);
@@ -663,7 +666,7 @@ function buildFalInput(body: GenerateRequest, prompt: string, endUserId?: string
 
 function buildRequestSettings(body: GenerateRequest, modelId: string | null) {
   const imageUrls = Array.isArray(body.imageUrls)
-    ? body.imageUrls.filter((url) => typeof url === "string" && url.trim()).slice(0, body.provider === HAPPY_WAN_PROVIDER ? HAPPY_WAN_IMAGE_LIMIT : body.provider === MUSE_VIDEO_2_PROVIDER ? MUSE_VIDEO_2_IMAGE_LIMIT : isGptImageProvider(body.provider) ? 16 : 14)
+    ? body.imageUrls.filter((url) => typeof url === "string" && url.trim()).slice(0, body.provider === HAPPY_WAN_PROVIDER ? HAPPY_WAN_IMAGE_LIMIT : body.provider === MUSE_VIDEO_2_PROVIDER ? MUSE_VIDEO_2_IMAGE_LIMIT : body.provider === MUSE_IMAGE_2_PROVIDER ? MUSE_IMAGE_2_IMAGE_LIMIT : isGptImageProvider(body.provider) ? 16 : 14)
     : [];
 
   return {
@@ -933,14 +936,16 @@ export async function POST(request: Request) {
 
     const storageMode = storedModeForRequest(body);
     const isPromptlessImageTool = body.mode === "image" && (body.provider === "topaz-image" || body.provider === "bria-background-remove");
-    if (body.provider === SEEDANCE_FLASH_PROVIDER || body.provider === SEEDREAM_55_PROVIDER || body.provider === HAPPY_WAN_PROVIDER || body.provider === MUSE_VIDEO_2_PROVIDER) {
+    if (body.provider === SEEDANCE_FLASH_PROVIDER || body.provider === SEEDREAM_55_PROVIDER || body.provider === HAPPY_WAN_PROVIDER || body.provider === MUSE_VIDEO_2_PROVIDER || body.provider === MUSE_IMAGE_2_PROVIDER) {
       const error = body.provider === SEEDANCE_FLASH_PROVIDER
         ? seedanceFlashError(body)
         : body.provider === HAPPY_WAN_PROVIDER
           ? happyWanError(body)
           : body.provider === MUSE_VIDEO_2_PROVIDER
             ? museVideo2Error(body)
-            : seedream55Error(body);
+            : body.provider === MUSE_IMAGE_2_PROVIDER
+              ? museImage2Error(body)
+              : seedream55Error(body);
       if (error) return NextResponse.json({ error }, { status: 400 });
       if (!process.env.FAL_KEY?.trim()) return NextResponse.json({ error: "Generation provider is not configured." }, { status: 503 });
     }
@@ -1133,6 +1138,10 @@ export async function POST(request: Request) {
       body.resolution = museVideo2Resolution(body.resolution);
       body.generateAudio = true;
     }
+    if (body.provider === MUSE_IMAGE_2_PROVIDER) {
+      body.numImages = museImage2NumImages(body.numImages);
+      body.outputFormat = museImage2OutputFormat(body.outputFormat);
+    }
     normalizeBillableRequest(body);
     applyGenerationSafety(body);
     const baseEstimatedCredits = topazQuote?.credits ?? seedAudioQuote?.credits ?? await estimateGenerationCreditsWithLivePricing({
@@ -1161,7 +1170,7 @@ export async function POST(request: Request) {
     if (body.mode === "video" && body.provider === "flux-3-max-video" && body.videoWorkflow === "image-to-video" && !imageUrls.length) {
       return NextResponse.json({error:"FLUX 3 Max image-to-video requires a start frame."},{status:400});
     }
-    if ([SEEDANCE_FLASH_PROVIDER, HAPPY_WAN_PROVIDER, MUSE_VIDEO_2_PROVIDER, SEEDREAM_55_PROVIDER, "heygen-video", "flux-3-max-video", "minimax-h3-max-video", "minimax-h3-max-turbo-video", "gemini-omni-flash-video"].includes(body.provider) && (body.provider === "heygen-video" || body.provider === "gemini-omni-flash-video" || body.dailyFree !== true) && body.expectedCredits !== undefined && body.expectedCredits !== baseEstimatedCredits) {
+    if ([SEEDANCE_FLASH_PROVIDER, HAPPY_WAN_PROVIDER, MUSE_VIDEO_2_PROVIDER, MUSE_IMAGE_2_PROVIDER, SEEDREAM_55_PROVIDER, "heygen-video", "flux-3-max-video", "minimax-h3-max-video", "minimax-h3-max-turbo-video", "gemini-omni-flash-video"].includes(body.provider) && (body.provider === "heygen-video" || body.provider === "gemini-omni-flash-video" || body.dailyFree !== true) && body.expectedCredits !== undefined && body.expectedCredits !== baseEstimatedCredits) {
       return NextResponse.json({error:"The price has changed. Review the updated credits and try again.",code:"video_price_changed",pricingTime:Date.now(),estimatedCredits:baseEstimatedCredits},{status:409});
     }
     if (body.mode === "image" && body.provider === "nano-banana-edit") {

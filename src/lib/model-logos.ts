@@ -18,6 +18,7 @@ const MODEL_LOGO_LABS:Record<string,string> = {
   "happy-horse-video":"alibaba",
   "happy-wan-video":"alibaba",
   "muse-video-2":"meta",
+  "muse-image-2":"meta",
   "kling-video":"kling",
   "kling-avatar-standard":"kling",
   "kling-avatar-pro":"kling",
