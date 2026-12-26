@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {readFileSync} from 'node:fs';
+import {existsSync,readFileSync} from 'node:fs';
 import {createRequire} from 'node:module';
 import {resolve,dirname} from 'node:path';
 import ts from 'typescript';
@@ -46,7 +46,9 @@ for(const locale of ['en','zh-CN','zh-TW','pt-BR','ru','vi','de','fr','ja','th',
  assert.doesNotMatch(d.metadata.price.description,/Premium/);
 }
 for(const name of ['artlist','heygen','higgsfield','kling-ai','pika','runway']){
- const s=readFileSync('src/app/compare/dreamface-vs-'+name+'/page.tsx','utf8');
+ const pageFile='src/app/compare/dreamface-vs-'+name+'/page.tsx';
+ const viewFile='src/app/compare/dreamface-vs-'+name+'/page-view.tsx';
+ const s=readFileSync(pageFile,'utf8')+(existsSync(viewFile)?'\n'+readFileSync(viewFile,'utf8'):'');
  assert.match(s,/<DreamfaceCreditPacks/);assert.doesNotMatch(s,/Premium Lite|\$4\.99 weekly|\$4\.99 per week|800 weekly|DreamFace (?:supports|provides|offers) weekly/);
 }
 console.log('Cost-tier pricing and marketing checks passed: supplier fixtures, basic/HD rates, image quality/count, audio, avatars, rounding, pack invariants, 16 locales and six comparison pages. No network or database.');

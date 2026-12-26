@@ -12,14 +12,19 @@ function sourceName(item: GalleryItem) {
   return [item.sourcePlatform || "Source", author].filter(Boolean).join(" / ");
 }
 
-export function GalleryDetailClient({ itemId, footer }: { itemId: string; footer?: ReactNode }) {
-  const [item, setItem] = useState<GalleryItem | null>(null);
-  const [loading, setLoading] = useState(true);
+export function GalleryDetailClient({ itemId, initialItem = null, footer }: { itemId: string; initialItem?: GalleryItem | null; footer?: ReactNode }) {
+  const [item, setItem] = useState<GalleryItem | null>(initialItem);
+  const [loading, setLoading] = useState(!initialItem);
   const [error, setError] = useState("");
   const [copied, setCopied] = useState(false);
   const [relatedItems, setRelatedItems] = useState<GalleryItem[]>([]);
 
   useEffect(() => {
+    if (initialItem && initialItem.id === itemId) {
+      setItem(initialItem);
+      setLoading(false);
+      return;
+    }
     let cancelled = false;
     setLoading(true);
     fetch(`/api/gallery/${encodeURIComponent(itemId)}`)
@@ -40,7 +45,7 @@ export function GalleryDetailClient({ itemId, footer }: { itemId: string; footer
     return () => {
       cancelled = true;
     };
-  }, [itemId]);
+  }, [initialItem, itemId]);
 
   useEffect(() => {
     if (!item) return;

@@ -11,8 +11,8 @@ const DEFAULT_TASK_HISTORY_TIMEOUT_MS = 12000;
 const DEFAULT_TASK_SYNC_TIMEOUT_MS = 3500;
 const TASK_SYNC_LIMIT = 5;
 const TASK_LIST_SELECT =
-  "id, mode, provider, prompt, status, estimated_credits, transport, status_url, response_url, output_url, created_at, updated_at, title, is_favorite, failure_code, failure_reason, last_checked_at, timed_out_at";
-const TASK_DETAIL_SELECT = `${TASK_LIST_SELECT}, request_settings, raw_result`;
+  "id, mode, provider, prompt, status, estimated_credits, transport, status_url, response_url, output_url, raw_result, created_at, updated_at, title, is_favorite, failure_code, failure_reason, last_checked_at, timed_out_at";
+const TASK_DETAIL_SELECT = `${TASK_LIST_SELECT}, request_settings`;
 
 type TaskHistoryResult = {
   data: TaskRow[] | null;
@@ -94,6 +94,31 @@ function taskSyncTimeoutMs() {
   return positiveTimeout(process.env.TASK_SYNC_TIMEOUT_MS, DEFAULT_TASK_SYNC_TIMEOUT_MS);
 }
 
+function extractTaskOutputUrls(task: TaskRow): string[] {
+  if (task.mode !== "image") {
+    return task.output_url ? [task.output_url] : [];
+  }
+  const urls: string[] = [];
+  const raw = task.raw_result;
+  if (raw && typeof raw === "object") {
+    const images = (raw as Record<string, unknown>).images;
+    if (Array.isArray(images)) {
+      for (const item of images.slice(0, 10)) {
+        if (item && typeof item === "object") {
+          const url = (item as Record<string, unknown>).url;
+          if (typeof url === "string" && url.trim() && !urls.includes(url)) {
+            urls.push(url);
+          }
+        }
+      }
+    }
+  }
+  if (!urls.length && task.output_url) {
+    urls.push(task.output_url);
+  }
+  return urls;
+}
+
 function normalizeTitle(value: unknown) {
   if (typeof value !== "string") return null;
   const title = value.trim().replace(/\s+/g, " ");
@@ -162,9 +187,10 @@ export async function GET(request: Request) {
 
   const historyStartedAt = Date.now();
   const historyTimeoutMs = taskHistoryTimeoutMs();
+  const requestedId = new URL(request.url).searchParams.get("id");
   const { data, error } = await withTimeout<TaskHistoryResult>(
     (() => {
-      const id = new URL(request.url).searchParams.get("id");
+      const id = requestedId;
       let query = admin
         .from("generation_tasks")
         .select(id ? TASK_DETAIL_SELECT : TASK_LIST_SELECT)
@@ -200,8 +226,17 @@ export async function GET(request: Request) {
     );
   }
 
-  const tasksWithLedger = await withTimeout(attachCreditLedger(admin, userIds, data ?? []), taskHistoryTimeoutMs()).catch(
-    () => data ?? []
+  const enrichedRows = (data ?? []).map((row) => {
+    const output_urls = extractTaskOutputUrls(row);
+    if (requestedId) {
+      return { ...row, output_urls };
+    }
+    const { raw_result: _omitRawResult, ...rest } = row;
+    return { ...rest, output_urls };
+  });
+
+  const tasksWithLedger = await withTimeout(attachCreditLedger(admin, userIds, enrichedRows), taskHistoryTimeoutMs()).catch(
+    () => enrichedRows
   );
   return NextResponse.json({ tasks: tasksWithLedger });
 }

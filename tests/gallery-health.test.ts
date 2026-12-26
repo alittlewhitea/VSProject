@@ -77,3 +77,16 @@ test("filterReachableGalleryRows falls back to image_url when thumbnail_url retu
   assert.equal(kept[0].thumbnail_url, null);
   assert.equal(kept[0].image_url, "https://pbs.twimg.com/media/healthy.jpg");
 });
+
+test("filterReachableGalleryRows drops competitor ads and engagement-bait spam rows", async () => {
+  const rows: GalleryRow[] = [
+    { ...row("spam-1", "https://pbs.twimg.com/media/a.jpg"), title: "Try this in ChatGPT!", prompt: "ChatGPT prompt check comment for link" },
+    { ...row("spam-2", "https://pbs.twimg.com/media/b.jpg"), title: "Viral portrait", prompt: "Comment 'PROMPT' and link in bio" },
+    { ...row("clean-1", "https://pbs.twimg.com/media/c.jpg"), title: "Editorial portrait", prompt: "Cinematic studio portrait with warm rim lighting" }
+  ];
+  const kept = await filterReachableGalleryRows(rows, {
+    limit: 5,
+    probeFetch: async () => ({ status: 200 })
+  });
+  assert.deepEqual(kept.map((item) => item.id), ["clean-1"]);
+});

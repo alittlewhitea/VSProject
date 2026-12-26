@@ -45,18 +45,17 @@ export async function createLocalizedMetadata(rawLocale: string, page: Marketing
   const locale = isLocale(rawLocale) ? rawLocale : defaultLocale;
   const messages = await loadMessages(locale);
   const metadataMessages = messages.metadata as Record<MarketingPage, MetadataCopy>;
-  const creditShop = messages.creditShop as Record<string, string>;
-  const copy = page === "price"
-    ? { title: creditShop.title, description: creditShop.subtitle }
-    : metadataMessages[page] || metadataMessages.home;
+  const copy = metadataMessages[page] || metadataMessages.home;
   const baseUrl = siteUrl();
   const canonicalPath = localizedPath(locale, page);
   const languages = Object.fromEntries(locales.map((item) => [item, localizedPath(item, page)]));
+  const ogImageUrl = `${baseUrl}/images/home-hero-poster.webp`;
 
   return {
     metadataBase: new URL(baseUrl),
     title: page === "home" ? { absolute: copy.title } : copy.title,
     description: copy.description,
+    ...(page === "billing" ? { robots: { index: false, follow: true } } : {}),
     alternates: {
       canonical: canonicalPath,
       languages: {
@@ -71,12 +70,21 @@ export async function createLocalizedMetadata(rawLocale: string, page: Marketing
       type: "website",
       siteName: "DreamFace",
       locale: openGraphLocales[locale],
-      alternateLocale: locales.filter((item) => item !== locale).map((item) => openGraphLocales[item])
+      alternateLocale: locales.filter((item) => item !== locale).map((item) => openGraphLocales[item]),
+      images: [
+        {
+          url: ogImageUrl,
+          width: 1200,
+          height: 675,
+          alt: copy.title
+        }
+      ]
     },
     twitter: {
       card: "summary_large_image",
       title: copy.title,
-      description: copy.description
+      description: copy.description,
+      images: [ogImageUrl]
     }
   };
 }

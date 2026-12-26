@@ -7,33 +7,33 @@
   width: 100%;
   min-height: 64px;
   padding: 10px 12px;
-  border: 1px dashed var(--df-border-hi);
+  border: 1.5px dashed color-mix(in srgb, var(--df-accent) 42%, var(--df-border-hi));
   border-radius: 12px;
-  background: rgb(8 14 17 / .34);
+  background: var(--df-surface);
   color: var(--df-ink);
   text-align: start;
   cursor: pointer;
-  transition: background var(--df-transition), border-color var(--df-transition);
+  transition: background var(--df-transition), border-color var(--df-transition), box-shadow var(--df-transition);
 }
 :global(html[data-studio-theme="light"]) .trigger {
-  background: rgb(255 255 255 / .72);
+  background: rgb(255 255 255 / .86);
 }
 .trigger:hover:not(:disabled),
 .upload[data-dragging] .trigger {
-  border-color: var(--df-accent-warm-border);
-  background: var(--df-surface-soft);
+  border-color: var(--df-accent);
+  background: var(--df-accent-warm-soft);
 }
 .trigger:disabled { opacity: .5; cursor: not-allowed; }
 .icon {
   display: grid;
   place-items: center;
   flex: 0 0 auto;
-  width: 32px;
-  height: 32px;
-  border-radius: 8px;
-  background: var(--df-surface-soft);
-  border: 1px solid var(--df-border);
-  color: var(--df-muted);
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  background: var(--df-accent-warm-soft);
+  border: 1px solid var(--df-accent-warm-border);
+  color: var(--df-accent);
   transition: background var(--df-transition), border-color var(--df-transition), color var(--df-transition);
 }
 .trigger:hover:not(:disabled) .icon,

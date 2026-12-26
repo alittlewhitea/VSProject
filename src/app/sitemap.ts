@@ -1,16 +1,12 @@
 import type { MetadataRoute } from "next";
 import { defaultLocale, locales, type Locale } from "../i18n/routing";
 import { galleryItemPath, mapGalleryRow } from "../lib/gallery";
+import { isCleanGalleryRow } from "../lib/gallery-health";
 import { fetchPublishedGalleryItems } from "../lib/gallery-server";
 import { LEGAL_DOCUMENTS } from "../lib/legal";
 import { absoluteUrl, siteUrl } from "../lib/site-url";
 
-const higgsfieldComparisonVerifiedDate = "2026-07-10";
-const runwayComparisonVerifiedDate = "2026-07-10";
-const klingAiComparisonVerifiedDate = "2026-07-10";
-const pikaComparisonVerifiedDate = "2026-07-10";
-const artlistComparisonVerifiedDate = "2026-07-10";
-const heygenComparisonVerifiedDate = "2026-07-10";
+const COMPARISON_VERIFIED_DATE = "2026-12-26";
 
 // Only include public, canonical marketing pages. Authentication and billing
 // pages are user-flow pages rather than search landing pages.
@@ -18,6 +14,10 @@ const localizedMarketingPaths = ["/", "/price"] as const;
 
 function localizedPath(locale: Locale, path: string) {
   return path === "/" ? `/${locale}` : `/${locale}${path}`;
+}
+
+function defaultRootLocalizedPath(locale: Locale, path: string) {
+  return locale === defaultLocale ? path : `/${locale}${path}`;
 }
 
 function localizedAlternates(baseUrl: string, path: string) {
@@ -29,19 +29,66 @@ function localizedAlternates(baseUrl: string, path: string) {
   };
 }
 
+function buildAllLocaleEntries(
+  baseUrl: string,
+  path: string,
+  options: { lastModified: string; changeFrequency: "daily" | "weekly" | "monthly"; priority: number }
+): MetadataRoute.Sitemap {
+  const alternates = {
+    languages: {
+      ...Object.fromEntries(
+        locales.map((code) => [code, absoluteUrl(baseUrl, defaultRootLocalizedPath(code, path))])
+      ),
+      "x-default": absoluteUrl(baseUrl, path)
+    }
+  };
+  return locales.map((locale) => ({
+    url: absoluteUrl(baseUrl, defaultRootLocalizedPath(locale, path)),
+    lastModified: options.lastModified,
+    changeFrequency: options.changeFrequency,
+    priority: options.priority,
+    alternates
+  }));
+}
+
+function buildTriLocaleLandingEntries(
+  baseUrl: string,
+  path: string,
+  enLastModified: string,
+  localizedLastModified: string
+): MetadataRoute.Sitemap {
+  const alternates = {
+    languages: {
+      en: absoluteUrl(baseUrl, path),
+      es: absoluteUrl(baseUrl, `/es${path}`),
+      "pt-BR": absoluteUrl(baseUrl, `/pt-BR${path}`),
+      "x-default": absoluteUrl(baseUrl, path)
+    }
+  };
+  return ["", "/es", "/pt-BR"].map((prefix) => ({
+    url: absoluteUrl(baseUrl, `${prefix}${path}`),
+    lastModified: prefix ? localizedLastModified : enLastModified,
+    changeFrequency: "monthly" as const,
+    priority: 0.85,
+    alternates
+  }));
+}
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = siteUrl();
   const rows = await fetchPublishedGalleryItems({ limit: 200, featuredFirst: false }).catch(() => []);
-  const galleryUrls = rows.map((row) => {
-    const item = mapGalleryRow(row);
-    const lastModified = item.publishedAt || item.createdAt;
-    return {
-      url: absoluteUrl(baseUrl, galleryItemPath(item)),
-      ...(lastModified ? { lastModified } : {}),
-      changeFrequency: "weekly" as const,
-      priority: item.isFeatured ? 0.8 : 0.7
-    };
-  });
+  const galleryUrls = rows
+    .filter((row) => isCleanGalleryRow(row))
+    .map((row) => {
+      const item = mapGalleryRow(row);
+      const lastModified = item.publishedAt || item.createdAt;
+      return {
+        url: absoluteUrl(baseUrl, galleryItemPath(item)),
+        ...(lastModified ? { lastModified } : {}),
+        changeFrequency: "weekly" as const,
+        priority: item.isFeatured ? 0.8 : 0.7
+      };
+    });
   const legalUrls = LEGAL_DOCUMENTS.map((document) => ({
     url: absoluteUrl(baseUrl, `/legal/${document.slug}`),
     changeFrequency: "yearly" as const,
@@ -56,38 +103,22 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     }))
   );
 
+  const comparePaths = [
+    "/compare",
+    "/compare/dreamface-vs-higgsfield",
+    "/compare/dreamface-vs-runway",
+    "/compare/dreamface-vs-kling-ai",
+    "/compare/dreamface-vs-pika",
+    "/compare/dreamface-vs-artlist",
+    "/compare/dreamface-vs-heygen"
+  ];
+
   const staticUrls: MetadataRoute.Sitemap = [
-    ...["/avatar/ai-avatar-generator", "/video/examples"].map(path => ({ url: absoluteUrl(baseUrl, path), lastModified: "2026-11-10", changeFrequency: "monthly" as const, priority: 0.85 })),
-    ...["", "/es", "/pt-BR"].map((prefix) => ({
-      url: absoluteUrl(baseUrl, `${prefix}/video/text-to-video`),
-      lastModified: prefix ? "2026-10-29" : "2026-11-10",
-      changeFrequency: "monthly" as const,
-      priority: 0.85,
-      alternates: { languages: {
-        en: absoluteUrl(baseUrl, "/video/text-to-video"),
-        es: absoluteUrl(baseUrl, "/es/video/text-to-video"),
-        "pt-BR": absoluteUrl(baseUrl, "/pt-BR/video/text-to-video"),
-        "x-default": absoluteUrl(baseUrl, "/video/text-to-video")
-      } }
-    })),
-    ...["/image/text-to-image", "/video/image-to-video"].flatMap((path) => ["es", "pt-BR"].map((locale) => ({
-      url: absoluteUrl(baseUrl, "/" + locale + path),
-      lastModified: "2026-10-27",
-      changeFrequency: "monthly" as const,
-      priority: 0.85
-    }))),
-    {
-      url: absoluteUrl(baseUrl, "/image/text-to-image"),
-      lastModified: "2026-10-27",
-      changeFrequency: "monthly",
-      priority: 0.85
-    },
-    {
-      url: absoluteUrl(baseUrl, "/video/image-to-video"),
-      lastModified: "2026-11-10",
-      changeFrequency: "monthly",
-      priority: 0.85
-    },
+    { url: absoluteUrl(baseUrl, "/avatar/ai-avatar-generator"), lastModified: "2026-12-26", changeFrequency: "monthly", priority: 0.85 },
+    ...buildAllLocaleEntries(baseUrl, "/video/examples", { lastModified: "2026-12-26", changeFrequency: "monthly", priority: 0.85 }),
+    ...buildTriLocaleLandingEntries(baseUrl, "/video/text-to-video", "2026-11-10", "2026-10-29"),
+    ...buildTriLocaleLandingEntries(baseUrl, "/image/text-to-image", "2026-12-26", "2026-10-27"),
+    ...buildTriLocaleLandingEntries(baseUrl, "/video/image-to-video", "2026-11-10", "2026-10-27"),
     {
       url: absoluteUrl(baseUrl, "/studio"),
       changeFrequency: "weekly",
@@ -98,118 +129,25 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: "daily",
       priority: 0.9
     },
-    {
-      url: absoluteUrl(baseUrl, "/video/gemini-omni"),
-      lastModified: "2026-11-10",
-      changeFrequency: "monthly",
-      priority: 0.85
-    },
-    {
-      url: absoluteUrl(baseUrl, "/video/seedance-2"),
-      lastModified: "2026-07-16",
-      changeFrequency: "monthly",
-      priority: 0.85
-    },
-    {
-      url: absoluteUrl(baseUrl, "/video/seedance-2-5-flash"),
-      lastModified: "2026-11-16",
-      changeFrequency: "weekly",
-      priority: 0.85
-    },
-    {
-      url: absoluteUrl(baseUrl, "/video/seed-audio-1-5"),
-      lastModified: "2026-12-01",
-      changeFrequency: "weekly",
-      priority: 0.85
-    },
-    ...locales.map((locale) => ({
-      url: absoluteUrl(baseUrl, locale === defaultLocale ? "/video/happy-wan" : `/${locale}/video/happy-wan`),
-      lastModified: "2026-12-22",
-      changeFrequency: "weekly" as const,
-      priority: 0.88,
-      alternates: {
-        languages: {
-          ...Object.fromEntries(
-            locales.map((code) => [code, absoluteUrl(baseUrl, code === defaultLocale ? "/video/happy-wan" : `/${code}/video/happy-wan`)])
-          ),
-          "x-default": absoluteUrl(baseUrl, "/video/happy-wan")
-        }
-      }
-    })),
-    ...locales.map((locale) => ({
-      url: absoluteUrl(baseUrl, locale === defaultLocale ? "/video/muse-video-2" : `/${locale}/video/muse-video-2`),
-      lastModified: "2026-12-22",
-      changeFrequency: "weekly" as const,
-      priority: 0.88,
-      alternates: {
-        languages: {
-          ...Object.fromEntries(
-            locales.map((code) => [code, absoluteUrl(baseUrl, code === defaultLocale ? "/video/muse-video-2" : `/${code}/video/muse-video-2`)])
-          ),
-          "x-default": absoluteUrl(baseUrl, "/video/muse-video-2")
-        }
-      }
-    })),
-    ...locales.map((locale) => ({
-      url: absoluteUrl(baseUrl, locale === defaultLocale ? "/image/muse-image-2" : `/${locale}/image/muse-image-2`),
-      lastModified: "2026-12-25",
-      changeFrequency: "weekly" as const,
-      priority: 0.88,
-      alternates: {
-        languages: {
-          ...Object.fromEntries(
-            locales.map((code) => [code, absoluteUrl(baseUrl, code === defaultLocale ? "/image/muse-image-2" : `/${code}/image/muse-image-2`)])
-          ),
-          "x-default": absoluteUrl(baseUrl, "/image/muse-image-2")
-        }
-      }
-    })),
+    ...buildAllLocaleEntries(baseUrl, "/video/gemini-omni", { lastModified: "2026-11-10", changeFrequency: "monthly", priority: 0.85 }),
+    ...buildAllLocaleEntries(baseUrl, "/video/seedance-2", { lastModified: "2026-07-16", changeFrequency: "monthly", priority: 0.85 }),
+    ...buildAllLocaleEntries(baseUrl, "/video/seedance-2-5-flash", { lastModified: "2026-11-16", changeFrequency: "weekly", priority: 0.85 }),
+    ...buildAllLocaleEntries(baseUrl, "/video/seed-audio-1-5", { lastModified: "2026-12-01", changeFrequency: "weekly", priority: 0.85 }),
+    ...buildAllLocaleEntries(baseUrl, "/video/happy-wan", { lastModified: "2026-12-22", changeFrequency: "weekly", priority: 0.88 }),
+    ...buildAllLocaleEntries(baseUrl, "/video/muse-video-2", { lastModified: "2026-12-22", changeFrequency: "weekly", priority: 0.88 }),
+    ...buildAllLocaleEntries(baseUrl, "/image/muse-image-2", { lastModified: "2026-12-25", changeFrequency: "weekly", priority: 0.88 }),
     {
       url: absoluteUrl(baseUrl, "/about"),
       changeFrequency: "monthly",
       priority: 0.6
     },
-    {
-      url: absoluteUrl(baseUrl, "/compare"),
-      changeFrequency: "monthly",
-      priority: 0.75
-    },
-    {
-      url: absoluteUrl(baseUrl, "/compare/dreamface-vs-higgsfield"),
-      lastModified: higgsfieldComparisonVerifiedDate,
-      changeFrequency: "monthly",
-      priority: 0.8
-    },
-    {
-      url: absoluteUrl(baseUrl, "/compare/dreamface-vs-runway"),
-      lastModified: runwayComparisonVerifiedDate,
-      changeFrequency: "monthly",
-      priority: 0.8
-    },
-    {
-      url: absoluteUrl(baseUrl, "/compare/dreamface-vs-kling-ai"),
-      lastModified: klingAiComparisonVerifiedDate,
-      changeFrequency: "monthly",
-      priority: 0.8
-    },
-    {
-      url: absoluteUrl(baseUrl, "/compare/dreamface-vs-pika"),
-      lastModified: pikaComparisonVerifiedDate,
-      changeFrequency: "monthly",
-      priority: 0.8
-    },
-    {
-      url: absoluteUrl(baseUrl, "/compare/dreamface-vs-artlist"),
-      lastModified: artlistComparisonVerifiedDate,
-      changeFrequency: "monthly",
-      priority: 0.8
-    },
-    {
-      url: absoluteUrl(baseUrl, "/compare/dreamface-vs-heygen"),
-      lastModified: heygenComparisonVerifiedDate,
-      changeFrequency: "monthly",
-      priority: 0.8
-    }
+    ...comparePaths.flatMap((path) =>
+      buildAllLocaleEntries(baseUrl, path, {
+        lastModified: COMPARISON_VERIFIED_DATE,
+        changeFrequency: "monthly",
+        priority: path === "/compare" ? 0.78 : 0.82
+      })
+    )
   ];
 
   return [

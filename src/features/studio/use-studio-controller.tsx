@@ -1606,7 +1606,15 @@ export function useStudioController({ initialLocale, initialMessages, initialVie
         const maxPollAttempts = frontendPollAttempts(modeForPricing(mode), provider);
 
         for (let i = 0; i < maxPollAttempts; i += 1) {
-          await new Promise((resolve) => setTimeout(resolve, 1800));
+          const pollDelayMs =
+            typeof document !== "undefined" && document.hidden
+              ? 8000
+              : i < 5
+                ? 2000
+                : i < 15
+                  ? 3000
+                  : 5000;
+          await new Promise((resolve) => setTimeout(resolve, pollDelayMs));
           const statusRes = await fetch(
             `/api/generate/status?taskId=${encodeURIComponent(payload.taskId)}&statusUrl=${encodeURIComponent(
               payload.statusUrl || ""

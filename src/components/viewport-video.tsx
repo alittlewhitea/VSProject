@@ -122,5 +122,5 @@ export function ViewportVideo({ src, mobileSrc, playbackGroup, deferUntilIdle = 
     return () => media.removeEventListener("change", selectSource);
   }, [loaded, readyToFetch, src, mobileSrc, playbackGroup]);
 
-  return <video {...props} ref={ref} poster={deferUntilIdle && !loaded ? undefined : poster} preload={playbackGroup ? "metadata" : "none"} />;
+  return <video {...props} ref={ref} poster={poster} preload={playbackGroup ? "metadata" : "none"} />;
 }

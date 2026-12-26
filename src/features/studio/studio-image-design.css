@@ -88,8 +88,9 @@
   .df-mode-image .df-unified-inspector > .df-panel-heading { padding: 14px 16px 12px; }
   .creative-studio .df-mode-image [data-creation-input] { padding: 14px 16px 0; }
   .creative-studio .df-mode-image [data-creation-config] { padding: 14px 16px 18px; }
-  .df-mode-image .df-workflow-nav .df-segmented { display: grid; width: 100%; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .df-mode-image .df-workflow-nav .df-segmented button { min-height: 40px; padding-inline: 8px; font-size: 12px; }
+  .df-mode-image .df-workflow-nav .df-segmented { display: flex; flex-wrap: nowrap; width: 100%; overflow-x: auto; scrollbar-width: none; }
+  .df-mode-image .df-workflow-nav .df-segmented::-webkit-scrollbar { display: none; }
+  .df-mode-image .df-workflow-nav .df-segmented button { flex: 1 0 auto; white-space: nowrap; min-height: 38px; padding: 6px 10px; font-size: 12px; text-align: center; }
   .creative-studio .df-mode-image .df-image-editor textarea[data-composer-prompt] { height: 136px; resize: none; }
 
   .df-image-settings > .df-composer-toolbar {

@@ -153,6 +153,32 @@ export default async function HomePage() {
         ]
       },
       {
+        "@type": "SoftwareApplication",
+        "@id": `${baseUrl}/#software`,
+        name: "DreamFace AI Creative Studio",
+        applicationCategory: "MultimediaApplication",
+        operatingSystem: "Web",
+        url: `${baseUrl}/studio`,
+        publisher: { "@id": `${baseUrl}/#organization` },
+        description:
+          "All-in-one pay-as-you-go AI creative studio for video, image, talking avatar, and voice generation across Meta Muse Video 2, Meta Muse Image 2, Happy Wan, Seedance 2.5 Flash, Kling, and HeyGen. One-time credit packs with no subscription.",
+        featureList: [
+          "Meta Muse Image 2 — photorealistic & typography image generation and 10-reference editing (3 credits/image)",
+          "Meta Muse Video 2 — 4–30s 720p AI video with native audio across text, image, and reference workflows",
+          "Happy Wan — 45s multimodal AI video with first/last frame control and up to 70 references",
+          "Seed Audio 1.5 — 30-language AI video translation with voice cloning and lip sync",
+          "Pet Sing & Dance — one-click pet scene swap and singing/dancing short videos",
+          "Pay-as-you-go one-time credit packs — no subscription, non-expiring purchased credits, automatic refund on failed generations"
+        ],
+        offers: {
+          "@type": "AggregateOffer",
+          priceCurrency: "USD",
+          lowPrice: (CREDIT_PACKS[0].amountCents / 100).toFixed(2),
+          highPrice: (CREDIT_PACKS[CREDIT_PACKS.length - 1].amountCents / 100).toFixed(2),
+          offerCount: CREDIT_PACKS.length
+        }
+      },
+      {
         "@type": "FAQPage",
         "@id": `${baseUrl}/${locale}#faq`,
         mainEntity: faqs.map((faq) => ({
@@ -166,6 +192,74 @@ export default async function HomePage() {
       }
     ]
   };
+
+  const isZhCn = locale === "zh-CN";
+  const isZhTw = locale === "zh-TW";
+  const localePrefix = locale === defaultLocale ? "" : `/${locale}`;
+  const modelLabLogos = [
+    { name: "Meta", logo: "/model-logos/meta.webp", href: "/studio?mode=image&workflow=text-to-image&provider=muse-image-2", filled: true },
+    { name: "OpenAI", logo: "/model-logos/openai.webp", href: "/studio?mode=image&workflow=text-to-image&provider=chatgpt-image", filled: false },
+    { name: "Google", logo: "/model-logos/google.webp", href: "/studio?mode=image&workflow=text-to-image&provider=nano-banana-image", filled: false },
+    { name: "ByteDance", logo: "/model-logos/bytedance.webp", href: "/studio?mode=video&workflow=text-to-video&provider=seedance-2.5-flash-video", filled: false },
+    { name: "Alibaba", logo: "/model-logos/alibaba.webp", href: "/studio?mode=video&workflow=text-to-video&provider=happy-wan-video", filled: false },
+    { name: "Kling", logo: "/model-logos/kling.webp", href: "/studio?mode=video&workflow=text-to-video&provider=kling-video", filled: false },
+    { name: "xAI", logo: "/model-logos/xai.webp", href: "/studio?mode=video&workflow=text-to-video&provider=grok-video", filled: false },
+    { name: "HeyGen", logo: "/model-logos/heygen.webp", href: "/studio?mode=video&workflow=text-to-video&provider=heygen-video", filled: false },
+    { name: "ElevenLabs", logo: "/model-logos/elevenlabs.webp", href: "/studio?mode=audio&workflow=text-to-audio&provider=elevenlabs-tts", filled: false }
+  ];
+  const launchSpotlights = [
+    {
+      id: "muse-image-2",
+      badge: isZhCn ? "NEW · 3 积分/张" : isZhTw ? "NEW · 3 積分/張" : "NEW · 3 cr / image",
+      title: "Meta Muse Image 2",
+      description: isZhCn
+        ? "精准文字排版、写实摄影与最多 10 张参考图融合编辑，11 种比例自由切换。"
+        : isZhTw
+          ? "精準文字排版、寫實攝影與最多 10 張參考圖融合編輯，11 種比例自由切換。"
+          : "Crisp typography, editorial photography & up to 10-image reference editing across 11 ratios.",
+      href: `${localePrefix}/image/muse-image-2`,
+      studioHref: "/studio?mode=image&workflow=text-to-image&provider=muse-image-2",
+      logo: "/model-logos/meta.webp",
+      logoFilled: true,
+      accent: "border-[#e9c46a]/55 bg-[#e9c46a]/18 text-[var(--ob-accent-gold)]"
+    },
+    {
+      id: "muse-video-2",
+      badge: isZhCn ? "限时 5 折 · 原生音频" : isZhTw ? "限時 5 折 · 原生音訊" : "50% OFF · Native Audio",
+      title: "Meta Muse Video 2",
+      description: isZhCn
+        ? "支持文生视频、图生视频与参考图生视频，4–30 秒 720p 原生声画同步输出。"
+        : isZhTw
+          ? "支援文生影片、圖生影片與參考圖生影片，4–30 秒 720p 原生聲畫同步輸出。"
+          : "4–30s 720p video with synchronized native audio across text, image, and multi-ref workflows.",
+      href: `${localePrefix}/video/muse-video-2`,
+      studioHref: "/studio?mode=video&workflow=text-to-video&provider=muse-video-2",
+      logo: "/model-logos/meta.webp",
+      logoFilled: true,
+      accent: "border-[#2a9d8f]/45 bg-[#2a9d8f]/14 text-[var(--ob-accent-teal)]"
+    },
+    {
+      id: "pet-sing-dance",
+      badge: isZhCn ? "热门应用 · 一键出片" : isZhTw ? "熱門應用 · 一鍵出片" : "Popular App · 1-Click",
+      title: isZhCn ? "宠物唱跳视频" : isZhTw ? "寵物唱跳影片" : "Pet Sing & Dance",
+      description: isZhCn
+        ? "上传宠物照片即可一键换场景并生成对口型唱跳短视频，支持 Muse 2 高清换景。"
+        : isZhTw
+          ? "上傳寵物照片即可一鍵換場景並生成對口型唱跳短影片，支援 Muse 2 高清換景。"
+          : "Turn any pet photo into a singing or dancing clip with Muse Image 2 scene-swapping built in.",
+      href: "/studio?view=apps&app=pet-sing-dance",
+      studioHref: "/studio?view=apps&app=pet-sing-dance",
+      logo: "/model-logos/bytedance.webp",
+      logoFilled: false,
+      accent: "border-[#f4a261]/50 bg-[#f4a261]/16 text-[var(--ob-accent-sand)]"
+    }
+  ];
+  const seedAudioStats: Array<[string, string]> = [
+    ["30", t("home.seedAudio.statLanguages")],
+    ["4s–6m", t("home.seedAudio.statDuration")],
+    [isZhCn ? "4 个文件" : isZhTw ? "4 個檔案" : "4 files", t("home.seedAudio.statOutputs")],
+    [isZhCn ? "0 提示词" : isZhTw ? "0 提示詞" : "0 prompts", t("home.seedAudio.statZeroPrompts")]
+  ];
 
   return (
     <main className="obsidian-home relative pb-16">
@@ -196,6 +290,90 @@ export default async function HomePage() {
             ))}
           </div>
         </div>
+
+        <section className="mt-6 md:mt-10" aria-label={isZhCn ? "接入模型与热门新品" : isZhTw ? "接入模型與熱門新品" : "Integrated AI Labs and Featured Releases"}>
+          <div className="ob-card flex flex-col gap-3.5 px-4 py-4 sm:px-6 sm:py-5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <span className="h-2 w-2 rounded-full bg-[#2a9d8f]" aria-hidden="true" />
+                <span className="text-xs font-extrabold tracking-[0.06em] text-[var(--ob-fg)]">
+                  {isZhCn ? "一站式直连全球一线模型" : isZhTw ? "一站式直連全球一線模型" : "Powered by Leading AI Labs"}
+                </span>
+              </div>
+              <span className="rounded-full border border-[var(--ob-line)] bg-[var(--ob-surface)] px-2.5 py-0.5 text-[11px] font-bold text-[var(--ob-mute)]">
+                {isZhCn ? "9 大实验室 · 25+ 模型" : isZhTw ? "9 大實驗室 · 25+ 模型" : "9 AI Labs · 25+ Models"}
+              </span>
+            </div>
+            <div className="grid grid-cols-3 gap-2 sm:grid-cols-3 md:grid-cols-5 lg:grid-cols-9">
+              {modelLabLogos.map((lab) => (
+                <Link
+                  key={lab.name}
+                  href={lab.href}
+                  className="group flex items-center gap-2 rounded-xl border border-[var(--ob-line)] bg-[var(--ob-surface)]/70 px-2.5 py-2 transition duration-200 hover:-translate-y-0.5 hover:border-[#e9c46a] hover:bg-[var(--ob-card)]"
+                >
+                  <span className="grid h-7 w-7 shrink-0 place-items-center overflow-hidden rounded-lg bg-white shadow-[0_1px_2px_rgba(15,28,34,0.1)] ring-1 ring-black/8">
+                    <img
+                      src={lab.logo}
+                      alt=""
+                      width={24}
+                      height={24}
+                      loading="lazy"
+                      decoding="async"
+                      className={lab.filled ? "h-5 w-5 rounded-[4px] object-contain" : "h-6 w-6 object-contain"}
+                    />
+                  </span>
+                  <span className="truncate text-xs font-bold tracking-[-0.01em] text-[var(--ob-fg)] transition-colors group-hover:text-[var(--ob-accent-gold)]">
+                    {lab.name}
+                  </span>
+                </Link>
+              ))}
+            </div>
+          </div>
+
+          <div className="mt-3.5 grid gap-3.5 md:grid-cols-3">
+            {launchSpotlights.map((item) => (
+              <article key={item.id} className="ob-card ob-card-lift flex flex-col justify-between p-4 sm:p-5">
+                <div>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-[11px] font-bold ${item.accent}`}>
+                      {item.badge}
+                    </span>
+                    <span className="grid h-9 w-9 shrink-0 place-items-center overflow-hidden rounded-xl bg-white shadow-[0_2px_6px_rgba(15,28,34,0.08)] ring-1 ring-black/8">
+                      <img
+                        src={item.logo}
+                        alt=""
+                        width={26}
+                        height={26}
+                        loading="lazy"
+                        decoding="async"
+                        className={item.logoFilled ? "h-6 w-6 rounded-[5px] object-contain" : "h-7 w-7 object-contain"}
+                      />
+                    </span>
+                  </div>
+                  <h2 className="mt-3 text-lg font-black tracking-tight text-[var(--ob-fg)]">{item.title}</h2>
+                  <p className="mt-1.5 text-xs leading-5 text-[var(--ob-mute)] sm:text-sm sm:leading-6">{item.description}</p>
+                </div>
+                <div className="mt-4 flex flex-wrap items-center gap-2">
+                  <Link
+                    href={item.studioHref}
+                    className="inline-flex items-center justify-center gap-1.5 rounded-full bg-[#e9c46a] px-4 py-2 text-xs font-black text-[#0f1c22] transition hover:bg-[#edd086]"
+                  >
+                    {isZhCn ? "立即体验" : isZhTw ? "立即體驗" : "Try in Studio"}
+                    <span aria-hidden="true">→</span>
+                  </Link>
+                  {item.href !== item.studioHref ? (
+                    <Link
+                      href={item.href}
+                      className="inline-flex items-center justify-center gap-1 rounded-full border border-[var(--ob-line)] bg-[var(--ob-surface)] px-3.5 py-2 text-xs font-bold text-[var(--ob-fg)] transition hover:border-[#e9c46a]"
+                    >
+                      {isZhCn ? "查看详情" : isZhTw ? "查看詳情" : "Learn more"}
+                    </Link>
+                  ) : null}
+                </div>
+              </article>
+            ))}
+          </div>
+        </section>
 
         <HomeStudioShowcase locale={locale} copy={homeStudioShowcaseCopy(locale)} />
 
@@ -236,12 +414,7 @@ export default async function HomePage() {
               </div>
 
               <div className="grid grid-cols-2 gap-2.5 sm:gap-3">
-                {[
-                  ["30", t("home.seedAudio.statLanguages")],
-                  ["4s–6m", t("home.seedAudio.statDuration")],
-                  ["4 files", t("home.seedAudio.statOutputs")],
-                  ["0 prompts", t("home.seedAudio.statZeroPrompts")]
-                ].map(([stat, desc]) => (
+                {seedAudioStats.map(([stat, desc]) => (
                   <div key={stat} className="rounded-2xl border border-[rgba(250,243,225,0.16)] bg-[#0f1c22]/38 p-3.5 backdrop-blur sm:p-4">
                     <strong className="ob-grad-light block text-xl font-black tracking-tight sm:text-3xl">{stat}</strong>
                     <span className="mt-1 block text-[11px] leading-4 text-[#cadee7] sm:text-xs sm:leading-5">{desc}</span>

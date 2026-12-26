@@ -178,8 +178,9 @@
   :global(.df-video-studio) .workbench .editor:global(.df-premium-panel) { --video-editor-inset: 16px; border-radius: 18px; }
   .workbench .editor:global(.df-premium-panel) > :global(.df-panel-heading) { padding-block: 14px 12px; }
   .workbench .editor .editorScroll { padding-block: 14px 18px; }
-  .workbench .editor :global(.df-workflow-nav .df-segmented) { display: grid; width: 100%; grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  .workbench .editor :global(.df-workflow-nav .df-segmented button) { min-height: 40px; padding-inline: 4px; font-size: 12px; }
+  .workbench .editor :global(.df-workflow-nav .df-segmented) { display: flex; flex-wrap: nowrap; width: 100%; overflow-x: auto; scrollbar-width: none; }
+  .workbench .editor :global(.df-workflow-nav .df-segmented)::-webkit-scrollbar { display: none; }
+  .workbench .editor :global(.df-workflow-nav .df-segmented button) { flex: 1 0 auto; white-space: nowrap; min-height: 38px; padding: 6px 10px; font-size: 12px; text-align: center; }
   .promptActions { column-gap: 4px; }
   .toolbar { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
 

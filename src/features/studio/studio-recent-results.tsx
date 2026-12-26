@@ -27,6 +27,22 @@ type StudioRecentResultsProps = {
 };
 
 const MAX_RECENT_ITEMS = 6;
+const RECENT_WINDOW_MS = 24 * 60 * 60 * 1000;
+
+function readCollapsedPref(mode: StudioWorkbenchMode): boolean | null {
+  try {
+    const raw = window.sessionStorage.getItem(`dreamface_recent_collapsed:${mode}`);
+    if (raw === "1") return true;
+    if (raw === "0") return false;
+  } catch { /* ignore storage restrictions */ }
+  return null;
+}
+
+function writeCollapsedPref(mode: StudioWorkbenchMode, collapsed: boolean) {
+  try {
+    window.sessionStorage.setItem(`dreamface_recent_collapsed:${mode}`, collapsed ? "1" : "0");
+  } catch { /* ignore storage restrictions */ }
+}
 
 export const StudioRecentResults = memo(function StudioRecentResults({
   mode,
@@ -47,6 +63,12 @@ export const StudioRecentResults = memo(function StudioRecentResults({
     () => modeTasks.filter((task) => task.status === "Queued" || task.status === "Running").length,
     [modeTasks]
   );
+  const hasRecentTask = useMemo(() => {
+    const newest = modeTasks[0];
+    if (!newest?.createdAt) return false;
+    const createdMs = new Date(newest.createdAt).getTime();
+    return Number.isFinite(createdMs) && Date.now() - createdMs < RECENT_WINDOW_MS;
+  }, [modeTasks]);
   const prevActiveCountRef = useRef(activeCount);
   useEffect(() => {
     if (activeCount > prevActiveCountRef.current) {
@@ -57,10 +79,11 @@ export const StudioRecentResults = memo(function StudioRecentResults({
   }, [activeCount]);
 
   useEffect(() => {
-    setCollapsed(true);
+    const pref = readCollapsedPref(mode);
+    setCollapsed(pref !== null ? pref : !(activeCount > 0 || hasRecentTask));
     setExpandedCardId(null);
     setSelectedTaskId(null);
-  }, [mode]);
+  }, [mode, activeCount > 0, hasRecentTask]);
 
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
@@ -102,7 +125,11 @@ export const StudioRecentResults = memo(function StudioRecentResults({
             type="button"
             className="df-recent-strip-toggle"
             aria-expanded={!collapsed}
-            onClick={() => setCollapsed((current) => !current)}
+            onClick={() => setCollapsed((current) => {
+              const next = !current;
+              writeCollapsedPref(mode, next);
+              return next;
+            })}
           >
             {collapsed ? t("studio.workbench.expand") : t("studio.workbench.collapse")}
           </button>

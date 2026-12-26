@@ -206,7 +206,7 @@ export function HomeHeroCarousel(_props: HomeHeroCarouselProps) {
             >
               <div className="flex items-center justify-between gap-2 text-xs font-semibold text-[#faf3e1] sm:gap-3 sm:text-sm">
                 <span className="truncate">{t("nav.textToVideoDescription")}</span>
-                <span className="shrink-0 rounded-full bg-[#2a9d8f]/25 px-2 py-0.5 text-[10px] font-bold text-[#6cd8cb] sm:px-2.5 sm:text-[11px]">
+                <span className="shrink-0 rounded-full border border-[#2a9d8f]/50 bg-[#2a9d8f]/35 px-2 py-0.5 text-[10px] font-bold text-[#9cf5e8] sm:px-2.5 sm:text-[11px]">
                   HD
                 </span>
               </div>
@@ -219,7 +219,7 @@ export function HomeHeroCarousel(_props: HomeHeroCarouselProps) {
           <div
             ref={sideRef}
             aria-hidden="true"
-            className="pointer-events-none absolute -right-2 top-8 hidden h-40 w-28 rotate-[5deg] overflow-hidden rounded-2xl border border-[#e9c46a]/45 bg-[#172b32] shadow-[0_24px_52px_rgba(8,14,17,0.58)] sm:block lg:-right-5 lg:h-48 lg:w-32"
+            className="pointer-events-none absolute -right-2 top-14 hidden h-40 w-28 rotate-[5deg] overflow-hidden rounded-2xl border border-[#e9c46a]/45 bg-[#172b32] shadow-[0_24px_52px_rgba(8,14,17,0.58)] sm:block lg:-right-5 lg:top-16 lg:h-48 lg:w-32"
           >
             <img
               src={HERO_SIDE_POSTER_SRC}

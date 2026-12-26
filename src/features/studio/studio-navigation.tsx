@@ -4,13 +4,14 @@ import { AuthLink } from "../../components/auth-link";
 
 import Link from "./studio-link";
 import { memo, useEffect, useId, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { useStudioDialog } from "./use-studio-dialog";
 import {BrandMark} from "../../components/brand-mark";
 import { StudioThemeToggle } from "./studio-theme-toggle";
 import { studioAppsCopy } from "./studio-apps-i18n";
 import { referralTranslator } from "../../lib/referral-i18n";
 import { createBrowserSupabaseClient } from "../../lib/supabase-client";
-import type { Locale } from "../../i18n/routing";
+import { isRtlLocale, type Locale } from "../../i18n/routing";
 
 export type StudioNavigationMode = "image" | "video" | "audio" | "avatar";
 
@@ -29,6 +30,7 @@ export type StudioIconName =
   | "sliders"
   | "audio"
   | "billing"
+  | "zap"
   | "globe"
   | "user"
   | "sign-out"
@@ -116,6 +118,7 @@ export function StudioIcon({ name, className = "h-5 w-5" }: { name: StudioIconNa
   if (name === "sliders") return <svg {...common}><path d="M4 6h6m4 0h6M4 12h10m4 0h2M4 18h2m4 0h10M12 4v4m4 2v4M8 16v4" /></svg>;
   if (name === "audio") return <svg {...common}><path d="M9 18V5l10-2v13" /><circle cx="6" cy="18" r="3" /><circle cx="16" cy="16" r="3" /></svg>;
   if (name === "billing") return <svg {...common}><rect x="3" y="5" width="18" height="14" rx="3" /><path d="M3 10h18" /><path d="M7 15h4" /></svg>;
+  if (name === "zap") return <svg {...common} fill="currentColor" strokeWidth="1.6"><path d="M13 2.5 5 13.5h5.8L9.8 21.5 19 10.5h-5.8L13 2.5Z" /></svg>;
   if (name === "globe") return <svg {...common}><circle cx="12" cy="12" r="9" /><path d="M3 12h18" /><path d="M12 3a15 15 0 0 1 0 18" /><path d="M12 3a15 15 0 0 0 0 18" /></svg>;
   if (name === "user") return <svg {...common}><circle cx="12" cy="8" r="3.25" /><path d="M5.5 20a6.5 6.5 0 0 1 13 0" /></svg>;
   if (name === "sign-out") return <svg {...common}><path d="M10 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4m-1-8h11m-4-4 4 4-4 4" /></svg>;
@@ -289,6 +292,147 @@ export function StudioMobileMenu({ t, open, signedIn, creditBalance, activeTaskC
     desktop.addEventListener("change", resized);
     return () => desktop.removeEventListener("change", resized);
   }, [open, onOpenChange]);
+
+  const allItems = navigationItems(t, state, "studio.menu.studioHome", rt("title"), appsCopy.navLabel);
+  const studioTileOrder: NavigationItem["id"][] = ["video", "image", "avatar", "apps"];
+  const studioTiles = studioTileOrder
+    .map((id) => allItems.find((item) => item.id === id))
+    .filter((item): item is NavigationItem => Boolean(item));
+  const workspaceLinks = allItems.filter((item) => !studioTileOrder.includes(item.id));
+  const isZhCn = locale === "zh-CN";
+  const isZhTw = locale === "zh-TW";
+  const studioSectionLabel = isZhCn ? "创作工作台" : isZhTw ? "創作工作台" : "Create";
+  const spaceSectionLabel = isZhCn ? "我的空间" : isZhTw ? "我的空間" : "Workspace";
+  const guestPrompt = isZhCn ? "登录领取新人免费体验积分" : isZhTw ? "登入領取新人免費體驗積分" : "Sign in for free starter credits";
+  const formattedBalance = creditBalance?.toLocaleString(locale) ?? "—";
+
+  const drawer = open && typeof document !== "undefined" ? createPortal(
+    <div className="studio-overlay df-mobile-drawer-portal md:hidden" dir={isRtlLocale(locale) ? "rtl" : "ltr"}>
+      <button type="button" tabIndex={-1} aria-label={t("studio.menu.close")} onClick={close} className="df-mobile-menu-backdrop" />
+      <div ref={menuRef} id={menuId} data-mobile-menu role="dialog" aria-modal="true" aria-label={t("studio.header.apps")} tabIndex={-1} className="df-mobile-menu">
+        <div className="df-mobile-menu-header">
+          <a href="https://dreamface.io/" onClick={close} className="df-mobile-menu-brand">
+            <span className="df-mobile-menu-brand-mark"><BrandMark alt="" width={34} height={34} /></span>
+            <span className="df-mobile-menu-brand-copy">
+              <strong>DreamFace</strong>
+              <small>AI Studio</small>
+            </span>
+          </a>
+          <button type="button" onClick={close} aria-label={t("studio.menu.close")} className="df-mobile-menu-close"><StudioIcon name="x" className="h-[18px] w-[18px]" /></button>
+        </div>
+
+        <div className="df-mobile-account-card" data-signed-in={signedIn}>
+          {signedIn ? (
+            <>
+              <div className="df-mobile-account-info">
+                <span className="df-mobile-account-avatar" aria-hidden="true"><StudioIcon name="user" className="h-4 w-4" /></span>
+                <div className="df-mobile-account-copy">
+                  <strong>{t("studio.workbench.user")}</strong>
+                  <span className="df-mobile-account-credits">
+                    <i className="df-mobile-credit-dot" aria-hidden="true" />
+                    <b dir="auto">{formattedBalance}</b> {t("studio.common.credits")}
+                  </span>
+                </div>
+              </div>
+              <button
+                type="button"
+                className="df-mobile-account-topup"
+                onClick={() => { close(); onOpenCredits(); }}
+              >
+                {t("creditShop.buy")}
+              </button>
+            </>
+          ) : (
+            <div className="df-mobile-guest-card">
+              <p className="df-mobile-guest-copy">{guestPrompt}</p>
+              <AuthLink href={signInUrl} onClick={close} className="df-mobile-menu-sign-in">{t("studio.auth.signIn")}</AuthLink>
+            </div>
+          )}
+        </div>
+
+        <div className="df-mobile-menu-body">
+          <nav aria-label={t("studio.header.apps")} className="df-mobile-menu-nav">
+            <p className="df-mobile-menu-section-label">{studioSectionLabel}</p>
+            <div className="df-mobile-menu-tiles">
+              {studioTiles.map((item) => (
+                <Link
+                  key={item.id}
+                  href={item.href}
+                  data-nav-item={item.id}
+                  aria-current={item.active ? "page" : undefined}
+                  onClick={close}
+                  className="df-mobile-tile"
+                >
+                  <span className="df-mobile-tile-head">
+                    <span className="df-mobile-tile-icon" aria-hidden="true"><FilledNavigationIcon item={item} /></span>
+                    {item.id === "apps" ? <span className="df-sidebar-hot-badge">{appsCopy.navBadge}</span> : null}
+                  </span>
+                  <span className="df-mobile-tile-label">{item.label}</span>
+                </Link>
+              ))}
+            </div>
+
+            <p className="df-mobile-menu-section-label df-mobile-menu-section-label--spaced">{spaceSectionLabel}</p>
+            <div className="df-mobile-menu-list">
+              {workspaceLinks.map((item) => (
+                <Link
+                  key={item.id}
+                  href={item.href}
+                  data-nav-item={item.id}
+                  aria-current={item.active ? "page" : undefined}
+                  onClick={close}
+                  className="df-mobile-nav-link"
+                >
+                  <span className="df-mobile-nav-icon" aria-hidden="true"><StudioIcon name={item.icon} className="h-[16px] w-[16px]" /></span>
+                  <span className="flex min-w-0 items-center justify-between gap-2">
+                    <span className="truncate">{item.label}</span>
+                    {item.id === "projects" && activeTaskCount > 0 ? <b className="df-sidebar-task-badge" data-active-task-badge>{activeTaskCount > 9 ? "9+" : activeTaskCount}</b> : null}
+                  </span>
+                </Link>
+              ))}
+            </div>
+          </nav>
+
+          <div className="df-mobile-menu-preferences">
+            <StudioThemeToggle locale={locale} showLabel />
+            <details className="df-mobile-menu-language" data-mobile-menu-language>
+              <summary tabIndex={0}>
+                <StudioIcon name="globe" className="h-[17px] w-[17px]" />
+                <span>{t("studio.language")}</span>
+                <span className="df-mobile-menu-current-language" lang={locale} dir="auto">{localeLabels[locale]}</span>
+                <StudioIcon name="chevron-down" className="df-mobile-menu-chevron" />
+              </summary>
+              <div className="df-mobile-menu-languages">
+                {locales.map(itemLocale => (
+                  <button
+                    key={itemLocale}
+                    type="button"
+                    data-studio-language-option={itemLocale}
+                    aria-pressed={locale === itemLocale}
+                    onClick={() => {
+                      onLocaleChange(itemLocale);
+                      close();
+                    }}
+                  >
+                    <span lang={itemLocale} dir="auto">{localeLabels[itemLocale]}</span>
+                    {locale === itemLocale ? <StudioIcon name="check" className="h-4 w-4" /> : null}
+                  </button>
+                ))}
+              </div>
+            </details>
+          </div>
+        </div>
+
+        {signedIn ? (
+          <div className="df-mobile-menu-footer">
+            <StudioSignOutButton t={t} />
+          </div>
+        ) : null}
+      </div>
+    </div>,
+    document.body
+  ) : null;
+
   return (
     <div className="relative shrink-0">
       <button type="button" data-mobile-menu-trigger aria-label={open ? t("studio.menu.close") : t("studio.menu.open")} aria-expanded={open} aria-controls={open ? menuId : undefined} aria-haspopup="dialog" onClick={() => onOpenChange(!open)} className="df-mobile-menu-trigger relative grid h-11 w-11 place-items-center rounded-[10px] text-[var(--studio-text)] transition hover:bg-[var(--studio-surface)] md:hidden">
@@ -296,68 +440,7 @@ export function StudioMobileMenu({ t, open, signedIn, creditBalance, activeTaskC
         {activeTaskCount > 0 ? <span className="df-mobile-task-dot" aria-hidden="true" /> : null}
       </button>
       <Link href="/studio?view=home" aria-label={t("studio.menu.studioHome")} className="df-header-home-link hidden h-10 w-10 place-items-center rounded-full border border-[var(--studio-border)] bg-[var(--studio-panel)] text-[var(--studio-text)] shadow-sm transition hover:bg-[var(--studio-accent-soft)] md:grid"><StudioIcon name="home" className="h-5 w-5" /></Link>
-      {open ? (
-        <>
-          <button type="button" tabIndex={-1} aria-label={t("studio.menu.close")} onClick={close} className="df-mobile-menu-backdrop md:hidden" />
-          <div ref={menuRef} id={menuId} data-mobile-menu role="dialog" aria-modal="true" aria-label={t("studio.header.apps")} tabIndex={-1} className="df-mobile-menu md:hidden">
-            <div className="df-mobile-menu-header">
-              <a href="https://dreamface.io/" onClick={close} className="df-mobile-menu-brand">
-                <BrandMark alt="" width={36} height={36} />
-                <span>DreamFace</span>
-              </a>
-              <button type="button" onClick={close} aria-label={t("studio.menu.close")} className="df-mobile-menu-close"><StudioIcon name="x" className="h-5 w-5" /></button>
-            </div>
-            <div className="df-mobile-menu-body">
-              <nav aria-label={t("studio.header.apps")} className="df-mobile-menu-nav">
-                {navigationItems(t, state, "studio.menu.studioHome", rt("title"), appsCopy.navLabel).map(item => (
-                  <Link key={item.id} href={item.href} data-nav-item={item.id} aria-current={item.active ? "page" : undefined} onClick={close} className="df-mobile-nav-link">
-                    <StudioIcon name={item.icon} className="h-[18px] w-[18px] shrink-0" />
-                    <span className="flex min-w-0 items-center justify-between gap-2">
-                      <span className="truncate">{item.label}</span>
-                      {item.id === "apps" ? <span className="df-sidebar-hot-badge">{appsCopy.navBadge}</span> : null}
-                      {item.id === "projects" && activeTaskCount > 0 ? <b className="df-sidebar-task-badge" data-active-task-badge>{activeTaskCount > 9 ? "9+" : activeTaskCount}</b> : null}
-                    </span>
-                  </Link>
-                ))}
-              </nav>
-              <div className="df-mobile-menu-preferences">
-                <StudioThemeToggle locale={locale} showLabel />
-                <details className="df-mobile-menu-language" data-mobile-menu-language>
-                  <summary tabIndex={0}>
-                    <StudioIcon name="globe" className="h-[18px] w-[18px]" />
-                    <span>{t("studio.language")}</span>
-                    <span className="df-mobile-menu-current-language" lang={locale} dir="auto">{localeLabels[locale]}</span>
-                    <StudioIcon name="chevron-down" className="df-mobile-menu-chevron" />
-                  </summary>
-                  <div className="df-mobile-menu-languages">
-                    {locales.map(itemLocale => (
-                      <button
-                        key={itemLocale}
-                        type="button"
-                        data-studio-language-option={itemLocale}
-                        aria-pressed={locale === itemLocale}
-                        onClick={() => {
-                          onLocaleChange(itemLocale);
-                          close();
-                        }}
-                      >
-                        <span lang={itemLocale} dir="auto">{localeLabels[itemLocale]}</span>
-                        {locale === itemLocale ? <StudioIcon name="check" className="h-4 w-4" /> : null}
-                      </button>
-                    ))}
-                  </div>
-                </details>
-              </div>
-            </div>
-            <div className="df-mobile-menu-footer">
-              {signedIn ? <>
-                <StudioAccountSummary t={t} locale={locale} signedIn creditBalance={creditBalance} onOpenCredits={() => { close(); onOpenCredits(); }} />
-                <StudioSignOutButton t={t} />
-              </> : <AuthLink href={signInUrl} onClick={close} className="df-mobile-menu-sign-in">{t("studio.auth.signIn")}</AuthLink>}
-            </div>
-          </div>
-        </>
-      ) : null}
+      {drawer}
     </div>
   );
 }

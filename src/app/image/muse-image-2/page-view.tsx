@@ -35,9 +35,12 @@ export function buildMuseImage2Metadata(rawLocale?: string | null): Metadata {
   const { locale, copy } = getMuseImage2PageCopy(rawLocale);
   const localizedPath = locale === defaultLocale ? PAGE_PATH : `/${locale}${PAGE_PATH}`;
   const canonical = absoluteUrl(baseUrl, localizedPath);
-  const languages = Object.fromEntries(
-    locales.map((code) => [code, absoluteUrl(baseUrl, code === defaultLocale ? PAGE_PATH : `/${code}${PAGE_PATH}`)])
-  );
+  const languages = {
+    ...Object.fromEntries(
+      locales.map((code) => [code, absoluteUrl(baseUrl, code === defaultLocale ? PAGE_PATH : `/${code}${PAGE_PATH}`)])
+    ),
+    "x-default": absoluteUrl(baseUrl, PAGE_PATH)
+  };
   return {
     title: { absolute: copy.pageTitle },
     description: copy.pageDescription,

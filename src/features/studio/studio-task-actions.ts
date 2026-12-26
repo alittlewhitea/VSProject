@@ -159,7 +159,7 @@ export function studioTaskNextSteps(
         labelKey: "studio.workflow.image-to-video",
         icon: "video",
         primary: true,
-        href: `/studio?${new URLSearchParams({ mode: "video", workflow: "image-to-video", reference: mediaUrl, ...promptParam }).toString()}`
+        href: `/studio?${new URLSearchParams({ mode: "video", workflow: "image-to-video", provider: "muse-video-2", reference: mediaUrl, ...promptParam }).toString()}`
       },
       {
         id: "avatar-video",

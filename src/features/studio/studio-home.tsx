@@ -6,6 +6,7 @@ import { StudioButton, StudioSegmentedControl } from "./studio-primitives";
 import type { Locale } from "../../i18n/routing";
 import { StudioIcon } from "./studio-navigation";
 import HomeTemplateCarousel from "./studio-home-template-carousel";
+import { VIDEO_UPLOAD_MAX_IMAGE_EDGE, canResizeStudioImageFile, prepareStudioImageFile } from "./studio-image-resize";
 import dynamic from "next/dynamic";
 
 const CombinedTemplateGallery = dynamic(() => import("./studio-combined-template-gallery"), { ssr: false });
@@ -34,13 +35,16 @@ export const StudioHome = memo(function StudioHome({ t, locale, onCreate }: { t:
     }
     setReading(true);
     try {
+      const prepared = canResizeStudioImageFile(file)
+        ? await prepareStudioImageFile(file, VIDEO_UPLOAD_MAX_IMAGE_EDGE)
+        : file;
       const dataUrl = await new Promise<string>((resolve, reject) => {
         const reader = new FileReader();
         reader.onload = () => typeof reader.result === "string" ? resolve(reader.result) : reject(new Error("read"));
         reader.onerror = () => reject(reader.error);
-        reader.readAsDataURL(file);
+        reader.readAsDataURL(prepared);
       });
-      if (sequence === uploadSequence.current) setUpload({ dataUrl, name: file.name });
+      if (sequence === uploadSequence.current) setUpload({ dataUrl, name: prepared.name || file.name });
     } catch {
       if (sequence === uploadSequence.current) setUploadError(t("studio.status.fileReadFailed"));
     } finally { if (sequence === uploadSequence.current) setReading(false); }

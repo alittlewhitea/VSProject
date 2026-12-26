@@ -181,6 +181,7 @@ export const StudioHeader = memo(function StudioHeader({
   const workspaceTitle = !isAppsHome && !isAppsView && !isProjectsView && !isBillingView && !isReferralsView
     ? t("studio.workspace.title", { name: t(mode === "avatar" ? "studio.workspace.avatar" : `studio.nav.${mode}`) })
     : copy.title;
+  const mobileTopUpLabel = locale === "zh-CN" ? "充值" : locale === "zh-TW" ? "儲值" : t("studio.common.credits");
   const languageMenu = <StudioLanguageMenu label={t("studio.language")} locale={locale} locales={locales} localeLabels={localeLabels} onLocaleChange={onLocaleChange} />;
 
   return (
@@ -220,8 +221,16 @@ export const StudioHeader = memo(function StudioHeader({
           <span>{creditBalance === null ? "--" : creditBalance.toLocaleString()} {t("studio.common.credits")}</span>
         </StudioButton>
         <StudioButton className="df-buy-credits" onClick={() => onBillingOpen("vip_badge")} aria-label={t("creditShop.buy")}>
-          <StudioIcon name="billing" className="h-4 w-4" />
-          <span>{t("creditShop.buy")}</span>
+          <StudioIcon name="zap" className="h-3.5 w-3.5" />
+          <span className="df-buy-credits-desktop">{t("creditShop.buy")}</span>
+          {signedIn ? (
+            <>
+              <span className="df-buy-credits-mobile df-buy-credits-balance" dir="auto">{creditBalance === null ? "--" : creditBalance.toLocaleString()}</span>
+              <span className="df-buy-credits-mobile df-buy-credits-plus" aria-hidden="true">+</span>
+            </>
+          ) : (
+            <span className="df-buy-credits-mobile">{mobileTopUpLabel}</span>
+          )}
         </StudioButton>
         {languageMenu}
         {signedIn ? (

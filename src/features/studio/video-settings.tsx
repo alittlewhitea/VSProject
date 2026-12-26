@@ -217,9 +217,9 @@ export function VideoSettings({
           {showVideoPromoBar ? (
             <div
               data-video-promo-bar
-              className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-sky-400/25 bg-gradient-to-r from-sky-500/[0.06] via-cyan-500/[0.04] to-orange-500/[0.06] px-2.5 py-1.5 text-xs"
+              className="mb-3 flex items-center justify-between gap-2 overflow-x-auto rounded-xl border border-sky-400/25 bg-gradient-to-r from-sky-500/[0.06] via-cyan-500/[0.04] to-orange-500/[0.06] px-2.5 py-1.5 text-xs [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:flex-wrap"
             >
-              <div className="flex min-w-0 flex-wrap items-center gap-1.5">
+              <div className="flex min-w-max shrink-0 items-center gap-1.5 sm:min-w-0 sm:flex-wrap">
                 <span className="inline-flex shrink-0 items-center rounded-full bg-gradient-to-r from-orange-500/20 to-sky-500/20 px-2 py-0.5 text-[10.5px] font-bold tracking-wide text-orange-600 dark:text-orange-300">
                   {translate("studio.videoPromo.badge")}
                 </span>

@@ -1,7 +1,7 @@
 import { cookies } from "next/headers";
 import type { Metadata } from "next";
 import { defaultLocale, isLocale, localeCookieKey } from "../../i18n/routing";
-import { hasOnlyTrackingParameters, isPrivateStudioView, type SearchParameters } from "../../lib/search-url-policy";
+import { shouldNoIndexStudioParams, type SearchParameters } from "../../lib/search-url-policy";
 import { absoluteUrl, siteUrl } from "../../lib/site-url";
 import { StudioPageClient } from "./studio-client";
 import {loadStudioMessages} from "../../lib/studio-message-loader";
@@ -15,8 +15,8 @@ export async function generateMetadata({ searchParams }: { searchParams: Promise
   return {
     title,
     description,
-    ...(isPrivateStudioView(params) ? { robots: { index: false, follow: true } } : {}),
-    ...(hasOnlyTrackingParameters(params) ? { alternates: { canonical: absoluteUrl(siteUrl(), "/studio") } } : {}),
+    ...(shouldNoIndexStudioParams(params) ? { robots: { index: false, follow: true } } : {}),
+    alternates: { canonical: absoluteUrl(siteUrl(), "/studio") },
     openGraph: { title: `${title} | DreamFace`, description, type: "website" }
   };
 }

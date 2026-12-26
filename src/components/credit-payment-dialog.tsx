@@ -12,11 +12,12 @@ type PaymentCallbacks = Omit<Required<WalletCallbacks>, "createOrder"> & { creat
 type Translate=(key:string,values?:Record<string,string|number>)=>string;
 const PENDING_KEY="dreamface_wallet_pending_order";
 type Pending={orderId:string;packId:string};
-export default function CreditPaymentDialog({pack,accessToken,t,loadingPack,message,onCheckout,onClose,balance=null,appearance="default"}:{
+export default function CreditPaymentDialog({pack,accessToken,t,loadingPack,message,onCheckout,onClose,onContinueAction,continueLabel,balance=null,appearance="default"}:{
   pack:CreditPack;accessToken:string;t:Translate;loadingPack:string|null;message?:string;
   balance?:number|null;
   appearance?:"default"|"studio";
   onCheckout:(id:string,provider:CreditPaymentProvider)=>void|Promise<void>;onClose:()=>void;
+  onContinueAction?:()=>void;continueLabel?:string;
 }) {
   const dialog=useRef<HTMLDivElement>(null),apple=useRef<HTMLDivElement>(null),google=useRef<HTMLDivElement>(null);
   const [walletBusy,setWalletBusy]=useState(false);
@@ -176,7 +177,10 @@ export default function CreditPaymentDialog({pack,accessToken,t,loadingPack,mess
           </div>
           <div className={`${styles.orderRow} ${styles.orderTotal}`}><span>{t("creditShop.dueToday")}</span><strong data-order-total>{formatUsd(paid?.amountCents??displayPack.amountCents)} <small>USD</small></strong></div>
         </div>
-        {paid ? <p role="status" className="rounded-xl bg-emerald-50 p-4 text-sm font-semibold text-emerald-800">{t("creditShop.paid")}</p> : <>
+        {paid ? <div>
+          <p role="status" className="rounded-xl bg-emerald-50 p-4 text-sm font-semibold text-emerald-800">{t("creditShop.paid")}</p>
+          {onContinueAction ? <button type="button" data-payment-continue onClick={onContinueAction} className={styles.paymentContinueBtn}>{continueLabel || t("creditShop.backToPacks")}<CreditShopIcon name="arrow" /></button> : null}
+        </div> : <>
           {!cardOpen ? <p className={styles.methodLabel}>{t("creditShop.chooseMethod")}</p> : null}
           <div className="grid gap-2.5">
             <PayPalCardPayment key={pack.id} amountCents={pack.amountCents} open={cardOpen} onOpenChange={open => {

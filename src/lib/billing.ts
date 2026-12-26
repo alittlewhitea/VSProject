@@ -151,6 +151,9 @@ export function cheapestCreditUsageCapacity(credits: number) {
 // Token-priced examples are allowances; actual prompts and references can vary.
 function creditPackExamples(credits: number): CreditPack["examples"] {
   const samples = [
+    {label: "Meta Muse Image 2", input: {mode:"image",provider:"muse-image-2"}, note:"Photorealistic & typography images or multi-ref edits (3 cr/image)"},
+    {label: "Meta Muse Video 2", input: {mode:"video",provider:"muse-video-2",duration:"4s",resolution:"720p"}, note:"4-second 720p clips with native audio (50% OFF launch promo)"},
+    {label: "Happy Wan", input: {mode:"video",provider:"happy-wan-video",duration:"4s",resolution:"480p"}, note:"4-second 480p video clips with native audio"},
     {label: "GPT Image 2.6 Flare", input: {mode:"image",provider:"chatgpt-image",quality:"low"}, note:"Low quality image allowance; prompt and reference costs vary"},
     {label: "Nano Banana 3", input: {mode:"image",provider:"nano-banana-image",resolution:"1K"}, note:"1K image allowance; 2K, 4K & 8K also available"},
     {label: "Nano Banana Pro", input: {mode:"image",provider:"nano-banana-pro",resolution:"1K"}, note:"1K images"},

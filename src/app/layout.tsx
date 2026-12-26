@@ -7,34 +7,54 @@ import { defaultLocale, isLocale, isRtlLocale } from "../i18n/routing";
 import { AuthDialogHost } from "../components/auth-dialog-host";
 import { GrowthTracker } from "../components/growth-tracker";
 import { GtmLoader } from "../components/gtm-loader";
+import { absoluteUrl, siteUrl } from "../lib/site-url";
+
+const DEFAULT_OG_IMAGE = absoluteUrl(siteUrl(), "/images/home-hero-poster.webp");
 
 export const metadata: Metadata = {
+  metadataBase: new URL(siteUrl()),
   title: {
-    default: "DreamFace AI — AI Image, Video & Avatar Generator",
+    default: "DreamFace AI — AI Video, Image & Avatar Generator (Pay-As-You-Go)",
     template: "%s | DreamFace"
   },
   description:
-    "DreamFace is an AI creative studio for text-to-image, image-to-image, and text-to-video generation with routed models, prompt references, credits, billing, and creation history.",
+    "Create AI videos, photorealistic images, talking avatars, and voiceovers in one browser studio with Meta Muse Video 2, Meta Muse Image 2, Happy Wan, Seedance 2.5, Kling, and HeyGen. One-time credit packs, no subscription.",
   keywords: [
     "DreamFace",
-    "AI image generator",
+    "DreamFace AI",
     "AI video generator",
-    "AI creative studio",
-    "text to image",
-    "image to image",
-    "text to video",
-    "AI image editing",
-    "prompt gallery",
-    "GPT Image 2",
-    "Nano Banana 3",
-    "FLUX Schnell"
+    "AI image generator",
+    "AI avatar generator",
+    "Meta Muse Video 2",
+    "Meta Muse Image 2",
+    "Happy Wan AI",
+    "image to video AI",
+    "text to video AI",
+    "text to image AI",
+    "pay as you go AI studio",
+    "no subscription AI video generator"
   ],
   openGraph: {
-    title: "DreamFace AI — AI Image, Video & Avatar Generator",
+    title: "DreamFace AI — AI Video, Image & Avatar Generator",
     description:
-      "Create AI images and videos with text-to-image, image-to-image, text-to-video, model routing, credits, and organized creation history.",
+      "All-in-one pay-as-you-go AI creative studio featuring Meta Muse 2, Happy Wan, Seedance, Kling, and HeyGen. One-time credit packs with no subscription.",
     type: "website",
-    siteName: "DreamFace"
+    siteName: "DreamFace",
+    images: [
+      {
+        url: DEFAULT_OG_IMAGE,
+        width: 1200,
+        height: 675,
+        alt: "DreamFace AI Creative Studio — AI Video, Image & Avatar Generator"
+      }
+    ]
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "DreamFace AI — AI Video, Image & Avatar Generator",
+    description:
+      "Create AI videos, images, and talking avatars with Meta Muse 2, Happy Wan, Seedance, Kling & HeyGen. Pay-as-you-go credits, no subscription.",
+    images: [DEFAULT_OG_IMAGE]
   },
   manifest: "/site.webmanifest?v=20261110-clean",
   icons: {

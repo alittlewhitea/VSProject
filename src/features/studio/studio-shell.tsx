@@ -40,6 +40,7 @@ export function StudioShell({ model }: { model: StudioController }) {
     billingModalScrollRef,
     creditBalance,
     duration,
+    handleGenerateClick,
     isAppsHome,
     isAppsView,
     isBillingView,
@@ -83,6 +84,11 @@ export function StudioShell({ model }: { model: StudioController }) {
     setBillingModalOpen(false);
     setBillingGenerationContext(null);
   }, [setBillingGenerationContext, setBillingModalOpen]);
+  const handleContinueAfterPayment = useCallback(() => {
+    setBillingModalOpen(false);
+    setBillingGenerationContext(null);
+    window.setTimeout(() => handleGenerateClick(), 180);
+  }, [handleGenerateClick, setBillingGenerationContext, setBillingModalOpen]);
   const handlePreviewImage = useCallback((url: string) => setPreviewModal({ url, type: "Image" }), [setPreviewModal]);
   const headerSignInLink = useMemo(
     () => (
@@ -111,6 +117,7 @@ export function StudioShell({ model }: { model: StudioController }) {
           scrollRef={billingModalScrollRef}
           onClose={handleCloseBillingModal}
           onCreditCheckout={startStudioCreditCheckout}
+          onPaymentContinue={handleContinueAfterPayment}
         /> : null}
 
         <section className="relative min-h-screen w-full max-w-full bg-transparent">

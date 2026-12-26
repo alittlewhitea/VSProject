@@ -164,6 +164,7 @@
 @keyframes dot { 0%,60%,100% { opacity:.4; transform:translateY(0); } 30% { opacity:1; transform:translateY(-3px); } }
 @media(max-width:639px) {
   .launcher { right:16px; bottom:max(18px,env(safe-area-inset-bottom)); }
+.workspaceWidget .launcher { right:auto; inset-inline-end:14px; bottom:calc(var(--df-mobile-nav-height, 64px) + env(safe-area-inset-bottom) + 14px); }
   .panel { right:0; bottom:var(--assistant-keyboard-inset,0px); width:100%; height:min(660px,calc(var(--assistant-visible-height,100dvh) * .88)); max-height:calc(var(--assistant-visible-height,100dvh) - 20px); border-width:1px 0 0; border-radius:25px 25px 0 0; box-shadow:0 -15px 60px #211a3829; }
   .workspaceWidget .panel { height:min(660px,calc(var(--assistant-visible-height,100dvh) * .88)); }
   .mobileHandle { display:block; flex:none; width:33px; height:4px; margin:9px auto 0; border-radius:999px; background:#e5dfed; }

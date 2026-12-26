@@ -80,9 +80,12 @@ export function buildCompareAlternates(path: string, locale: Locale) {
   const baseUrl = siteUrl();
   const normalized = path.startsWith("/") ? path : `/${path}`;
   const canonical = absoluteUrl(baseUrl, localizeCompareHref(locale, normalized));
-  const languages = Object.fromEntries(
-    locales.map((code) => [code, absoluteUrl(baseUrl, localizeCompareHref(code, normalized))])
-  );
+  const languages = {
+    ...Object.fromEntries(
+      locales.map((code) => [code, absoluteUrl(baseUrl, localizeCompareHref(code, normalized))])
+    ),
+    "x-default": absoluteUrl(baseUrl, localizeCompareHref(defaultLocale, normalized))
+  };
   return { canonical, languages };
 }
 

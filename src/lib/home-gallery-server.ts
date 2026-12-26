@@ -8,9 +8,9 @@ import { filterReachableGalleryRows } from "./gallery-health";
 // before caching so the homepage keeps a full 8-card grid without broken thumbnails.
 export const fetchHealthyHomeGalleryItems = unstable_cache(
   async () => {
-    const rows = (await listPublishedGalleryRows({ limit: 20, featuredFirst: true })) as GalleryRow[];
+    const rows = (await listPublishedGalleryRows({ limit: 28, featuredFirst: true })) as GalleryRow[];
     return filterReachableGalleryRows(rows, { limit: 12 });
   },
-  ["public-home-gallery-healthy-v1"],
+  ["public-home-gallery-healthy-v2"],
   { revalidate: 300, tags: [HOME_GALLERY_CACHE_TAG] }
 );

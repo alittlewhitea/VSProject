@@ -31,6 +31,7 @@ useEffect(() => {
             status_url?: string | null;
             response_url?: string | null;
             output_url?: string | null;
+            output_urls?: string[];
             raw_result?: unknown;
             title?: string | null;
             is_favorite?: boolean;
@@ -43,7 +44,11 @@ useEffect(() => {
           }>;
           storageWarning?: string;
         };
-        const remoteTasks: TaskItem[] = payload.tasks.map((t) => ({
+        const remoteTasks: TaskItem[] = payload.tasks.map((t) => {
+          const imageUrls = t.mode === "image"
+            ? (Array.isArray(t.output_urls) && t.output_urls.length > 0 ? t.output_urls : pickImageOutputUrls(t.raw_result))
+            : [];
+          return {
           id: t.id,
           type: t.mode === "image" ? "Image" : t.mode === "audio" ? "Audio" : "Video",
           status:
@@ -63,14 +68,16 @@ useEffect(() => {
           createdAt: t.created_at,
           statusUrl: t.status_url || null,
           responseUrl: t.response_url || null,
-          mediaUrl: t.output_url || pickMediaUrl(t.raw_result) || null,
+          mediaUrl: t.output_url || imageUrls[0] || pickMediaUrl(t.raw_result) || null,
+          mediaUrls: imageUrls.length > 1 ? imageUrls : undefined,
           updatedAt: t.updated_at || null,
           settings: t.request_settings || null,
           chargedCredits: t.charged_credits,
           refundedCredits: t.refunded_credits,
           refundStatus: t.refund_status,
           failureReason: t.failure_reason || null
-        }));
+        };
+        });
         if (cancelled) return;
         const sessionTasks = readSessionTasks(userId);
         if (payload.storageWarning) {

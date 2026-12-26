@@ -13,9 +13,10 @@ type StudioBillingModalProps = {
   open: boolean; t: Translate; loadingItem: string | null; message: string; creditBalance: number | null;
   generationContext: GenerationBillingContext | null; scrollRef: RefObject<HTMLDivElement | null>;
   onClose: () => void; onCreditCheckout: (packId: string, provider: CreditPaymentProvider) => void;
+  onPaymentContinue?: () => void;
 };
 
-export function StudioBillingModal({ open, t, loadingItem, message, creditBalance, generationContext, scrollRef, onClose, onCreditCheckout, accessToken }: StudioBillingModalProps) {
+export function StudioBillingModal({ open, t, loadingItem, message, creditBalance, generationContext, scrollRef, onClose, onCreditCheckout, onPaymentContinue, accessToken }: StudioBillingModalProps) {
   const dialogRef = useRef<HTMLElement | null>(null);
   useStudioDialog(open, dialogRef, {
     onClose, canClose: !loadingItem,
@@ -44,10 +45,15 @@ export function StudioBillingModal({ open, t, loadingItem, message, creditBalanc
       <section ref={dialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="credit-shop-title" className={styles.modal} onClick={event => event.stopPropagation()}>
         <button type="button" aria-label={t("studio.billing.close")} disabled={Boolean(loadingItem)} onClick={close} className={styles.close}>×</button>
         <div ref={scrollRef} className={styles.modalScroll}>
-          <CreditPackGrid appearance="studio" titleId="credit-shop-title" balance={creditBalance} t={t} loadingPack={loadingItem?.replace(/^credits:/, "") || null} onCheckout={onCreditCheckout} shortfall={shortfall} accessToken={accessToken} message={message}>
+          <CreditPackGrid appearance="studio" titleId="credit-shop-title" balance={creditBalance} t={t} loadingPack={loadingItem?.replace(/^credits:/, "") || null} onCheckout={onCreditCheckout} shortfall={shortfall} accessToken={accessToken} message={message} onPaymentComplete={generationContext ? onPaymentContinue : undefined} paymentContinueLabel={t("studio.action.generate")}>
             {generationContext ? <div className={styles.shortfallBanner}>
               <p className={styles.shortfallTitle}>{t("studio.cost.insufficientTitle", { credits: shortfall.toLocaleString() })}</p>
               <p className={styles.shortfallBody}>{generationContext.providerLabel} · {t("studio.cost.insufficientBody", { required: generationContext.requiredCredits.toLocaleString(), balance: generationContext.balance.toLocaleString() })}</p>
+              {generationContext.balance >= 3 ? <p className={styles.shortfallBody} style={{ opacity: 0.82, fontSize: "12px", marginTop: "6px" }}>
+                {generationContext.balance >= 15
+                  ? `Tip: Your ${generationContext.balance} credits can already run Meta Muse Image 2 (3 cr) or Happy Wan 480p (15 cr).`
+                  : `Tip: Your ${generationContext.balance} credits can already generate up to ${Math.floor(generationContext.balance / 3)} image(s) with Meta Muse Image 2 (3 cr each).`}
+              </p> : null}
             </div> : null}
           </CreditPackGrid>
         </div>

@@ -1,10 +1,11 @@
 import { validateVideoImages, videoEndFrameInput } from "../../../lib/video-keyframes";
-import { SEEDANCE_FLASH_PROVIDER, seedanceFlashEndpoint, seedanceFlashError, seedanceFlashDuration, seedanceFlashResolution, buildSeedanceFlashInput } from "../../../lib/seedance-flash";
-import { HAPPY_WAN_PROVIDER, HAPPY_WAN_IMAGE_LIMIT, happyWanEndpoint, happyWanError, happyWanDuration, happyWanResolution, buildHappyWanInput } from "../../../lib/happy-wan";
-import { MUSE_VIDEO_2_PROVIDER, MUSE_VIDEO_2_IMAGE_LIMIT, museVideo2Endpoint, museVideo2Error, museVideo2Duration, museVideo2Resolution, buildMuseVideo2Input } from "../../../lib/muse-video";
-import { MUSE_IMAGE_2_PROVIDER, MUSE_IMAGE_2_IMAGE_LIMIT, museImage2Endpoint, museImage2Error, museImage2NumImages, museImage2OutputFormat, buildMuseImage2Input } from "../../../lib/muse-image";
+import { SEEDANCE_FLASH_PROVIDER } from "../../../lib/seedance-flash";
+import { HAPPY_WAN_PROVIDER } from "../../../lib/happy-wan";
+import { MUSE_VIDEO_2_PROVIDER } from "../../../lib/muse-video";
+import { MUSE_IMAGE_2_PROVIDER } from "../../../lib/muse-image";
 import { MuseVideoImageError, prepareMuseVideo2Images } from "../../../lib/muse-video-image";
-import { SEEDREAM_55_PROVIDER, seedream55Endpoint, seedream55Error, buildSeedream55Input } from "../../../lib/seedream-55";
+import { SEEDREAM_55_PROVIDER } from "../../../lib/seedream-55";
+import { getProviderAdapter } from "../../../lib/providers/registry";
 import { GEMINI_OMNI_TEXT_MODEL, GEMINI_OMNI_IMAGE_MODEL, geminiOmniDuration, geminiOmniResolution } from "../../../lib/gemini-omni";
 import { HEYGEN_REFERENCE_RATIOS, HEYGEN_REFERENCE_PROMPT_LIMIT, HEYGEN_PROMPT_ENHANCEMENTS, prepareHeygenReferencePrompt, validateHeygenReferences } from "../../../lib/heygen-reference-video";
 import { heygenAvatarPrompt, heygenAvatarTiming } from "../../../lib/heygen-avatar";
@@ -195,11 +196,6 @@ function isValidAudioInput(value: unknown) {
 
 function getModelId(mode: StoredGenerateMode, provider: string, editImage = false): string | null {
   const keyByProvider: Record<string, string | undefined> = {
-    [SEEDANCE_FLASH_PROVIDER]: seedanceFlashEndpoint(editImage ? "image-to-video" : "text-to-video"),
-    [HAPPY_WAN_PROVIDER]: happyWanEndpoint(editImage ? "image-to-video" : "text-to-video"),
-    [MUSE_VIDEO_2_PROVIDER]: museVideo2Endpoint(editImage ? "image-to-video" : "text-to-video"),
-    [MUSE_IMAGE_2_PROVIDER]: museImage2Endpoint(editImage),
-    [SEEDREAM_55_PROVIDER]: seedream55Endpoint(editImage),
     "chatgpt-image": gptImageEndpoint("chatgpt-image", editImage),
     "gpt-image-2.6-sunburst": gptImageEndpoint("gpt-image-2.6-sunburst", editImage),
     "flux-image": process.env.FAL_MODEL_IMAGE_FLUX || "fal-ai/flux/schnell",
@@ -352,11 +348,8 @@ function cleanLanguageCode(value: unknown) {
 function buildFalInput(body: GenerateRequest, prompt: string, endUserId?: string) {
   if (body.provider === TOPAZ_VIDEO_PROVIDER) return buildTopazVideoInput(body.videoUrls![0], body.topazVideoOptions!);
   if (body.provider === SEED_AUDIO_TRANSLATION_PROVIDER) return buildSeedAudioTranslationInput(body.videoUrls![0], body.seedAudioOptions!);
-  if (body.provider === SEEDANCE_FLASH_PROVIDER) return buildSeedanceFlashInput(body, prompt, endUserId);
-  if (body.provider === HAPPY_WAN_PROVIDER) return buildHappyWanInput(body, prompt);
-  if (body.provider === MUSE_VIDEO_2_PROVIDER) return buildMuseVideo2Input(body, prompt);
-  if (body.provider === MUSE_IMAGE_2_PROVIDER) return buildMuseImage2Input(body, prompt);
-  if (body.provider === SEEDREAM_55_PROVIDER) return buildSeedream55Input(body, prompt);
+  const adapter = getProviderAdapter(body.provider);
+  if (adapter) return adapter.buildInput(body, prompt, endUserId);
   if ((body.mode === "video" || body.mode === "avatar") && body.provider === "heygen-video") {
     const seed = optionalSeed(body.seed);
     return {
@@ -665,8 +658,9 @@ function buildFalInput(body: GenerateRequest, prompt: string, endUserId?: string
 }
 
 function buildRequestSettings(body: GenerateRequest, modelId: string | null) {
+  const adapter = getProviderAdapter(body.provider);
   const imageUrls = Array.isArray(body.imageUrls)
-    ? body.imageUrls.filter((url) => typeof url === "string" && url.trim()).slice(0, body.provider === HAPPY_WAN_PROVIDER ? HAPPY_WAN_IMAGE_LIMIT : body.provider === MUSE_VIDEO_2_PROVIDER ? MUSE_VIDEO_2_IMAGE_LIMIT : body.provider === MUSE_IMAGE_2_PROVIDER ? MUSE_IMAGE_2_IMAGE_LIMIT : isGptImageProvider(body.provider) ? 16 : 14)
+    ? body.imageUrls.filter((url) => typeof url === "string" && url.trim()).slice(0, adapter ? adapter.imageLimit : isGptImageProvider(body.provider) ? 16 : 14)
     : [];
 
   return {
@@ -674,7 +668,7 @@ function buildRequestSettings(body: GenerateRequest, modelId: string | null) {
     workflow:
       isAvatarRequest(body) || body.mode === "avatar"
         ? "avatar-video"
-        : body.provider === SEEDANCE_FLASH_PROVIDER || body.provider === HAPPY_WAN_PROVIDER || body.provider === MUSE_VIDEO_2_PROVIDER ? body.videoWorkflow
+        : adapter?.usesWorkflowField ? body.videoWorkflow
         : body.mode === "video" && (body.videoWorkflow === "reference-to-video" || body.videoWorkflow === TOPAZ_VIDEO_WORKFLOW || body.videoWorkflow === SEED_AUDIO_TRANSLATION_WORKFLOW)
         ? body.videoWorkflow
         : body.mode === "image" && body.provider === "bria-background-remove"
@@ -692,11 +686,8 @@ function buildRequestSettings(body: GenerateRequest, modelId: string | null) {
     duration: body.duration,
     image_size: body.imageSize || null,
     image_urls: imageUrls,
-    ...(body.provider === SEEDREAM_55_PROVIDER ? { image_width: body.imageWidth ?? null, image_height: body.imageHeight ?? null, background: body.background || "auto" } : {}),
+    ...(adapter?.extraRequestSettings ? adapter.extraRequestSettings(body) : {}),
     ...(body.provider === "nano-banana-image" || body.provider === "nano-banana-edit" ? { background: body.background || "auto" } : {}),
-    ...(body.provider === SEEDANCE_FLASH_PROVIDER ? { audio_urls: body.audioUrls || [], seedance_task: body.seedanceTask || "reference", bitrate_mode: body.bitrateMode || "standard", codec: body.codec || "auto" } : {}),
-    ...(body.provider === HAPPY_WAN_PROVIDER && body.videoWorkflow === "reference-to-video" ? { audio_urls: body.audioUrls?.map(url => url.trim()) || [] } : {}),
-    ...(body.provider === MUSE_VIDEO_2_PROVIDER && body.videoWorkflow === "reference-to-video" ? { audio_urls: body.audioUrls?.map(url => url.trim()) || [] } : {}),
     ...(isGptImageProvider(body.provider) ? {image_width:body.imageWidth ?? null,image_height:body.imageHeight ?? null,background:body.background || "auto",reasoning_effort:body.imageReasoningEffort || "low",output_compression:body.outputCompression ?? null,frame_count:body.frameCount ?? null,frame_duration_ms:body.frameDurationMs ?? null,svg_model:body.svgModel || null,mask_url:body.maskUrl || null,markup_image_url:body.markupImageUrl || null} : {}),
     ...(body.mode === "video" && (body.videoWorkflow === "reference-to-video" || body.videoWorkflow === TOPAZ_VIDEO_WORKFLOW || body.videoWorkflow === SEED_AUDIO_TRANSLATION_WORKFLOW) ? {video_urls: body.videoUrls?.map(url => url.trim()) || []} : {}),
     ...(body.provider === TOPAZ_VIDEO_PROVIDER ? { topaz_video_options: body.topazVideoOptions } : {}),
@@ -935,21 +926,14 @@ export async function POST(request: Request) {
     }
 
     const storageMode = storedModeForRequest(body);
+    const providerAdapter = getProviderAdapter(body.provider);
     const isPromptlessImageTool = body.mode === "image" && (body.provider === "topaz-image" || body.provider === "bria-background-remove");
-    if (body.provider === SEEDANCE_FLASH_PROVIDER || body.provider === SEEDREAM_55_PROVIDER || body.provider === HAPPY_WAN_PROVIDER || body.provider === MUSE_VIDEO_2_PROVIDER || body.provider === MUSE_IMAGE_2_PROVIDER) {
-      const error = body.provider === SEEDANCE_FLASH_PROVIDER
-        ? seedanceFlashError(body)
-        : body.provider === HAPPY_WAN_PROVIDER
-          ? happyWanError(body)
-          : body.provider === MUSE_VIDEO_2_PROVIDER
-            ? museVideo2Error(body)
-            : body.provider === MUSE_IMAGE_2_PROVIDER
-              ? museImage2Error(body)
-              : seedream55Error(body);
+    if (providerAdapter) {
+      const error = providerAdapter.validate(body);
       if (error) return NextResponse.json({ error }, { status: 400 });
       if (!process.env.FAL_KEY?.trim()) return NextResponse.json({ error: "Generation provider is not configured." }, { status: 503 });
     }
-    if (body.audioUrls !== undefined && body.provider !== SEEDANCE_FLASH_PROVIDER && !(body.mode === "video" && (body.provider === "heygen-video" || body.provider === HAPPY_WAN_PROVIDER || body.provider === MUSE_VIDEO_2_PROVIDER) && body.videoWorkflow === "reference-to-video")) return NextResponse.json({ error: "Audio references require a supported Reference to Video workflow." }, { status: 400 });
+    if (body.audioUrls !== undefined && body.provider !== SEEDANCE_FLASH_PROVIDER && !(body.mode === "video" && (body.provider === "heygen-video" || providerAdapter?.supportsReferenceAudio) && body.videoWorkflow === "reference-to-video")) return NextResponse.json({ error: "Audio references require a supported Reference to Video workflow." }, { status: 400 });
     if (body.heygenPromptEnhancement !== undefined && !(body.mode === "video" && body.provider === "heygen-video" && body.videoWorkflow === "reference-to-video")) return NextResponse.json({ error: "HeyGen reference prompt settings require the HeyGen Reference to Video workflow." }, { status: 400 });
     const isPromptlessSeedance = body.provider === SEEDANCE_FLASH_PROVIDER && body.videoWorkflow !== "text-to-video";
     const geminiSpeech = body.provider === GEMINI_TTS_PROVIDER ? prepareGeminiTts(body.prompt, body.geminiTts) : null;
@@ -1012,7 +996,7 @@ export async function POST(request: Request) {
     }
 
     let promptForProvider = prompt;
-    if (body.videoWorkflow === "reference-to-video" && body.provider !== SEEDANCE_FLASH_PROVIDER && body.provider !== HAPPY_WAN_PROVIDER && body.provider !== MUSE_VIDEO_2_PROVIDER) {
+    if (body.videoWorkflow === "reference-to-video" && !providerAdapter?.supportsReferenceToVideo) {
       if (body.mode !== "video" || body.provider !== "heygen-video") return NextResponse.json({error:"Reference to Video requires HeyGen Video in the video workspace."},{status:400});
       const referenceError = validateHeygenReferences(body.videoUrls, body.imageUrls, body.audioUrls);
       if (referenceError) return NextResponse.json({error:referenceError},{status:400});
@@ -1120,27 +1104,8 @@ export async function POST(request: Request) {
     }
 
     // Price and provider payload must use identical values (see generation-billing-normalize).
-    if (body.provider === SEEDANCE_FLASH_PROVIDER) {
-      const seconds = body.videoWorkflow === "reference-to-video" && body.seedanceTask === "editing" ? "auto" : seedanceFlashDuration(body.duration);
-      body.duration = seconds === "auto" ? "auto" : `${seconds}s`;
-      body.resolution = seedanceFlashResolution(body.resolution);
-      if (body.videoWorkflow === "image-to-video" || body.videoWorkflow === "reference-to-video" && ["editing", "extension"].includes(body.seedanceTask || "")) body.ratio = "auto";
-      body.generateAudio ??= true;
-    }
-    if (body.provider === HAPPY_WAN_PROVIDER) {
-      const seconds = happyWanDuration(body.duration);
-      body.duration = seconds === "auto" ? "auto" : `${seconds}s`;
-      body.resolution = happyWanResolution(body.resolution);
-      body.generateAudio ??= true;
-    }
-    if (body.provider === MUSE_VIDEO_2_PROVIDER) {
-      body.duration = `${museVideo2Duration(body.duration)}s`;
-      body.resolution = museVideo2Resolution(body.resolution);
-      body.generateAudio = true;
-    }
-    if (body.provider === MUSE_IMAGE_2_PROVIDER) {
-      body.numImages = museImage2NumImages(body.numImages);
-      body.outputFormat = museImage2OutputFormat(body.outputFormat);
+    if (providerAdapter) {
+      providerAdapter.normalize(body);
     }
     normalizeBillableRequest(body);
     applyGenerationSafety(body);
@@ -1203,15 +1168,11 @@ export async function POST(request: Request) {
     }
 
     const falKey = process.env.FAL_KEY;
-    const modelId = body.provider === SEEDANCE_FLASH_PROVIDER
-      ? seedanceFlashEndpoint(body.videoWorkflow)
-      : body.provider === HAPPY_WAN_PROVIDER
-        ? happyWanEndpoint(body.videoWorkflow)
-        : body.provider === MUSE_VIDEO_2_PROVIDER
-          ? museVideo2Endpoint(body.videoWorkflow)
-          : body.videoWorkflow === "reference-to-video"
-            ? "heygen/heygen-video/reference-to-video"
-            : getModelId(storageMode, body.provider, hasInputImages(body));
+    const modelId = providerAdapter
+      ? providerAdapter.resolveEndpoint(body, hasInputImages(body))
+      : body.videoWorkflow === "reference-to-video"
+        ? "heygen/heygen-video/reference-to-video"
+        : getModelId(storageMode, body.provider, hasInputImages(body));
     if ((!falKey || !modelId) && (process.env.NODE_ENV === "production" || process.env.ALLOW_MOCK_GENERATION !== "true")) {
       return NextResponse.json({ error: "This generation model is unavailable. No credits were charged.", code: "provider_not_configured" }, { status: 503 });
     }

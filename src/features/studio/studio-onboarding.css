@@ -291,18 +291,21 @@ body:has(:fullscreen) .df-guest-nudge {
 }
 
 @media (max-width: 767px) {
+  .creative-studio:has(.df-guest-nudge) .studio-content,
   .creative-studio[data-mobile-studio-navigation]:has(.df-guest-nudge) .studio-content {
-    padding-block-end: calc(var(--df-mobile-nav-height, 64px) + env(safe-area-inset-bottom) + 92px);
+    padding-block-end: calc(var(--df-mobile-nav-height, 64px) + env(safe-area-inset-bottom) + 20px);
   }
 
   .df-guest-nudge {
-    inset-inline: 12px;
-    margin-inline: 0;
+    position: relative;
+    bottom: auto;
+    inset-inline: auto;
+    margin: 8px 12px 4px;
     width: auto;
     max-width: none;
-    bottom: calc(var(--df-mobile-nav-height, 64px) + env(safe-area-inset-bottom) + 10px);
-    padding: 9px 11px;
+    padding: 8px 11px;
     gap: 8px;
+    box-shadow: none;
   }
 
   .df-guest-nudge-badge {

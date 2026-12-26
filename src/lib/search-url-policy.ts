@@ -10,3 +10,8 @@ export function isPrivateStudioView(params: SearchParameters) {
   const views = Array.isArray(params.view) ? params.view : [params.view];
   return views.some((view) => view === "projects" || view === "referrals" || view === "billing") || params.taskId !== undefined;
 }
+
+export function shouldNoIndexStudioParams(params: SearchParameters) {
+  if (isPrivateStudioView(params)) return true;
+  return ["prompt", "reference", "referenceVideo", "source", "seed"].some((key) => params[key] !== undefined);
+}

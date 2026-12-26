@@ -104,7 +104,7 @@ export function TopNav({ compact = false, theme = "obsidian" }: { compact?: bool
       }`}
     >
       <div className="flex items-center justify-between gap-2 sm:gap-5">
-        <div className={`flex min-w-0 items-center gap-3 sm:gap-5 ${compact ? "xl:gap-6" : "lg:gap-10"}`}>
+        <div className={`flex min-w-0 items-center gap-3 sm:gap-4 ${compact ? "xl:gap-5" : "lg:gap-6"}`}>
           <Link
             href={localizedHref("/")}
             onClick={() => trackEvent("nav_clicked", { item: "logo", target: "/" })}
@@ -122,7 +122,7 @@ export function TopNav({ compact = false, theme = "obsidian" }: { compact?: bool
             <span className={compact ? "max-[479px]:sr-only" : "max-[459px]:sr-only"}>{t("nav.logo")}</span>
           </Link>
           <span className={`hidden h-7 w-px ${isObsidian ? "bg-[var(--ob-line)]" : "bg-black/12"} ${compact ? "xl:block" : "lg:block"}`} />
-          <nav className={`hidden gap-7 whitespace-nowrap text-base font-bold ${isObsidian ? "text-[var(--ob-mute)]" : "text-[#2f2f32]"} ${compact ? "xl:flex" : "lg:flex"}`}>
+          <nav className={`hidden items-center gap-4 whitespace-nowrap text-[15px] font-bold xl:gap-6 ${isObsidian ? "text-[var(--ob-mute)]" : "text-[#2f2f32]"} ${compact ? "xl:flex" : "lg:flex"}`}>
             <div onMouseEnter={openPlatformMenu} onMouseLeave={schedulePlatformMenuClose}>
               <a
                 onClick={() => trackEvent("nav_clicked", { item: "platform", target: "/#platform" })}

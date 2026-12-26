@@ -60,6 +60,10 @@ export function buildLlmsTxt(baseUrl = siteUrl()): string {
     "",
     "> DreamFace is an all-in-one pay-as-you-go AI creative studio for AI video generation, AI image creation and editing, talking AI avatars, voice synthesis, and AI music. One shared credit balance works across every tool with one-time credit packs, no subscription, no automatic renewal, non-expiring purchased credits, and automatic credit refunds on failed generations.",
     "",
+    `- **Last Updated**: 2026-12-26`,
+    `- **Full Machine-Readable Dossier**: [llms-full.txt](${absoluteUrl(baseUrl, "/llms-full.txt")}) (complete model matrix, credit pack unit economics, workflow specs, and FAQs)`,
+    `- **Key Differentiators**: 25+ flagship models from 9 AI labs (Meta, OpenAI, Google, ByteDance, Alibaba, Kling, xAI, HeyGen, ElevenLabs) · One-time credit packs from $4.99 USD · No monthly subscription · Purchased credits never expire · Automatic credit refund on failed generations`,
+    "",
     "## Pay-as-You-Go Credit Packs",
     "",
     `Entitlement benchmarks use our most affordable active models: ${ref.image.model} (${ref.image.credits} cr/image), ${ref.video.model} (${ref.video.seconds}s ${ref.video.resolution}, ${ref.video.credits} cr/video & avatar clip), and ${ref.audio.model} (${ref.audio.credits} cr per ${ref.audio.characters.toLocaleString("en-US")} characters standard rate).`,
@@ -80,6 +84,8 @@ export function buildLlmsTxt(baseUrl = siteUrl()): string {
     `- [Meta Muse Image 2](${absoluteUrl(baseUrl, "/image/muse-image-2")}): Meta's photorealistic image generation and multi-reference editing model (up to 10 reference images, sharp typography, curated aspect ratios) at 3 credits per image.`,
     `- [Meta Muse Video 2](${absoluteUrl(baseUrl, "/video/muse-video-2")}): Meta's 720p synchronized-audio video model (4–30s) supporting text, first-frame, and up to 20 reference images + 5 audio clips across 6 aspect ratios, 50% OFF through Jan 1, 2027.`,
     `- [Seedance 2.5 Flash](${absoluteUrl(baseUrl, "/video/seedance-2-5-flash")}): Fast multimodal text/image/reference-to-video with native audio.`,
+    `- [Seed Audio 1.5 Video Translation](${absoluteUrl(baseUrl, "/video/seed-audio-1-5")}): 30-language AI video dubbing and translation with voice cloning, 4s–6m videos, and 4 downloadable outputs without writing prompts.`,
+    `- [Pet Sing & Dance App](${absoluteUrl(baseUrl, "/studio?view=apps&app=pet-sing-dance")}): One-click pet photo scene swapping (powered by Meta Muse Image 2) and singing/dancing short video creation.`,
     `- [Seedance 2.0](${absoluteUrl(baseUrl, "/video/seedance-2")}): Cinematic motion video generation up to 4K.`,
     `- [Gemini Omni Flash 1.2](${absoluteUrl(baseUrl, "/video/gemini-omni")}): Synchronized native-audio video generation from 360p to 4K.`,
     `- [Community Gallery](${absoluteUrl(baseUrl, "/gallery")}): Public gallery of AI images and prompts.`,
@@ -116,4 +122,69 @@ export function buildLlmsTxt(baseUrl = siteUrl()): string {
   ];
 
   return `${lines.join("\n")}\n`;
+}
+
+export function buildLlmsFullTxt(baseUrl = siteUrl()): string {
+  const starter = CREDIT_PACKS.find((pack) => pack.id === "starter") ?? CREDIT_PACKS[0];
+  const videoRows = activeLowestRowsByMode("video");
+  const imageRows = activeLowestRowsByMode("image");
+  const audioRows = activeLowestRowsByMode("audio");
+
+  const packTable = [
+    "| Pack | Price (USD) | Credits | Price / Credit | Savings vs Starter | Up to Images (1 cr) | Up to Videos (15 cr) |",
+    "| --- | ---: | ---: | ---: | ---: | ---: | ---: |",
+    ...CREDIT_PACKS.map((pack) => {
+      const cap = cheapestCreditUsageCapacity(pack.credits);
+      const unitUsd = (pack.amountCents / 100 / pack.credits).toFixed(4);
+      const discount = starter
+        ? Math.max(0, Math.floor((1 - (pack.amountCents / pack.credits) / (starter.amountCents / starter.credits)) * 100))
+        : 0;
+      return `| ${pack.name} | ${formatUsd(pack.amountCents)} | ${pack.credits.toLocaleString("en-US")} | $${unitUsd} | ${discount > 0 ? `${discount}% off` : "Base rate"} | ${cap.images.toLocaleString("en-US")} | ${cap.videos.toLocaleString("en-US")} |`;
+    })
+  ];
+
+  const modelTable = (rows: ModelPricingRow[]) => [
+    "| Model | Workflow | Reference Spec | Typical Credits | Notes |",
+    "| --- | --- | --- | ---: | --- |",
+    ...rows.map((row) => {
+      const spec = [row.referenceResolution, row.referenceDuration].filter(Boolean).join(" · ") || "Standard";
+      const credits = row.typicalCredits === 0 ? "0 (promo)" : String(row.typicalCredits);
+      return `| ${row.label} | ${row.workflow} | ${spec} | ${credits} | ${row.unitNote} |`;
+    })
+  ];
+
+  const sections: string[] = [
+    buildLlmsTxt(baseUrl).trimEnd(),
+    "",
+    "---",
+    "",
+    "## Detailed Pricing & Unit Economics Table",
+    "",
+    ...packTable,
+    "",
+    "## Complete Active Model Matrix",
+    "",
+    "### Video & Avatar Models (All Active Endpoints)",
+    "",
+    ...modelTable(videoRows),
+    "",
+    "### Image Models (All Active Endpoints)",
+    "",
+    ...modelTable(imageRows),
+    "",
+    "### Voice & Music Models (All Active Endpoints)",
+    "",
+    ...modelTable(audioRows),
+    "",
+    "## Authoritative Product & Billing FAQ",
+    "",
+    "- **Does DreamFace require a monthly subscription?** No. DreamFace uses one-time pay-as-you-go credit packs starting at $4.99 USD with no automatic renewal.",
+    "- **Do purchased credits expire?** No. Purchased credits stay in your shared account balance across video, image, avatar, and audio tools until you use them.",
+    "- **What happens if an AI generation fails?** Failed generations automatically refund the reserved credits back to your balance with full ledger transparency.",
+    "- **Which AI labs are available inside one DreamFace account?** Meta (Muse Image 2, Muse Video 2), OpenAI (GPT Image 2.6), Google (Nano Banana 3, Gemini Omni Flash, Gemini TTS), ByteDance (Seedance 2.5 Flash, Seedance 2.0, Seedream 5.5, Seed Audio 1.5), Alibaba (Happy Wan, Happy Horse), Kling (Kling v3 Pro, Kling Avatar v2), xAI (Grok Imagine Video), HeyGen (HeyGen Video & Voice), Black Forest Labs (FLUX Schnell/Dev/3 Max), ElevenLabs (Eleven v4 Turbo), MiniMax (H3 Max, Music v2.6), Topaz Labs, and Bria AI.",
+    `- **Supported Languages (${locales.length})**: ${locales.join(", ")}.`,
+    `- **Accepted Payment Methods**: Apple Pay, Google Pay, PayPal, Visa, Mastercard (USD one-time checkout).`
+  ];
+
+  return `${sections.join("\n")}\n`;
 }

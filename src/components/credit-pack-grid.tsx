@@ -32,10 +32,10 @@ function formatUnitCost(amountCents: number, count: number) {
   return unit < 0.01 ? `$${unit.toFixed(4)}` : `$${unit.toFixed(2)}`;
 }
 
-export function CreditPackGrid({ t, loadingPack, onCheckout, shortfall = 0, accessToken, message, appearance = "default", balance = null, titleId, headingLevel = 2, children }: {
+export function CreditPackGrid({ t, loadingPack, onCheckout, shortfall = 0, accessToken, message, appearance = "default", balance = null, titleId, headingLevel = 2, onPaymentComplete, paymentContinueLabel, children }: {
   t: Translate; loadingPack: string | null; onCheckout: (id: string, provider: CreditPaymentProvider) => void | Promise<void>; shortfall?: number;
   appearance?: "default" | "studio"; accessToken?: string | null; message?: string;
-  balance?: number | null; titleId?: string; headingLevel?: 1 | 2; children?: ReactNode;
+  balance?: number | null; titleId?: string; headingLevel?: 1 | 2; onPaymentComplete?: () => void; paymentContinueLabel?: string; children?: ReactNode;
 }) {
   const [selectedPack, setSelectedPack] = useState<string | null>(null);
   const [workload, setWorkload] = useState<Workload>("all");
@@ -156,7 +156,12 @@ export function CreditPackGrid({ t, loadingPack, onCheckout, shortfall = 0, acce
                 {workload === "avatar" ? <p className={styles.estimateNote}>{t("creditShop.voiceCapacity", { count: voiceCount.toLocaleString(), characters: audioChars.toLocaleString() })}</p> : null}
               </div>}
             </div>
-            <button type="button" data-credit-pack-select={pack.id} aria-label={`${t("creditShop.buy")} — ${pack.name}`} disabled={Boolean(loadingPack)} onClick={() => accessToken ? setSelectedPack(pack.id) : requestSignIn({ onSuccess: () => setSelectedPack(pack.id) })}
+            <button type="button" data-credit-pack-select={pack.id} aria-label={`${t("creditShop.buy")} — ${pack.name}`} disabled={Boolean(loadingPack)} onClick={() => accessToken ? setSelectedPack(pack.id) : requestSignIn({
+              title: `${pack.name} · ${formatUsd(pack.amountCents)}`,
+              subtitle: `${pack.credits.toLocaleString()} ${t("creditShop.credits")} · ${t("creditShop.subtitle")}`,
+              highlightBadge: t("creditShop.oneTime"),
+              onSuccess: () => setSelectedPack(pack.id)
+            })}
               className={styles.buy}>{highlight ? <>{t("creditShop.buyAmount", { credits: pack.credits.toLocaleString() })}<CreditShopIcon name="arrow" /></> : t(`creditShop.buy${pack.id === "pro-topup" ? "Pro" : titleCase(pack.id)}`)}</button>
           </article>
         );
@@ -172,10 +177,18 @@ export function CreditPackGrid({ t, loadingPack, onCheckout, shortfall = 0, acce
             <span><CreditShopIcon name="sparkles" />{t("creditShop.refundProtection")}</span>
           </div>
         </div>
+        <div className={styles.paymentMethodsRow} aria-label="Supported payment methods">
+          <span className={styles.paymentMethodsLabel}><CreditShopIcon name="lock" />{t("creditShop.instantCheckout")}</span>
+          <div className={styles.paymentPills}>
+            {["Apple Pay", "Google Pay", "PayPal", "Visa", "Mastercard"].map((method) => (
+              <span key={method} className={styles.paymentPill}>{method}</span>
+            ))}
+          </div>
+        </div>
         <p className={styles.basisFootnote}>{t("creditShop.usageNote")}</p>
       </footer>
       </div>
-      {selectedPack && accessToken ? <PaymentDialog pack={CREDIT_PACKS.find(pack=>pack.id===selectedPack)!} accessToken={accessToken} balance={balance} t={t} loadingPack={loadingPack} message={message} onCheckout={onCheckout} appearance={appearance} onClose={()=>setSelectedPack(null)} /> : null}
+      {selectedPack && accessToken ? <PaymentDialog pack={CREDIT_PACKS.find(pack=>pack.id===selectedPack)!} accessToken={accessToken} balance={balance} t={t} loadingPack={loadingPack} message={message} onCheckout={onCheckout} appearance={appearance} onClose={()=>setSelectedPack(null)} onContinueAction={onPaymentComplete ? () => { setSelectedPack(null); onPaymentComplete(); } : undefined} continueLabel={paymentContinueLabel} /> : null}
     </div>
   );
 }

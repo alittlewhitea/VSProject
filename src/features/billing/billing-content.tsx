@@ -79,6 +79,12 @@ type PricingGuideRow = {
   checkedAt?: string;
 };
 
+const FEATURED_GUIDE_PROVIDERS: Record<"video" | "image" | "audio", string[]> = {
+  video: ["muse-video-2", "happy-wan-video", "seedance-2.5-flash-video", "heygen-video", "minimax-h3-max-turbo-video", "kling-video"],
+  image: ["muse-image-2", "seedream-5.5-image", "nano-banana-image", "flux-image", "chatgpt-image", "topaz-image"],
+  audio: ["heygen-voice", "elevenlabs-tts", "seed-audio-1-5"]
+};
+
 function selectPriceGuideRows(rows: PricingGuideRow[]) {
   const seen = new Set<string>();
   const unique: PricingGuideRow[] = [];
@@ -88,7 +94,25 @@ function selectPriceGuideRows(rows: PricingGuideRow[]) {
     seen.add(key);
     unique.push(row);
   }
-  return unique.sort((a, b) => a.typicalCredits - b.typicalCredits).slice(0, 10);
+  const pickMode = (mode: "video" | "image" | "audio", limit: number) => {
+    const priority = FEATURED_GUIDE_PROVIDERS[mode];
+    const modeRows = unique.filter((row) => row.mode === mode);
+    const ordered: PricingGuideRow[] = [];
+    for (const provider of priority) {
+      const match = modeRows.find((row) => row.provider === provider);
+      if (match) ordered.push(match);
+      if (ordered.length >= limit) break;
+    }
+    if (ordered.length < limit) {
+      for (const row of [...modeRows].sort((a, b) => a.typicalCredits - b.typicalCredits)) {
+        if (!ordered.includes(row)) ordered.push(row);
+        if (ordered.length >= limit) break;
+      }
+    }
+    return ordered;
+  };
+  const balanced = [...pickMode("video", 4), ...pickMode("image", 4), ...pickMode("audio", 2)];
+  return balanced.length ? balanced : unique.sort((a, b) => a.typicalCredits - b.typicalCredits).slice(0, 10);
 }
 
 type TranslationFunction = ReturnType<typeof useTranslations>;
@@ -228,17 +252,17 @@ export function PricingContent({ surface = "price", embedded = false, onBalanceC
   }, [accessToken]);
 
   useEffect(() => {
-    let cancelled = false;
-    fetch("/api/model-pricing")
+    const controller = new AbortController();
+    fetch("/api/model-pricing", { signal: controller.signal })
       .then((response) => (response.ok ? response.json() : null))
       .then((payload: { rows?: PricingGuideRow[] } | null) => {
-        if (!cancelled && Array.isArray(payload?.rows)) {
+        if (!controller.signal.aborted && Array.isArray(payload?.rows)) {
           setPricingRows(payload.rows);
         }
       })
       .catch(() => null);
     return () => {
-      cancelled = true;
+      controller.abort();
     };
   }, []);
 
@@ -784,7 +808,11 @@ export function PricingContent({ surface = "price", embedded = false, onBalanceC
                     <p className={creditShopStyles.modelSpec}>{specParts.join(" · ")}</p>
                   </div>
                   <div className={creditShopStyles.modelMeta}>
-                    <p className={creditShopStyles.modelCredits}>{t("pricing.modelGuide.estimatedCredits", { credits: row.typicalCredits })}</p>
+                    <p className={creditShopStyles.modelCredits}>
+                      {row.typicalCredits === 1
+                        ? t("pricing.modelGuide.estimatedCredits", { credits: row.typicalCredits }).replace(/\b1 credits\b/i, "1 credit")
+                        : t("pricing.modelGuide.estimatedCredits", { credits: row.typicalCredits })}
+                    </p>
                     {creatorRuns !== null ? <p className={creditShopStyles.modelPackRun}>{creatorPack.name}: {creatorRuns.toLocaleString()}×</p> : null}
                   </div>
                 </li>

@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { extractGalleryId, galleryItemPath, mapGalleryRow } from "../../../lib/gallery";
+import { isCleanGalleryRow } from "../../../lib/gallery-health";
 import { fetchPublishedGalleryItem } from "../../../lib/gallery-server";
+import { absoluteUrl, siteUrl } from "../../../lib/site-url";
 import { SiteFooter } from "../../../components/site-footer";
 import { GalleryDetailClient } from "./gallery-detail-client";
 
@@ -21,23 +23,28 @@ export async function generateMetadata({ params }: GalleryDetailPageProps): Prom
   if (!row) {
     return {
       title: "Gallery Item | DreamFace",
-      description: "Curated AI prompt reference from DreamFace."
+      description: "Curated AI prompt reference from DreamFace.",
+      robots: { index: false, follow: true }
     };
   }
 
   const item = mapGalleryRow(row);
   const description = promptDescription(item.prompt);
+  const clean = isCleanGalleryRow(row);
+  const modelTag = item.model?.trim() || "AI Image";
 
   return {
-    title: `${item.title} | GPT-image-2 Prompt Gallery`,
+    title: `${item.title} — ${modelTag} Prompt`,
     description,
+    ...(!clean ? { robots: { index: false, follow: true } } : {}),
     alternates: {
-      canonical: galleryItemPath(item)
+      canonical: absoluteUrl(siteUrl(), galleryItemPath(item))
     },
     openGraph: {
-      title: item.title,
+      title: `${item.title} — ${modelTag} Prompt | DreamFace`,
       description,
       type: "article",
+      url: absoluteUrl(siteUrl(), galleryItemPath(item)),
       images: [
         {
           url: item.imageUrl,
@@ -57,5 +64,50 @@ export async function generateMetadata({ params }: GalleryDetailPageProps): Prom
 }
 
 export default async function GalleryDetailPage({ params }: GalleryDetailPageProps) {
-  return <GalleryDetailClient itemId={extractGalleryId((await params).id)} footer={<SiteFooter />} />;
+  const itemId = extractGalleryId((await params).id);
+  const row = await fetchPublishedGalleryItem(itemId).catch(() => null);
+  const initialItem = row ? mapGalleryRow(row) : null;
+  const baseUrl = siteUrl();
+  const structuredData = initialItem
+    ? {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "ImageObject",
+            "@id": `${absoluteUrl(baseUrl, galleryItemPath(initialItem))}#image`,
+            name: initialItem.title,
+            description: promptDescription(initialItem.prompt),
+            caption: initialItem.prompt,
+            contentUrl: initialItem.imageUrl,
+            thumbnailUrl: initialItem.thumbnailUrl || initialItem.imageUrl,
+            ...(initialItem.width ? { width: initialItem.width } : {}),
+            ...(initialItem.height ? { height: initialItem.height } : {}),
+            ...(initialItem.publishedAt ? { datePublished: initialItem.publishedAt } : {}),
+            creator: initialItem.authorName || initialItem.authorHandle
+              ? { "@type": "Person", name: initialItem.authorName || initialItem.authorHandle }
+              : { "@type": "Organization", name: "DreamFace" }
+          },
+          {
+            "@type": "BreadcrumbList",
+            itemListElement: [
+              { "@type": "ListItem", position: 1, name: "DreamFace", item: `${baseUrl}/en` },
+              { "@type": "ListItem", position: 2, name: "Gallery", item: absoluteUrl(baseUrl, "/gallery") },
+              { "@type": "ListItem", position: 3, name: initialItem.title, item: absoluteUrl(baseUrl, galleryItemPath(initialItem)) }
+            ]
+          }
+        ]
+      }
+    : null;
+
+  return (
+    <>
+      {structuredData ? (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replace(/</g, "\\u003c") }}
+        />
+      ) : null}
+      <GalleryDetailClient itemId={itemId} initialItem={initialItem} footer={<SiteFooter />} />
+    </>
+  );
 }
