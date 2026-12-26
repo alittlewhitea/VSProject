@@ -3,7 +3,8 @@ import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { NextIntlClientProvider } from "next-intl";
 import { loadMessages, pickClientMessages, pickMarketingClientMessages } from "../i18n/messages";
-import { defaultLocale, isLocale, isRtlLocale } from "../i18n/routing";
+import { resolveRequestLocale } from "../i18n/locale-preference";
+import { isLocale, isRtlLocale } from "../i18n/routing";
 import { AuthDialogHost } from "../components/auth-dialog-host";
 import { GrowthTracker } from "../components/growth-tracker";
 import { GtmLoader } from "../components/gtm-loader";
@@ -72,7 +73,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const headerStore = await headers();
   const requestLocale = headerStore.get("x-dreamface-locale");
   const requestPath = headerStore.get("x-dreamface-pathname") || "";
-  const locale = isLocale(requestLocale) ? requestLocale : defaultLocale;
+  const locale = isLocale(requestLocale) ? requestLocale : resolveRequestLocale(headerStore);
   const needsBillingMessages =
     requestPath === "/billing" ||
     requestPath.startsWith("/billing/") ||

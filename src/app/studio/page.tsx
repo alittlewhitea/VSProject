@@ -1,6 +1,6 @@
-import { cookies } from "next/headers";
+import { headers } from "next/headers";
 import type { Metadata } from "next";
-import { defaultLocale, isLocale, localeCookieKey } from "../../i18n/routing";
+import { resolveRequestLocale } from "../../i18n/locale-preference";
 import { shouldNoIndexStudioParams, type SearchParameters } from "../../lib/search-url-policy";
 import { absoluteUrl, siteUrl } from "../../lib/site-url";
 import { StudioPageClient } from "./studio-client";
@@ -22,7 +22,6 @@ export async function generateMetadata({ searchParams }: { searchParams: Promise
 }
 
 export default async function StudioPage() {
-  const cookieLocale = (await cookies()).get(localeCookieKey)?.value;
-  const locale=isLocale(cookieLocale)?cookieLocale:defaultLocale;
+  const locale = resolveRequestLocale(await headers());
   return <StudioPageClient initialLocale={locale} initialMessages={await loadStudioMessages(locale)} initialPricingTime={Date.now()} />;
 }

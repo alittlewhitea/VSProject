@@ -53,7 +53,7 @@ test("missing, unknown, Tor, and spoofed country headers fail closed to 0 signup
   assert.equal(getRequestCountryCode(new Headers({ "cf-ipcountry": "US" })), "US");
 });
 
-test("evaluateSignupBonusPolicy reserves free signup bonus for Google OAuth by default and excludes Microsoft bulk domains even when email OTP bonus is enabled", () => {
+test("evaluateSignupBonusPolicy allows Gmail OTP in non-limited countries while restricting limited countries and Microsoft bulk domains", () => {
   const prevEmailBonus = process.env.SIGNUP_EMAIL_OTP_BONUS;
   delete process.env.SIGNUP_EMAIL_OTP_BONUS;
   try {
@@ -73,8 +73,22 @@ test("evaluateSignupBonusPolicy reserves free signup bonus for Google OAuth by d
       evaluateSignupBonusPolicy({ countryCode: "US", countryBonusCredits: 100, email: "bot@outlook.com", provider: "email" }),
       { credits: 0, reason: "email_otp_disabled" }
     );
+    // Gmail OTP in non-limited countries (e.g. US, ES) receives full starter credits.
     assert.deepEqual(
       evaluateSignupBonusPolicy({ countryCode: "US", countryBonusCredits: 100, email: "alice@gmail.com", provider: "email" }),
+      { credits: 100, reason: "eligible" }
+    );
+    assert.deepEqual(
+      evaluateSignupBonusPolicy({ countryCode: "ES", countryBonusCredits: 100, email: "maria@googlemail.com", provider: "email" }),
+      { credits: 100, reason: "eligible" }
+    );
+    // Gmail OTP in limited countries remains 0 by default (must use Google OAuth for 15 credits).
+    assert.deepEqual(
+      evaluateSignupBonusPolicy({ countryCode: "IN", countryBonusCredits: 15, email: "alice@gmail.com", provider: "email" }),
+      { credits: 0, reason: "email_otp_disabled" }
+    );
+    assert.deepEqual(
+      evaluateSignupBonusPolicy({ countryCode: "CN", countryBonusCredits: 15, email: "alice@gmail.com", provider: "email" }),
       { credits: 0, reason: "email_otp_disabled" }
     );
     assert.equal(
@@ -94,7 +108,7 @@ test("evaluateSignupBonusPolicy reserves free signup bonus for Google OAuth by d
     // bulk domains (outlook/hotmail/live/msn) remain excluded from trusted domains.
     process.env.SIGNUP_EMAIL_OTP_BONUS = "15";
     assert.equal(
-      evaluateSignupBonusPolicy({ countryCode: "US", countryBonusCredits: 100, email: "alice@gmail.com", provider: "email" }).credits,
+      evaluateSignupBonusPolicy({ countryCode: "IN", countryBonusCredits: 15, email: "alice@gmail.com", provider: "email" }).credits,
       15
     );
     assert.equal(

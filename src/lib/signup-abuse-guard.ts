@@ -357,6 +357,11 @@ export type SignupBonusEvaluation = {
     | "untrusted_email_domain";
 };
 
+function isGmailSignupDomain(email: string | null | undefined): boolean {
+  const domain = extractEmailDomain(email);
+  return domain === "gmail.com" || domain === "googlemail.com";
+}
+
 export function evaluateSignupBonusPolicy(input: {
   countryCode: string | null;
   countryBonusCredits: number;
@@ -369,10 +374,16 @@ export function evaluateSignupBonusPolicy(input: {
   if (input.email && isDisposableSignupEmail(input.email)) {
     return { credits: 0, reason: "disposable_email" };
   }
-  // Free starter credits are reserved for verified Google OAuth signups by
-  // default. Email-OTP accounts can still sign in and purchase credits, and
-  // operators can opt into a bounded Email-OTP bonus via SIGNUP_EMAIL_OTP_BONUS.
+  // Email-OTP signups:
+  // - Gmail addresses in non-limited countries receive the full country starter
+  //   bonus (same as Google OAuth) so mobile in-app browser visitors (e.g. Meta/
+  //   Instagram ads where Google OAuth popups fail) are not blocked.
+  // - Limited countries and non-Gmail domains remain gated by SIGNUP_EMAIL_OTP_BONUS
+  //   (default 0) to block bulk automated free-credit farming.
   if (input.provider === "email") {
+    if (isGmailSignupDomain(input.email) && input.countryBonusCredits >= 100) {
+      return { credits: input.countryBonusCredits, reason: "eligible" };
+    }
     const configuredEmailBonus = Number.parseInt(process.env.SIGNUP_EMAIL_OTP_BONUS ?? "0", 10);
     const emailOtpCap = Number.isFinite(configuredEmailBonus) && configuredEmailBonus >= 0
       ? Math.min(configuredEmailBonus, input.countryBonusCredits)
