@@ -148,6 +148,8 @@ export default async function HomePage() {
         },
         sameAs: [
           "https://www.youtube.com/@DreamfaceLTD",
+          "https://www.instagram.com/dreamface_ltd/",
+          "https://www.facebook.com/profile.php?id=61598275911660",
           "https://www.linkedin.com/company/dreamface/",
           "https://github.com/DreamFace-ai"
         ]

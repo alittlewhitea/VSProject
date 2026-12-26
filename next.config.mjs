@@ -41,14 +41,14 @@ const securityHeaders = [
       "base-uri 'self'",
       "object-src 'none'",
       "frame-ancestors 'none'",
-      "form-action 'self'",
-      `script-src 'self' 'unsafe-inline'${isProduction ? "" : " 'unsafe-eval'"} https://challenges.cloudflare.com https://www.googletagmanager.com https://googleads.g.doubleclick.net https://www.googleadservices.com https://bzrcdn.openai.com https://static.cloudflareinsights.com https://www.paypal.com https://www.sandbox.paypal.com https://*.paypalobjects.com https://pay.google.com https://applepay.cdn-apple.com`,
+      "form-action 'self' https://www.facebook.com",
+      `script-src 'self' 'unsafe-inline'${isProduction ? "" : " 'unsafe-eval'"} https://challenges.cloudflare.com https://www.googletagmanager.com https://googleads.g.doubleclick.net https://www.googleadservices.com https://connect.facebook.net https://bzrcdn.openai.com https://static.cloudflareinsights.com https://www.paypal.com https://www.sandbox.paypal.com https://*.paypalobjects.com https://pay.google.com https://applepay.cdn-apple.com`,
       "style-src 'self' 'unsafe-inline'",
       "img-src 'self' data: blob: https:",
       "media-src 'self' blob: https:",
       "font-src 'self' data:",
       `connect-src 'self' https: wss:${isProduction ? "" : " ws:"}`,
-      "frame-src https://challenges.cloudflare.com https://www.googletagmanager.com https://*.paypal.com https://pay.google.com https://applepay.cdn-apple.com",
+      "frame-src https://challenges.cloudflare.com https://www.googletagmanager.com https://www.facebook.com https://*.paypal.com https://pay.google.com https://applepay.cdn-apple.com",
       "worker-src 'self' blob:"
     ].join("; ")
   },
