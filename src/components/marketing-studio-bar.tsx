@@ -21,94 +21,127 @@ type BarCopy = {
   backToStudio: string;
   tryInStudio: string;
   workflows: Record<StudioVideoWorkflow, string>;
+  imageWorkflows: Record<StudioImageWorkflow, string>;
   dismiss: string;
 };
 
-const COPY_EN: BarCopy = {
-  backToStudio: "Back to Studio",
-  tryInStudio: "Use in Studio",
-  workflows: {
-    "text-to-video": "Text to Video",
-    "image-to-video": "Image to Video",
-    "reference-to-video": "Reference Video"
+const BAR_COPY: Record<Locale, BarCopy> = {
+  en: {
+    backToStudio: "Back to Studio",
+    tryInStudio: "Use in Studio",
+    workflows: { "text-to-video": "Text to Video", "image-to-video": "Image to Video", "reference-to-video": "Reference Video" },
+    imageWorkflows: { "text-to-image": "Text to Image", "image-to-image": "Image to Image" },
+    dismiss: "Close bar"
   },
-  dismiss: "Close bar"
-};
-
-const COPY_ZH_CN: BarCopy = {
-  backToStudio: "返回工作台继续使用",
-  tryInStudio: "立即在工作台使用",
-  workflows: {
-    "text-to-video": "文生视频",
-    "image-to-video": "图生视频",
-    "reference-to-video": "参考视频"
+  "zh-CN": {
+    backToStudio: "返回工作台继续使用",
+    tryInStudio: "立即在工作台使用",
+    workflows: { "text-to-video": "文生视频", "image-to-video": "图生视频", "reference-to-video": "参考视频" },
+    imageWorkflows: { "text-to-image": "文生图", "image-to-image": "图生图" },
+    dismiss: "收起提示栏"
   },
-  dismiss: "收起提示栏"
-};
-
-const COPY_ZH_TW: BarCopy = {
-  backToStudio: "返回工作台繼續使用",
-  tryInStudio: "立即在工作台使用",
-  workflows: {
-    "text-to-video": "文生影片",
-    "image-to-video": "圖生影片",
-    "reference-to-video": "參考影片"
+  "zh-TW": {
+    backToStudio: "返回工作台繼續使用",
+    tryInStudio: "立即在工作台使用",
+    workflows: { "text-to-video": "文生影片", "image-to-video": "圖生影片", "reference-to-video": "參考影片" },
+    imageWorkflows: { "text-to-image": "文生圖", "image-to-image": "圖生圖" },
+    dismiss: "收起提示列"
   },
-  dismiss: "收起提示列"
+  ja: {
+    backToStudio: "Studio に戻る",
+    tryInStudio: "Studio で使う",
+    workflows: { "text-to-video": "テキスト→動画", "image-to-video": "画像→動画", "reference-to-video": "参照動画" },
+    imageWorkflows: { "text-to-image": "テキスト→画像", "image-to-image": "画像→画像" },
+    dismiss: "閉じる"
+  },
+  ko: {
+    backToStudio: "Studio로 돌아가기",
+    tryInStudio: "Studio에서 사용하기",
+    workflows: { "text-to-video": "텍스트→영상", "image-to-video": "이미지→영상", "reference-to-video": "레퍼런스 영상" },
+    imageWorkflows: { "text-to-image": "텍스트→이미지", "image-to-image": "이미지→이미지" },
+    dismiss: "닫기"
+  },
+  es: {
+    backToStudio: "Volver a Studio",
+    tryInStudio: "Usar en Studio",
+    workflows: { "text-to-video": "Texto a Video", "image-to-video": "Imagen a Video", "reference-to-video": "Video con Referencias" },
+    imageWorkflows: { "text-to-image": "Texto a Imagen", "image-to-image": "Imagen a Imagen" },
+    dismiss: "Cerrar"
+  },
+  fr: {
+    backToStudio: "Retour au Studio",
+    tryInStudio: "Ouvrir dans Studio",
+    workflows: { "text-to-video": "Texte en Vidéo", "image-to-video": "Image en Vidéo", "reference-to-video": "Vidéo Référence" },
+    imageWorkflows: { "text-to-image": "Texte en Image", "image-to-image": "Image en Image" },
+    dismiss: "Fermer"
+  },
+  de: {
+    backToStudio: "Zurück ins Studio",
+    tryInStudio: "Im Studio starten",
+    workflows: { "text-to-video": "Text zu Video", "image-to-video": "Bild zu Video", "reference-to-video": "Referenz-Video" },
+    imageWorkflows: { "text-to-image": "Text zu Bild", "image-to-image": "Bild zu Bild" },
+    dismiss: "Schließen"
+  },
+  "pt-BR": {
+    backToStudio: "Voltar ao Studio",
+    tryInStudio: "Usar no Studio",
+    workflows: { "text-to-video": "Texto para Vídeo", "image-to-video": "Imagem para Vídeo", "reference-to-video": "Vídeo Referência" },
+    imageWorkflows: { "text-to-image": "Texto para Imagem", "image-to-image": "Imagem para Imagem" },
+    dismiss: "Fechar"
+  },
+  it: {
+    backToStudio: "Torna allo Studio",
+    tryInStudio: "Usa nello Studio",
+    workflows: { "text-to-video": "Testo in Video", "image-to-video": "Immagine in Video", "reference-to-video": "Video Riferimento" },
+    imageWorkflows: { "text-to-image": "Testo in Immagine", "image-to-image": "Immagine in Immagine" },
+    dismiss: "Chiudi"
+  },
+  nl: {
+    backToStudio: "Terug naar Studio",
+    tryInStudio: "Gebruik in Studio",
+    workflows: { "text-to-video": "Tekst naar Video", "image-to-video": "Beeld naar Video", "reference-to-video": "Referentievideo" },
+    imageWorkflows: { "text-to-image": "Tekst naar Beeld", "image-to-image": "Beeld naar Beeld" },
+    dismiss: "Sluiten"
+  },
+  ru: {
+    backToStudio: "Назад в Студию",
+    tryInStudio: "Открыть в Студии",
+    workflows: { "text-to-video": "Текст в видео", "image-to-video": "Фото в видео", "reference-to-video": "Референс-видео" },
+    imageWorkflows: { "text-to-image": "Текст в фото", "image-to-image": "Фото в фото" },
+    dismiss: "Закрыть"
+  },
+  vi: {
+    backToStudio: "Quay lại Studio",
+    tryInStudio: "Dùng trong Studio",
+    workflows: { "text-to-video": "Văn bản → Video", "image-to-video": "Ảnh → Video", "reference-to-video": "Video tham chiếu" },
+    imageWorkflows: { "text-to-image": "Văn bản → Ảnh", "image-to-image": "Ảnh → Ảnh" },
+    dismiss: "Đóng"
+  },
+  th: {
+    backToStudio: "กลับไปยัง Studio",
+    tryInStudio: "ใช้ใน Studio",
+    workflows: { "text-to-video": "ข้อความเป็นวิดีโอ", "image-to-video": "ภาพเป็นวิดีโอ", "reference-to-video": "วิดีโออ้างอิง" },
+    imageWorkflows: { "text-to-image": "ข้อความเป็นภาพ", "image-to-image": "ภาพเป็นภาพ" },
+    dismiss: "ปิด"
+  },
+  ar: {
+    backToStudio: "العودة إلى الاستوديو",
+    tryInStudio: "استخدمه في الاستوديو",
+    workflows: { "text-to-video": "نص إلى فيديو", "image-to-video": "صورة إلى فيديو", "reference-to-video": "فيديو مرجعي" },
+    imageWorkflows: { "text-to-image": "نص إلى صورة", "image-to-image": "صورة إلى صورة" },
+    dismiss: "إغلاق"
+  },
+  he: {
+    backToStudio: "חזרה לסטודיו",
+    tryInStudio: "פתיחה בסטודיו",
+    workflows: { "text-to-video": "טקסט לווידאו", "image-to-video": "תמונה לווידאו", "reference-to-video": "וידאו מרפרנס" },
+    imageWorkflows: { "text-to-image": "טקסט לתמונה", "image-to-image": "תמונה לתמונה" },
+    dismiss: "סגירה"
+  }
 };
 
 function copyForLocale(locale: Locale): BarCopy {
-  if (locale === "zh-CN") return COPY_ZH_CN;
-  if (locale === "zh-TW") return COPY_ZH_TW;
-  if (locale === "ja") {
-    return {
-      backToStudio: "Studio に戻る",
-      tryInStudio: "Studio で使う",
-      workflows: { "text-to-video": "テキスト→動画", "image-to-video": "画像→動画", "reference-to-video": "参照動画" },
-      dismiss: "閉じる"
-    };
-  }
-  if (locale === "ko") {
-    return {
-      backToStudio: "Studio로 돌아가기",
-      tryInStudio: "Studio에서 사용하기",
-      workflows: { "text-to-video": "텍스트→영상", "image-to-video": "이미지→영상", "reference-to-video": "레퍼런스 영상" },
-      dismiss: "닫기"
-    };
-  }
-  if (locale === "es") {
-    return {
-      backToStudio: "Volver a Studio",
-      tryInStudio: "Usar en Studio",
-      workflows: { "text-to-video": "Texto a Video", "image-to-video": "Imagen a Video", "reference-to-video": "Video con Referencias" },
-      dismiss: "Cerrar"
-    };
-  }
-  if (locale === "fr") {
-    return {
-      backToStudio: "Retour au Studio",
-      tryInStudio: "Ouvrir dans Studio",
-      workflows: { "text-to-video": "Texte en Vidéo", "image-to-video": "Image en Vidéo", "reference-to-video": "Vidéo Référence" },
-      dismiss: "Fermer"
-    };
-  }
-  if (locale === "de") {
-    return {
-      backToStudio: "Zurück ins Studio",
-      tryInStudio: "Im Studio starten",
-      workflows: { "text-to-video": "Text zu Video", "image-to-video": "Bild zu Video", "reference-to-video": "Referenz-Video" },
-      dismiss: "Schließen"
-    };
-  }
-  if (locale === "pt-BR") {
-    return {
-      backToStudio: "Voltar ao Studio",
-      tryInStudio: "Usar no Studio",
-      workflows: { "text-to-video": "Texto para Vídeo", "image-to-video": "Imagem para Vídeo", "reference-to-video": "Vídeo Referência" },
-      dismiss: "Fechar"
-    };
-  }
-  return COPY_EN;
+  return BAR_COPY[locale] ?? BAR_COPY.en;
 }
 
 function normalizeWorkflow(raw: string | null): StudioVideoWorkflow {
@@ -121,9 +154,7 @@ function normalizeImageWorkflow(raw: string | null): StudioImageWorkflow {
 }
 
 function imageWorkflowLabel(locale: Locale, workflow: StudioImageWorkflow) {
-  if (locale === "zh-CN") return workflow === "image-to-image" ? "图生图" : "文生图";
-  if (locale === "zh-TW") return workflow === "image-to-image" ? "圖生圖" : "文生圖";
-  return workflow === "image-to-image" ? "Image to Image" : "Text to Image";
+  return copyForLocale(locale).imageWorkflows[workflow];
 }
 
 function MarketingStudioBarInner({

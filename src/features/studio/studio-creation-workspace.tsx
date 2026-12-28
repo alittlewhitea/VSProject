@@ -27,16 +27,33 @@ import { UnifiedWorkbenchLayout } from "./unified-workbench-layout";
 import type { StudioController } from "./use-studio-controller";
 import { WorkflowSwitcher } from "./workflow-switcher";
 
-const AudioSettings = dynamic(() => import("./audio-settings").then((module) => module.AudioSettings));
-const AudioWorkbench = dynamic(() => import("./audio-workbench").then((module) => module.AudioWorkbench));
-const AvatarSettings = dynamic(() => import("./avatar-settings").then((module) => module.AvatarSettings));
-const AvatarWorkbench = dynamic(() => import("./avatar-workbench").then((module) => module.AvatarWorkbench));
-const GeminiTtsEditor = dynamic(() => import("./gemini-tts-editor").then((module) => module.GeminiTtsEditor));
-const ImagePromptGallery = dynamic(() => import("./image-prompt-gallery").then((module) => module.ImagePromptGallery));
-const ImageSettings = dynamic(() => import("./image-settings").then((module) => module.ImageSettings));
-const ImageWorkbench = dynamic(() => import("./image-workbench").then((module) => module.ImageWorkbench));
-const TopazVideoSettings = dynamic(() => import("./topaz-video-settings").then((module) => module.TopazVideoSettings));
-const VideoSettings = dynamic(() => import("./video-settings").then((module) => module.VideoSettings));
+import { ImageSettings } from "./image-settings";
+import { ImageWorkbench } from "./image-workbench";
+import { TopazVideoSettings } from "./topaz-video-settings";
+import { VideoSettings } from "./video-settings";
+
+const workspacePanelLoading = () => (
+  <div className="min-h-72 animate-pulse rounded-2xl bg-[var(--studio-panel)]" aria-busy="true" />
+);
+
+const AudioSettings = dynamic(() => import("./audio-settings").then((module) => module.AudioSettings), {
+  loading: workspacePanelLoading
+});
+const AudioWorkbench = dynamic(() => import("./audio-workbench").then((module) => module.AudioWorkbench), {
+  loading: workspacePanelLoading
+});
+const AvatarSettings = dynamic(() => import("./avatar-settings").then((module) => module.AvatarSettings), {
+  loading: workspacePanelLoading
+});
+const AvatarWorkbench = dynamic(() => import("./avatar-workbench").then((module) => module.AvatarWorkbench), {
+  loading: workspacePanelLoading
+});
+const GeminiTtsEditor = dynamic(() => import("./gemini-tts-editor").then((module) => module.GeminiTtsEditor), {
+  loading: workspacePanelLoading
+});
+const ImagePromptGallery = dynamic(() => import("./image-prompt-gallery").then((module) => module.ImagePromptGallery), {
+  loading: workspacePanelLoading
+});
 const VideoTemplateGallery = dynamic(() => import("../../features/studio/studio-video-template-gallery"), { ssr: false });
 const ImageTemplateGallery = dynamic(() => import("../../features/studio/studio-image-template-gallery"), { ssr: false });
 const AvatarLibrary = dynamic(() => import("../../features/studio/studio-avatar-library"), { ssr: false });
@@ -244,6 +261,7 @@ export default function StudioCreationWorkspace({ model }: { model: StudioContro
             mode="image"
             editor={
               <ImageWorkbench
+                locale={studioI18n.locale}
                 workflow={imageWorkflow}
                 prompt={prompt}
                 referenceImagesText={referenceImagesText}

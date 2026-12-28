@@ -748,6 +748,194 @@ export const creditShopMessages: Record<Locale, Record<string, string>> = {
   }
 };
 
+const localizedPaymentMessages: Partial<Record<Locale, Record<string, string>>> = {
+  "pt-BR": {
+    "creditShop.paymentTitle": "Conclua sua compra",
+    "creditShop.total": "Total",
+    "creditShop.chooseMethod": "Escolha a forma de pagamento",
+    "creditShop.close": "Fechar",
+    "creditShop.walletLoading": "Verificando carteiras disponíveis…",
+    "creditShop.paying": "Confirmando pagamento…",
+    "creditShop.paid": "Pagamento confirmado. Seus créditos foram adicionados.",
+    "creditShop.paymentFailed": "Não foi possível confirmar o pagamento. Tente outro método ou confira o status abaixo.",
+    "creditShop.pending": "Seu pagamento anterior precisa de confirmação. Confira o status antes de iniciar outro.",
+    "creditShop.retry": "Verificar status do pagamento",
+    "creditShop.viewBilling": "Ver faturamento",
+    "creditShop.secure": "Compra única. Os créditos são adicionados após a verificação do pagamento."
+  },
+  ru: {
+    "creditShop.paymentTitle": "Завершите покупку",
+    "creditShop.total": "Итого",
+    "creditShop.chooseMethod": "Выберите способ оплаты",
+    "creditShop.close": "Закрыть",
+    "creditShop.walletLoading": "Проверяем доступные кошельки…",
+    "creditShop.paying": "Подтверждаем платёж…",
+    "creditShop.paid": "Платёж подтверждён. Кредиты зачислены.",
+    "creditShop.paymentFailed": "Не удалось подтвердить платёж. Попробуйте другой способ или проверьте статус ниже.",
+    "creditShop.pending": "Предыдущий платёж ожидает подтверждения. Проверьте статус перед новым платежом.",
+    "creditShop.retry": "Проверить статус платежа",
+    "creditShop.viewBilling": "Открыть биллинг",
+    "creditShop.secure": "Разовая покупка. Кредиты начисляются после проверки платежа."
+  },
+  vi: {
+    "creditShop.paymentTitle": "Hoàn tất thanh toán",
+    "creditShop.total": "Tổng cộng",
+    "creditShop.chooseMethod": "Chọn phương thức thanh toán",
+    "creditShop.close": "Đóng",
+    "creditShop.walletLoading": "Đang kiểm tra ví khả dụng…",
+    "creditShop.paying": "Đang xác nhận thanh toán…",
+    "creditShop.paid": "Thanh toán đã xác nhận. Credit đã được cộng vào tài khoản.",
+    "creditShop.paymentFailed": "Chưa thể xác nhận thanh toán. Hãy thử cách khác hoặc kiểm tra trạng thái bên dưới.",
+    "creditShop.pending": "Giao dịch trước đang chờ xác nhận. Hãy kiểm tra trạng thái trước khi tạo giao dịch mới.",
+    "creditShop.retry": "Kiểm tra trạng thái thanh toán",
+    "creditShop.viewBilling": "Xem thanh toán",
+    "creditShop.secure": "Mua một lần. Credit được cộng sau khi xác minh thanh toán."
+  },
+  de: {
+    "creditShop.paymentTitle": "Kauf abschließen",
+    "creditShop.total": "Gesamt",
+    "creditShop.chooseMethod": "Zahlungsmethode wählen",
+    "creditShop.close": "Schließen",
+    "creditShop.walletLoading": "Verfügbare Wallets werden geprüft…",
+    "creditShop.paying": "Zahlung wird bestätigt…",
+    "creditShop.paid": "Zahlung bestätigt. Deine Credits wurden gutgeschrieben.",
+    "creditShop.paymentFailed": "Zahlung konnte nicht bestätigt werden. Nutze eine andere Methode oder prüfe den Status unten.",
+    "creditShop.pending": "Deine vorherige Zahlung muss noch bestätigt werden. Prüfe zuerst den Status.",
+    "creditShop.retry": "Zahlungsstatus prüfen",
+    "creditShop.viewBilling": "Abrechnung ansehen",
+    "creditShop.secure": "Einmalkauf. Credits werden nach Zahlungsprüfung gutgeschrieben."
+  },
+  fr: {
+    "creditShop.paymentTitle": "Finaliser votre achat",
+    "creditShop.total": "Total",
+    "creditShop.chooseMethod": "Choisissez un moyen de paiement",
+    "creditShop.close": "Fermer",
+    "creditShop.walletLoading": "Vérification des portefeuilles disponibles…",
+    "creditShop.paying": "Confirmation du paiement…",
+    "creditShop.paid": "Paiement confirmé. Vos crédits ont été ajoutés.",
+    "creditShop.paymentFailed": "Le paiement n’a pas pu être confirmé. Essayez un autre moyen ou vérifiez le statut ci-dessous.",
+    "creditShop.pending": "Votre paiement précédent attend confirmation. Vérifiez son statut avant d’en lancer un autre.",
+    "creditShop.retry": "Vérifier le statut du paiement",
+    "creditShop.viewBilling": "Voir la facturation",
+    "creditShop.secure": "Achat unique. Les crédits sont ajoutés après vérification du paiement."
+  },
+  ja: {
+    "creditShop.paymentTitle": "購入を完了する",
+    "creditShop.total": "合計",
+    "creditShop.chooseMethod": "お支払い方法を選択",
+    "creditShop.close": "閉じる",
+    "creditShop.walletLoading": "利用可能なウォレットを確認中…",
+    "creditShop.paying": "お支払いを確認しています…",
+    "creditShop.paid": "お支払いが確認され、クレジットが付与されました。",
+    "creditShop.paymentFailed": "お支払いを確認できませんでした。別の方法をお試しか、下から状況をご確認ください。",
+    "creditShop.pending": "前回のお支払いが確認待ちです。新しい決済の前に状況をご確認ください。",
+    "creditShop.retry": "決済状況を確認",
+    "creditShop.viewBilling": "請求履歴を見る",
+    "creditShop.secure": "買い切り購入です。決済確認後にクレジットが付与されます。"
+  },
+  th: {
+    "creditShop.paymentTitle": "ยืนยันการสั่งซื้อ",
+    "creditShop.total": "ยอดรวม",
+    "creditShop.chooseMethod": "เลือกวิธีชำระเงิน",
+    "creditShop.close": "ปิด",
+    "creditShop.walletLoading": "กำลังตรวจสอบวอลเล็ตที่รองรับ…",
+    "creditShop.paying": "กำลังยืนยันการชำระเงิน…",
+    "creditShop.paid": "ยืนยันการชำระเงินแล้ว ระบบเพิ่มเครดิตให้คุณเรียบร้อย",
+    "creditShop.paymentFailed": "ไม่สามารถยืนยันการชำระเงินได้ โปรดลองวิธีอื่นหรือตรวจสอบสถานะด้านล่าง",
+    "creditShop.pending": "รายการชำระเงินก่อนหน้ายังรอการยืนยัน โปรดตรวจสอบสถานะก่อนทำรายการใหม่",
+    "creditShop.retry": "ตรวจสอบสถานะการชำระเงิน",
+    "creditShop.viewBilling": "ดูประวัติการชำระเงิน",
+    "creditShop.secure": "ซื้อครั้งเดียว เครดิตจะเข้าหลังจากยืนยันการชำระเงินแล้ว"
+  },
+  nl: {
+    "creditShop.paymentTitle": "Rond je aankoop af",
+    "creditShop.total": "Totaal",
+    "creditShop.chooseMethod": "Kies een betaalmethode",
+    "creditShop.close": "Sluiten",
+    "creditShop.walletLoading": "Beschikbare wallets controleren…",
+    "creditShop.paying": "Betaling bevestigen…",
+    "creditShop.paid": "Betaling bevestigd. Je credits zijn toegevoegd.",
+    "creditShop.paymentFailed": "De betaling kon niet worden bevestigd. Probeer een andere methode of bekijk de status hieronder.",
+    "creditShop.pending": "Je vorige betaling moet nog worden bevestigd. Controleer eerst de status.",
+    "creditShop.retry": "Betaalstatus controleren",
+    "creditShop.viewBilling": "Facturering bekijken",
+    "creditShop.secure": "Eenmalige aankoop. Credits worden toegevoegd nadat de betaling is geverifieerd."
+  },
+  he: {
+    "creditShop.paymentTitle": "השלמת הרכישה",
+    "creditShop.total": "סה״כ",
+    "creditShop.chooseMethod": "בחרו אמצעי תשלום",
+    "creditShop.close": "סגירה",
+    "creditShop.walletLoading": "בודקים ארנקים זמינים…",
+    "creditShop.paying": "מאמתים את התשלום…",
+    "creditShop.paid": "התשלום אושר. הקרדיטים נוספו לחשבונך.",
+    "creditShop.paymentFailed": "לא ניתן היה לאמת את התשלום. נסו אמצעי אחר או בדקו את הסטטוס למטה.",
+    "creditShop.pending": "התשלום הקודם ממתין לאישור. בדקו את הסטטוס לפני התחלת תשלום חדש.",
+    "creditShop.retry": "בדיקת סטטוס תשלום",
+    "creditShop.viewBilling": "צפייה בחיובים",
+    "creditShop.secure": "רכישה חד־פעמית. הקרדיטים מתווספים לאחר אימות התשלום."
+  },
+  ko: {
+    "creditShop.paymentTitle": "결제 완료",
+    "creditShop.total": "합계",
+    "creditShop.chooseMethod": "결제 수단 선택",
+    "creditShop.close": "닫기",
+    "creditShop.walletLoading": "사용 가능한 지갑 확인 중…",
+    "creditShop.paying": "결제 확인 중…",
+    "creditShop.paid": "결제가 확인되어 크레딧이 지급되었습니다.",
+    "creditShop.paymentFailed": "결제를 확인할 수 없습니다. 다른 수단을 시도하거나 아래에서 상태를 확인하세요.",
+    "creditShop.pending": "이전 결제가 확인 대기 중입니다. 새 결제 전에 상태를 먼저 확인하세요.",
+    "creditShop.retry": "결제 상태 확인",
+    "creditShop.viewBilling": "결제 내역 보기",
+    "creditShop.secure": "일회성 구매입니다. 결제 확인 후 크레딧이 지급됩니다."
+  },
+  es: {
+    "creditShop.paymentTitle": "Completa tu compra",
+    "creditShop.total": "Total",
+    "creditShop.chooseMethod": "Elige un método de pago",
+    "creditShop.close": "Cerrar",
+    "creditShop.walletLoading": "Comprobando carteras disponibles…",
+    "creditShop.paying": "Confirmando el pago…",
+    "creditShop.paid": "Pago confirmado. Se han añadido tus créditos.",
+    "creditShop.paymentFailed": "No se pudo confirmar el pago. Prueba otro método o revisa el estado abajo.",
+    "creditShop.pending": "Tu pago anterior necesita confirmación. Revisa su estado antes de iniciar otro.",
+    "creditShop.retry": "Comprobar estado del pago",
+    "creditShop.viewBilling": "Ver facturación",
+    "creditShop.secure": "Compra única. Los créditos se añaden tras verificar el pago."
+  },
+  it: {
+    "creditShop.paymentTitle": "Completa l’acquisto",
+    "creditShop.total": "Totale",
+    "creditShop.chooseMethod": "Scegli un metodo di pagamento",
+    "creditShop.close": "Chiudi",
+    "creditShop.walletLoading": "Verifica dei wallet disponibili…",
+    "creditShop.paying": "Conferma del pagamento…",
+    "creditShop.paid": "Pagamento confermato. I tuoi crediti sono stati aggiunti.",
+    "creditShop.paymentFailed": "Impossibile confermare il pagamento. Prova un altro metodo o controlla lo stato qui sotto.",
+    "creditShop.pending": "Il pagamento precedente richiede conferma. Controlla lo stato prima di avviarne un altro.",
+    "creditShop.retry": "Controlla stato pagamento",
+    "creditShop.viewBilling": "Vedi fatturazione",
+    "creditShop.secure": "Acquisto unico. I crediti vengono aggiunti dopo la verifica del pagamento."
+  },
+  ar: {
+    "creditShop.paymentTitle": "إتمام عملية الشراء",
+    "creditShop.total": "الإجمالي",
+    "creditShop.chooseMethod": "اختر طريقة الدفع",
+    "creditShop.close": "إغلاق",
+    "creditShop.walletLoading": "جارٍ التحقق من المحافظ المتاحة…",
+    "creditShop.paying": "جارٍ تأكيد الدفع…",
+    "creditShop.paid": "تم تأكيد الدفع وإضافة رصيدك بنجاح.",
+    "creditShop.paymentFailed": "تعذر تأكيد الدفع. جرّب وسيلة أخرى أو تحقق من حالة الدفع أدناه.",
+    "creditShop.pending": "دفعتك السابقة بانتظار التأكيد. تحقق من حالتها قبل بدء دفعة جديدة.",
+    "creditShop.retry": "التحقق من حالة الدفع",
+    "creditShop.viewBilling": "عرض الفواتير",
+    "creditShop.secure": "شراء لمرة واحدة. يُضاف الرصيد بعد التحقق من الدفع."
+  }
+};
+
 for (const locale of Object.keys(creditShopMessages) as Locale[]) {
+  if (localizedPaymentMessages[locale]) {
+    Object.assign(creditShopMessages[locale], localizedPaymentMessages[locale]);
+  }
   Object.assign(creditShopMessages[locale], creditShopDesignMessages[locale]);
 }

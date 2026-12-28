@@ -15,6 +15,7 @@ import { TopNav } from "../components/top-nav";
 import { defaultLocale, isLocale } from "../i18n/routing";
 import { CREDIT_PACKS, formatUsd } from "../lib/billing";
 import { mapGalleryRow } from "../lib/gallery";
+import { homeSpotlightCopy } from "../lib/home-spotlight-i18n";
 import { fetchHealthyHomeGalleryItems } from "../lib/home-gallery-server";
 import { siteUrl } from "../lib/site-url";
 import { LandingAssistantPreview } from "../components/landing-assistant-preview";
@@ -195,8 +196,7 @@ export default async function HomePage() {
     ]
   };
 
-  const isZhCn = locale === "zh-CN";
-  const isZhTw = locale === "zh-TW";
+  const spotlight = homeSpotlightCopy(locale);
   const localePrefix = locale === defaultLocale ? "" : `/${locale}`;
   const modelLabLogos = [
     { name: "Meta", logo: "/model-logos/meta.webp", href: "/studio?mode=image&workflow=text-to-image&provider=muse-image-2", filled: true },
@@ -212,13 +212,9 @@ export default async function HomePage() {
   const launchSpotlights = [
     {
       id: "muse-image-2",
-      badge: isZhCn ? "NEW · 3 积分/张" : isZhTw ? "NEW · 3 積分/張" : "NEW · 3 cr / image",
+      badge: spotlight.museImage2Badge,
       title: "Meta Muse Image 2",
-      description: isZhCn
-        ? "精准文字排版、写实摄影与最多 10 张参考图融合编辑，11 种比例自由切换。"
-        : isZhTw
-          ? "精準文字排版、寫實攝影與最多 10 張參考圖融合編輯，11 種比例自由切換。"
-          : "Crisp typography, editorial photography & up to 10-image reference editing across 11 ratios.",
+      description: spotlight.museImage2Desc,
       href: `${localePrefix}/image/muse-image-2`,
       studioHref: "/studio?mode=image&workflow=text-to-image&provider=muse-image-2",
       logo: "/model-logos/meta.webp",
@@ -227,13 +223,9 @@ export default async function HomePage() {
     },
     {
       id: "muse-video-2",
-      badge: isZhCn ? "限时 5 折 · 原生音频" : isZhTw ? "限時 5 折 · 原生音訊" : "50% OFF · Native Audio",
+      badge: spotlight.museVideo2Badge,
       title: "Meta Muse Video 2",
-      description: isZhCn
-        ? "支持文生视频、图生视频与参考图生视频，4–30 秒 720p 原生声画同步输出。"
-        : isZhTw
-          ? "支援文生影片、圖生影片與參考圖生影片，4–30 秒 720p 原生聲畫同步輸出。"
-          : "4–30s 720p video with synchronized native audio across text, image, and multi-ref workflows.",
+      description: spotlight.museVideo2Desc,
       href: `${localePrefix}/video/muse-video-2`,
       studioHref: "/studio?mode=video&workflow=text-to-video&provider=muse-video-2",
       logo: "/model-logos/meta.webp",
@@ -242,13 +234,9 @@ export default async function HomePage() {
     },
     {
       id: "pet-sing-dance",
-      badge: isZhCn ? "热门应用 · 一键出片" : isZhTw ? "熱門應用 · 一鍵出片" : "Popular App · 1-Click",
-      title: isZhCn ? "宠物唱跳视频" : isZhTw ? "寵物唱跳影片" : "Pet Sing & Dance",
-      description: isZhCn
-        ? "上传宠物照片即可一键换场景并生成对口型唱跳短视频，支持 Muse 2 高清换景。"
-        : isZhTw
-          ? "上傳寵物照片即可一鍵換場景並生成對口型唱跳短影片，支援 Muse 2 高清換景。"
-          : "Turn any pet photo into a singing or dancing clip with Muse Image 2 scene-swapping built in.",
+      badge: spotlight.petBadge,
+      title: spotlight.petTitle,
+      description: spotlight.petDesc,
       href: "/studio?view=apps&app=pet-sing-dance",
       studioHref: "/studio?view=apps&app=pet-sing-dance",
       logo: "/model-logos/bytedance.webp",
@@ -259,8 +247,8 @@ export default async function HomePage() {
   const seedAudioStats: Array<[string, string]> = [
     ["30", t("home.seedAudio.statLanguages")],
     ["4s–6m", t("home.seedAudio.statDuration")],
-    [isZhCn ? "4 个文件" : isZhTw ? "4 個檔案" : "4 files", t("home.seedAudio.statOutputs")],
-    [isZhCn ? "0 提示词" : isZhTw ? "0 提示詞" : "0 prompts", t("home.seedAudio.statZeroPrompts")]
+    [spotlight.fourFiles, t("home.seedAudio.statOutputs")],
+    [spotlight.zeroPrompts, t("home.seedAudio.statZeroPrompts")]
   ];
 
   return (
@@ -293,17 +281,17 @@ export default async function HomePage() {
           </div>
         </div>
 
-        <section className="mt-6 md:mt-10" aria-label={isZhCn ? "接入模型与热门新品" : isZhTw ? "接入模型與熱門新品" : "Integrated AI Labs and Featured Releases"}>
+        <section className="mt-6 md:mt-10" aria-label={spotlight.sectionAriaLabel}>
           <div className="ob-card flex flex-col gap-3.5 px-4 py-4 sm:px-6 sm:py-5">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2">
                 <span className="h-2 w-2 rounded-full bg-[#2a9d8f]" aria-hidden="true" />
                 <span className="text-xs font-extrabold tracking-[0.06em] text-[var(--ob-fg)]">
-                  {isZhCn ? "一站式直连全球一线模型" : isZhTw ? "一站式直連全球一線模型" : "Powered by Leading AI Labs"}
+                  {spotlight.labsHeading}
                 </span>
               </div>
               <span className="rounded-full border border-[var(--ob-line)] bg-[var(--ob-surface)] px-2.5 py-0.5 text-[11px] font-bold text-[var(--ob-mute)]">
-                {isZhCn ? "9 大实验室 · 25+ 模型" : isZhTw ? "9 大實驗室 · 25+ 模型" : "9 AI Labs · 25+ Models"}
+                {spotlight.labsCount}
               </span>
             </div>
             <div className="grid grid-cols-3 gap-2 sm:grid-cols-3 md:grid-cols-5 lg:grid-cols-9">
@@ -360,7 +348,7 @@ export default async function HomePage() {
                     href={item.studioHref}
                     className="inline-flex items-center justify-center gap-1.5 rounded-full bg-[#e9c46a] px-4 py-2 text-xs font-black text-[#0f1c22] transition hover:bg-[#edd086]"
                   >
-                    {isZhCn ? "立即体验" : isZhTw ? "立即體驗" : "Try in Studio"}
+                    {spotlight.tryInStudio}
                     <span aria-hidden="true">→</span>
                   </Link>
                   {item.href !== item.studioHref ? (
@@ -368,7 +356,7 @@ export default async function HomePage() {
                       href={item.href}
                       className="inline-flex items-center justify-center gap-1 rounded-full border border-[var(--ob-line)] bg-[var(--ob-surface)] px-3.5 py-2 text-xs font-bold text-[var(--ob-fg)] transition hover:border-[#e9c46a]"
                     >
-                      {isZhCn ? "查看详情" : isZhTw ? "查看詳情" : "Learn more"}
+                      {spotlight.learnMore}
                     </Link>
                   ) : null}
                 </div>

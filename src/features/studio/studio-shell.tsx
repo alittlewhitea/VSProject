@@ -108,6 +108,7 @@ export function StudioShell({ model }: { model: StudioController }) {
       <div className="w-full">
         {billingModalOpen ? <StudioBillingModal
           accessToken={accessToken}
+          locale={studioI18n.locale}
           open={billingModalOpen}
           t={st}
           loadingItem={loadingBillingItem}

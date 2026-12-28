@@ -9,6 +9,7 @@ import { useStudioDialog } from "./use-studio-dialog";
 import {BrandMark} from "../../components/brand-mark";
 import { StudioThemeToggle } from "./studio-theme-toggle";
 import { studioAppsCopy } from "./studio-apps-i18n";
+import { studioChromeCopy } from "./studio-chrome-i18n";
 import { referralTranslator } from "../../lib/referral-i18n";
 import { createBrowserSupabaseClient } from "../../lib/supabase-client";
 import { isRtlLocale, type Locale } from "../../i18n/routing";
@@ -299,11 +300,10 @@ export function StudioMobileMenu({ t, open, signedIn, creditBalance, activeTaskC
     .map((id) => allItems.find((item) => item.id === id))
     .filter((item): item is NavigationItem => Boolean(item));
   const workspaceLinks = allItems.filter((item) => !studioTileOrder.includes(item.id));
-  const isZhCn = locale === "zh-CN";
-  const isZhTw = locale === "zh-TW";
-  const studioSectionLabel = isZhCn ? "创作工作台" : isZhTw ? "創作工作台" : "Create";
-  const spaceSectionLabel = isZhCn ? "我的空间" : isZhTw ? "我的空間" : "Workspace";
-  const guestPrompt = isZhCn ? "登录领取新人免费体验积分" : isZhTw ? "登入領取新人免費體驗積分" : "Sign in for free starter credits";
+  const chrome = studioChromeCopy(locale);
+  const studioSectionLabel = chrome.createSection;
+  const spaceSectionLabel = chrome.workspaceSection;
+  const guestPrompt = chrome.guestPrompt;
   const formattedBalance = creditBalance?.toLocaleString(locale) ?? "—";
 
   const drawer = open && typeof document !== "undefined" ? createPortal(

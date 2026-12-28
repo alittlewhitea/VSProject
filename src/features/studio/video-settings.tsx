@@ -3,6 +3,8 @@ import { SEEDANCE_FLASH_PROVIDER, SEEDANCE_FLASH_GUIDE_PATH, parseReferenceMedia
 import { HAPPY_WAN_GUIDE_PATH, HAPPY_WAN_PROVIDER, isHappyWanPromotion } from "../../lib/happy-wan";
 import { MUSE_VIDEO_2_GUIDE_PATH, MUSE_VIDEO_2_PROVIDER, isMuseVideo2Promotion } from "../../lib/muse-video";
 import { defaultLocale, type Locale } from "../../i18n/routing";
+import { trackEvent } from "../../lib/analytics";
+import { getStarterPrompts } from "./studio-starter-prompts";
 import { SeedanceReferencePanel } from "./seedance-reference-panel";
 import { HappyWanReferencePanel } from "./happy-wan-reference-panel";
 import { MuseVideoReferencePanel } from "./muse-video-reference-panel";
@@ -343,6 +345,36 @@ export function VideoSettings({
               <button type="button" onClick={inspire}><StudioIcon name="sparkles" className={styles.inspireIcon} />{translate("studio.workbench.inspire")}</button>
               <button type="button" onClick={() => onPromptChange("")} disabled={!prompt.length} className={styles.clearPrompt}><span aria-hidden="true">↺</span>{translate("studio.action.clear")}</button>
           </div>
+          {workflow === "text-to-video" && !prompt.trim() ? (() => {
+            const starterPrompts = getStarterPrompts(locale, "video");
+            return (
+              <div
+                data-starter-prompt-chips="video"
+                className="mt-2.5 flex flex-wrap items-center gap-1.5"
+              >
+                <span className="text-[11.5px] font-medium text-[var(--studio-muted)]">
+                  {starterPrompts.tryPrefix}
+                </span>
+                {starterPrompts.items.map((item) => (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => {
+                      promptAI.reset(item.prompt);
+                      if (item.ratio && !ratioDisabled && ratioOptions.includes(item.ratio)) {
+                        onRatioChange(item.ratio);
+                      }
+                      trackEvent("studio_starter_prompt_clicked", { mode: "video", id: item.id });
+                    }}
+                    className="inline-flex min-h-7 items-center gap-1 rounded-full border border-[var(--studio-border)] bg-[var(--studio-surface)] px-2.5 py-1 text-[11.5px] font-medium text-[var(--studio-text)] transition hover:border-[var(--studio-accent-border)] hover:text-[var(--studio-accent)]"
+                  >
+                    <span aria-hidden="true">{item.emoji}</span>
+                    <span>{item.label}</span>
+                  </button>
+                ))}
+              </div>
+            );
+          })() : null}
           {workflow !== "reference-to-video" && ((promptAI.notice && promptAI.notice !== "login") || promptAI.busy) ? <p role="status" aria-live="polite" className="mt-2 text-xs leading-5 text-[var(--studio-muted)]">{translate(`studio.promptAI.${promptAI.busy ? "optimizing" : promptAI.notice}`)}</p> : null}
           {workflow !== "reference-to-video" && promptAI.current ? <div className="mt-2 flex flex-wrap items-start justify-between gap-2"><details className="min-w-0 flex-1 text-xs text-[var(--studio-muted)]"><summary className="min-h-9 cursor-pointer">{translate("studio.promptAI.original")}</summary><p dir="auto" className="mt-1 whitespace-pre-wrap break-words">{promptAI.current.original}</p></details><button type="button" onClick={promptAI.restore} className="min-h-9 rounded-lg border border-[var(--studio-border)] px-3 text-xs font-semibold text-[var(--studio-text)]">{translate("studio.promptAI.restore")}</button></div> : null}
           {speechTiming?.tooLong ? <p role="alert" data-video-dialogue-warning className="mt-2 rounded-lg border border-amber-300/60 bg-amber-50 px-3 py-2 text-xs leading-5 text-amber-900 dark:border-amber-500/40 dark:bg-amber-950/30 dark:text-amber-200">{translate(speechTiming.exceedsModelLimit ? "studio.videoSpeech.limit" : "studio.videoSpeech.duration", { required: speechTiming.requiredSeconds, selected: speechTiming.selectedSeconds, max: speechTiming.maxSeconds })}</p> : null}

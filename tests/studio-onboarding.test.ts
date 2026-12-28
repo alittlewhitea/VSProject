@@ -7,6 +7,7 @@ import {
   studioOnboardingCopy,
   welcomeSeenStorageKey
 } from "../src/features/studio/studio-onboarding-i18n";
+import { getStarterPrompts } from "../src/features/studio/studio-starter-prompts";
 
 test("Studio onboarding and auth dialog starter badges resolve across all 16 locales", () => {
   for (const locale of locales) {
@@ -16,10 +17,18 @@ test("Studio onboarding and auth dialog starter badges resolve across all 16 loc
     assert.ok(onboarding.guestCta.trim().length > 0, `${locale} missing guestCta`);
     assert.ok(onboarding.authPetTitle.trim().length > 0, `${locale} missing authPetTitle`);
     assert.ok(onboarding.welcomeTitle.trim().length > 0, `${locale} missing welcomeTitle`);
+    assert.ok(onboarding.welcomeCardInstantImageTitle.trim().length > 0, `${locale} missing welcomeCardInstantImageTitle`);
+    assert.ok(onboarding.welcomeCardInstantVideoTitle.trim().length > 0, `${locale} missing welcomeCardInstantVideoTitle`);
     assert.ok(onboarding.welcomeCardPetTitle.trim().length > 0, `${locale} missing welcomeCardPetTitle`);
 
     const auth = authDialogCopy(locale);
     assert.ok(auth.starterBadge.trim().length > 0, `${locale} missing starterBadge`);
+
+    const imageStarters = getStarterPrompts(locale, "image");
+    assert.equal(imageStarters.items.length, 3, `${locale} should provide 3 image starter prompts`);
+    assert.ok(imageStarters.tryPrefix.trim().length > 0, `${locale} missing image tryPrefix`);
+    const videoStarters = getStarterPrompts(locale, "video");
+    assert.equal(videoStarters.items.length, 3, `${locale} should provide 3 video starter prompts`);
   }
 });
 

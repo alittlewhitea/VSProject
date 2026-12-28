@@ -6,6 +6,7 @@ import type { Locale } from "../../i18n/routing";
 import { referralTranslator } from "../../lib/referral-i18n";
 import { PET_APP_ID, VIDEO_TRANSLATION_APP_ID } from "./studio-apps-catalog";
 import { studioAppsCopy } from "./studio-apps-i18n";
+import { studioChromeCopy } from "./studio-chrome-i18n";
 import { StudioIcon, StudioMobileMenu, type StudioNavigationMode } from "./studio-navigation";
 import { StudioActionLink, StudioButton } from "./studio-primitives";
 import { StudioThemeToggle } from "./studio-theme-toggle";
@@ -181,7 +182,7 @@ export const StudioHeader = memo(function StudioHeader({
   const workspaceTitle = !isAppsHome && !isAppsView && !isProjectsView && !isBillingView && !isReferralsView
     ? t("studio.workspace.title", { name: t(mode === "avatar" ? "studio.workspace.avatar" : `studio.nav.${mode}`) })
     : copy.title;
-  const mobileTopUpLabel = locale === "zh-CN" ? "充值" : locale === "zh-TW" ? "儲值" : t("studio.common.credits");
+  const mobileTopUpLabel = studioChromeCopy(locale).mobileTopUp;
   const languageMenu = <StudioLanguageMenu label={t("studio.language")} locale={locale} locales={locales} localeLabels={localeLabels} onLocaleChange={onLocaleChange} />;
 
   return (

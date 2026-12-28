@@ -2,21 +2,24 @@
 
 import { useEffect, useRef, type RefObject } from "react";
 import { useStudioDialog } from "./use-studio-dialog";
+import { studioChromeCopy } from "./studio-chrome-i18n";
 import { CreditPackGrid } from "../../components/credit-pack-grid";
 import type { CreditPaymentProvider } from "../../lib/billing";
+import type { Locale } from "../../i18n/routing";
 import styles from "../../components/credit-shop.module.css";
 
 type Translate = (key: string, values?: Record<string, string | number | null | undefined>) => string;
 export type GenerationBillingContext = { requiredCredits: number; balance: number; providerLabel: string };
 type StudioBillingModalProps = {
   accessToken?: string | null;
+  locale?: Locale;
   open: boolean; t: Translate; loadingItem: string | null; message: string; creditBalance: number | null;
   generationContext: GenerationBillingContext | null; scrollRef: RefObject<HTMLDivElement | null>;
   onClose: () => void; onCreditCheckout: (packId: string, provider: CreditPaymentProvider) => void;
   onPaymentContinue?: () => void;
 };
 
-export function StudioBillingModal({ open, t, loadingItem, message, creditBalance, generationContext, scrollRef, onClose, onCreditCheckout, onPaymentContinue, accessToken }: StudioBillingModalProps) {
+export function StudioBillingModal({ open, locale = "en", t, loadingItem, message, creditBalance, generationContext, scrollRef, onClose, onCreditCheckout, onPaymentContinue, accessToken }: StudioBillingModalProps) {
   const dialogRef = useRef<HTMLElement | null>(null);
   useStudioDialog(open, dialogRef, {
     onClose, canClose: !loadingItem,
@@ -40,6 +43,7 @@ export function StudioBillingModal({ open, t, loadingItem, message, creditBalanc
   if (!open) return null;
   const close = () => { if (!loadingItem) onClose(); };
   const shortfall = generationContext ? Math.max(0, generationContext.requiredCredits - generationContext.balance) : 0;
+  const chrome = studioChromeCopy(locale);
   return (
     <div className={`${styles.modalBackdrop} ${styles.studioTheme}`} onClick={close}>
       <section ref={dialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="credit-shop-title" className={styles.modal} onClick={event => event.stopPropagation()}>
@@ -51,8 +55,8 @@ export function StudioBillingModal({ open, t, loadingItem, message, creditBalanc
               <p className={styles.shortfallBody}>{generationContext.providerLabel} · {t("studio.cost.insufficientBody", { required: generationContext.requiredCredits.toLocaleString(), balance: generationContext.balance.toLocaleString() })}</p>
               {generationContext.balance >= 3 ? <p className={styles.shortfallBody} style={{ opacity: 0.82, fontSize: "12px", marginTop: "6px" }}>
                 {generationContext.balance >= 15
-                  ? `Tip: Your ${generationContext.balance} credits can already run Meta Muse Image 2 (3 cr) or Happy Wan 480p (15 cr).`
-                  : `Tip: Your ${generationContext.balance} credits can already generate up to ${Math.floor(generationContext.balance / 3)} image(s) with Meta Muse Image 2 (3 cr each).`}
+                  ? chrome.shortfallTipBoth(generationContext.balance.toLocaleString(locale))
+                  : chrome.shortfallTipImage(generationContext.balance.toLocaleString(locale), Math.floor(generationContext.balance / 3))}
               </p> : null}
             </div> : null}
           </CreditPackGrid>

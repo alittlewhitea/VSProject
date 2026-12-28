@@ -7,9 +7,26 @@ import { isRtlLocale } from "../../i18n/routing";
 import { trackEvent } from "../../lib/analytics";
 import { requestSignIn } from "../../lib/auth-navigation";
 import { PET_APP_COVER_BASE_URL } from "./studio-apps-catalog";
+import { WELCOME_MUSE_IMAGE_PROMPT, WELCOME_MUSE_VIDEO_PROMPT } from "./studio-starter-prompts";
 import Link from "./studio-link";
 import { StudioIcon } from "./studio-navigation";
 import { shouldShowWelcomeModal, studioOnboardingCopy, welcomeSeenStorageKey } from "./studio-onboarding-i18n";
+
+const WELCOME_INSTANT_IMAGE_HREF = `/studio?${new URLSearchParams({
+  mode: "image",
+  workflow: "text-to-image",
+  provider: "muse-image-2",
+  prompt: WELCOME_MUSE_IMAGE_PROMPT
+}).toString()}`;
+
+const WELCOME_INSTANT_VIDEO_HREF = `/studio?${new URLSearchParams({
+  mode: "video",
+  workflow: "text-to-video",
+  provider: "muse-video-2",
+  duration: "4s",
+  resolution: "720p",
+  prompt: WELCOME_MUSE_VIDEO_PROMPT
+}).toString()}`;
 
 const GUEST_BANNER_DISMISSED_KEY = "dreamface_guest_banner_dismissed";
 
@@ -192,8 +209,44 @@ export function StudioWelcomeModal({
 
         <div className="df-welcome-cards">
           <Link
-            href="/studio?view=apps&app=pet-sing-dance"
+            href={WELCOME_INSTANT_IMAGE_HREF}
             className="df-welcome-card df-welcome-card--featured"
+            onClick={() => dismiss("instant-muse-image-2")}
+          >
+            <span className="df-welcome-icon" aria-hidden="true">
+              <StudioIcon name="image" className="h-5 w-5" />
+            </span>
+            <div className="df-welcome-card-body">
+              <div className="df-welcome-card-head">
+                <strong>{copy.welcomeCardInstantImageTitle}</strong>
+                <span className="df-sidebar-hot-badge">{copy.welcomeCardInstantImageBadge}</span>
+              </div>
+              <p>{copy.welcomeCardInstantImageDesc}</p>
+            </div>
+            <StudioIcon name="chevron-right" className="h-4 w-4 shrink-0 text-[var(--df-muted)] rtl:rotate-180" />
+          </Link>
+
+          <Link
+            href={WELCOME_INSTANT_VIDEO_HREF}
+            className="df-welcome-card"
+            onClick={() => dismiss("instant-muse-video-2")}
+          >
+            <span className="df-welcome-icon" aria-hidden="true">
+              <StudioIcon name="video" className="h-5 w-5" />
+            </span>
+            <div className="df-welcome-card-body">
+              <div className="df-welcome-card-head">
+                <strong>{copy.welcomeCardInstantVideoTitle}</strong>
+                <span className="df-sidebar-hot-badge">{copy.welcomeCardInstantVideoBadge}</span>
+              </div>
+              <p>{copy.welcomeCardInstantVideoDesc}</p>
+            </div>
+            <StudioIcon name="chevron-right" className="h-4 w-4 shrink-0 text-[var(--df-muted)] rtl:rotate-180" />
+          </Link>
+
+          <Link
+            href="/studio?view=apps&app=pet-sing-dance"
+            className="df-welcome-card"
             onClick={() => dismiss("pet-sing-dance")}
           >
             <img
@@ -217,30 +270,13 @@ export function StudioWelcomeModal({
             onClick={() => dismiss("image-to-video")}
           >
             <span className="df-welcome-icon" aria-hidden="true">
-              <StudioIcon name="video" className="h-5 w-5" />
+              <StudioIcon name="sparkles" className="h-5 w-5" />
             </span>
             <div className="df-welcome-card-body">
               <div className="df-welcome-card-head">
                 <strong>{copy.welcomeCardI2VTitle}</strong>
               </div>
               <p>{copy.welcomeCardI2VDesc}</p>
-            </div>
-            <StudioIcon name="chevron-right" className="h-4 w-4 shrink-0 text-[var(--df-muted)] rtl:rotate-180" />
-          </Link>
-
-          <Link
-            href="/studio?mode=avatar&workflow=avatar-video&provider=heygen-video"
-            className="df-welcome-card"
-            onClick={() => dismiss("avatar")}
-          >
-            <span className="df-welcome-icon" aria-hidden="true">
-              <StudioIcon name="user" className="h-5 w-5" />
-            </span>
-            <div className="df-welcome-card-body">
-              <div className="df-welcome-card-head">
-                <strong>{copy.welcomeCardAvatarTitle}</strong>
-              </div>
-              <p>{copy.welcomeCardAvatarDesc}</p>
             </div>
             <StudioIcon name="chevron-right" className="h-4 w-4 shrink-0 text-[var(--df-muted)] rtl:rotate-180" />
           </Link>

@@ -40,22 +40,22 @@ const completionErrors: Record<Locale, [string, string, string]> = {
 };
 
 const starterBadges: Record<Locale, string> = {
-  en: "Free starter credits for eligible Google sign-ups",
-  "zh-CN": "使用 Google 登录即享新账号免费体验积分",
-  "zh-TW": "使用 Google 登入即享新帳號免費體驗積分",
-  "pt-BR": "Créditos iniciais grátis ao entrar com o Google",
-  ru: "Бесплатные стартовые кредиты при входе через Google",
-  vi: "Tín dụng khởi đầu miễn phí khi đăng nhập bằng Google",
-  de: "Kostenlose Start-Credits bei Google-Anmeldung",
-  fr: "Crédits de démarrage gratuits avec la connexion Google",
-  ja: "Google ログインで新規無料スタータークレジットを進呈",
-  th: "เครดิตเริ่มต้นฟรีเมื่อเข้าสู่ระบบด้วย Google",
-  nl: "Gratis startcredits bij inloggen met Google",
-  he: "קרדיטים התחלתיים בחינם בהתחברות עם Google",
-  ko: "Google 로그인 시 신규 무료 스타터 크레딧 제공",
-  es: "Créditos iniciales gratis al iniciar sesión con Google",
-  it: "Crediti iniziali gratuiti accedendo con Google",
-  ar: "رصيد بداية مجاني عند تسجيل الدخول عبر Google"
+  en: "Free starter credits for eligible Google & Gmail sign-ups",
+  "zh-CN": "使用 Google 或 Gmail 邮箱登录即享新账号免费体验积分",
+  "zh-TW": "使用 Google 或 Gmail 信箱登入即享新帳號免費體驗積分",
+  "pt-BR": "Créditos iniciais grátis ao entrar com Google ou Gmail",
+  ru: "Бесплатные стартовые кредиты при входе через Google или Gmail",
+  vi: "Tín dụng khởi đầu miễn phí khi đăng nhập bằng Google hoặc Gmail",
+  de: "Kostenlose Start-Credits bei Anmeldung mit Google oder Gmail",
+  fr: "Crédits de démarrage gratuits avec Google ou Gmail",
+  ja: "Google または Gmail ログインで新規無料スタータークレジットを進呈",
+  th: "เครดิตเริ่มต้นฟรีเมื่อเข้าสู่ระบบด้วย Google หรือ Gmail",
+  nl: "Gratis startcredits bij inloggen met Google of Gmail",
+  he: "קרדיטים התחלתיים בחינם בהתחברות עם Google או Gmail",
+  ko: "Google 또는 Gmail 로그인 시 신규 무료 스타터 크레딧 제공",
+  es: "Créditos iniciales gratis al iniciar sesión con Google o Gmail",
+  it: "Crediti iniziali gratuiti accedendo con Google o Gmail",
+  ar: "رصيد بداية مجاني عند تسجيل الدخول عبر Google أو Gmail"
 };
 
 const legalCopy: Record<Locale, [string, string, string, string]> = {

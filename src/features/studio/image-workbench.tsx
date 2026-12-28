@@ -1,6 +1,9 @@
+import { defaultLocale, type Locale } from "../../i18n/routing";
+import { trackEvent } from "../../lib/analytics";
 import Link from "./studio-link";
 import { StudioComposerPrompt } from "./studio-composer-controls";
 import { StudioImageReferencePanel } from "./studio-image-reference-panel";
+import { getStarterPrompts } from "./studio-starter-prompts";
 
 type Translate = (
   key: string,
@@ -10,6 +13,7 @@ type Translate = (
 type ImageWorkbenchWorkflow = "text-to-image" | "image-to-image" | "enhance-cleanup" | "background-remove";
 
 type ImageWorkbenchProps = {
+  locale?: Locale;
   workflow: ImageWorkbenchWorkflow;
   prompt: string;
   referenceImagesText: string;
@@ -29,6 +33,7 @@ type ImageWorkbenchProps = {
 };
 
 export function ImageWorkbench({
+  locale = defaultLocale,
   workflow,
   prompt,
   referenceImagesText,
@@ -46,8 +51,12 @@ export function ImageWorkbench({
   onReferenceRemove,
   onFileError
 }: ImageWorkbenchProps) {
+  void outputFormat;
   const isImageToImage = workflow === "image-to-image";
   const isEnhance = workflow === "enhance-cleanup";
+  const showStarterChips = workflow === "text-to-image" && !prompt.trim();
+  const starterPrompts = showStarterChips ? getStarterPrompts(locale, "image") : null;
+
   return <div className="df-image-editor">
     {!isPromptlessWorkflow ? <StudioComposerPrompt label={translate(isImageToImage ? "studio.imageImage.editPrompt" : "studio.textImage.yourPrompt")} prompt={prompt} placeholder={translate(isImageToImage ? "studio.imageImage.placeholder" : "studio.textImage.placeholder")} translate={translate} onChange={onPromptChange}>
       <div className="df-composer-prompt-actions">
@@ -55,6 +64,30 @@ export function ImageWorkbench({
         <button type="button" disabled={!prompt.length} onClick={()=>onPromptChange("")}>{translate("studio.action.clear")}</button>
         {!isImageToImage ? <Link href={templatesUrl}>{translate("studio.textImage.templates")}</Link> : null}
       </div>
+      {starterPrompts ? (
+        <div
+          data-starter-prompt-chips="image"
+          className="mt-2.5 flex flex-wrap items-center gap-1.5"
+        >
+          <span className="text-[11.5px] font-medium text-[var(--studio-muted)]">
+            {starterPrompts.tryPrefix}
+          </span>
+          {starterPrompts.items.map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => {
+                onPromptChange(item.prompt);
+                trackEvent("studio_starter_prompt_clicked", { mode: "image", id: item.id });
+              }}
+              className="inline-flex min-h-7 items-center gap-1 rounded-full border border-[var(--studio-border)] bg-[var(--studio-surface)] px-2.5 py-1 text-[11.5px] font-medium text-[var(--studio-text)] transition hover:border-[var(--studio-accent-border)] hover:text-[var(--studio-accent)]"
+            >
+              <span aria-hidden="true">{item.emoji}</span>
+              <span>{item.label}</span>
+            </button>
+          ))}
+        </div>
+      ) : null}
     </StudioComposerPrompt> : null}
     {workflow !== "text-to-image" ? <StudioImageReferencePanel
       referenceImagesText={referenceImagesText} referenceImageUrls={referenceImageUrls}

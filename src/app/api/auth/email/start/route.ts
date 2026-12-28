@@ -60,7 +60,13 @@ async function sendSigninEmail(apiKey: string, email: string, code: string, code
   });
 
   if (!response.ok) {
-    console.warn("Email sign-in provider rejected send", { attempt: codeHash.slice(0, 12), status: response.status });
+    const errBody = await response.json().catch(() => null) as { name?: unknown; message?: unknown } | null;
+    console.warn("Email sign-in provider rejected send", {
+      attempt: codeHash.slice(0, 12),
+      status: response.status,
+      ...(typeof errBody?.name === "string" ? { resendError: errBody.name.slice(0, 80) } : {}),
+      ...(typeof errBody?.message === "string" ? { resendMessage: errBody.message.slice(0, 160) } : {})
+    });
     throw new Error("Resend rejected the email.");
   }
   const payload = await response.json().catch(() => null) as { id?: unknown } | null;
@@ -103,6 +109,7 @@ export async function POST(request: NextRequest) {
     stage = "turnstile";
     const turnstile = await verifyTurnstileToken(body?.turnstileToken, ip);
     if (!turnstile.ok) {
+      console.warn("Email sign-in blocked by Turnstile", { reason: turnstile.reason });
       return NextResponse.json(
         { error: "Please complete the verification check and try again.", reason: "turnstile_failed" },
         { status: 400, headers: { "Cache-Control": "no-store" } }
