@@ -1596,7 +1596,7 @@ export function useStudioController({ initialLocale, initialMessages, initialVie
           clearCompletedWorkbench();
           setStatusTone("ok");
           setStatusText(st("studio.status.mockCompleted"));
-          trackEvent("generation_completed", { mode, provider, task_id: payload.taskId, transport: "mock" }, liveToken);
+          trackEvent("generation_completed", { mode, provider, task_id: payload.taskId, event_id: `gen_${payload.taskId}`, transport: "mock" }, liveToken);
         }
       } else {
         setStatusText(st("studio.status.falQueued"));
@@ -1675,7 +1675,7 @@ export function useStudioController({ initialLocale, initialMessages, initialVie
           clearCompletedWorkbench();
           setStatusTone("ok");
           setStatusText(st("studio.status.falCompleted"));
-          trackEvent("generation_completed", { mode, provider, task_id: payload.taskId, transport: "real" }, liveToken);
+          trackEvent("generation_completed", { mode, provider, task_id: payload.taskId, event_id: `gen_${payload.taskId}`, transport: "real" }, liveToken);
         } else {
           if (finalStatus) {
             setTasks((prev) =>

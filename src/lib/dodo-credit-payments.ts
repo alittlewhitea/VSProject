@@ -2,11 +2,12 @@ import type { PoolConnection, RowDataPacket } from "mysql2/promise";
 import type { Payment } from "dodopayments/resources/payments";
 import { dodoEnvironment, getDodoClient } from "./dodo";
 import { mysqlExecute, withMysqlTransaction } from "./mysql";
+import { dispatchMetaPurchase } from "./meta-capi";
 
 export const DODO_CHECKOUT_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 type CheckoutRow = RowDataPacket & {
   checkout_id: string; purchase_id: number; session_id: string | null; product_id: string; environment: string;
-  user_id: string; credits: number; amount_cents: number; currency: string; status: string; provider_transaction_id: string | null;
+  user_id: string; pack_id?: string | null; credits: number; amount_cents: number; currency: string; status: string; provider_transaction_id: string | null;
 };
 type WebhookContext = { id: string; type: string };
 export type DodoPaymentResult = { completed: boolean; status: string; duplicate?: boolean; ignored?: boolean };
@@ -41,9 +42,10 @@ async function reviewPayment(conn: PoolConnection, payment: Payment, row: Checko
 export async function applyDodoPayment(payment: Payment, event?: WebhookContext): Promise<DodoPaymentResult> {
   const reference = payment.metadata?.checkout_reference;
   if (typeof reference !== "string" || !DODO_CHECKOUT_ID.test(reference)) return { completed: false, status: "ignored", ignored: true };
-  return withMysqlTransaction(async conn => {
+  let purchaseToReport: { userId: string; transactionId: string; amountCents: number; currency: string; packId: string | null } | null = null;
+  const result = await withMysqlTransaction<DodoPaymentResult>(async conn => {
     const [rows] = await conn.execute<CheckoutRow[]>(
-      "SELECT d.*,p.user_id,p.credits,p.amount_cents,p.currency,p.status,p.provider_transaction_id FROM dodo_credit_checkouts d JOIN credit_purchases p ON p.id=d.purchase_id WHERE d.checkout_id=? AND p.payment_provider='dodo' FOR UPDATE", [reference]);
+      "SELECT d.*,p.user_id,p.pack_id,p.credits,p.amount_cents,p.currency,p.status,p.provider_transaction_id FROM dodo_credit_checkouts d JOIN credit_purchases p ON p.id=d.purchase_id WHERE d.checkout_id=? AND p.payment_provider='dodo' FOR UPDATE", [reference]);
     const row = rows[0];
     if (!row) throw new Error("Dodo local checkout is not available yet.");
     const mismatch = dodoPaymentMismatch(payment, row);
@@ -69,12 +71,24 @@ export async function applyDodoPayment(payment: Payment, event?: WebhookContext)
     if (!ledger.length) {
       await conn.execute("INSERT INTO credit_ledger (user_id,amount,reason,reference_id,created_at) VALUES (?,?,'payment_purchase',?,NOW(6))", [row.user_id, row.credits, ledgerReference]);
       await conn.execute("UPDATE user_credit_accounts SET balance=balance+?,updated_at=NOW(6) WHERE user_id=?", [row.credits, row.user_id]);
+      purchaseToReport = {
+        userId: row.user_id,
+        transactionId: payment.payment_id,
+        amountCents: Number(row.amount_cents),
+        currency: String(row.currency || "USD"),
+        packId: row.pack_id || null
+      };
     }
     await conn.execute("UPDATE dodo_credit_checkouts SET session_id=?,paid_total_cents=?,paid_tax_cents=?,updated_at=NOW(6) WHERE checkout_id=?", [payment.checkout_session_id!, payment.total_amount, payment.tax ?? 0, reference]);
     await conn.execute("UPDATE credit_purchases SET provider_transaction_id=?,provider_capture_id=?,status='completed',updated_at=NOW(6) WHERE id=?", [payment.payment_id, payment.payment_id, row.purchase_id]);
     await eventProcessed(conn, event);
     return { completed: true, status: "completed", duplicate: ledger.length > 0 };
   });
+  const reported = purchaseToReport as { userId: string; transactionId: string; amountCents: number; currency: string; packId: string | null } | null;
+  if (reported && result.completed && !result.duplicate) {
+    dispatchMetaPurchase({ ...reported, paymentProvider: "dodo" });
+  }
+  return result;
 }
 
 export async function syncDodoCheckout(userId: string, checkoutId: string): Promise<DodoPaymentResult | null> {

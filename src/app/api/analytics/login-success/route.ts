@@ -26,7 +26,7 @@ export async function POST(request: Request) {
     referrer: text(body.referrer, 700), user_agent: text(request.headers.get("user-agent"), 500),
     properties: { method: receipt.method, login_event_id: receipt.id, surface, ...(country ? { countryCode: country } : {}) }
   });
-  const event = { id: receipt.id, method: receipt.method, surface };
+  const event = { id: receipt.id, method: receipt.method, surface, isNew: receipt.isNew === true };
   if (error?.code === "23505" || error?.code === "ER_DUP_ENTRY") return NextResponse.json({ claimed: false, event });
   if (error) return NextResponse.json({ error: "Analytics storage unavailable." }, { status: 503 });
   return NextResponse.json({ claimed: true, event });

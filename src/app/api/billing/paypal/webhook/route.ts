@@ -1,10 +1,11 @@
 import { NextResponse } from "next/server";
 import { getSubscriptionPlanPriceByAmountCents } from "../../../../../lib/billing";
-import { addCredits } from "../../../../../lib/credits";
+import { addCreditsWithStatus } from "../../../../../lib/credits";
 import { verifyPayPalWebhook } from "../../../../../lib/paypal";
 import { recordPaymentIncident } from "../../../../../lib/payment-incidents";
 import { createSupabaseAdminClient } from "../../../../../lib/supabase-admin";
 import { syncPayPalSubscription } from "../../../../../lib/subscriptions";
+import { dispatchMetaPurchase } from "../../../../../lib/meta-capi";
 
 type PayPalEvent = {
   id?: string;
@@ -32,7 +33,7 @@ async function processCapture(admin: any, resource: Record<string, any>, eventTy
   let purchase: Record<string, any> | null = null;
   if (orderId) {
     const result = await admin.from("credit_purchases")
-      .select("id,user_id,credits,amount_cents,currency,status,provider_capture_id")
+      .select("id,user_id,pack_id,provider_order_id,provider_transaction_id,credits,amount_cents,currency,status,provider_capture_id")
       .eq("payment_provider", "paypal")
       .eq("provider_order_id", orderId)
       .maybeSingle();
@@ -41,7 +42,7 @@ async function processCapture(admin: any, resource: Record<string, any>, eventTy
   }
   if (!purchase && captureId) {
     const result = await admin.from("credit_purchases")
-      .select("id,user_id,credits,amount_cents,currency,status,provider_capture_id")
+      .select("id,user_id,pack_id,provider_order_id,provider_transaction_id,credits,amount_cents,currency,status,provider_capture_id")
       .eq("payment_provider", "paypal")
       .eq("provider_capture_id", captureId)
       .maybeSingle();
@@ -76,14 +77,27 @@ async function processCapture(admin: any, resource: Record<string, any>, eventTy
   }
 
   const nextStatus = purchase.status === "completed" && !isRefundOrReversal ? "completed" : eventStatus;
+  let creditApplied = false;
   if (eventStatus === "completed" && resource.id) {
-    await addCredits(admin, purchase.user_id, Number(purchase.credits), "payment_purchase", `paypal:capture:${resource.id}`);
+    const grant = await addCreditsWithStatus(admin, purchase.user_id, Number(purchase.credits), "payment_purchase", `paypal:capture:${resource.id}`);
+    creditApplied = grant.applied;
   }
   await admin.from("credit_purchases").update({
     provider_capture_id: eventStatus === "completed" ? resource.id || purchase.provider_capture_id : purchase.provider_capture_id,
     status: nextStatus,
     updated_at: new Date().toISOString()
   }).eq("id", purchase.id).throwOnError();
+  if (creditApplied) {
+    const txId = String(purchase.provider_transaction_id || purchase.provider_order_id || orderId || resource.id);
+    dispatchMetaPurchase({
+      userId: purchase.user_id,
+      transactionId: txId,
+      amountCents: Number(purchase.amount_cents),
+      currency: String(purchase.currency || "USD"),
+      packId: purchase.pack_id || null,
+      paymentProvider: "paypal"
+    });
+  }
   if (isRefundOrReversal) {
     await recordPaymentIncident(admin, {
       eventId,
@@ -127,7 +141,7 @@ async function processSubscriptionPayment(admin: any, resource: Record<string, a
     status: "processing",
     updated_at: new Date().toISOString()
   }, { onConflict: "payment_provider,provider_transaction_id" }).throwOnError();
-  await addCredits(
+  const grant = await addCreditsWithStatus(
     admin,
     userId,
     configured.price.credits,
@@ -140,6 +154,16 @@ async function processSubscriptionPayment(admin: any, resource: Record<string, a
   }).eq("payment_provider", "paypal")
     .eq("provider_transaction_id", transactionId)
     .throwOnError();
+  if (grant.applied) {
+    dispatchMetaPurchase({
+      userId,
+      transactionId,
+      amountCents: configured.price.amountCents,
+      currency: "USD",
+      packId: `subscription:${configured.plan.id}:${configured.cycle}`,
+      paymentProvider: "paypal"
+    });
+  }
 }
 
 async function processSubscriptionPaymentIncident(admin: any, resource: Record<string, any>, eventType: string, eventId: string) {

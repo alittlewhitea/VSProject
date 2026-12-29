@@ -4,7 +4,7 @@ import type { AppSession } from "./server-auth";
 
 export const LOGIN_SUCCESS_COOKIE = "dreamface_login_success";
 const RECEIPT_SECONDS = 10 * 60;
-export type LoginSuccessEvent = { id: string; method: "google" | "email" };
+export type LoginSuccessEvent = { id: string; method: "google" | "email"; isNew?: boolean };
 type LoginReceipt = LoginSuccessEvent & { binding: string; issuedAt: number; expires: number };
 
 function signingSecret() {
@@ -14,14 +14,27 @@ function signingSecret() {
 const sessionBinding = (session: AppSession) => createHash("sha256").update(session.access_token).digest("hex");
 
 /** Only successful authentication callbacks create a fresh, session-bound receipt. */
-export function setLoginSuccessReceipt(store: Pick<Awaited<ReturnType<typeof cookies>>, "set">, session: AppSession, method: LoginSuccessEvent["method"]) {
+export function setLoginSuccessReceipt(
+  store: Pick<Awaited<ReturnType<typeof cookies>>, "set">,
+  session: AppSession,
+  method: LoginSuccessEvent["method"],
+  options?: { isNew?: boolean }
+): LoginReceipt | null {
   const secret = signingSecret();
-  if (!secret) return;
+  if (!secret) return null;
   const now = Date.now();
-  const receipt: LoginReceipt = { id: randomUUID(), method, binding: sessionBinding(session), issuedAt: now, expires: now + RECEIPT_SECONDS * 1000 };
+  const receipt: LoginReceipt = {
+    id: randomUUID(),
+    method,
+    ...(options?.isNew === true ? { isNew: true } : {}),
+    binding: sessionBinding(session),
+    issuedAt: now,
+    expires: now + RECEIPT_SECONDS * 1000
+  };
   const body = Buffer.from(JSON.stringify(receipt)).toString("base64url");
   const signature = createHmac("sha256", secret).update(body).digest("hex");
   store.set(LOGIN_SUCCESS_COOKIE, `${body}.${signature}`, { httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", path: "/", maxAge: RECEIPT_SECONDS });
+  return receipt;
 }
 
 export function readLoginSuccessReceipt(value: string | undefined, session: AppSession | null): LoginReceipt | null {

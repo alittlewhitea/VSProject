@@ -19,6 +19,7 @@ import { EMAIL_CODE_LENGTH, EMAIL_CODE_LIFETIME_SECONDS, normalizeSignInEmail } 
 import { EMAIL_CODE_COOKIE, EMAIL_VERIFY_PATH, hashEmailCode } from "../../../../lib/auth-email-code";
 import { readRequestJson, RequestBodyError } from "../../../../lib/request-body";
 import { syncOptedInContactToBrevo } from "../../../../lib/brevo-marketing";
+import { dispatchMetaCompleteRegistration, extractMetaRequestContext, saveUserMetaAttribution } from "../../../../lib/meta-capi";
 
 function publicBaseUrl(request: NextRequest) {
   return trustedPublicOrigin(request.url);
@@ -166,7 +167,18 @@ export async function POST(request: NextRequest) {
         maxAge: 365 * 24 * 60 * 60
       });
     }
-    setLoginSuccessReceipt(cookieStore, session, "email");
+    const metaContext = extractMetaRequestContext(request.headers, cookieStore, "/auth");
+    await saveUserMetaAttribution(user.id, metaContext).catch(() => false);
+    const loginReceipt = setLoginSuccessReceipt(cookieStore, session, "email", { isNew: user.isNew });
+    if (user.isNew && loginReceipt?.id) {
+      dispatchMetaCompleteRegistration({
+        userId: user.id,
+        email: String(row.email),
+        eventId: loginReceipt.id,
+        requestContext: metaContext,
+        eventSourceUrl: metaContext.eventSourceUrl || "/auth"
+      });
+    }
     cookieStore.set(cookieName, "", { path: EMAIL_VERIFY_PATH, maxAge: 0 });
     return NextResponse.json({ ok: true }, { headers: { "Cache-Control": "no-store" } });
   } catch (error) {

@@ -527,15 +527,24 @@ function isPaidCreditReason(reason: string) {
   return /purchase|paypal|stripe|dodo|subscription|pack|checkout|topup|top_up/i.test(reason);
 }
 
-export async function addCredits(admin: any, userId: string, amount: number, reason: string, referenceId?: string) {
+export async function addCreditsWithStatus(admin: any, userId: string, amount: number, reason: string, referenceId?: string): Promise<{ balance: number; applied: boolean; duplicate: boolean }> {
   await ensureCreditAccount(admin, userId);
 
   if (canUseDevCreditFallback() && devCreditAccounts.has(userId)) {
-    return addCreditsLegacy(admin, userId, amount, reason, referenceId);
+    const existed = Boolean(
+      referenceId && (devCreditLedger.get(userId) || []).some((entry) => entry.reason === reason && entry.reference_id === referenceId)
+    );
+    const balance = await addCreditsLegacy(admin, userId, amount, reason, referenceId);
+    return { balance, applied: !existed, duplicate: existed };
   }
 
   const result = await applyCreditLedgerOnce(admin, userId, amount, reason, referenceId || null);
   void updateBrevoContactCreditsByUserId(userId, result.balance, { isPaid: isPaidCreditReason(reason) });
+  return { balance: result.balance, applied: result.applied === true && !result.duplicate, duplicate: result.duplicate === true };
+}
+
+export async function addCredits(admin: any, userId: string, amount: number, reason: string, referenceId?: string) {
+  const result = await addCreditsWithStatus(admin, userId, amount, reason, referenceId);
   return result.balance;
 }
 

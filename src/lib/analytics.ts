@@ -128,11 +128,13 @@ function pushEvent(eventName: string, payload: ReturnType<typeof analyticsPayloa
   window.dataLayer = window.dataLayer || [];
   window.dataLayer.push({
     event: eventName,
-    // GTM's data model persists across pushes. Clear prior purchase fields so
-    // generic event tags cannot reuse a previous transaction's monetary value.
+    // GTM's data model persists across pushes. Clear prior purchase and dedup fields so
+    // generic event tags cannot reuse a previous transaction's monetary value or event_id.
     value: null,
     currency: null,
     transaction_id: null,
+    event_id: null,
+    is_new_user: null,
     ecommerce: null,
     anonymous_id: payload.anonymousId,
     session_id: payload.sessionId,
@@ -165,12 +167,22 @@ export function trackLoginSuccess(receipt: LoginSuccessEvent): Promise<void> {
       body: JSON.stringify({ loginEventId: receipt.id, anonymousId: payload.anonymousId, sessionId: payload.sessionId, pagePath: payload.pagePath, referrer: payload.referrer })
     });
     if (!response.ok) return;
-    const result = await response.json() as { claimed: boolean; event: (LoginSuccessEvent & { surface: string }) | null };
+    const result = await response.json() as { claimed: boolean; event: (LoginSuccessEvent & { surface: string; isNew?: boolean }) | null };
     if (!result.event || result.event.id !== receipt.id || result.event.method !== receipt.method) return;
     reportedLogins.add(receipt.id);
     try { window.localStorage.setItem(`${LOGIN_KEY_PREFIX}${receipt.id}`, "1"); } catch { /* Optional cache. */ }
     // The claiming endpoint already wrote the internal event atomically.
-    if (result.claimed) pushEvent("login_success", { ...payload, eventProperties: { ...payload.eventProperties, surface: result.event.surface } });
+    if (result.claimed) {
+      pushEvent("login_success", {
+        ...payload,
+        eventProperties: {
+          ...payload.eventProperties,
+          surface: result.event.surface,
+          event_id: receipt.id,
+          is_new_user: result.event.isNew === true
+        }
+      });
+    }
   })().catch(() => undefined).finally(() => { loginReports.delete(receipt.id); });
   loginReports.set(receipt.id, report);
   return report;
@@ -192,6 +204,8 @@ export function trackPurchaseEvent(
   window.dataLayer.push({ ecommerce: null });
   window.dataLayer.push({
     event: "purchase",
+    event_id: `purchase_${properties.transaction_id}`,
+    is_new_user: null,
     anonymous_id: payload.anonymousId,
     session_id: payload.sessionId,
     page_path: payload.pagePath,

@@ -1,9 +1,10 @@
 import { NextResponse } from "next/server";
-import { addCredits } from "../../../../lib/credits";
+import { addCreditsWithStatus } from "../../../../lib/credits";
 import { getCreditPack, getSubscriptionPlanPrice } from "../../../../lib/billing";
 import { createSupabaseAdminClient } from "../../../../lib/supabase-admin";
 import { getStripe } from "../../../../lib/stripe";
 import { subscriptionMetadata, upsertUserSubscription } from "../../../../lib/subscriptions";
+import { dispatchMetaPurchase } from "../../../../lib/meta-capi";
 
 export async function POST(request: Request) {
   const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET?.trim();
@@ -106,7 +107,19 @@ export async function POST(request: Request) {
       return NextResponse.json({ received: true, duplicate: true });
     }
 
-    await addCredits(admin, metadata.userId, metadata.credits, "stripe_subscription", referenceId);
+    const invoiceAmountCents = typeof invoice.amount_paid === "number" ? invoice.amount_paid : metadata.plan.price.amountCents;
+    const invoiceCurrency = invoice.currency || "usd";
+    const grant = await addCreditsWithStatus(admin, metadata.userId, metadata.credits, "stripe_subscription", referenceId);
+    if (grant.applied) {
+      dispatchMetaPurchase({
+        userId: metadata.userId,
+        transactionId: referenceId,
+        amountCents: invoiceAmountCents,
+        currency: invoiceCurrency,
+        packId: subscriptionPackId,
+        paymentProvider: "stripe"
+      });
+    }
     return NextResponse.json({ received: true, subscription_invoice: true });
   }
 
@@ -183,7 +196,19 @@ export async function POST(request: Request) {
       return NextResponse.json({ received: true, duplicate: true });
     }
 
-    await addCredits(admin, userId, credits, "stripe_subscription", session.id);
+    const subAmountCents = typeof session.amount_total === "number" ? session.amount_total : subscription.price.amountCents;
+    const subCurrency = session.currency || "usd";
+    const grant = await addCreditsWithStatus(admin, userId, credits, "stripe_subscription", session.id);
+    if (grant.applied) {
+      dispatchMetaPurchase({
+        userId,
+        transactionId: session.id,
+        amountCents: subAmountCents,
+        currency: subCurrency,
+        packId: subscriptionPackId,
+        paymentProvider: "stripe"
+      });
+    }
     return NextResponse.json({ received: true, subscription: true });
   }
 
@@ -225,6 +250,16 @@ export async function POST(request: Request) {
     return NextResponse.json({ received: true, duplicate: true });
   }
 
-  await addCredits(admin, userId, credits, "stripe_checkout", session.id);
+  const grant = await addCreditsWithStatus(admin, userId, credits, "stripe_checkout", session.id);
+  if (grant.applied) {
+    dispatchMetaPurchase({
+      userId,
+      transactionId: session.id,
+      amountCents: purchase.amount_cents,
+      currency: purchase.currency,
+      packId,
+      paymentProvider: "stripe"
+    });
+  }
   return NextResponse.json({ received: true });
 }

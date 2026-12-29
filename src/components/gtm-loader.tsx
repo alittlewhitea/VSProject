@@ -53,6 +53,65 @@ function isImmediateTrackingVisit() {
   return false;
 }
 
+const FBC_COOKIE_NAME = "_fbc";
+const FBC_STORAGE_KEY = "dreamface_meta_fbc";
+const FBC_MAX_AGE_SECONDS = 90 * 24 * 60 * 60;
+const FBC_FORMAT_PATTERN = /^fb\.\d+\.\d+\.[A-Za-z0-9._~:/?#[\]@!$&'()*+,;=%-]{1,480}$/;
+
+function readCookieValue(name: string): string | null {
+  try {
+    const prefix = `${name}=`;
+    for (const part of document.cookie.split(";")) {
+      const trimmed = part.trim();
+      if (trimmed.startsWith(prefix)) {
+        const value = decodeURIComponent(trimmed.slice(prefix.length).trim());
+        return value || null;
+      }
+    }
+  } catch { /* ignore restricted cookie access */ }
+  return null;
+}
+
+function writeFbcCookie(value: string) {
+  try {
+    const secure = window.location.protocol === "https:" ? "; Secure" : "";
+    document.cookie = `${FBC_COOKIE_NAME}=${encodeURIComponent(value)}; path=/; max-age=${FBC_MAX_AGE_SECONDS}; SameSite=Lax${secure}`;
+  } catch { /* ignore restricted cookie access */ }
+}
+
+/**
+ * Persist Meta click attribution (`fbclid` -> `_fbc` cookie + localStorage) immediately
+ * on landing so server-side Conversions API can attach `fbc` even when Meta Pixel is
+ * blocked by EU consent banners or in-app browsers.
+ */
+function captureMetaClickId() {
+  if (typeof window === "undefined") return;
+  try {
+    const fbclid = new URLSearchParams(window.location.search).get("fbclid")?.trim();
+    if (fbclid && fbclid.length <= 450 && !/[\s;,]/.test(fbclid)) {
+      const nextFbc = `fb.1.${Date.now()}.${fbclid}`;
+      if (FBC_FORMAT_PATTERN.test(nextFbc)) {
+        writeFbcCookie(nextFbc);
+        try { window.localStorage.setItem(FBC_STORAGE_KEY, nextFbc); } catch { /* optional storage */ }
+        return;
+      }
+    }
+  } catch { /* ignore invalid URL search */ }
+
+  const cookieFbc = readCookieValue(FBC_COOKIE_NAME);
+  if (cookieFbc && FBC_FORMAT_PATTERN.test(cookieFbc)) {
+    try { window.localStorage.setItem(FBC_STORAGE_KEY, cookieFbc); } catch { /* optional storage */ }
+    return;
+  }
+
+  try {
+    const storedFbc = window.localStorage.getItem(FBC_STORAGE_KEY);
+    if (storedFbc && FBC_FORMAT_PATTERN.test(storedFbc)) {
+      writeFbcCookie(storedFbc);
+    }
+  } catch { /* optional storage */ }
+}
+
 /**
  * Load GTM immediately for ad/campaign/in-app-browser traffic so Meta Pixel and
  * Google Ads PageView tags fire before mobile visitors bounce; for organic
@@ -60,6 +119,8 @@ function isImmediateTrackingVisit() {
  */
 export function GtmLoader() {
   useEffect(() => {
+    captureMetaClickId();
+
     if (window.__dreamfaceGtmLoaded) return;
 
     if (isImmediateTrackingVisit()) {

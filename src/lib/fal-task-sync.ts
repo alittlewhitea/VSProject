@@ -5,10 +5,11 @@ import { isTerminalTaskStatus, providerPollTargets } from "./generation-task-gua
 import { settleGenerationTask } from "./generation-task-settlement";
 import {recoverGenerationTracking} from "./generation-recovery";
 import {hasProviderIntegration} from "./retired-providers";
+import {dispatchMetaGenerationCompleted, type MetaRequestContext} from "./meta-capi";
 
 export type FalTask = {
   id: string; user_id: string; status: "queued" | "running" | "completed" | "failed";
-  provider?: string; estimated_credits: number; status_url?: string | null; response_url?: string | null;
+  mode?: string | null; provider?: string; transport?: string | null; estimated_credits: number; status_url?: string | null; response_url?: string | null;
   provider_request_id?: string | null; output_url?: string | null; raw_result?: unknown;
   failure_code?: string | null; failure_reason?: string | null; created_at?: string;
   request_settings?: Record<string,any> | null;
@@ -29,7 +30,7 @@ export function taskSyncResponse(task: FalTask, refund: Record<string, unknown> 
 }
 
 /** Shared by explicit polling, task history sync and cron; settlement is atomic. */
-export async function syncFalTask(admin: Storage, task: FalTask, falKey: string, timeoutMs = 5000) {
+export async function syncFalTask(admin: Storage, task: FalTask, falKey: string, timeoutMs = 5000, requestContext?: MetaRequestContext | null) {
   if (isTerminalTaskStatus(task.status)) return taskSyncResponse(task);
   if(!hasProviderIntegration(task.provider))return taskSyncResponse({...task,failure_code:"model_retired",failure_reason:"This model has been retired. Contact support for any unresolved historical task."});
   if(!providerPollTargets(task)&&task.request_settings?.provider_attempts) {
@@ -95,6 +96,15 @@ export async function syncFalTask(admin: Storage, task: FalTask, falKey: string,
       failure_code: failure?.code || null, failure_reason: failure ? formatFalFailureReason(failure, task.estimated_credits, refund) : null,
       last_checked_at: now, updated_at: now
     }, refund);
+    if (settled.applied && !failed && settled.task?.transport !== "mock" && task.transport !== "mock") {
+      dispatchMetaGenerationCompleted({
+        userId: task.user_id,
+        taskId: task.id,
+        mode: typeof settled.task?.mode === "string" ? settled.task.mode : task.mode || null,
+        provider: task.provider || null,
+        requestContext
+      });
+    }
     return taskSyncResponse(settled.task as FalTask, { balance: settled.balance, refundLedgerId: settled.refundLedgerId, refundedCredits: settled.refundedCredits });
   } catch {
     // Record fair polling progress; uncertainty never means "failed/refunded".

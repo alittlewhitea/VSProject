@@ -57,6 +57,7 @@ import { reserveGenerationTask, GenerationCapacityError } from "../../../lib/gen
 import { isRetiredProvider } from "../../../lib/retired-providers";
 import { readRequestJson, RequestBodyError } from "../../../lib/request-body";
 import { settleGenerationTask } from "../../../lib/generation-task-settlement";
+import { extractMetaRequestContext, saveUserMetaAttribution } from "../../../lib/meta-capi";
 import { prepareAvatarAudio, AvatarAudioError } from "../../../lib/avatar-audio";
 import { signGenerationMedia, StudioMediaError } from "../../../lib/r2-studio-media";
 import { TOPAZ_VIDEO_ENDPOINT, TOPAZ_VIDEO_PROVIDER, TOPAZ_VIDEO_WORKFLOW, buildTopazVideoInput, parseTopazVideoOptions, topazVideoQuote, type TopazVideoOptions } from "../../../lib/topaz-video-upscale";
@@ -855,6 +856,7 @@ export async function POST(request: Request) {
     if (!user) {
       return NextResponse.json({ error: "Unauthorized. Invalid or missing Supabase access token." }, { status: 401 });
     }
+    void saveUserMetaAttribution(user.id, extractMetaRequestContext(request.headers, null, "/studio"));
 
     const body = await readRequestJson(request, 64 * 1024 * 1024);
 

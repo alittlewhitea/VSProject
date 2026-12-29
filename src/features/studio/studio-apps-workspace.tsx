@@ -1109,7 +1109,7 @@ function PetSingDanceWorkbench({ model }: { model: StudioController }) {
 
       if (finalStatus === "COMPLETED") {
         if (!unmountedRef.current) setStatusMessage(copy.stageCompleted);
-        trackEvent("generation_completed", { mode: "video", provider, studio_app: PET_APP_ID, task_id: payload.taskId, transport: "real" }, liveToken);
+        trackEvent("generation_completed", { mode: "video", provider, studio_app: PET_APP_ID, task_id: payload.taskId, event_id: `gen_${payload.taskId}`, transport: "real" }, liveToken);
       } else if (finalStatus) {
         setTasks((prev) =>
           prev.map((task) =>

@@ -6,6 +6,7 @@ import { STATUS_LIMITS, firstExceededLimit, rateLimitHeaders } from "../../../..
 import { consumeRateLimit } from "../../../../lib/request-security";
 import { syncFalTask, taskSyncResponse, type FalTask } from "../../../../lib/fal-task-sync";
 import { settleGenerationTask } from "../../../../lib/generation-task-settlement";
+import { extractMetaRequestContext } from "../../../../lib/meta-capi";
 
 export async function GET(request: Request) {
   try {
@@ -30,6 +31,7 @@ export async function GET(request: Request) {
       const settled = await settleGenerationTask(admin, user.id, taskId, { status: mockStatus as "completed" | "failed", updated_at: new Date().toISOString() }, mockStatus === "failed" ? task.estimated_credits : 0);
       return NextResponse.json(taskSyncResponse(settled.task as FalTask, { refundedCredits: settled.refundedCredits, balance: settled.balance }));
     }
-    return NextResponse.json(await syncFalTask(admin, task, process.env.FAL_KEY || "", 15000));
+    const metaContext = extractMetaRequestContext(request.headers, null, "/studio");
+    return NextResponse.json(await syncFalTask(admin, task, process.env.FAL_KEY || "", 15000, metaContext));
   } catch { return NextResponse.json({ error: "Unable to check this task. Please try again.", code: "task_status_unavailable" }, { status: 503 }); }
 }

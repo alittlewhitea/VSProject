@@ -49,7 +49,8 @@ const canonical=(resultStatus=providerStatus)=>({id:'ORDER1234',status:resultSta
 const capture=load('src/app/api/billing/paypal/capture/route.ts',{
  'next/server':{NextResponse:Response},
  '../../../../../lib/paypal':{capturePayPalOrder:async()=>{captureCalls++;if(captureFails)throw new Error('Already captured / network ambiguity');return canonical('COMPLETED');},getPayPalOrder:async()=>canonical()},
- '../../../../../lib/credits':{addCredits:async(_db,_user,credits,_reason,key)=>{if(!ledger.has(key)){ledger.add(key);granted+=credits;}}},
+ '../../../../../lib/credits':{addCreditsWithStatus:async(_db,_user,credits,_reason,key)=>{const applied=!ledger.has(key);if(applied){ledger.add(key);granted+=credits;}return {balance:granted,applied,duplicate:!applied};}},
+ '../../../../../lib/meta-capi':{dispatchMetaPurchase:()=>{},extractMetaRequestContext:()=>({}),saveUserMetaAttribution:async()=>false},
  '../../../../../lib/server-auth':{getUserFromBearerToken:async()=>authenticated?{id:'owner'}:null},
  '../../../../../lib/supabase-admin':{createSupabaseAdminClient:()=>admin},
  '../../../../../lib/request-security':{consumeRateLimit:async()=>({allowed})}

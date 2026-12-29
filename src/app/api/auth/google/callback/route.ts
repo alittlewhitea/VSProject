@@ -14,6 +14,7 @@ import { authCompletionPath } from "../../../../../lib/auth-navigation";
 import { setLoginSuccessReceipt } from "../../../../../lib/login-success-receipt";
 import { GROWTH_COOKIE, recordSignupAttribution } from "../../../../../lib/growth-attribution";
 import { syncOptedInContactToBrevo } from "../../../../../lib/brevo-marketing";
+import { dispatchMetaCompleteRegistration, extractMetaRequestContext, saveUserMetaAttribution } from "../../../../../lib/meta-capi";
 
 const STATE_COOKIE = "dreamface_google_state";
 
@@ -137,8 +138,19 @@ export async function GET(request: NextRequest) {
       maxAge: 365 * 24 * 60 * 60
     });
   }
-  setLoginSuccessReceipt(cookieStore, session, "google");
-
   const next = safeInternalPath(state.next);
+  const metaContext = extractMetaRequestContext(request.headers, cookieStore, next);
+  await saveUserMetaAttribution(user.id, metaContext).catch(() => false);
+  const loginReceipt = setLoginSuccessReceipt(cookieStore, session, "google", { isNew: user.isNew });
+  if (user.isNew && loginReceipt?.id) {
+    dispatchMetaCompleteRegistration({
+      userId: user.id,
+      email: user.email,
+      eventId: loginReceipt.id,
+      requestContext: metaContext,
+      eventSourceUrl: metaContext.eventSourceUrl || next
+    });
+  }
+
   return NextResponse.redirect(redirectUrl(request, state.popup ? authCompletionPath(next) : next));
 }

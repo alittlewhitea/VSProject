@@ -1,13 +1,16 @@
-import { addCredits } from "./credits";
+import { addCreditsWithStatus } from "./credits";
 import { getSubscriptionPlanPriceByAmountCents } from "./billing";
 import { getPayPalOrder, listPayPalSubscriptionTransactions } from "./paypal";
 import { recordPaymentIncident } from "./payment-incidents";
 import { syncPayPalSubscription } from "./subscriptions";
+import { dispatchMetaPurchase } from "./meta-capi";
 
 type PendingPurchase = {
   id: number | string;
   user_id: string;
+  pack_id?: string | null;
   provider_order_id: string | null;
+  provider_transaction_id?: string | null;
   provider_capture_id: string | null;
   credits: number;
   amount_cents: number;
@@ -31,7 +34,7 @@ function moneyToCents(value: string | undefined) {
 
 export async function reconcilePayPalBilling(admin: any, limit = 100) {
   const purchaseResult = await admin.from("credit_purchases")
-    .select("id,user_id,provider_order_id,provider_capture_id,credits,amount_cents,currency,status")
+    .select("id,user_id,pack_id,provider_order_id,provider_transaction_id,provider_capture_id,credits,amount_cents,currency,status")
     .eq("payment_provider", "paypal")
     .in("status", ["created", "pending", "payment_capture_pending"])
     .order("created_at", { ascending: true })
@@ -77,12 +80,22 @@ export async function reconcilePayPalBilling(admin: any, limit = 100) {
         });
         continue;
       }
-      await addCredits(admin, purchase.user_id, Number(purchase.credits), "payment_purchase", `paypal:capture:${capture.id}`);
+      const grant = await addCreditsWithStatus(admin, purchase.user_id, Number(purchase.credits), "payment_purchase", `paypal:capture:${capture.id}`);
       await admin.from("credit_purchases").update({
         provider_capture_id: capture.id,
         status: "completed",
         updated_at: new Date().toISOString()
       }).eq("id", purchase.id).throwOnError();
+      if (grant.applied) {
+        dispatchMetaPurchase({
+          userId: purchase.user_id,
+          transactionId: purchase.provider_transaction_id || purchase.provider_order_id || capture.id,
+          amountCents: Number(purchase.amount_cents),
+          currency: String(purchase.currency || "USD"),
+          packId: purchase.pack_id || null,
+          paymentProvider: "paypal"
+        });
+      }
       summary.purchasesCompleted += 1;
     } catch (error) {
       summary.errors.push({
@@ -144,13 +157,23 @@ export async function reconcilePayPalBilling(admin: any, limit = 100) {
           .eq("reference_id", `paypal:sale:${transaction.id}`)
           .maybeSingle();
         if (before.error) throw before.error;
-        await addCredits(admin, row.user_id, configured.price.credits, "payment_subscription", `paypal:sale:${transaction.id}`);
+        const grant = await addCreditsWithStatus(admin, row.user_id, configured.price.credits, "payment_subscription", `paypal:sale:${transaction.id}`);
         await admin.from("credit_purchases").update({
           status: "completed",
           updated_at: new Date().toISOString()
         }).eq("payment_provider", "paypal")
           .eq("provider_transaction_id", transaction.id)
           .throwOnError();
+        if (grant.applied) {
+          dispatchMetaPurchase({
+            userId: row.user_id,
+            transactionId: transaction.id,
+            amountCents: configured.price.amountCents,
+            currency: "USD",
+            packId: `subscription:${configured.plan.id}:${configured.cycle}`,
+            paymentProvider: "paypal"
+          });
+        }
         if (!before.data) summary.subscriptionPaymentsCompleted += 1;
       }
     } catch (error) {

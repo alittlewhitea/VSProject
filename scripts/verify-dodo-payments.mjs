@@ -73,7 +73,7 @@ const payment = () => ({ payment_id: 'pay_TEST', checkout_session_id: 'cks_TEST'
   product_cart: [{ product_id: 'pdt_STARTER', quantity: 1 }], subscription_ids: [], refunds: [], disputes: [], is_update_payment_method: false });
 let canonical = payment(), apiReads = 0;
 const client = { payments: { retrieve: async id => { apiReads++; assert.equal(id, 'pay_TEST'); return canonical; } }, checkoutSessions: { retrieve: async () => ({ payment_id: 'pay_TEST', payment_status: 'succeeded' }) } };
-const service = load('src/lib/dodo-credit-payments.ts', { './mysql': mysql, './dodo': { ...dodo, getDodoClient: () => client } });
+const service = load('src/lib/dodo-credit-payments.ts', { './mysql': mysql, './dodo': { ...dodo, getDodoClient: () => client }, './meta-capi': { dispatchMetaPurchase: () => {} } });
 
 await Promise.all(Array.from({ length: 5 }, (_, i) => service.applyDodoPayment(payment(), { id: 'evt_' + i, type: 'payment.succeeded' })));
 assert.equal(state.balance, 900); assert.equal(state.ledger.length, 1); assert.equal(state.receipts.length, 5);
@@ -220,7 +220,7 @@ const pausedCheckout=load('src/app/api/billing/checkout/route.ts', {
 for(const packId of ['starter','creator','studio','pro-topup'])assert.equal((await pausedCheckout.POST(request({...body,packId}))).status,503);
 assert.equal((await pausedCheckout.POST(request({...body,provider:'paypal'}))).status,200);
 // Existing signed confirmations and owner-only payment recovery still work while paused.
-const pausedService=load('src/lib/dodo-credit-payments.ts', {'./mysql':mysql,'./dodo':{...pausedDodo,getDodoClient:()=>client}});
+const pausedService=load('src/lib/dodo-credit-payments.ts', {'./mysql':mysql,'./dodo':{...pausedDodo,getDodoClient:()=>client},'./meta-capi':{dispatchMetaPurchase:()=>{}}});
 state=initial();assert.equal((await pausedService.syncDodoCheckout('user-test',checkoutId)).completed,true);
 const pausedWebhook=load('src/app/api/billing/dodo/webhook/route.ts', {'../../../../../lib/dodo':pausedDodo,'../../../../../lib/dodo-credit-payments':pausedService});
 state=initial();assert.equal((await pausedWebhook.POST(signedRequest(event))).status,200);assert.equal(state.balance,900);

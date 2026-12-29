@@ -1,9 +1,10 @@
 import { NextResponse } from "next/server";
 import { capturePayPalOrder, getPayPalOrder } from "../../../../../lib/paypal";
-import { addCredits } from "../../../../../lib/credits";
+import { addCreditsWithStatus } from "../../../../../lib/credits";
 import { getUserFromBearerToken } from "../../../../../lib/server-auth";
 import { createSupabaseAdminClient } from "../../../../../lib/supabase-admin";
 import { consumeRateLimit } from "../../../../../lib/request-security";
+import { dispatchMetaPurchase, extractMetaRequestContext, saveUserMetaAttribution } from "../../../../../lib/meta-capi";
 
 function moneyToCents(value: string | undefined) {
   const parsed = Number(value);
@@ -48,7 +49,7 @@ export async function POST(request: Request) {
       packId: purchaseRow.pack_id, credits: Number(purchaseRow.credits), amountCents: Number(purchaseRow.amount_cents), currency: String(purchaseRow.currency).toUpperCase() });
 
     if (purchaseRow.status === "completed" && purchaseRow.provider_capture_id) {
-      await addCredits(
+      await addCreditsWithStatus(
         admin,
         user.id,
         Number(purchaseRow.credits),
@@ -96,12 +97,25 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "PayPal payment amount does not match the order." }, { status: 400 });
     }
 
-    await addCredits(admin, user.id, Number(purchaseRow.credits), "payment_purchase", `paypal:capture:${capture.id}`);
+    const creditGrant = await addCreditsWithStatus(admin, user.id, Number(purchaseRow.credits), "payment_purchase", `paypal:capture:${capture.id}`);
     await admin.from("credit_purchases").update({
       provider_capture_id: capture.id,
       status: "completed",
       updated_at: new Date().toISOString()
     }).eq("id", purchaseRow.id).throwOnError();
+    if (creditGrant.applied) {
+      const metaContext = extractMetaRequestContext(request.headers, null, "/billing");
+      void saveUserMetaAttribution(user.id, metaContext);
+      dispatchMetaPurchase({
+        userId: user.id,
+        transactionId: orderId,
+        amountCents: Number(purchaseRow.amount_cents),
+        currency: String(purchaseRow.currency || "USD"),
+        packId: purchaseRow.pack_id,
+        paymentProvider: "paypal",
+        requestContext: metaContext
+      });
+    }
     return NextResponse.json(receipt(capture.id));
   } catch (error) {
     return NextResponse.json({ error: error instanceof Error ? error.message : "Unable to capture PayPal order." }, { status: 500 });
