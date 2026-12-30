@@ -21,7 +21,9 @@ const emailSubmitClass = "mt-4 min-h-[56px] w-full rounded-[1.1rem] bg-[#08bdf2]
 function AuthContent() {
   const t = useTranslations();
   const locale = useLocale();
-  const copy = authDialogCopy(isLocale(locale) ? locale : "en");
+  const safeLocale = isLocale(locale) ? locale : "en";
+  const homeHref = `/${safeLocale}`;
+  const copy = authDialogCopy(safeLocale);
   const router = useRouter();
   const sp = useSearchParams();
   const nextPath = authPostLoginPath(sp.get("next") || "/studio?mode=image&workflow=text-to-image");
@@ -74,10 +76,10 @@ function AuthContent() {
 
       <div className="relative mx-auto max-w-[1240px]">
         <header className="flex items-center justify-between rounded-[1.35rem] border border-black/[0.06] bg-white/78 px-4 py-3 shadow-[0_14px_34px_rgba(18,24,40,0.06)] backdrop-blur sm:rounded-[1.8rem] sm:px-6">
-          <Link href="/" className="text-xl font-black tracking-tight text-[#171719] sm:text-2xl">
+          <Link href={homeHref} className="text-xl font-black tracking-tight text-[#171719] sm:text-2xl">
             {t("auth.brand")}
           </Link>
-          <Link href="/" className="rounded-full border border-black/[0.08] bg-white px-4 py-2 text-sm font-bold text-[#2f2f32] shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
+          <Link href={homeHref} className="rounded-full border border-black/[0.08] bg-white px-4 py-2 text-sm font-bold text-[#2f2f32] shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
             {t("auth.backHome")}
           </Link>
         </header>

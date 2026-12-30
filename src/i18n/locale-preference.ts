@@ -60,4 +60,12 @@ export function createLocalePreferenceResolver<T extends string>(
   };
 }
 
+/** Self-contained search/AI crawler detector shared between Next middleware and the edge Worker. */
+export function isSearchCrawlerUserAgent(userAgent: string | null | undefined): boolean {
+  if (!userAgent) return false;
+  return /Googlebot|Google-InspectionTool|[\w-]+-Google|Google-[\w-]+|Bingbot|BingPreview|Applebot|DuckDuckBot|Yandex(?:Bot|Images|MobileBot|AccessibilityBot|Media|Video|News)?|Baiduspider|Slurp|Sogou|Yeti|OAI-SearchBot|ChatGPT-User|PerplexityBot|ClaudeBot|Claude-SearchBot|Google-Extended/i.test(
+    userAgent
+  );
+}
+
 export const resolveRequestLocale = createLocalePreferenceResolver(locales, defaultLocale, localeCookieKey);

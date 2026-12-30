@@ -107,7 +107,7 @@ export async function SiteFooter({ theme = "obsidian" }: { theme?: "default" | "
       <div className="grid gap-8 lg:grid-cols-[1.35fr_2.65fr] lg:gap-12">
         <div className="flex flex-col justify-between">
           <div>
-            <Link href={locale === defaultLocale ? "/" : `/${locale}`} className="inline-flex items-center gap-3">
+            <Link href={`/${locale}`} className="inline-flex items-center gap-3">
               <BrandMark
                 loading="lazy"
                 alt={t("footer.brand")}
@@ -183,7 +183,7 @@ export async function SiteFooter({ theme = "obsidian" }: { theme?: "default" | "
                 </Link>
               </li>
               <li>
-                <Link href={lp("/price")} className={linkCls}>
+                <Link href={`/${locale}/price`} className={linkCls}>
                   {t("nav.pricing")}
                 </Link>
               </li>

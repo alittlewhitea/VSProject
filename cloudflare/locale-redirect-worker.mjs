@@ -64,8 +64,14 @@ function createLocalePreferenceResolver(supportedLocales, fallback, cookieName) 
         return fallback;
     };
 }
+function isSearchCrawlerUserAgent(userAgent) {
+    if (!userAgent)
+        return false;
+    return /Googlebot|Google-InspectionTool|[\w-]+-Google|Google-[\w-]+|Bingbot|BingPreview|Applebot|DuckDuckBot|Yandex(?:Bot|Images|MobileBot|AccessibilityBot|Media|Video|News)?|Baiduspider|Slurp|Sogou|Yeti|OAI-SearchBot|ChatGPT-User|PerplexityBot|ClaudeBot|Claude-SearchBot|Google-Extended/i.test(userAgent);
+}
 
-const resolveLocale = createLocalePreferenceResolver(["en","zh-CN","zh-TW","pt-BR","ru","vi","de","fr","ja","th","nl","he","ko","es","it","ar"], "en", "dreamface_locale");
+const DEFAULT_LOCALE = "en";
+const resolveLocale = createLocalePreferenceResolver(["en","zh-CN","zh-TW","pt-BR","ru","vi","de","fr","ja","th","nl","he","ko","es","it","ar"], DEFAULT_LOCALE, "dreamface_locale");
 
 export default {
   async fetch(request, _env, context) {
@@ -79,15 +85,48 @@ export default {
 
     // A root GET/HEAD can safely fall back to the matching Next.js middleware.
     context?.passThroughOnException?.();
+    const isCrawler = isSearchCrawlerUserAgent(request.headers.get("user-agent"));
+    const isHttp = url.protocol === "http:";
     url.protocol = "https:";
     url.port = "";
+
+    // Search crawlers always receive a direct 301 to the canonical x-default home (/en)
+    // from both http:// and https:// so root URLs consolidate into a single canonical index entry.
+    if (isCrawler) {
+      url.pathname = "/" + DEFAULT_LOCALE;
+      return new Response(null, {
+        status: 301,
+        headers: {
+          "Location": url.toString(),
+          "Cache-Control": "private, no-store",
+          "Vary": "Accept-Language, Cookie, User-Agent",
+          "X-DreamFace-Locale-Redirect": "edge"
+        }
+      });
+    }
+
+    // Always upgrade http:// -> https:// permanently with 301 (keeping "/" so browsers
+    // do not permanently cache a language choice on http://), then https:// performs 307 locale routing.
+    if (isHttp) {
+      return new Response(null, {
+        status: 301,
+        headers: {
+          "Location": url.toString(),
+          "Cache-Control": "private, no-store",
+          "Vary": "Accept-Language, Cookie, User-Agent",
+          "Strict-Transport-Security": "max-age=31536000",
+          "X-DreamFace-Locale-Redirect": "edge"
+        }
+      });
+    }
+
     url.pathname = "/" + resolveLocale(request.headers);
     return new Response(null, {
       status: 307,
       headers: {
         "Location": url.toString(),
         "Cache-Control": "private, no-store",
-        "Vary": "Accept-Language, Cookie",
+        "Vary": "Accept-Language, Cookie, User-Agent",
         "X-DreamFace-Locale-Redirect": "edge"
       }
     });

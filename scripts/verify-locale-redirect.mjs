@@ -74,11 +74,40 @@ try {
       assert.match(response.headers.get('cache-control'), /no-store/);
       assert.equal(response.headers.has('set-cookie'), false, 'Automatic selection must not overwrite the user preference');
     }
-    assert.equal(edge.headers.get('vary'), 'Accept-Language, Cookie');
+    assert.equal(edge.headers.get('vary'), 'Accept-Language, Cookie, User-Agent');
     assert.equal(edge.headers.get('x-dreamface-locale-redirect'), 'edge');
     assert.equal(origin.headers.get('x-dreamface-locale-redirect'), 'origin');
     assert.equal(upstreamCalls, before, 'A root edge redirect never reaches the origin');
     assert.equal(fallbackEnabled, true);
+  }
+
+  // Search crawlers receive a direct 301 to canonical /en (from both https:// and http://)
+  // regardless of Accept-Language or Cookie, and /price also 301s to /en/price on origin.
+  for (const botUa of [
+    'Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)',
+    'Mozilla/5.0 (Linux; Android 6.0.1; Nexus 5X Build/MMB29P) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Mobile Safari/537.36 (compatible; Google-InspectionTool/1.0;)',
+    'Mozilla/5.0 (compatible; bingbot/2.0; +http://www.bing.com/bingbot.htm)',
+    'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_5) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/13.1.1 Safari/605.1.15 (Applebot/0.1; +http://www.apple.com/go/applebot)',
+    'DuckDuckBot/1.1; (+http://duckduckgo.com/duckduckbot.html)',
+    'Mozilla/5.0 (compatible; YandexBot/3.0; +http://yandex.com/bots)',
+    'OAI-SearchBot/1.0; +https://openai.com/searchbot'
+  ]) {
+    const botHeaders = { 'user-agent': botUa, 'accept-language': 'es-ES,es;q=0.9', cookie: 'dreamface_locale=fr' };
+    for (const rootUrl of ['https://dreamface.io/', 'http://dreamface.io/']) {
+      const edgeBot = await worker.fetch(new Request(rootUrl, { headers: botHeaders }), {}, { passThroughOnException() {} });
+      assert.equal(edgeBot.status, 301, `Edge bot 301 failed for ${rootUrl} (${botUa})`);
+      assert.equal(edgeBot.headers.get('location'), 'https://dreamface.io/en');
+      assert.equal(edgeBot.headers.get('vary'), 'Accept-Language, Cookie, User-Agent');
+      assert.match(edgeBot.headers.get('cache-control'), /no-store/);
+    }
+    const originRootBot = middleware(new NextRequest('https://dreamface.io/', { headers: botHeaders }));
+    assert.equal(originRootBot.status, 301);
+    assert.equal(originRootBot.headers.get('location'), 'https://dreamface.io/en');
+    assert.equal(originRootBot.headers.get('vary'), 'Accept-Language, Cookie, User-Agent');
+
+    const originPriceBot = middleware(new NextRequest('https://dreamface.io/price', { headers: botHeaders }));
+    assert.equal(originPriceBot.status, 301);
+    assert.equal(originPriceBot.headers.get('location'), 'https://dreamface.io/en/price');
   }
 
   for (const path of ['/price', '/auth', '/billing']) {
@@ -105,7 +134,9 @@ try {
     else process.env.NODE_ENV = previousEnv;
   }
   const head = await worker.fetch(new Request('http://dreamface.io/?gclid=fixture', { method: 'HEAD', headers: { 'accept-language': 'fr' } }));
-  assert.equal(head.headers.get('location'), 'https://dreamface.io/fr?gclid=fixture');
+  assert.equal(head.status, 301, 'Normal-user http:// root permanently upgrades to https:// root before locale routing');
+  assert.equal(head.headers.get('location'), 'https://dreamface.io/?gclid=fixture');
+  assert.equal(head.headers.get('strict-transport-security'), 'max-age=31536000');
   assert.equal(await head.text(), '');
 
   upstreamResponse = new Response('origin fixture', { headers: { 'Cache-Control': 'private, no-store', 'Set-Cookie': 'fixture=value; HttpOnly', ETag: 'fixture-etag' } });

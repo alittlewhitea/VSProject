@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { defaultLocale, getLocaleFromPathname, withLocalePrefix } from "./i18n/routing";
 import { canCacheMarketingRequest, PRIVATE_PAGE_CACHE_CONTROL } from "./lib/marketing-cache-policy";
-import { resolveRequestLocale } from "./i18n/locale-preference";
+import { isSearchCrawlerUserAgent, resolveRequestLocale } from "./i18n/locale-preference";
 import { siteUrl } from "./lib/site-url";
 
 const DEPLOYMENT_ID = process.env.NEXT_PUBLIC_DEPLOYMENT_ID || process.env.NEXT_DEPLOYMENT_ID || "local";
@@ -17,17 +17,17 @@ function withRuntimeHeaders(response: NextResponse, publicPage = false) {
   return response;
 }
 
-function redirectFromOrigin(url: NextRequest["nextUrl"], headers: Headers) {
+function redirectFromOrigin(url: NextRequest["nextUrl"], headers: Headers, status: 301 | 307 = 307) {
   if (["localhost", "127.0.0.1", "[::1]"].includes(url.hostname)) {
     const publicUrl = new URL(siteUrl());
     const publicHost = headers.get("host") === publicUrl.host || headers.get("x-forwarded-host") === publicUrl.host;
     if (publicHost || (process.env.NODE_ENV === "production" && url.protocol === "https:")) {
       publicUrl.pathname = url.pathname;
       publicUrl.search = url.search;
-      return NextResponse.redirect(publicUrl);
+      return NextResponse.redirect(publicUrl, status);
     }
   }
-  return NextResponse.redirect(url);
+  return NextResponse.redirect(url, status);
 }
 
 export function middleware(request: NextRequest) {
@@ -42,9 +42,12 @@ export function middleware(request: NextRequest) {
   const redirectTargets = new Set(["/", "/price", "/auth", "/billing"]);
   if (redirectTargets.has(pathname) && (request.method === "GET" || request.method === "HEAD")) {
     const redirectUrl = url.clone();
-    redirectUrl.pathname = withLocalePrefix(resolveRequestLocale(request.headers), pathname);
-    const response = withRuntimeHeaders(redirectFromOrigin(redirectUrl, request.headers));
-    response.headers.set("Vary", "Accept-Language, Cookie");
+    const isCrawler = isSearchCrawlerUserAgent(request.headers.get("user-agent"));
+    const canonicalBotTarget = isCrawler && (pathname === "/" || pathname === "/price");
+    const targetLocale = canonicalBotTarget ? defaultLocale : resolveRequestLocale(request.headers);
+    redirectUrl.pathname = withLocalePrefix(targetLocale, pathname);
+    const response = withRuntimeHeaders(redirectFromOrigin(redirectUrl, request.headers, canonicalBotTarget ? 301 : 307));
+    response.headers.set("Vary", "Accept-Language, Cookie, User-Agent");
     response.headers.set("X-DreamFace-Locale-Redirect", "origin");
     return response;
   }

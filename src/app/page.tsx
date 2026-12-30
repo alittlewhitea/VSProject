@@ -51,7 +51,7 @@ export default async function HomePage() {
   const galleryItems = await fetchHealthyHomeGalleryItems()
     .then((rows) => rows.map(mapGalleryRow))
     .catch(() => []);
-  const priceHref = locale === defaultLocale ? "/price" : `/${locale}/price`;
+  const priceHref = `/${locale}/price`;
   const trialPlan = {
     name: t("home.pricing.trial.name"),
     price: t("home.pricing.trial.price"),
@@ -121,7 +121,7 @@ export default async function HomePage() {
       {
         "@type": "WebSite",
         "@id": `${baseUrl}/#website`,
-        url: `${baseUrl}/`,
+        url: `${baseUrl}/${locale}`,
         name: "DreamFace",
         alternateName: ["DreamFace AI", "dreamface.io"]
       },
@@ -131,7 +131,7 @@ export default async function HomePage() {
         name: "DreamFace",
         legalName: "Dreamface LTD",
         alternateName: "DreamFace AI",
-        url: `${baseUrl}/`,
+        url: `${baseUrl}/en`,
         email: "support@dreamface.io",
         address: {
           "@type": "PostalAddress",
