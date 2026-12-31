@@ -1,5 +1,6 @@
 import { GEMINI_TTS_PROVIDER } from "../../lib/gemini-tts";
-import { MUSE_VIDEO_2_PROVIDER } from "../../lib/muse-video";
+import { HAPPY_WAN_PROVIDER } from "../../lib/happy-wan";
+import { MUSE_VIDEO_2_PROVIDER, isMuseVideo2Promotion } from "../../lib/muse-video";
 import { MUSE_IMAGE_2_PROVIDER } from "../../lib/muse-image";
 import { SEEDREAM_55_PROVIDER } from "../../lib/seedream-55";
 import { HEYGEN_VOICE_PROVIDER } from "../../lib/heygen-voice";
@@ -370,8 +371,19 @@ export const WORKFLOW_META: Record<
   }
 };
 
-export function lastModelStorageKey(workflow: StudioWorkflow) {
+export function recommendedProviderForWorkflow(workflow: StudioWorkflow, pricingTime = Date.now()): string {
+  if (!isMuseVideo2Promotion(pricingTime)) {
+    if (workflow === "text-to-video" || workflow === "image-to-video") return "grok-video";
+    if (workflow === "reference-to-video") return HAPPY_WAN_PROVIDER;
+  }
+  return WORKFLOW_META[workflow].recommendedProvider;
+}
+
+export function lastModelStorageKey(workflow: StudioWorkflow, pricingTime = Date.now()) {
   // Introduce updated defaults once, then continue remembering explicit choices.
+  if (!isMuseVideo2Promotion(pricingTime) && ["text-to-video", "image-to-video", "reference-to-video"].includes(workflow)) {
+    return `${LAST_MODEL_STORAGE_PREFIX}:${workflow}:v3`;
+  }
   return `${LAST_MODEL_STORAGE_PREFIX}:${workflow}${["text-to-image", "image-to-image", "text-to-video", "image-to-video", "text-to-audio", "avatar-video"].includes(workflow) ? ":v2" : ""}`;
 }
 
@@ -621,10 +633,14 @@ export function workflowForMode(mode: StudioMode, workflow: string | null): Stud
   return workflow === "reference-to-video" ? "reference-to-video" : workflow === "image-to-video" ? "image-to-video" : "text-to-video";
 }
 
-export function providerForWorkflow(workflow: StudioWorkflow, requestedProvider?: string | null) {
+export function providerForWorkflow(workflow: StudioWorkflow, requestedProvider?: string | null, pricingTime = Date.now()) {
   if(requestedProvider) requestedProvider=normalizeGptImageProvider(requestedProvider);
   const meta = WORKFLOW_META[workflow];
   if (requestedProvider && meta.providers.includes(requestedProvider)) return requestedProvider;
+  if (!isMuseVideo2Promotion(pricingTime)) {
+    if (workflow === "text-to-video" || workflow === "image-to-video") return "grok-video";
+    if (workflow === "reference-to-video") return HAPPY_WAN_PROVIDER;
+  }
   return meta.recommendedProvider;
 }
 

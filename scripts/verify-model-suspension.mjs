@@ -36,12 +36,13 @@ const selectors=load('src/features/studio/studio-workspace-config.ts');
 const workflows=selectors.WORKFLOW_META;
 const normalizeGptImageProvider=load('src/lib/gpt-image-models.ts').normalizeGptImageProvider;
 for(const workflow of Object.keys(workflows)) {
+  const expectedDefault=selectors.recommendedProviderForWorkflow(workflow);
   assert.ok(!workflows[workflow].providers.includes('dreamface-io-video'));
-  assert.equal(selectors.providerForWorkflow(workflow,'dreamface-io-video'),workflows[workflow].recommendedProvider);
+  assert.equal(selectors.providerForWorkflow(workflow,'dreamface-io-video'),expectedDefault);
   assert.ok(!workflows[workflow].providers.includes('mischief-video'));
-  assert.equal(selectors.providerForWorkflow(workflow,'mischief-video'),workflows[workflow].recommendedProvider);
+  assert.equal(selectors.providerForWorkflow(workflow,'mischief-video'),expectedDefault);
   assert.ok(!workflows[workflow].providers.includes('veo-video'));
-  assert.equal(selectors.providerForWorkflow(workflow,'veo-video'),workflows[workflow].recommendedProvider);
+  assert.equal(selectors.providerForWorkflow(workflow,'veo-video'),expectedDefault);
 }
 for(const mode of ['image','video','avatar','audio'])assert.equal(selectors.isProviderAllowedForMode('dreamface-io-video',mode),false);
 for(const mode of ['image','video','avatar','audio'])assert.equal(selectors.isProviderAllowedForMode('mischief-video',mode),false);
@@ -49,9 +50,9 @@ for(const mode of ['image','video','avatar','audio'])assert.equal(selectors.isPr
 const NextResponse={json:(body,options={})=>({status:options.status||200,body})};
 const route=readFileSync('src/app/api/generate/route.ts','utf8');
 const prefix=route.slice(route.indexOf('export async function POST'),route.indexOf('    const taskId = generationTaskId'));
-const post=new Function('getUserFromBearerToken','isValidBody','isRetiredProvider','NextResponse','exports','normalizeGptImageProvider','MISCHIEF_PROVIDER','MISCHIEF_RETIRED','readRequestJson',
+const post=new Function('getUserFromBearerToken','isValidBody','isRetiredProvider','NextResponse','exports','normalizeGptImageProvider','MISCHIEF_PROVIDER','MISCHIEF_RETIRED','readRequestJson','saveUserMetaAttribution','extractMetaRequestContext',
  compile(prefix+"throw new Error('Retired request reached generation processing'); } catch(error) { throw error; } }")+'\nreturn exports.POST;')(
- async()=>({id:'fixture'}),()=>true,load('src/lib/retired-providers.ts').isRetiredProvider,NextResponse,{},normalizeGptImageProvider,'mischief-video',true,async request=>request.json());
+ async()=>({id:'fixture'}),()=>true,load('src/lib/retired-providers.ts').isRetiredProvider,NextResponse,{},normalizeGptImageProvider,'mischief-video',true,async request=>request.json(),async()=>false,()=>({}));
 for(const provider of ['dreamface-io-video','mischief-video','veo-video'])for(const mode of ['video','avatar','image','audio']) {
  const result=await post({headers:new Headers(),json:async()=>({mode,provider})});assert.equal(result.status,410);assert.equal(result.body.code,'model_retired');
 }

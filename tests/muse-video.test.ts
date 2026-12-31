@@ -15,7 +15,8 @@ import { creditsFromFalUsd, estimateGenerationCostUsd, estimateGenerationCredits
 import { seedModelCreditsFromCostUsd } from "../src/lib/seed-model-pricing";
 import { normalizeBillableRequest } from "../src/lib/generation-billing-normalize";
 import { videoSupportsEndFrame } from "../src/lib/video-keyframes";
-import { WORKFLOW_META } from "../src/features/studio/studio-workspace-config";
+import { HAPPY_WAN_PROVIDER, isHappyWanPromotion } from "../src/lib/happy-wan";
+import { WORKFLOW_META, lastModelStorageKey, providerForWorkflow, recommendedProviderForWorkflow } from "../src/features/studio/studio-workspace-config";
 import {
   VIDEO_MODEL_CONFIGS,
   VIDEO_PROVIDERS_BY_WORKFLOW,
@@ -50,7 +51,21 @@ test("Muse Video 2 endpoints, defaults, and workflow availability", () => {
     assert.ok(VIDEO_PROVIDERS_BY_WORKFLOW[workflow].includes(MUSE_VIDEO_2_PROVIDER));
     assert.equal(VIDEO_PROVIDERS_BY_WORKFLOW[workflow][0], MUSE_VIDEO_2_PROVIDER);
     assert.equal(WORKFLOW_META[workflow].recommendedProvider, MUSE_VIDEO_2_PROVIDER);
+    assert.equal(recommendedProviderForWorkflow(workflow, PROMO_TIME), MUSE_VIDEO_2_PROVIDER);
+    assert.equal(providerForWorkflow(workflow, null, PROMO_TIME), MUSE_VIDEO_2_PROVIDER);
   }
+
+  // Once Muse Video 2's 50% promo ends (Jan 2, 2027 00:00 UTC), default video
+  // workflows automatically switch to Grok (T2V/I2V) and Happy Wan (Ref2V)
+  // while Happy Wan's 50% promo banner remains active through Jan 14.
+  assert.equal(recommendedProviderForWorkflow("text-to-video", POST_PROMO_TIME), "grok-video");
+  assert.equal(recommendedProviderForWorkflow("image-to-video", POST_PROMO_TIME), "grok-video");
+  assert.equal(providerForWorkflow("text-to-video", null, POST_PROMO_TIME), "grok-video");
+  assert.equal(providerForWorkflow("image-to-video", null, POST_PROMO_TIME), "grok-video");
+  assert.equal(recommendedProviderForWorkflow("reference-to-video", POST_PROMO_TIME), HAPPY_WAN_PROVIDER);
+  assert.equal(providerForWorkflow("reference-to-video", null, POST_PROMO_TIME), HAPPY_WAN_PROVIDER);
+  assert.equal(lastModelStorageKey("text-to-video", POST_PROMO_TIME).endsWith(":v3"), true);
+  assert.equal(isHappyWanPromotion(POST_PROMO_TIME), true);
 });
 
 test("Muse Video 2 pricing: 50% OFF through Jan 1, break-even at 720p 4s, and standard margin for 5s-30s", () => {

@@ -51,7 +51,7 @@ writeStudioLoginDraft,
 type StudioMode,
 type TaskItem
 } from "./studio-storage";
-import { AVATAR_KLING_BUFFER_SECONDS,AVATAR_MAX_SECONDS,AudioWorkflow,DEFAULT_VIDEO_DURATION,ELEVENLABS_VOICE_GENDER_OPTIONS,ELEVENLABS_VOICE_META,IMAGE_SIZE_PRESETS,ImageWorkflow,KLING_AVATAR_DEFAULT_SCRIPT,MINIMAX_H3_MAX_AVATAR_PROMPT,MINIMAX_H3_MAX_TURBO_AVATAR_PROMPT,MINIMAX_MUSIC_DEFAULT_PROMPT,PROMPT_IMPROVE_TEXT,PROVIDER_META,SESSION_CREDIT_BALANCE_KEY,StudioWorkflow,VideoWorkflow,WORKFLOW_META,avatarDurationFromPrompt,defaultImageRatioForProvider,defaultImageSizeForProvider,defaultPromptForProvider,defaultVideoResolutionForProvider,estimateAvatarScriptSeconds,frontendPollAttempts,getImageSizePreset,h3PerformanceNote,isAvatarProvider,isH3MaxProvider,isH3VideoProvider,isModelSampleReference,isNanoBananaLiteProvider,isNanoBananaProvider,isProviderAllowedForMode,isProviderDefaultPrompt,isSamplePrompt,lastModelStorageKey,modeForPricing,modelPickerBadge,modelPickerGroup,modelPickerSpeedKey,modelSampleReferenceForProvider,promptForProviderChange,providerForWorkflow,ratioFromImageSize,readRememberedModel,stripAvatarDefaultReferences,studioProjectHref,workflowForMode } from "./studio-workspace-config";
+import { AVATAR_KLING_BUFFER_SECONDS,AVATAR_MAX_SECONDS,AudioWorkflow,DEFAULT_VIDEO_DURATION,ELEVENLABS_VOICE_GENDER_OPTIONS,ELEVENLABS_VOICE_META,IMAGE_SIZE_PRESETS,ImageWorkflow,KLING_AVATAR_DEFAULT_SCRIPT,MINIMAX_H3_MAX_AVATAR_PROMPT,MINIMAX_H3_MAX_TURBO_AVATAR_PROMPT,MINIMAX_MUSIC_DEFAULT_PROMPT,PROMPT_IMPROVE_TEXT,PROVIDER_META,SESSION_CREDIT_BALANCE_KEY,StudioWorkflow,VideoWorkflow,WORKFLOW_META,avatarDurationFromPrompt,defaultImageRatioForProvider,defaultImageSizeForProvider,defaultPromptForProvider,defaultVideoResolutionForProvider,estimateAvatarScriptSeconds,frontendPollAttempts,getImageSizePreset,h3PerformanceNote,isAvatarProvider,isH3MaxProvider,isH3VideoProvider,isModelSampleReference,isNanoBananaLiteProvider,isNanoBananaProvider,isProviderAllowedForMode,isProviderDefaultPrompt,isSamplePrompt,lastModelStorageKey,modeForPricing,modelPickerBadge,modelPickerGroup,modelPickerSpeedKey,modelSampleReferenceForProvider,promptForProviderChange,providerForWorkflow,ratioFromImageSize,readRememberedModel,recommendedProviderForWorkflow,stripAvatarDefaultReferences,studioProjectHref,workflowForMode } from "./studio-workspace-config";
 import {useStudioTaskHistory} from "./use-studio-task-history";
 import { useStudioAudioState } from "./use-studio-audio-state";
 import { useStudioImageState } from "./use-studio-image-state";
@@ -100,7 +100,8 @@ export function useStudioController({ initialLocale, initialMessages, initialVie
       ? providerFromUrl === "nano-banana-edit"
         ? "nano-banana-image"
         : providerFromUrl
-      : null
+      : null,
+    initialPricingTime
   );
   const initialImageWorkflow: ImageWorkflow =
     initialWorkflow === "image-to-image" || initialWorkflow === "enhance-cleanup" || initialWorkflow === "background-remove" ? initialWorkflow : "text-to-image";
@@ -576,7 +577,7 @@ export function useStudioController({ initialLocale, initialMessages, initialVie
   const h3FreeLabel = isH3FreeTier && h3DailyFree.eligible
     ? st(usesH3FreeAllowance ? "studio.h3Free.available" : "studio.h3Free.used") : undefined;
   const estCredits = usesH3FreeAllowance ? 0 : baseEstCredits;
-  const recommendedProvider = WORKFLOW_META[activeWorkflow].recommendedProvider;
+  const recommendedProvider = recommendedProviderForWorkflow(activeWorkflow, pricingTime);
   const modelPickerOptions = useMemo(() => isTopazVideo ? [] : options.map((option) => {
     const meta = PROVIDER_META[option.value] || {
       label: option.label,
@@ -1110,7 +1111,7 @@ export function useStudioController({ initialLocale, initialMessages, initialVie
     }
     if (mode === "video" && videoWorkflow !== "image-to-video") {
       const nextWorkflow: StudioWorkflow = "image-to-video";
-      const nextProvider = WORKFLOW_META[nextWorkflow].recommendedProvider;
+      const nextProvider = recommendedProviderForWorkflow(nextWorkflow, pricingTime);
       const nextDurations = videoModelDurations(nextProvider);
       const nextDuration = nextDurations.includes(duration) ? duration : videoModelDefaultDuration(nextProvider);
       const nextRatios = videoModelRatios(nextProvider, nextWorkflow);
