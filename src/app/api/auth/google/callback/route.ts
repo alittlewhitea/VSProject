@@ -4,6 +4,7 @@ import { createSession, SESSION_COOKIE_NAME, upsertGoogleUser } from "../../../.
 import { ensureSignupCreditAccount, getRequestCountryCode } from "../../../../../lib/credits";
 import {
   createSignedSignupDeviceCookie,
+  hasPlusAliasEmail,
   readSignedSignupDeviceId,
   SIGNUP_DEVICE_COOKIE
 } from "../../../../../lib/signup-abuse-guard";
@@ -88,10 +89,14 @@ export async function GET(request: NextRequest) {
     hd?: string;
   };
   if (!profile.sub) return fail("google_user");
+  const verifiedEmail = profile.email_verified === true ? profile.email || null : null;
+  if (hasPlusAliasEmail(verifiedEmail) || hasPlusAliasEmail(profile.email)) {
+    return fail("google_alias_blocked");
+  }
 
   const user = await upsertGoogleUser({
     googleSub: profile.sub,
-    email: profile.email_verified === true ? profile.email || null : null,
+    email: verifiedEmail,
     fullName: profile.name || null,
     avatarUrl: profile.picture || null,
     countryCode: getRequestCountryCode(request.headers),
