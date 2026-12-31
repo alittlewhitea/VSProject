@@ -380,6 +380,7 @@ export async function ensureCreditAccount(admin: any, userId: string, options: E
 export type SignupCreditContext = {
   email?: string | null;
   provider?: "email" | "google" | null;
+  hostedDomain?: string | null;
   deviceId?: string | null;
 };
 
@@ -411,16 +412,25 @@ export async function ensureSignupCreditAccount(
 
   let email = context.email;
   let provider = context.provider;
-  if ((provider === undefined || email === undefined) && typeof admin?.from === "function") {
+  let hostedDomain = context.hostedDomain;
+  if ((provider === undefined || email === undefined || hostedDomain === undefined) && typeof admin?.from === "function") {
     try {
       const { data: userRow } = await admin
         .from("users")
-        .select("email, provider")
+        .select("email, provider, raw_user_meta_data")
         .eq("id", userId)
         .maybeSingle();
       if (email === undefined && typeof userRow?.email === "string") email = userRow.email;
       if (provider === undefined && (userRow?.provider === "email" || userRow?.provider === "google")) {
         provider = userRow.provider;
+      }
+      if (hostedDomain === undefined && userRow?.raw_user_meta_data) {
+        const meta = typeof userRow.raw_user_meta_data === "string"
+          ? JSON.parse(userRow.raw_user_meta_data)
+          : userRow.raw_user_meta_data;
+        if (meta && typeof meta === "object" && typeof (meta as { hd?: unknown }).hd === "string") {
+          hostedDomain = (meta as { hd: string }).hd;
+        }
       }
     } catch {
       // Isolated fixtures without a users table fall back to caller context.
@@ -433,7 +443,8 @@ export async function ensureSignupCreditAccount(
     countryCode,
     countryBonusCredits,
     email,
-    provider
+    provider,
+    hostedDomain
   });
 
   if (evaluation.credits <= 0) {

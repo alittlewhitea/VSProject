@@ -68,7 +68,11 @@ const EXTRA_DISPOSABLE_DOMAINS = [
   "mailinator.com",
   "maildrop.cc",
   "trashmail.com",
-  "10minutemail.com"
+  "10minutemail.com",
+  "kaopu1218.us",
+  "2kk.team",
+  "spoilmail.com",
+  "be-confident.store"
 ];
 
 /** Exact DNS label tokens strongly associated with temporary mailbox services. */
@@ -200,6 +204,30 @@ const TRUSTED_CONSUMER_EMAIL_DOMAINS = new Set([
   "virginmedia.com",
   "optusnet.com.au",
   "bigpond.com"
+]);
+
+/**
+ * Additional major consumer domains allowed for Google OAuth starter bonus
+ * (still excluded from Email OTP to prevent Microsoft bulk-mailbox farming).
+ */
+const GOOGLE_OAUTH_CONSUMER_EMAIL_DOMAINS = new Set([
+  "outlook.com",
+  "outlook.es",
+  "outlook.fr",
+  "outlook.de",
+  "outlook.it",
+  "outlook.co.uk",
+  "outlook.jp",
+  "hotmail.com",
+  "hotmail.es",
+  "hotmail.fr",
+  "hotmail.de",
+  "hotmail.it",
+  "hotmail.co.uk",
+  "live.com",
+  "live.co.uk",
+  "live.fr",
+  "msn.com"
 ]);
 
 const PLUS_ALIAS_DOMAINS = new Set([
@@ -346,6 +374,17 @@ export async function hasDisposableMxRecord(email: string, timeoutMs = 1500): Pr
   }
 }
 
+export function isTrustedGoogleOAuthBonusDomain(email: string | null | undefined): boolean {
+  const domain = extractEmailDomain(email);
+  if (!domain) return false;
+  if (domain.endsWith(".invalid")) return true;
+  if (isDisposableSignupEmail(email!)) return false;
+
+  const allowed = parseCsvEnv(process.env.SIGNUP_EMAIL_ALLOWLIST, process.env.REFERRAL_EMAIL_ALLOWLIST);
+  if (allowed.includes(domain)) return true;
+  return TRUSTED_CONSUMER_EMAIL_DOMAINS.has(domain) || GOOGLE_OAUTH_CONSUMER_EMAIL_DOMAINS.has(domain);
+}
+
 export type SignupBonusEvaluation = {
   credits: number;
   reason:
@@ -354,6 +393,7 @@ export type SignupBonusEvaluation = {
     | "missing_country"
     | "disposable_email"
     | "email_otp_disabled"
+    | "workspace_domain"
     | "untrusted_email_domain";
 };
 
@@ -367,6 +407,7 @@ export function evaluateSignupBonusPolicy(input: {
   countryBonusCredits: number;
   email?: string | null;
   provider?: "email" | "google" | null;
+  hostedDomain?: string | null;
 }): SignupBonusEvaluation {
   if (!input.countryCode) {
     return { credits: 0, reason: "missing_country" };
@@ -402,6 +443,20 @@ export function evaluateSignupBonusPolicy(input: {
       credits: emailOtpCap,
       reason: emailOtpCap < 100 ? "limited_region" : "eligible"
     };
+  }
+  // Google OAuth signups:
+  // Block free starter credits for Google Workspace / Cloud Identity managed
+  // domains (`hd` claim) and custom self-hosted domains so attackers cannot
+  // register a cheap domain and mint unlimited free-credit Google accounts.
+  // Accounts can still sign in normally and purchase credits.
+  const allowed = parseCsvEnv(process.env.SIGNUP_EMAIL_ALLOWLIST, process.env.REFERRAL_EMAIL_ALLOWLIST);
+  const emailDomain = extractEmailDomain(input.email);
+  const isExplicitlyAllowed = Boolean(emailDomain && allowed.includes(emailDomain));
+  if (input.hostedDomain?.trim() && !isExplicitlyAllowed) {
+    return { credits: 0, reason: "workspace_domain" };
+  }
+  if (!input.email || !isTrustedGoogleOAuthBonusDomain(input.email)) {
+    return { credits: 0, reason: "untrusted_email_domain" };
   }
   return {
     credits: input.countryBonusCredits,

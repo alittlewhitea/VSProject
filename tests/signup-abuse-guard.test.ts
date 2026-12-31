@@ -4,7 +4,8 @@ import {
   canonicalizeSignupEmail,
   evaluateSignupBonusPolicy,
   isDisposableSignupEmail,
-  isTrustedFreeBonusEmailDomain
+  isTrustedFreeBonusEmailDomain,
+  isTrustedGoogleOAuthBonusDomain
 } from "../src/lib/signup-abuse-guard";
 import {
   getRequestCountryCode,
@@ -24,7 +25,11 @@ test("disposable email guard catches Toboxes, rotating temp domains, and bundled
     "b@vedm.pro",
     "c@yxlbyb9g1w.asia",
     "d@mailinator.com",
-    "e@sub.guerrillamail.com"
+    "e@sub.guerrillamail.com",
+    "u1@kaopu1218.us",
+    "u2@2kk.team",
+    "u3@spoilmail.com",
+    "u4@goodto.be-confident.store"
   ]) {
     assert.equal(isDisposableSignupEmail(address), true, `Expected disposable: ${address}`);
   }
@@ -91,14 +96,28 @@ test("evaluateSignupBonusPolicy allows Gmail OTP in non-limited countries while 
       evaluateSignupBonusPolicy({ countryCode: "CN", countryBonusCredits: 15, email: "alice@gmail.com", provider: "email" }),
       { credits: 0, reason: "email_otp_disabled" }
     );
-    assert.equal(
-      evaluateSignupBonusPolicy({ countryCode: "US", countryBonusCredits: 100, email: "founder@acme-company.com", provider: "google" }).credits,
-      100
+    // Google OAuth custom / Workspace domains receive 0 starter credits (can still sign in and buy packs).
+    assert.deepEqual(
+      evaluateSignupBonusPolicy({ countryCode: "US", countryBonusCredits: 100, email: "founder@acme-company.com", provider: "google" }),
+      { credits: 0, reason: "untrusted_email_domain" }
     );
-    assert.equal(
-      evaluateSignupBonusPolicy({ countryCode: "US", countryBonusCredits: 100, email: "user@outlook.com", provider: "google" }).credits,
-      100
+    assert.deepEqual(
+      evaluateSignupBonusPolicy({ countryCode: "US", countryBonusCredits: 100, email: "bot1@fresh-workspace.io", provider: "google", hostedDomain: "fresh-workspace.io" }),
+      { credits: 0, reason: "workspace_domain" }
     );
+    assert.deepEqual(
+      evaluateSignupBonusPolicy({ countryCode: "US", countryBonusCredits: 100, email: "bot1@kaopu1218.us", provider: "google", hostedDomain: "kaopu1218.us" }),
+      { credits: 0, reason: "disposable_email" }
+    );
+    assert.equal(isTrustedGoogleOAuthBonusDomain("founder@acme-company.com"), false);
+    assert.equal(isTrustedGoogleOAuthBonusDomain("student@stanford.edu"), false);
+    for (const consumerEmail of ["alice@gmail.com", "bob@yahoo.com", "user@outlook.com", "user@hotmail.com", "user@icloud.com", "user@t-online.de"]) {
+      assert.equal(isTrustedGoogleOAuthBonusDomain(consumerEmail), true, `Expected trusted Google OAuth consumer domain: ${consumerEmail}`);
+      assert.equal(
+        evaluateSignupBonusPolicy({ countryCode: "US", countryBonusCredits: 100, email: consumerEmail, provider: "google" }).credits,
+        100
+      );
+    }
     assert.equal(
       evaluateSignupBonusPolicy({ countryCode: "IN", countryBonusCredits: 15, email: "alice@gmail.com", provider: "google" }).credits,
       15

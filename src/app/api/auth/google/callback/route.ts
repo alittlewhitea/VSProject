@@ -85,6 +85,7 @@ export async function GET(request: NextRequest) {
     name?: string;
     picture?: string;
     email_verified?: boolean;
+    hd?: string;
   };
   if (!profile.sub) return fail("google_user");
 
@@ -108,6 +109,7 @@ export async function GET(request: NextRequest) {
     const account = await ensureSignupCreditAccount(admin, user.id, request.headers, {
       email: user.email,
       provider: "google",
+      hostedDomain: profile.hd || null,
       deviceId: isTestInvalidEmail ? null : signupDeviceId
     });
     if (typeof account?.balance === "number") creditBalance = account.balance;
