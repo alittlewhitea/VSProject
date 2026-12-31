@@ -133,7 +133,7 @@ function userMessageForError(code: string, modelError: FalModelError | null, raw
     return "We could not find a clearly visible subject in the reference image. Please use a clearer image with the face or subject visible and try again.";
   }
   if (code === "content_policy_violation") {
-    return "We could not process this request because the prompt or reference media appears to include adult, sensitive, or otherwise restricted content. Please soften the prompt or use a different reference and try again.";
+    return "Your credits were automatically refunded. This prompt or reference image triggered the model's safety filter — try rephrasing with more neutral wording or swapping the reference image, then generate again.";
   }
   if (code === "face_detection_error") {
     return "We could not detect a clear face in the reference image. Please use a front-facing image with one visible face and try again.";

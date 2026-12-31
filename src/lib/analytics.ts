@@ -32,6 +32,17 @@ const reportedPurchases = new Set<string>();
 const LOGIN_KEY_PREFIX = "dreamface_analytics_login:";
 const reportedLogins = new Set<string>();
 const loginReports = new Map<string, Promise<void>>();
+let syncedAnalyticsUserId: string | null | undefined = undefined;
+
+/** Expose a stable non-PII user_id (UUID) to GA4 via dataLayer to unify cross-session identity. */
+export function syncAnalyticsUserId(userId: string | null | undefined) {
+  if (typeof window === "undefined") return;
+  const normalized = typeof userId === "string" && userId.trim() ? userId.trim() : null;
+  if (syncedAnalyticsUserId === normalized) return;
+  syncedAnalyticsUserId = normalized;
+  window.dataLayer = window.dataLayer || [];
+  window.dataLayer.push({ user_id: normalized });
+}
 
 function claimPurchase(transactionId: string) {
   if (reportedPurchases.has(transactionId)) return false;

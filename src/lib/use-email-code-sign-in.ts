@@ -15,8 +15,26 @@ const codeFailure = {
 } as const;
 type EmailError = (typeof codeFailure)[keyof typeof codeFailure] | "invalid" | "deliveryUnconfirmed" | "turnstileRequired" | "error";
 
-export function useEmailCodeSignIn({ next, surface, marketingOptIn, onVerified }: { next: string; surface: "dialog" | "page"; marketingOptIn?: boolean; onVerified?: () => void }) {
-  const [email, setEmail] = useState("");
+const LAST_SIGNIN_EMAIL_KEY = "dreamface_last_signin_email";
+
+function readRememberedEmail() {
+  if (typeof window === "undefined") return "";
+  try {
+    return normalizeSignInEmail(window.localStorage.getItem(LAST_SIGNIN_EMAIL_KEY)) || "";
+  } catch {
+    return "";
+  }
+}
+
+function rememberSignInEmail(address: string) {
+  if (typeof window === "undefined") return;
+  try {
+    window.localStorage.setItem(LAST_SIGNIN_EMAIL_KEY, address);
+  } catch { /* optional browser storage */ }
+}
+
+export function useEmailCodeSignIn({ next, surface, marketingOptIn, initialEmail, onVerified }: { next: string; surface: "dialog" | "page"; marketingOptIn?: boolean; initialEmail?: string; onVerified?: () => void }) {
+  const [email, setEmail] = useState(() => normalizeSignInEmail(initialEmail) || readRememberedEmail());
   const [code, setCode] = useState("");
   const [sent, setSent] = useState(false);
   const [error, setError] = useState<EmailError | null>(null);
@@ -30,6 +48,7 @@ export function useEmailCodeSignIn({ next, surface, marketingOptIn, onVerified }
     if (inFlight.current || remaining > 0) return;
     const address = normalizeSignInEmail(email);
     if (!address) { setError("invalid"); return; }
+    rememberSignInEmail(address);
     if (isTurnstileClientEnabled && !turnstileToken) {
       setError("turnstileRequired");
       return;

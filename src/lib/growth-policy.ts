@@ -2,6 +2,17 @@ import { locales } from "../i18n/routing";
 export type GrowthChannel = "organic_search" | "ai_referral" | "paid_search" | "campaign" | "referral" | "direct";
 export type GrowthTouch = { id: string; landingPath: string; channel: GrowthChannel; source: string; medium: string | null; campaign: string | null; referrerHost: string | null; firstSeenAt: string; expires: number };
 
+const MULTI_LOCALE_LANDING_PATHS = new Set([
+  "/video/examples",
+  "/video/gemini-omni",
+  "/video/seedance-2",
+  "/video/seedance-2-5-flash",
+  "/video/seed-audio-1-5",
+  "/video/happy-wan",
+  "/video/muse-video-2",
+  "/image/muse-image-2"
+]);
+
 export function publicLandingPath(value: unknown): string | null {
   if (typeof value !== "string" || !value.startsWith("/") || value.startsWith("//") || /[\\\r\n\0]/.test(value)) return null;
   try {
@@ -14,9 +25,28 @@ export function publicLandingPath(value: unknown): string | null {
       if (base === "/" || base === "/price") return path;
       if ((locale === "es" || locale === "pt-BR") && ["/image/text-to-image", "/video/image-to-video", "/video/text-to-video"].includes(base)) return path;
       if (locale === "en" && base === "/video/text-to-video") return base;
+      if (MULTI_LOCALE_LANDING_PATHS.has(base) || /^\/compare(?:\/[a-zA-Z0-9-]{1,180})?$/.test(base)) return path;
       return null;
     }
-    if (["/", "/price", "/about", "/gallery", "/compare", "/image/text-to-image", "/video/text-to-video", "/video/image-to-video", "/video/gemini-omni", "/video/seedance-2", "/video/examples", "/avatar/ai-avatar-generator"].includes(base) || /^\/(?:compare|gallery)\/[a-zA-Z0-9-]{1,180}$/.test(base)) return path === "/" ? "/en" : path;
+    if (
+      ["/", "/price", "/about", "/gallery", "/compare", "/image/text-to-image", "/video/text-to-video", "/video/image-to-video", "/avatar/ai-avatar-generator"].includes(base) ||
+      MULTI_LOCALE_LANDING_PATHS.has(base) ||
+      /^\/(?:compare|gallery)\/[a-zA-Z0-9-]{1,180}$/.test(base)
+    ) return path === "/" ? "/en" : path;
+  } catch { /* Invalid URLs are never attribution entry points. */ }
+  return null;
+}
+
+/** First-touch attribution also covers visitors landing directly on /studio (e.g. from AI referrals or ads). */
+export function growthEntryPath(value: unknown): string | null {
+  const pub = publicLandingPath(value);
+  if (pub) return pub;
+  if (typeof value !== "string" || !value.startsWith("/") || value.startsWith("//") || /[\\\r\n\0]/.test(value)) return null;
+  try {
+    const url = new URL(value, "https://dreamface.invalid");
+    if (url.origin !== "https://dreamface.invalid") return null;
+    const path = url.pathname.replace(/\/$/, "") || "/";
+    if (path === "/studio") return "/studio";
   } catch { /* Invalid URLs are never attribution entry points. */ }
   return null;
 }

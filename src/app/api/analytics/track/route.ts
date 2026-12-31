@@ -46,6 +46,8 @@ const ALLOWED_EVENTS = new Set([
   "subscription_checkout_success",
   "purchase",
   "checkout_cancelled",
+  "checkout_failed",
+  "checkout_abandoned",
   "studio_workflow_selected",
   "studio_billing_modal_opened",
   "gallery_template_applied"
@@ -126,7 +128,8 @@ export async function POST(request: Request) {
   const store = await cookies();
   const landing = publicLandingPath(body?.pagePath);
   if ((eventName === "landing_view" || eventName === "landing_cta_clicked") && !landing) return NextResponse.json({ ok: false, error: "Not a public landing page." }, { status: 400 });
-  const touch = eventName === "landing_view" ? captureGrowthTouch(store, body || {}, new URL(siteUrl()).hostname) : readGrowthTouch(store.get(GROWTH_COOKIE)?.value);
+  const isFirstTouchEvent = eventName === "landing_view" || eventName === "studio_view";
+  const touch = isFirstTouchEvent ? captureGrowthTouch(store, body || {}, new URL(siteUrl()).hostname) : readGrowthTouch(store.get(GROWTH_COOKIE)?.value);
 
   const { error } = await admin.from("analytics_events").insert({
     id: randomUUID(),

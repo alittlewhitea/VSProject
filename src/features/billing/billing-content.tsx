@@ -639,9 +639,23 @@ export function PricingContent({ surface = "price", embedded = false, onBalanceC
           </section>
 
           {message ? (
-            <p className="mt-8 rounded-2xl border border-[var(--df-warning)] bg-[var(--df-warning-soft)] px-5 py-4 text-sm font-semibold text-[var(--df-warning)]">
-              {message}
-            </p>
+            <div className="mt-8 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[var(--df-warning)] bg-[var(--df-warning-soft)] px-5 py-4 text-sm font-semibold text-[var(--df-warning)]">
+              <p>{message}</p>
+              {checkoutState === "success" && typeof window !== "undefined" && (() => {
+                try {
+                  return Boolean(window.localStorage.getItem("dreamface_studio_login_draft"));
+                } catch {
+                  return false;
+                }
+              })() ? (
+                <a
+                  href="/studio"
+                  className="inline-flex min-h-10 items-center rounded-xl bg-[var(--studio-accent,#08bdf2)] px-4 py-2 text-xs font-bold text-white shadow-sm transition hover:opacity-90"
+                >
+                  {t("nav.openStudio")} →
+                </a>
+              ) : null}
+            </div>
           ) : null}
 
           {currentSubscription ? (

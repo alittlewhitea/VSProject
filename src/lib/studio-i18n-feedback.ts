@@ -74,7 +74,7 @@ export const studioFeedbackMessages: Partial<Record<Locale, Messages>> = {
     "studio.status.topUpAdded": "{credits} credits added.",
     "studio.error.sessionExpired": "Your session has expired. Sign in again and retry.",
     "studio.error.notEnoughCredits": "Your balance is too low for this generation. Add credits and try again.",
-    "studio.error.contentRejected": "The provider could not process this request. Please adjust content that may conflict with its safety policy and try again.",
+    "studio.error.contentRejected": "Your credits were automatically refunded — no charge was made. This prompt or reference image triggered the safety filter. Try softening or rephrasing the prompt (or swapping the reference image) and generate again.",
     "studio.error.uploadTooLarge": "The uploaded file is too large. Use a smaller file and try again.",
     "studio.error.providerUnavailable": "The service is temporarily unavailable. Please try again shortly."
   },
@@ -149,7 +149,7 @@ export const studioFeedbackMessages: Partial<Record<Locale, Messages>> = {
     "studio.status.topUpAdded": "已添加 {credits} 积分。",
     "studio.error.sessionExpired": "登录状态已过期，请重新登录后再试。",
     "studio.error.notEnoughCredits": "当前积分不足以完成本次生成，请充值后再试。",
-    "studio.error.contentRejected": "服务商无法处理这次请求。请调整可能不符合其安全政策的内容后重试。",
+    "studio.error.contentRejected": "本次积分已自动全额退还，未扣费。当前提示词或参考图触发了安全审核，建议改用更中性的表述或更换参考图后再试一次。",
     "studio.error.uploadTooLarge": "上传的文件过大，请使用较小的文件后重试。",
     "studio.error.providerUnavailable": "服务暂时不可用，请稍后再试。"
   },

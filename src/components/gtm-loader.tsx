@@ -35,8 +35,26 @@ const AD_ATTRIBUTION_PARAMS = [
 
 const AD_REFERRER_PATTERN = /(?:^|\.)(?:facebook\.com|fb\.com|instagram\.com|tiktok\.com|google\.[a-z.]+|bing\.com|chatgpt\.com)$/i;
 const IN_APP_AD_BROWSER_PATTERN = /\b(?:FBAN|FBAV|FBIOS|Instagram)\b/i;
+const PRODUCTION_ANALYTICS_HOSTS = new Set(["dreamface.io", "www.dreamface.io"]);
+const INTERNAL_EXCLUDED_PATH_PATTERN = /^\/(?:admin|dev)(?:\/|$)/i;
+const IMMEDIATE_CONVERSION_PATH_PATTERN = /^(?:\/[a-z]{2}(?:-[A-Z]{2})?)?\/(?:studio|auth|billing|price)(?:\/|$)/;
+
+function isAllowedAnalyticsContext() {
+  if (typeof window === "undefined") return false;
+  try {
+    const host = window.location.hostname.toLowerCase();
+    if (!PRODUCTION_ANALYTICS_HOSTS.has(host)) return false;
+    if (INTERNAL_EXCLUDED_PATH_PATTERN.test(window.location.pathname || "/")) return false;
+    return true;
+  } catch {
+    return false;
+  }
+}
 
 function isImmediateTrackingVisit() {
+  try {
+    if (IMMEDIATE_CONVERSION_PATH_PATTERN.test(window.location.pathname || "/")) return true;
+  } catch { /* ignore invalid pathname */ }
   try {
     const params = new URLSearchParams(window.location.search);
     if (AD_ATTRIBUTION_PARAMS.some((key) => Boolean(params.get(key)))) return true;
@@ -121,6 +139,7 @@ export function GtmLoader() {
   useEffect(() => {
     captureMetaClickId();
 
+    if (!isAllowedAnalyticsContext()) return;
     if (window.__dreamfaceGtmLoaded) return;
 
     if (isImmediateTrackingVisit()) {

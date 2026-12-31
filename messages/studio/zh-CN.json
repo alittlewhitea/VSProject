@@ -214,7 +214,7 @@
   "studio.cost.required": "本次生成",
   "studio.cost.shortfall": "积分缺口",
   "studio.cost.valueDisclaimer": "按 Studio Pack 估算，各积分包单价不同，不会额外扣款",
-  "studio.error.contentRejected": "服务商无法处理这次请求。请调整可能不符合其安全政策的内容后重试。",
+  "studio.error.contentRejected": "本次积分已自动全额退还，未扣费。当前提示词或参考图触发了安全审核，建议改用更中性的表述或更换参考图后再试一次。",
   "studio.error.imageTooLarge": "参考图片像素尺寸过大，请使用 4096×4096 像素以内的图片后重试。",
   "studio.error.notEnoughCredits": "当前积分不足以完成本次生成，请充值后再试。",
   "studio.error.providerUnavailable": "服务暂时不可用，请稍后再试。",

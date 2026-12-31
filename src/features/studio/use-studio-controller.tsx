@@ -33,6 +33,7 @@ import { type HomeCreationInput } from "./studio-home";
 import {
 clearPersistentIdempotency,
 clearStudioLoginDraft,
+clearStudioLoginDraftReferences,
 createIdempotencyFingerprint,
 getPersistentIdempotency,
 mergeTasks,
@@ -40,6 +41,7 @@ pickImageOutputUrls,
 pickMediaUrl,
 readSessionTasks,
 readStudioLoginDraft,
+readStudioLoginDraftReferences,
 safeRemoveLocalStorage,
 safeSetLocalStorage,
 scopedSessionKey,
@@ -268,6 +270,8 @@ export function useStudioController({ initialLocale, initialMessages, initialVie
   const lastStudioModeRef = useRef<StudioMode>(mode);
   const restoredLoginDraftRef = useRef(false);
   const autoSubmitLoginDraftRef = useRef(false);
+  const [hasPendingAutoSubmit, setHasPendingAutoSubmit] = useState(false);
+  const [hydratingDraftMedia, setHydratingDraftMedia] = useState(false);
   const trackedStudioViewRef = useRef("");
   const lastLocalizedMusicPromptRef = useRef(st("studio.music.defaultPrompt"));
 
@@ -1021,7 +1025,7 @@ export function useStudioController({ initialLocale, initialMessages, initialVie
     const uploadScope = referenceUploadScopeRef.current;
     const readImage = async (file: File) => {
       const prepared =
-        mode === "video" && canResizeStudioImageFile(file)
+        (mode === "video" || provider === MUSE_IMAGE_2_PROVIDER) && canResizeStudioImageFile(file)
           ? await prepareStudioImageFile(file, VIDEO_UPLOAD_MAX_IMAGE_EDGE)
           : file;
       if (cloudMediaEnabled && accessToken) {
@@ -1236,7 +1240,9 @@ export function useStudioController({ initialLocale, initialMessages, initialVie
     // request to a different model after authentication.
     heygenVoiceFreeIntentRef.current=draft.provider===HEYGEN_VOICE_PROVIDER&&draft.heygenVoiceFreeRequested===true;
     const expiredVoiceOffer=heygenVoiceFreeIntentRef.current&&!isHeygenVoiceFree();
-    autoSubmitLoginDraftRef.current = draft.autoSubmit && draft.provider !== "mischief-video" && !expiredVoiceOffer;
+    const shouldAutoSubmit = draft.autoSubmit && draft.provider !== "mischief-video" && !expiredVoiceOffer;
+    autoSubmitLoginDraftRef.current = shouldAutoSubmit;
+    setHasPendingAutoSubmit(shouldAutoSubmit);
     setProvider(draft.provider === "nano-banana-edit" ? "nano-banana-image" : normalizeGptImageProvider(draft.provider));
     setImageWorkflow(draft.imageWorkflow);
     setVideoWorkflow(draft.videoWorkflow || "text-to-video");
@@ -1245,6 +1251,18 @@ export function useStudioController({ initialLocale, initialMessages, initialVie
     setImageSize(draft.imageSize);
     setReferenceImagesText(draft.mode === "avatar" ? stripAvatarDefaultReferences(draft.referenceImagesText) : draft.referenceImagesText);
     setReferenceImageFiles(Array.isArray(draft.referenceImageFiles) ? draft.referenceImageFiles : []);
+    if (draft.hasIndexedDbReferences) {
+      setHydratingDraftMedia(true);
+      void readStudioLoginDraftReferences()
+        .then((files) => {
+          if (files.length > 0) setReferenceImageFiles(files);
+        })
+        .finally(() => {
+          clearStudioLoginDraftReferences();
+          setHydratingDraftMedia(false);
+          setLoginDraftNonce((value) => value + 1);
+        });
+    }
     setReferenceVideoUrl(draft.referenceVideoUrl || "");
     setSeedanceOptions({ ...DEFAULT_SEEDANCE_FLASH_OPTIONS, ...draft.seedanceOptions });
     setHeygenReferenceOptions({ ...DEFAULT_HEYGEN_REFERENCE_OPTIONS, ...draft.heygenReferenceOptions });
@@ -1728,6 +1746,7 @@ export function useStudioController({ initialLocale, initialMessages, initialVie
       onSuccess: () => {
         const expired=freeVoiceRequested&&!isHeygenVoiceFree();
         autoSubmitLoginDraftRef.current = !expired;
+        setHasPendingAutoSubmit(!expired);
         if(expired){setPricingTime(Date.now());setStatusText(st("studio.heygenVoice.expired"));}
         setLoginDraftNonce(value => value + 1);
       }
@@ -1745,9 +1764,25 @@ export function useStudioController({ initialLocale, initialMessages, initialVie
   }
 
   useEffect(() => {
-    if (!authReady || !accessToken || !autoSubmitLoginDraftRef.current || isSubmitting || !isPromptValid || h3FreeLoading) return;
+    // Wait until auth, credit balance, IndexedDB media hydration, and model validation are all ready
+    // so autoSubmitLoginDraftRef is never consumed prematurely before handleGenerate() can actually run.
+    if (
+      !authReady ||
+      !accessToken ||
+      !autoSubmitLoginDraftRef.current ||
+      isSubmitting ||
+      hydratingDraftMedia ||
+      creditBalance === null ||
+      !canSubmit ||
+      h3FreeLoading ||
+      (mode === "video" && videoPromptAI.busy)
+    ) {
+      return;
+    }
     const timer = window.setTimeout(() => {
       autoSubmitLoginDraftRef.current = false;
+      setHasPendingAutoSubmit(false);
+      clearStudioLoginDraft();
       if(heygenVoiceFreeIntentRef.current&&(provider!==HEYGEN_VOICE_PROVIDER||!isHeygenVoiceFree())) {
         setPricingTime(Date.now());setStatusText(st("studio.heygenVoice.expired"));return;
       }
@@ -1755,7 +1790,7 @@ export function useStudioController({ initialLocale, initialMessages, initialVie
     }, 150);
     return () => window.clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [accessToken, authReady, isPromptValid, isSubmitting, loginDraftNonce, h3FreeLoading]);
+  }, [accessToken, authReady, canSubmit, creditBalance, hydratingDraftMedia, isSubmitting, loginDraftNonce, h3FreeLoading, mode, videoPromptAI.busy]);
 
   function improveTextToImagePrompt() {
     setPrompt((current) => {
@@ -1872,6 +1907,7 @@ export function useStudioController({ initialLocale, initialMessages, initialVie
     heygenValidationError,
     safetyTolerance,
     saveLoginDraft: saveLoginDraftStable,
+    hasPendingAutoSubmit,
     seed,
     selectedProjectTask,
     selectedProviderMeta,

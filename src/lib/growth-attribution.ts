@@ -1,6 +1,6 @@
 import { createHmac, randomUUID, timingSafeEqual } from "node:crypto";
 import type { cookies } from "next/headers";
-import { growthSource, publicLandingPath, type GrowthTouch } from "./growth-policy";
+import { growthEntryPath, growthSource, type GrowthTouch } from "./growth-policy";
 import { mysqlExecute } from "./mysql";
 export const GROWTH_COOKIE = "dreamface_growth_touch";
 const LIFETIME = 30 * 24 * 60 * 60 * 1000;
@@ -16,7 +16,7 @@ export function readGrowthTouch(value: string | undefined): GrowthTouch | null {
   try {
     const touch = JSON.parse(Buffer.from(body, "base64url").toString("utf8")) as GrowthTouch;
     const firstSeen = Date.parse(touch.firstSeenAt);
-    if (!/^g_[a-f0-9]{32}$/.test(touch.id) || publicLandingPath(touch.landingPath) !== touch.landingPath || !Number.isFinite(firstSeen) || firstSeen > Date.now() + 60000 || !Number.isFinite(touch.expires) || touch.expires <= Date.now() || touch.expires - firstSeen !== LIFETIME) return null;
+    if (!/^g_[a-f0-9]{32}$/.test(touch.id) || growthEntryPath(touch.landingPath) !== touch.landingPath || !Number.isFinite(firstSeen) || firstSeen > Date.now() + 60000 || !Number.isFinite(touch.expires) || touch.expires <= Date.now() || touch.expires - firstSeen !== LIFETIME) return null;
     if (!["organic_search", "ai_referral", "paid_search", "campaign", "referral", "direct"].includes(touch.channel) || typeof touch.source !== "string") return null;
     return touch;
   } catch { return null; }
@@ -25,7 +25,7 @@ export function readGrowthTouch(value: string | undefined): GrowthTouch | null {
 export function captureGrowthTouch(store: CookieStore, body: { pagePath?: string | null; referrer?: string | null; anonymousId?: string | null }, ownHost: string): GrowthTouch | null {
   const existing = readGrowthTouch(store.get(GROWTH_COOKIE)?.value);
   if (existing) return existing;
-  const key = secret(), landingPath = publicLandingPath(body.pagePath);
+  const key = secret(), landingPath = growthEntryPath(body.pagePath);
   if (!key || !landingPath) return null;
   const now = Date.now();
   const browserId = /^anon_[a-zA-Z0-9_-]{8,100}$/.test(body.anonymousId || "") ? body.anonymousId! : randomUUID();

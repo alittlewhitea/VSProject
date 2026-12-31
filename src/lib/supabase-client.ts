@@ -1,6 +1,6 @@
 "use client";
 
-import { trackLoginSuccess } from "./analytics";
+import { syncAnalyticsUserId, trackLoginSuccess } from "./analytics";
 import type { LoginSuccessEvent } from "./login-success-receipt";
 import { EMAIL_RESEND_COOLDOWN_SECONDS } from "./auth-email-policy";
 
@@ -64,6 +64,7 @@ function readSession(): Promise<AuthSession | null> {
     if (payload.session && payload.loginEvent && !googlePopup) void trackLoginSuccess(payload.loginEvent);
     const session = payload?.session || null;
     cachedSession = session;
+    syncAnalyticsUserId(session?.user?.id ?? null);
     return session;
   })().finally(() => { sessionRead = null; });
   return sessionRead;
@@ -134,6 +135,7 @@ function makeClient() {
         // Let any earlier session read finish before subscribers read the cleared session.
         await sessionRead?.catch(() => null);
         cachedSession = null;
+        syncAnalyticsUserId(null);
         notifyAuthChange();
         return { error: null };
       },

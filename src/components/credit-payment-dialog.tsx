@@ -28,6 +28,9 @@ export default function CreditPaymentDialog({pack,accessToken,t,loadingPack,mess
   const [cardOpen,setCardOpen]=useState(false);
   const [paid,setPaid]=useState<WalletReceipt|null>(null),[pending,setPending]=useState<Pending|null>(null);
   const operation=useRef(false),pendingRef=useRef<Pending|null>(null),alive=useRef(true);
+  const lastMethodRef=useRef<"card"|"applepay"|"googlepay"|"paypal"|"dodo"|null>(null);
+  const orderCreatedRef=useRef(false);
+  const completedRef=useRef(false);
   const busy=walletBusy||Boolean(loadingPack);
   const stateRef=useRef({busy,onClose});stateRef.current={busy,onClose};
   const displayPack=CREDIT_PACKS.find(item=>item.id===(paid?.packId||pending?.packId))||pack;
@@ -52,6 +55,7 @@ export default function CreditPaymentDialog({pack,accessToken,t,loadingPack,mess
   }
   function complete(receipt:WalletReceipt) {
     if(!receipt.completed||!receipt.transactionId)throw new Error("Payment not confirmed");
+    completedRef.current=true;
     pendingRef.current=null;
     try{window.sessionStorage.removeItem(PENDING_KEY);}catch{/* optional storage */}
     if(alive.current){setPending(null);setPaid(receipt);setError(false);}
@@ -72,17 +76,21 @@ export default function CreditPaymentDialog({pack,accessToken,t,loadingPack,mess
     canStart:()=>!operation.current&&!pendingRef.current&&!paid&&!loadingPack,
     createOrder:async(wallet)=>{
       if(pendingRef.current)throw new Error("Confirm the previous payment first");
+      lastMethodRef.current=wallet;
       const order=await post("/api/billing/paypal/wallet-orders",{packId:pack.id,wallet,expectedAmountCents:pack.amountCents,expectedCredits:pack.credits});
       if(typeof order?.orderId!=="string"||order.amountCents!==pack.amountCents||order.credits!==pack.credits||order.currency!=="USD")throw new Error("Invalid order quote");
-      trackEvent("checkout_started",{pack_id:pack.id,payment_provider:"paypal",wallet,credits:pack.credits,amount_cents:pack.amountCents},accessToken);
+      orderCreatedRef.current=true;
+      trackEvent("checkout_started",{pack_id:pack.id,payment_provider:"paypal",payment_method:wallet,wallet,credits:pack.credits,amount_cents:pack.amountCents},accessToken);
       return order.orderId;
     },
     capture:async(orderId)=>{
       try { return await post("/api/billing/paypal/capture",{orderId}); }
       catch (failure) {
+        const failureCode=(failure as {code?:string}).code||"capture_failed";
+        trackEvent("checkout_failed",{pack_id:pack.id,payment_provider:"paypal",payment_method:lastMethodRef.current||"wallet",stage:"capture",error_code:failureCode,amount_cents:pack.amountCents},accessToken);
         // The server explicitly refused to capture this order. An uncertain
         // capture still keeps recovery locked to its existing order below.
-        if ((failure as {code?:string}).code === "paypal_authentication_failed") {
+        if (failureCode === "paypal_authentication_failed") {
           pendingRef.current=null;
           try{window.sessionStorage.removeItem(PENDING_KEY);}catch{/* optional storage */}
           if(alive.current)setPending(null);
@@ -93,7 +101,10 @@ export default function CreditPaymentDialog({pack,accessToken,t,loadingPack,mess
     onBusy:value=>{operation.current=value;if(alive.current){setWalletBusy(value);if(value){setError(false);setRedirectAttempted(false);}}},
     onAuthorized:orderId=>remember({orderId,packId:pack.id}),
     onSuccess:receipt=>complete(receipt),
-    onError:()=>{if(alive.current)setError(true);}
+    onError:()=>{
+      trackEvent("checkout_failed",{pack_id:pack.id,payment_provider:"paypal",payment_method:lastMethodRef.current||"wallet",stage:"client_sdk",amount_cents:pack.amountCents},accessToken);
+      if(alive.current)setError(true);
+    }
   };
   useEffect(()=>{
     alive.current=true;
@@ -115,7 +126,12 @@ export default function CreditPaymentDialog({pack,accessToken,t,loadingPack,mess
       else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus();}
     };
     document.addEventListener("keydown",keydown,true);
-    return ()=>{alive.current=false;document.body.style.overflow=overflow;document.removeEventListener("keydown",keydown,true);if(previous?.isConnected)previous.focus();};
+    return ()=>{
+      if(orderCreatedRef.current&&!completedRef.current){
+        trackEvent("checkout_abandoned",{pack_id:pack.id,payment_provider:"paypal",payment_method:lastMethodRef.current||"unknown",had_pending_auth:Boolean(pendingRef.current),amount_cents:pack.amountCents},accessToken);
+      }
+      alive.current=false;document.body.style.overflow=overflow;document.removeEventListener("keydown",keydown,true);if(previous?.isConnected)previous.focus();
+    };
   },[]);
   useEffect(()=>{
     let cancelled=false;

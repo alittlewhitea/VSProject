@@ -211,7 +211,17 @@ export function useStudioSessionBilling(actionMetaRef: MutableRefObject<StudioSe
       });
       const payload = (await response.json()) as { url?: string; error?: string };
       if (!response.ok || !payload.url) {
+        trackEvent(
+          "checkout_failed",
+          { surface: checkoutSurface, payment_provider: paymentProvider, payment_method: "redirect", pack_id: packId, status: response.status },
+          current.accessToken
+        );
         throw new Error(response.status === 401 ? meta.st("studio.error.sessionExpired") : meta.st("studio.billing.checkoutFailed"));
+      }
+      // Preserve the interrupted Studio generation draft before redirecting to PayPal so
+      // returning from /billing can seamlessly resume the exact task.
+      if (current.billingGenerationContext) {
+        meta.saveLoginDraft(true);
       }
       window.location.href = payload.url;
     } catch (error) {

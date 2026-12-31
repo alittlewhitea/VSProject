@@ -41,11 +41,13 @@ export function StudioShell({ model }: { model: StudioController }) {
     creditBalance,
     duration,
     handleGenerateClick,
+    hasPendingAutoSubmit,
     isAppsHome,
     isAppsView,
     isBillingView,
     isProjectsView,
     isReferralsView,
+    isSubmitting,
     loadingBillingItem,
     mobileStudioMenuOpen,
     mode,
@@ -252,7 +254,10 @@ export function StudioShell({ model }: { model: StudioController }) {
           Boolean(activeApp) ||
           billingModalOpen ||
           Boolean(previewModal) ||
-          mobileStudioMenuOpen
+          mobileStudioMenuOpen ||
+          isSubmitting ||
+          hasPendingAutoSubmit ||
+          activeTasks.length > 0
         }
       />
       {!isProjectsView && !isBillingView && !isReferralsView && !billingModalOpen && !previewModal && !mobileStudioMenuOpen ? <StudioAssistant model={model} /> : null}

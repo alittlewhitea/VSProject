@@ -51,6 +51,7 @@ export type StudioLoginDraft<
   imageSize: string;
   referenceImagesText: string;
   referenceImageFiles: string[];
+  hasIndexedDbReferences?: boolean;
   referenceVideoUrl?: string;
   seedanceOptions?: SeedanceFlashOptions;
   heygenReferenceOptions?: HeygenReferenceOptions;
@@ -213,17 +214,106 @@ export function readStudioLoginDraft<
   }
 }
 
+const DRAFT_MEDIA_DB_NAME = "dreamface_studio_drafts";
+const DRAFT_MEDIA_STORE = "media";
+const DRAFT_MEDIA_KEY = "login_draft_refs";
+
+function openDraftMediaDb(): Promise<IDBDatabase | null> {
+  if (typeof window === "undefined" || !("indexedDB" in window)) return Promise.resolve(null);
+  return new Promise((resolve) => {
+    try {
+      const request = window.indexedDB.open(DRAFT_MEDIA_DB_NAME, 1);
+      request.onupgradeneeded = () => {
+        const db = request.result;
+        if (!db.objectStoreNames.contains(DRAFT_MEDIA_STORE)) {
+          db.createObjectStore(DRAFT_MEDIA_STORE);
+        }
+      };
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => resolve(null);
+    } catch {
+      resolve(null);
+    }
+  });
+}
+
+function writeDraftReferencesToIndexedDb(files: string[]) {
+  void openDraftMediaDb().then((db) => {
+    if (!db) return;
+    try {
+      const tx = db.transaction(DRAFT_MEDIA_STORE, "readwrite");
+      tx.objectStore(DRAFT_MEDIA_STORE).put(files, DRAFT_MEDIA_KEY);
+      tx.oncomplete = () => db.close();
+      tx.onerror = () => db.close();
+    } catch {
+      db.close();
+    }
+  });
+}
+
+export function clearStudioLoginDraftReferences(): void {
+  void openDraftMediaDb().then((db) => {
+    if (!db) return;
+    try {
+      const tx = db.transaction(DRAFT_MEDIA_STORE, "readwrite");
+      tx.objectStore(DRAFT_MEDIA_STORE).delete(DRAFT_MEDIA_KEY);
+      tx.oncomplete = () => db.close();
+      tx.onerror = () => db.close();
+    } catch {
+      db.close();
+    }
+  });
+}
+
+export async function readStudioLoginDraftReferences(): Promise<string[]> {
+  const db = await openDraftMediaDb();
+  if (!db) return [];
+  return new Promise((resolve) => {
+    try {
+      const tx = db.transaction(DRAFT_MEDIA_STORE, "readonly");
+      const req = tx.objectStore(DRAFT_MEDIA_STORE).get(DRAFT_MEDIA_KEY);
+      req.onsuccess = () => {
+        const value = req.result;
+        db.close();
+        resolve(Array.isArray(value) ? value.filter((item): item is string => typeof item === "string") : []);
+      };
+      req.onerror = () => {
+        db.close();
+        resolve([]);
+      };
+    } catch {
+      db.close();
+      resolve([]);
+    }
+  });
+}
+
 export function writeStudioLoginDraft<
   TImageWorkflow extends string,
   TVideoWorkflow extends string,
   TAudioWorkflow extends string
 >(draft: StudioLoginDraft<TImageWorkflow, TVideoWorkflow, TAudioWorkflow>) {
   if (typeof window === "undefined") return true;
-  return safeSetLocalStorage(STUDIO_LOGIN_DRAFT_KEY, JSON.stringify(draft));
+  const savedDirect = safeSetLocalStorage(STUDIO_LOGIN_DRAFT_KEY, JSON.stringify(draft));
+  if (savedDirect) {
+    clearStudioLoginDraftReferences();
+    return true;
+  }
+  // Mobile photos serialized as base64 data URLs can exceed localStorage's ~5MB quota.
+  // Offload referenceImageFiles into IndexedDB so OAuth/PayPal redirects never lose the user's draft.
+  if (Array.isArray(draft.referenceImageFiles) && draft.referenceImageFiles.length > 0) {
+    writeDraftReferencesToIndexedDb(draft.referenceImageFiles);
+    const compact = { ...draft, referenceImageFiles: [], hasIndexedDbReferences: true };
+    return safeSetLocalStorage(STUDIO_LOGIN_DRAFT_KEY, JSON.stringify(compact));
+  }
+  return false;
 }
 
 export function clearStudioLoginDraft() {
-  if (typeof window !== "undefined") safeRemoveLocalStorage(STUDIO_LOGIN_DRAFT_KEY);
+  if (typeof window !== "undefined") {
+    safeRemoveLocalStorage(STUDIO_LOGIN_DRAFT_KEY);
+    clearStudioLoginDraftReferences();
+  }
 }
 
 export function readSessionTasks(userId: string | null): TaskItem[] {

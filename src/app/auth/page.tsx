@@ -18,6 +18,29 @@ import { TurnstileWidget } from "../../components/turnstile-widget";
 const emailInputClass = "mt-2 w-full rounded-[1rem] border border-black/[0.08] bg-[#f8fbff] px-4 py-3 text-[#171719] outline-none transition placeholder:text-[#99a1b3] focus:border-[#10bff3] focus:bg-white focus:ring-4 focus:ring-[#10bff3]/10";
 const emailSubmitClass = "mt-4 min-h-[56px] w-full rounded-[1.1rem] bg-[#08bdf2] text-base font-black text-[#08232d] shadow-[0_18px_38px_rgba(8,189,242,0.24)] hover:bg-[#15c8fa]";
 
+const AUTH_ERROR_GUIDANCE: Record<string, { expired: string; google: string }> = {
+  en: {
+    expired: "That sign-in link has expired or was already used. Sign in instantly with Google below, or request a fresh 6-digit email code.",
+    google: "Google sign-in didn't finish. Please try again below or use a 6-digit email code."
+  },
+  "zh-CN": {
+    expired: "该登录链接已失效或已使用。你可以直接点击下方 Google 登录，或输入邮箱获取新的 6 位验证码。",
+    google: "Google 登录未完成，请重试或改用 6 位邮箱验证码登录。"
+  },
+  "zh-TW": {
+    expired: "該登入連結已失效或已使用。你可以直接點擊下方 Google 登入，或輸入信箱取得新的 6 位數驗證碼。",
+    google: "Google 登入未完成，請重試或改用 6 位數信箱驗證碼登入。"
+  },
+  es: {
+    expired: "Ese enlace de acceso caducó o ya se usó. Inicia sesión al instante con Google abajo o solicita un nuevo código de 6 dígitos por correo.",
+    google: "No se completó el acceso con Google. Inténtalo de nuevo o usa un código por correo."
+  },
+  "pt-BR": {
+    expired: "Este link de acesso expirou ou já foi usado. Entre com o Google abaixo ou peça um novo código de 6 dígitos por e-mail.",
+    google: "O login com o Google não foi concluído. Tente novamente ou use o código por e-mail."
+  }
+};
+
 function AuthContent() {
   const t = useTranslations();
   const locale = useLocale();
@@ -28,14 +51,35 @@ function AuthContent() {
   const sp = useSearchParams();
   const nextPath = authPostLoginPath(sp.get("next") || "/studio?mode=image&workflow=text-to-image");
   const providerParam = sp.get("provider");
+  const errorParam = sp.get("error");
+  const emailInputRef = useRef<HTMLInputElement | null>(null);
   const [googleMessage, setGoogleMessage] = useState("");
   const [googleLoading, setGoogleLoading] = useState(false);
   const [marketingOptIn, setMarketingOptIn] = useState(false);
-  const emailSignIn = useEmailCodeSignIn({ next: nextPath, surface: "page", marketingOptIn, onVerified: () => router.replace(nextPath) });
+  const emailSignIn = useEmailCodeSignIn({
+    next: nextPath,
+    surface: "page",
+    marketingOptIn,
+    initialEmail: sp.get("email") || undefined,
+    onVerified: () => router.replace(nextPath)
+  });
   const { email, code, sent, remaining } = emailSignIn;
   const busy = googleLoading || emailSignIn.busy !== null;
   const supabase = useMemo(() => createBrowserSupabaseClient(), []);
   const autoGoogleStartedRef = useRef(false);
+  const guidanceCopy = AUTH_ERROR_GUIDANCE[safeLocale] || AUTH_ERROR_GUIDANCE.en;
+  const recoveryNotice =
+    errorParam === "expired_link" || errorParam === "used_link" || errorParam === "invalid_link"
+      ? guidanceCopy.expired
+      : errorParam && errorParam.startsWith("google_")
+        ? guidanceCopy.google
+        : null;
+
+  useEffect(() => {
+    if (recoveryNotice && !sent) {
+      emailInputRef.current?.focus();
+    }
+  }, [recoveryNotice, sent]);
 
   useEffect(() => {
     trackEvent("auth_view", { next: nextPath });
@@ -110,6 +154,11 @@ function AuthContent() {
               <p className="text-xs font-black uppercase tracking-[0.18em] text-[#697386]">{t("auth.login.eyebrow")}</p>
               <h2 className="mt-2 text-3xl font-black tracking-tight text-[#171719] sm:text-4xl">{t("auth.login.title")}</h2>
               <p className="mt-3 text-sm font-medium leading-6 text-[#606676]">{copy.loginDescription}</p>
+              {recoveryNotice && !sent ? (
+                <p role="status" className="mt-4 rounded-2xl border border-amber-300/70 bg-amber-50 px-4 py-3 text-sm font-semibold leading-6 text-amber-900">
+                  {recoveryNotice}
+                </p>
+              ) : null}
 
             <button
               type="button"
@@ -148,7 +197,7 @@ function AuthContent() {
               <ReferralSignup initial={sp.get("referral")} />
               <form onSubmit={event => { event.preventDefault(); setGoogleMessage(""); void emailSignIn.send(); }}>
                 <label className="block text-sm font-bold text-[#4b5563]" htmlFor="auth-email-address">{t("auth.emailLabel")}</label>
-                <input id="auth-email-address" name="email" type="email" value={email} onChange={event => emailSignIn.changeEmail(event.target.value)}
+                <input ref={emailInputRef} id="auth-email-address" name="email" type="email" value={email} onChange={event => emailSignIn.changeEmail(event.target.value)}
                   dir="ltr" disabled={busy} required autoComplete="email" className={emailInputClass} placeholder={t("auth.emailPlaceholder")} />
                 <label htmlFor="auth-page-marketing-opt-in" className="mt-3 flex cursor-pointer items-start gap-2.5 text-xs leading-5 text-[#606676] select-none">
                   <input id="auth-page-marketing-opt-in" name="marketingOptIn" type="checkbox" checked={marketingOptIn}

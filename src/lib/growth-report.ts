@@ -1,20 +1,20 @@
 import type { RowDataPacket } from "mysql2/promise";
 import { mysqlExecute, toMysqlDate } from "./mysql";
-export type GrowthRow = { landingPath: string; channel: string; visitors: number; workspaceClicks: number; signups: number; activated: number; payers: number };
-export type GrowthReport = { generatedAt: string; start: string; end: string; days: number; rows: GrowthRow[]; coverage: { newUsers: number; attributedNewUsers: number; earlierTouchSignups: number }; totals: Omit<GrowthRow, "landingPath" | "channel"> };
+export type GrowthRow = { landingPath: string; channel: string; visitors: number; workspaceClicks: number; signups: number; activated: number; payers: number; revenueCents?: number };
+export type GrowthReport = { generatedAt: string; start: string; end: string; days: number; rows: GrowthRow[]; coverage: { newUsers: number; attributedNewUsers: number; earlierTouchSignups: number }; totals: { visitors: number; workspaceClicks: number; signups: number; activated: number; payers: number }; totalRevenueCents: number };
 type VisitRow = { landingPath: string; channel: string; visitors: number; workspaceClicks: number };
-type SignupRow = { landingPath: string; channel: string; signups: number; activated: number; payers: number };
+type SignupRow = { landingPath: string; channel: string; signups: number; activated: number; payers: number; revenueCents?: number };
 
 export function combineGrowthRows(visits: VisitRow[], signups: SignupRow[]): GrowthRow[] {
   const rows = new Map<string, GrowthRow>();
   function row(path: string, channel: string) {
     const key = JSON.stringify([path, channel]);
-    if (!rows.has(key)) rows.set(key, { landingPath: path, channel, visitors: 0, workspaceClicks: 0, signups: 0, activated: 0, payers: 0 });
+    if (!rows.has(key)) rows.set(key, { landingPath: path, channel, visitors: 0, workspaceClicks: 0, signups: 0, activated: 0, payers: 0, revenueCents: 0 });
     return rows.get(key)!;
   }
   for (const visit of visits) Object.assign(row(visit.landingPath, visit.channel), { visitors: Number(visit.visitors), workspaceClicks: Number(visit.workspaceClicks) });
-  for (const signup of signups) Object.assign(row(signup.landingPath, signup.channel), { signups: Number(signup.signups), activated: Number(signup.activated), payers: Number(signup.payers) });
-  return [...rows.values()].sort((a, b) => b.payers - a.payers || b.activated - a.activated || b.signups - a.signups || b.visitors - a.visitors);
+  for (const signup of signups) Object.assign(row(signup.landingPath, signup.channel), { signups: Number(signup.signups), activated: Number(signup.activated), payers: Number(signup.payers), revenueCents: Number(signup.revenueCents || 0) });
+  return [...rows.values()].sort((a, b) => (b.revenueCents || 0) - (a.revenueCents || 0) || b.payers - a.payers || b.activated - a.activated || b.signups - a.signups || b.visitors - a.visitors);
 }
 
 export async function readGrowthReport(days = 28, now = Date.now()): Promise<GrowthReport> {
@@ -34,7 +34,8 @@ export async function readGrowthReport(days = 28, now = Date.now()): Promise<Gro
       coalesce(json_unquote(json_extract(u.raw_user_meta_data, '$.growthAttribution.channel')), 'unknown') as channel,
       count(*) as signups,
       sum(exists(select 1 from generation_tasks t where t.user_id = u.id and t.transport = 'real' and t.status = 'completed' and t.output_url is not null and trim(t.output_url) <> '' and t.created_at >= u.created_at)) as activated,
-      sum(exists(select 1 from credit_purchases p where p.user_id = u.id and p.status = 'completed' and p.amount_cents > 0 and p.created_at >= u.created_at)) as payers
+      sum(exists(select 1 from credit_purchases p where p.user_id = u.id and p.status = 'completed' and p.amount_cents > 0 and p.created_at >= u.created_at)) as payers,
+      coalesce(sum((select sum(p.amount_cents) from credit_purchases p where p.user_id = u.id and p.status = 'completed' and p.amount_cents > 0 and p.created_at >= u.created_at)), 0) as revenueCents
       from users u where u.created_at >= ? and u.created_at < ?
       and (json_extract(u.raw_user_meta_data, '$.growthAttribution.id') is null or
         (json_unquote(json_extract(u.raw_user_meta_data, '$.growthAttribution.firstSeenAt')) >= ? and json_unquote(json_extract(u.raw_user_meta_data, '$.growthAttribution.firstSeenAt')) < ?))
@@ -46,6 +47,7 @@ export async function readGrowthReport(days = 28, now = Date.now()): Promise<Gro
   ]);
   const rows = combineGrowthRows(visits as VisitRow[], signups as SignupRow[]);
   const totals = rows.reduce((total, item) => ({ visitors: total.visitors + item.visitors, workspaceClicks: total.workspaceClicks + item.workspaceClicks, signups: total.signups + item.signups, activated: total.activated + item.activated, payers: total.payers + item.payers }), { visitors: 0, workspaceClicks: 0, signups: 0, activated: 0, payers: 0 });
+  const totalRevenueCents = rows.reduce((sum, item) => sum + Number(item.revenueCents || 0), 0);
   const c = coverage[0] || {};
-  return { generatedAt: endIso, start: startIso, end: endIso, days, rows, totals, coverage: { newUsers: Number(c.newUsers || 0), attributedNewUsers: Number(c.attributedNewUsers || 0), earlierTouchSignups: Number(c.earlierTouchSignups || 0) } };
+  return { generatedAt: endIso, start: startIso, end: endIso, days, rows, totals, totalRevenueCents, coverage: { newUsers: Number(c.newUsers || 0), attributedNewUsers: Number(c.attributedNewUsers || 0), earlierTouchSignups: Number(c.earlierTouchSignups || 0) } };
 }
