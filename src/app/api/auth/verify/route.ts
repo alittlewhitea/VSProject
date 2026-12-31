@@ -6,6 +6,7 @@ import { createSession, getSessionFromToken, hashAuthToken, SESSION_COOKIE_NAME,
 import { ensureSignupCreditAccount, getRequestCountryCode, getRequestIp } from "../../../../lib/credits";
 import {
   createSignedSignupDeviceCookie,
+  hasPlusAliasEmail,
   readSignedSignupDeviceId,
   SIGNUP_DEVICE_COOKIE
 } from "../../../../lib/signup-abuse-guard";
@@ -109,6 +110,9 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ ok: true }, { headers: { "Cache-Control": "no-store" } });
     }
 
+    if (hasPlusAliasEmail(String(row.email))) {
+      return fail(isCode ? "invalid_code" : "invalid_link", 400);
+    }
     stage = "upsert_user";
     const user = await upsertEmailUser(String(row.email), { countryCode: getRequestCountryCode(request.headers), marketingOptIn });
     await recordSignupAttribution(user.id, user.isNew, cookieStore.get(GROWTH_COOKIE)?.value).catch(() => false);

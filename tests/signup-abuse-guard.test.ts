@@ -3,6 +3,9 @@ import assert from "node:assert/strict";
 import {
   canonicalizeSignupEmail,
   evaluateSignupBonusPolicy,
+  hasExcessiveGmailDots,
+  hasInvalidGmailLocalPart,
+  hasPlusAliasEmail,
   isDisposableSignupEmail,
   isTrustedFreeBonusEmailDomain,
   isTrustedGoogleOAuthBonusDomain
@@ -43,6 +46,44 @@ test("canonicalizeSignupEmail collapses Gmail dots and +aliases", () => {
   assert.equal(canonicalizeSignupEmail("alice@gmail.com"), "alice@gmail.com");
   assert.equal(canonicalizeSignupEmail("user+promo@outlook.com"), "user@outlook.com");
   assert.equal(canonicalizeSignupEmail("user+tag@custom-company.io"), "user+tag@custom-company.io");
+});
+
+test("plus-alias and excessive Gmail dot-trick emails are blocked from free signup credits", () => {
+  assert.equal(hasPlusAliasEmail("someone+eck@gmail.com"), true);
+  assert.equal(hasPlusAliasEmail("USER+1@OUTLOOK.COM"), true);
+  assert.equal(hasPlusAliasEmail("alice@gmail.com"), false);
+  assert.equal(hasPlusAliasEmail("first.last@gmail.com"), false);
+
+  assert.equal(hasExcessiveGmailDots("a.b.c.d@gmail.com"), true);
+  assert.equal(hasExcessiveGmailDots("j.o.h.n.d.o.e@googlemail.com"), true);
+  assert.equal(hasExcessiveGmailDots("alice..bob@gmail.com"), true);
+  assert.equal(hasExcessiveGmailDots("first.last@gmail.com"), false);
+  assert.equal(hasExcessiveGmailDots("first.middle.last@gmail.com"), false);
+  assert.equal(hasExcessiveGmailDots("a.b.c.d@company.com"), false);
+
+  assert.equal(hasInvalidGmailLocalPart("alice-1@gmail.com"), true);
+  assert.equal(hasInvalidGmailLocalPart("alice_1@gmail.com"), true);
+  assert.equal(hasInvalidGmailLocalPart("alice..bob@gmail.com"), true);
+  assert.equal(hasInvalidGmailLocalPart(".alice@gmail.com"), true);
+  assert.equal(hasInvalidGmailLocalPart("first.last@gmail.com"), false);
+  assert.equal(hasInvalidGmailLocalPart("alice-1@company.com"), false);
+
+  assert.deepEqual(
+    evaluateSignupBonusPolicy({ countryCode: "US", countryBonusCredits: 100, email: "someone+eck@gmail.com", provider: "email" }),
+    { credits: 0, reason: "plus_alias_email" }
+  );
+  assert.deepEqual(
+    evaluateSignupBonusPolicy({ countryCode: "US", countryBonusCredits: 100, email: "someone+eck@gmail.com", provider: "google" }),
+    { credits: 0, reason: "plus_alias_email" }
+  );
+  assert.deepEqual(
+    evaluateSignupBonusPolicy({ countryCode: "US", countryBonusCredits: 100, email: "a.b.c.d@gmail.com", provider: "email" }),
+    { credits: 0, reason: "gmail_dot_alias" }
+  );
+  assert.deepEqual(
+    evaluateSignupBonusPolicy({ countryCode: "US", countryBonusCredits: 100, email: "first.last@gmail.com", provider: "email" }),
+    { credits: 100, reason: "eligible" }
+  );
 });
 
 test("missing, unknown, Tor, and spoofed country headers fail closed to 0 signup credits", () => {

@@ -274,6 +274,50 @@ export function extractEmailDomain(email: string | null | undefined): string | n
   return domain && domain.includes(".") ? domain : null;
 }
 
+export function hasPlusAliasEmail(email: string | null | undefined): boolean {
+  if (!email) return false;
+  const trimmed = email.trim().toLowerCase();
+  const at = trimmed.lastIndexOf("@");
+  if (at <= 0 || at >= trimmed.length - 1) return false;
+  return trimmed.slice(0, at).includes("+");
+}
+
+/**
+ * Gmail / Googlemail usernames only allow ASCII letters, digits, and single
+ * non-leading/non-trailing dots (plus `+alias`, which is blocked separately).
+ * Rejecting other symbols (`-`, `_`, `%`, etc.) before Resend prevents invalid
+ * probes and protects sender bounce reputation.
+ */
+export function hasInvalidGmailLocalPart(email: string | null | undefined): boolean {
+  if (!email) return false;
+  const trimmed = email.trim().toLowerCase();
+  const at = trimmed.lastIndexOf("@");
+  if (at <= 0 || at >= trimmed.length - 1) return false;
+  const domain = trimmed.slice(at + 1).replace(/\.+$/, "");
+  if (!GMAIL_DOT_DOMAINS.has(domain)) return false;
+  const local = trimmed.slice(0, at);
+  if (local.startsWith(".") || local.endsWith(".") || local.includes("..")) return true;
+  return !/^[a-z0-9.]+$/.test(local);
+}
+
+/**
+ * Catches automated Gmail dot-trick generators (`a.b.c.d@gmail.com`, consecutive
+ * or leading/trailing dots) while leaving normal `first.last@gmail.com` and
+ * `first.middle.last@gmail.com` addresses untouched.
+ */
+export function hasExcessiveGmailDots(email: string | null | undefined): boolean {
+  if (!email) return false;
+  const trimmed = email.trim().toLowerCase();
+  const at = trimmed.lastIndexOf("@");
+  if (at <= 0 || at >= trimmed.length - 1) return false;
+  const domain = trimmed.slice(at + 1).replace(/\.+$/, "");
+  if (!GMAIL_DOT_DOMAINS.has(domain)) return false;
+  const local = trimmed.slice(0, at).split("+")[0] || "";
+  if (local.startsWith(".") || local.endsWith(".") || local.includes("..")) return true;
+  const dotCount = (local.match(/\./g) || []).length;
+  return dotCount >= 3;
+}
+
 export function isDisposableSignupEmail(email: string): boolean {
   const domain = extractEmailDomain(email);
   if (!domain) return true;
@@ -392,6 +436,8 @@ export type SignupBonusEvaluation = {
     | "limited_region"
     | "missing_country"
     | "disposable_email"
+    | "plus_alias_email"
+    | "gmail_dot_alias"
     | "email_otp_disabled"
     | "workspace_domain"
     | "untrusted_email_domain";
@@ -414,6 +460,12 @@ export function evaluateSignupBonusPolicy(input: {
   }
   if (input.email && isDisposableSignupEmail(input.email)) {
     return { credits: 0, reason: "disposable_email" };
+  }
+  if (input.email && hasPlusAliasEmail(input.email)) {
+    return { credits: 0, reason: "plus_alias_email" };
+  }
+  if (input.email && hasExcessiveGmailDots(input.email)) {
+    return { credits: 0, reason: "gmail_dot_alias" };
   }
   // Email-OTP signups:
   // - Gmail addresses in non-limited countries receive the full country starter

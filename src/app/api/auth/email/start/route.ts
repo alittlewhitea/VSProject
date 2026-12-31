@@ -9,12 +9,13 @@ import { captureReferralAuth } from "../../../../../lib/referrals";
 import { EMAIL_CODE_LENGTH, EMAIL_CODE_LIFETIME_SECONDS, EMAIL_RESEND_COOLDOWN_SECONDS, normalizeSignInEmail } from "../../../../../lib/auth-email-policy";
 import { EMAIL_CODE_COOKIE, emailCodeCookieOptions, hashEmailCode } from "../../../../../lib/auth-email-code";
 import { readRequestJson, RequestBodyError } from "../../../../../lib/request-body";
-import { hasDisposableMxRecord, isDisposableSignupEmail } from "../../../../../lib/signup-abuse-guard";
+import { canonicalizeSignupEmail, hasDisposableMxRecord, hasInvalidGmailLocalPart, hasPlusAliasEmail, isDisposableSignupEmail } from "../../../../../lib/signup-abuse-guard";
 import { verifyTurnstileToken } from "../../../../../lib/turnstile";
 
 function reserveSignInCode(email: string, codeHash: string) {
+  const lockSubject = canonicalizeSignupEmail(email) || email;
   // Serialize the recent-history check and code creation across all app instances.
-  return withMysqlAdvisoryTransaction(`df:otp:${hashAuthToken(email).slice(0, 56)}`, async connection => {
+  return withMysqlAdvisoryTransaction(`df:otp:${hashAuthToken(lockSubject).slice(0, 56)}`, async connection => {
     const [recent] = await connection.execute<RowDataPacket[]>(
       `select
          ceil(timestampdiff(microsecond, utc_timestamp(6), date_add(created_at, interval ? second)) / 1000000) as cooldown,
@@ -95,6 +96,18 @@ export async function POST(request: NextRequest) {
     const body = await readRequestJson(request, 4096);
     const email = normalizeSignInEmail(body?.email);
     if (!email) return NextResponse.json({ error: "Invalid email." }, { status: 400 });
+    if (hasPlusAliasEmail(email)) {
+      return NextResponse.json(
+        { error: "Email aliases using '+' are not supported. Please use your primary email address or sign in with Google.", reason: "plus_alias_email" },
+        { status: 400, headers: { "Cache-Control": "no-store" } }
+      );
+    }
+    if (hasInvalidGmailLocalPart(email)) {
+      return NextResponse.json(
+        { error: "Please enter a valid primary Gmail address.", reason: "invalid_gmail_address" },
+        { status: 400, headers: { "Cache-Control": "no-store" } }
+      );
+    }
     if (isDisposableSignupEmail(email) || await hasDisposableMxRecord(email)) {
       return NextResponse.json(
         { error: "Temporary or disposable email addresses are not supported. Please use a regular email or sign in with Google.", reason: "disposable_email" },

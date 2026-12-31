@@ -463,6 +463,27 @@ export async function ensureSignupCreditAccount(
     if (!emailClaim.allowed) allowed = false;
   }
 
+  if (
+    allowed &&
+    canonicalEmail &&
+    email &&
+    email.trim().toLowerCase() !== canonicalEmail &&
+    typeof admin?.from === "function"
+  ) {
+    try {
+      const { data: baseUser } = await admin
+        .from("users")
+        .select("id")
+        .eq("email", canonicalEmail)
+        .maybeSingle();
+      if (typeof baseUser?.id === "string" && baseUser.id !== userId) {
+        allowed = false;
+      }
+    } catch {
+      // Isolated fixtures without a users table skip legacy canonical lookup.
+    }
+  }
+
   if (allowed && context.deviceId) {
     const deviceClaim = await claimSignupKey(admin, userId, `device:${hashSignupIp(context.deviceId)}`);
     if (!deviceClaim.allowed) allowed = false;
