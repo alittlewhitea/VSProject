@@ -119,7 +119,7 @@ function AuthContent() {
       <div className="pointer-events-none fixed inset-x-0 top-0 h-32 bg-gradient-to-b from-white/80 to-transparent" />
 
       <div className="relative mx-auto max-w-[1240px]">
-        <header className="flex items-center justify-between rounded-[1.35rem] border border-black/[0.06] bg-white/78 px-4 py-3 shadow-[0_14px_34px_rgba(18,24,40,0.06)] backdrop-blur sm:rounded-[1.8rem] sm:px-6">
+        <header className="flex items-center justify-between rounded-[1.35rem] border border-black/[0.06] bg-white/[0.78] px-4 py-3 shadow-[0_14px_34px_rgba(18,24,40,0.06)] backdrop-blur sm:rounded-[1.8rem] sm:px-6">
           <Link href={homeHref} className="text-xl font-black tracking-tight text-[#171719] sm:text-2xl">
             {t("auth.brand")}
           </Link>
@@ -139,16 +139,16 @@ function AuthContent() {
             </p>
             <div className="mt-7 grid gap-3 sm:grid-cols-3">
             {[t("auth.benefit.freeCredits"), t("auth.benefit.projectHistory"), t("auth.benefit.google")].map((item) => (
-                <div key={item} className="rounded-2xl border border-black/[0.06] bg-white/78 px-4 py-3 text-sm font-black text-[#3f4148] shadow-[0_12px_30px_rgba(15,23,42,0.06)] backdrop-blur">
+                <div key={item} className="rounded-2xl border border-black/[0.06] bg-white/[0.78] px-4 py-3 text-sm font-black text-[#3f4148] shadow-[0_12px_30px_rgba(15,23,42,0.06)] backdrop-blur">
                 {item}
               </div>
             ))}
           </div>
         </section>
 
-          <section className="relative overflow-hidden rounded-[2rem] border border-black/[0.07] bg-white/92 p-5 shadow-[0_28px_80px_rgba(16,27,48,0.14),inset_0_1px_0_rgba(255,255,255,0.95)] backdrop-blur md:p-7">
-            <div className="pointer-events-none absolute -right-16 -top-20 h-56 w-56 rounded-full bg-[#bde0fe]/48 blur-3xl" />
-            <div className="pointer-events-none absolute -left-20 bottom-0 h-52 w-52 rounded-full bg-[#ffc8dd]/28 blur-3xl" />
+          <section className="relative overflow-hidden rounded-[2rem] border border-black/[0.07] bg-white/[0.92] p-5 shadow-[0_28px_80px_rgba(16,27,48,0.14),inset_0_1px_0_rgba(255,255,255,0.95)] backdrop-blur md:p-7">
+            <div className="pointer-events-none absolute -right-16 -top-20 h-56 w-56 rounded-full bg-[#bde0fe]/[0.48] blur-3xl" />
+            <div className="pointer-events-none absolute -left-20 bottom-0 h-52 w-52 rounded-full bg-[#ffc8dd]/[0.28] blur-3xl" />
 
           <div className="relative">
               <p className="text-xs font-black uppercase tracking-[0.18em] text-[#697386]">{t("auth.login.eyebrow")}</p>

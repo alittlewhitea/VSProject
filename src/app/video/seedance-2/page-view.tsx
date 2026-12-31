@@ -319,7 +319,7 @@ export function Seedance2PageContent({ locale: rawLocale }: { locale?: string | 
                           key={tag}
                           className={`rounded-full border px-3 py-1.5 text-xs font-bold ${
                             dark
-                              ? "border-white/15 bg-white/8 text-[#faf3e1]/80"
+                              ? "border-white/15 bg-white/[0.08] text-[#faf3e1]/80"
                               : "border-[var(--ob-line)] bg-[var(--ob-surface)] text-[var(--ob-mute)]"
                           }`}
                         >
@@ -364,7 +364,7 @@ export function Seedance2PageContent({ locale: rawLocale }: { locale?: string | 
             {copy.categories.map((item, index) => (
               <article
                 key={item}
-                className="min-h-36 rounded-2xl border border-white/12 bg-white/[0.05] p-5 transition hover:border-[#e9c46a]/60 hover:bg-white/[0.09]"
+                className="min-h-36 rounded-2xl border border-white/[0.12] bg-white/[0.05] p-5 transition hover:border-[#e9c46a]/60 hover:bg-white/[0.09]"
               >
                 <span className="text-xs font-black text-[#e9c46a]">{String(index + 1).padStart(2, "0")}</span>
                 <h3 className="mt-8 text-base font-black leading-6 text-[#faf3e1] sm:text-lg">{item}</h3>
@@ -399,7 +399,7 @@ export function Seedance2PageContent({ locale: rawLocale }: { locale?: string | 
               <div
                 key={`${speaker}-${text}`}
                 className={`mt-4 max-w-[88%] rounded-2xl px-5 py-4 ${
-                  speaker === "AI" ? "ml-auto bg-[#e9c46a] text-[#0f1c22]" : "border border-white/10 bg-white/8 text-[#faf3e1]"
+                  speaker === "AI" ? "ml-auto bg-[#e9c46a] text-[#0f1c22]" : "border border-white/10 bg-white/[0.08] text-[#faf3e1]"
                 }`}
               >
                 <p className="text-[11px] font-black uppercase tracking-[0.12em] opacity-70">{speaker}</p>

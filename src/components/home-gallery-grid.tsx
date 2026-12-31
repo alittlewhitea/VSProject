@@ -136,7 +136,7 @@ export function HomeGalleryGrid({ items, maxVisible = 8 }: { items: GalleryItem[
             </button>
             <div className="p-2.5 sm:p-4">
               <div className="flex items-center justify-between gap-2">
-                <span className="min-w-0 truncate rounded-full bg-[#2a9d8f]/18 px-2 py-0.5 text-[10px] font-bold text-[var(--ob-accent-teal)] sm:px-2.5 sm:py-1 sm:text-[11px]">
+                <span className="min-w-0 truncate rounded-full bg-[#2a9d8f]/[0.18] px-2 py-0.5 text-[10px] font-bold text-[var(--ob-accent-teal)] sm:px-2.5 sm:py-1 sm:text-[11px]">
                   {item.category}
                 </span>
                 <span className="hidden shrink-0 text-[10px] font-semibold uppercase tracking-[0.12em] text-[var(--ob-mute)] sm:inline">
@@ -177,7 +177,7 @@ export function HomeGalleryGrid({ items, maxVisible = 8 }: { items: GalleryItem[
       >
         {activeItem ? (
           <div className="p-4 sm:p-7">
-            <div className="flex items-start justify-between gap-3">
+            <div className="sticky top-0 z-10 -mx-4 -mt-4 mb-3.5 flex items-start justify-between gap-3 border-b border-[var(--ob-line)] bg-[var(--ob-card)] px-4 py-3 sm:static sm:m-0 sm:border-0 sm:bg-transparent sm:p-0">
               <div className="min-w-0">
                 <span className="inline-block rounded-full bg-[#2a9d8f] px-3 py-0.5 text-xs font-bold text-[#0f1c22]">
                   {activeItem.category}
@@ -190,9 +190,10 @@ export function HomeGalleryGrid({ items, maxVisible = 8 }: { items: GalleryItem[
                 type="button"
                 onClick={closePreview}
                 aria-label={copy.close}
-                className="ob-chip shrink-0 px-3 py-1.5 text-xs font-bold sm:px-3.5"
+                className="ob-chip inline-flex min-h-10 shrink-0 items-center gap-1.5 px-3.5 py-1.5 text-xs font-bold sm:min-h-9"
               >
-                {copy.close}
+                <span aria-hidden="true" className="text-sm leading-none">×</span>
+                <span>{copy.close}</span>
               </button>
             </div>
 

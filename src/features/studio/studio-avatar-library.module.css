@@ -86,8 +86,9 @@
 @media(max-width:599px) { .filterPanel { padding:18px 14px; } .filterTrigger { padding-inline:10px; } .search { padding-inline:10px; } .detailCreate { width:100%; margin-inline-start:0; } }
 
 .previewBackdrop { position: fixed; inset: 0; z-index: 320; display: grid; place-items: center; padding: 20px; background: rgb(10 10 18 / .68); backdrop-filter: blur(8px); }
-.previewDialog { position: relative; width: min(560px, 100%); max-height: min(90dvh, 760px); overflow-y: auto; border: 1px solid var(--df-border); border-radius: 20px; background: var(--df-surface); color: var(--df-ink); box-shadow: 0 24px 64px rgb(0 0 0 / .32); }
-.previewClose { position: absolute; top: 14px; inset-inline-end: 14px; z-index: 2; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 999px; border: 1px solid #ffffff38; background: #14141ecc; color: #fff; backdrop-filter: blur(8px); }
+.previewDialog { position: relative; display: flex; flex-direction: column; width: min(560px, 100%); max-height: min(90dvh, 760px); overflow: hidden; border: 1px solid var(--df-border); border-radius: 20px; background: var(--df-surface); color: var(--df-ink); box-shadow: 0 24px 64px rgb(0 0 0 / .32); }
+.previewScroll { min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+.previewClose { position: absolute; top: 14px; inset-inline-end: 14px; z-index: 3; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 999px; border: 1px solid #ffffff38; background: #14141ecc; color: #fff; backdrop-filter: blur(8px); }
 .previewClose:hover { background: #14141ef2; }
 .previewStage { position: relative; width: 100%; aspect-ratio: 16/10; max-height: 52dvh; background: #0d0d14; overflow: hidden; }
 .previewStage > video, .previewStage > img { display: block; width: 100%; height: 100%; object-fit: contain; }

@@ -91,22 +91,22 @@ export default async function HomePage() {
     {
       title: t("home.platform.card.textToVideo"),
       href: "/studio?mode=video&workflow=text-to-video",
-      accent: "text-[var(--ob-accent-gold)] bg-[#e9c46a]/18 border-[#e9c46a]/40"
+      accent: "text-[var(--ob-accent-gold)] bg-[#e9c46a]/[0.18] border-[#e9c46a]/40"
     },
     {
       title: t("home.platform.card.photoToVideo"),
       href: "/studio?mode=video&workflow=image-to-video",
-      accent: "text-[var(--ob-accent-teal)] bg-[#2a9d8f]/18 border-[#2a9d8f]/40"
+      accent: "text-[var(--ob-accent-teal)] bg-[#2a9d8f]/[0.18] border-[#2a9d8f]/40"
     },
     {
       title: t("home.platform.card.productAds"),
       href: "/studio?mode=image&workflow=text-to-image",
-      accent: "text-[var(--ob-accent-sand)] bg-[#f4a261]/18 border-[#f4a261]/40"
+      accent: "text-[var(--ob-accent-sand)] bg-[#f4a261]/[0.18] border-[#f4a261]/40"
     },
     {
       title: t("home.platform.card.ugcAds"),
       href: "/studio?mode=video&workflow=text-to-video",
-      accent: "text-[var(--ob-accent-peach)] bg-[#e76f51]/18 border-[#e76f51]/40"
+      accent: "text-[var(--ob-accent-peach)] bg-[#e76f51]/[0.18] border-[#e76f51]/40"
     },
     {
       title: t("home.platform.card.aiModels"),
@@ -219,7 +219,7 @@ export default async function HomePage() {
       studioHref: "/studio?mode=image&workflow=text-to-image&provider=muse-image-2",
       logo: "/model-logos/meta.webp",
       logoFilled: true,
-      accent: "border-[#e9c46a]/55 bg-[#e9c46a]/18 text-[var(--ob-accent-gold)]"
+      accent: "border-[#e9c46a]/55 bg-[#e9c46a]/[0.18] text-[var(--ob-accent-gold)]"
     },
     {
       id: "muse-video-2",
@@ -230,7 +230,7 @@ export default async function HomePage() {
       studioHref: "/studio?mode=video&workflow=text-to-video&provider=muse-video-2",
       logo: "/model-logos/meta.webp",
       logoFilled: true,
-      accent: "border-[#2a9d8f]/45 bg-[#2a9d8f]/14 text-[var(--ob-accent-teal)]"
+      accent: "border-[#2a9d8f]/45 bg-[#2a9d8f]/[0.14] text-[var(--ob-accent-teal)]"
     },
     {
       id: "pet-sing-dance",
@@ -241,7 +241,7 @@ export default async function HomePage() {
       studioHref: "/studio?view=apps&app=pet-sing-dance",
       logo: "/model-logos/bytedance.webp",
       logoFilled: false,
-      accent: "border-[#f4a261]/50 bg-[#f4a261]/16 text-[var(--ob-accent-sand)]"
+      accent: "border-[#f4a261]/50 bg-[#f4a261]/[0.16] text-[var(--ob-accent-sand)]"
     }
   ];
   const seedAudioStats: Array<[string, string]> = [
@@ -301,7 +301,7 @@ export default async function HomePage() {
                   href={lab.href}
                   className="group flex items-center gap-2 rounded-xl border border-[var(--ob-line)] bg-[var(--ob-surface)]/70 px-2.5 py-2 transition duration-200 hover:-translate-y-0.5 hover:border-[#e9c46a] hover:bg-[var(--ob-card)]"
                 >
-                  <span className="grid h-7 w-7 shrink-0 place-items-center overflow-hidden rounded-lg bg-white shadow-[0_1px_2px_rgba(15,28,34,0.1)] ring-1 ring-black/8">
+                  <span className="grid h-7 w-7 shrink-0 place-items-center overflow-hidden rounded-lg bg-white shadow-[0_1px_2px_rgba(15,28,34,0.1)] ring-1 ring-black/[0.08]">
                     <img
                       src={lab.logo}
                       alt=""
@@ -328,7 +328,7 @@ export default async function HomePage() {
                     <span className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-[11px] font-bold ${item.accent}`}>
                       {item.badge}
                     </span>
-                    <span className="grid h-9 w-9 shrink-0 place-items-center overflow-hidden rounded-xl bg-white shadow-[0_2px_6px_rgba(15,28,34,0.08)] ring-1 ring-black/8">
+                    <span className="grid h-9 w-9 shrink-0 place-items-center overflow-hidden rounded-xl bg-white shadow-[0_2px_6px_rgba(15,28,34,0.08)] ring-1 ring-black/[0.08]">
                       <img
                         src={item.logo}
                         alt=""
@@ -375,13 +375,13 @@ export default async function HomePage() {
             <div className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-[radial-gradient(circle,rgba(231,111,81,0.34),transparent_70%)] blur-2xl" />
             <div className="relative grid items-center gap-6 lg:grid-cols-[1.1fr_0.9fr] lg:gap-8">
               <div className="min-w-0">
-                <span className="inline-flex items-center gap-2 rounded-full border border-[#e9c46a]/45 bg-[#e9c46a]/18 px-3 py-1 text-[10px] font-black uppercase tracking-[0.14em] text-[#e9c46a] sm:px-3.5 sm:text-[11px]">
+                <span className="inline-flex items-center gap-2 rounded-full border border-[#e9c46a]/45 bg-[#e9c46a]/[0.18] px-3 py-1 text-[10px] font-black uppercase tracking-[0.14em] text-[#e9c46a] sm:px-3.5 sm:text-[11px]">
                   {t("home.seedAudio.badge")}
                 </span>
                 <h2 id="home-seed-audio-title" className="mt-3.5 text-2xl font-black leading-tight tracking-[-0.04em] text-[#faf3e1] sm:mt-4 sm:text-4xl md:text-5xl">
                   {t("home.seedAudio.title")}
                 </h2>
-                <p className="mt-3 max-w-2xl text-sm leading-6 text-[#faf3e1]/86 sm:mt-4 sm:text-base sm:leading-7">
+                <p className="mt-3 max-w-2xl text-sm leading-6 text-[#faf3e1]/[0.86] sm:mt-4 sm:text-base sm:leading-7">
                   {t("home.seedAudio.description")}
                 </p>
                 <div className="mt-5 grid gap-2.5 sm:mt-6 sm:flex sm:flex-wrap sm:items-center sm:gap-3">
@@ -395,7 +395,7 @@ export default async function HomePage() {
                   </Link>
                   <Link
                     href={locale === defaultLocale ? "/video/seed-audio-1-5" : `/${locale}/video/seed-audio-1-5`}
-                    className="inline-flex w-full items-center justify-center gap-2 rounded-full border border-[rgba(250,243,225,0.32)] bg-[#0f1c22]/38 px-5 py-3 text-sm font-bold text-[#faf3e1] transition hover:border-[#e9c46a] hover:bg-[#0f1c22]/60 sm:w-auto sm:py-3.5 sm:text-base"
+                    className="inline-flex w-full items-center justify-center gap-2 rounded-full border border-[rgba(250,243,225,0.32)] bg-[#0f1c22]/[0.38] px-5 py-3 text-sm font-bold text-[#faf3e1] transition hover:border-[#e9c46a] hover:bg-[#0f1c22]/60 sm:w-auto sm:py-3.5 sm:text-base"
                   >
                     {t("home.seedAudio.ctaExplore")}
                     <span aria-hidden="true">↗</span>
@@ -405,7 +405,7 @@ export default async function HomePage() {
 
               <div className="grid grid-cols-2 gap-2.5 sm:gap-3">
                 {seedAudioStats.map(([stat, desc]) => (
-                  <div key={stat} className="rounded-2xl border border-[rgba(250,243,225,0.16)] bg-[#0f1c22]/38 p-3.5 backdrop-blur sm:p-4">
+                  <div key={stat} className="rounded-2xl border border-[rgba(250,243,225,0.16)] bg-[#0f1c22]/[0.38] p-3.5 backdrop-blur sm:p-4">
                     <strong className="ob-grad-light block text-xl font-black tracking-tight sm:text-3xl">{stat}</strong>
                     <span className="mt-1 block text-[11px] leading-4 text-[#cadee7] sm:text-xs sm:leading-5">{desc}</span>
                   </div>
@@ -661,7 +661,7 @@ export default async function HomePage() {
             <h3 className="relative mx-auto max-w-3xl text-2xl font-black leading-tight tracking-tight text-[#faf3e1] sm:text-4xl md:text-6xl">
               {t("home.finalCta.title")}
             </h3>
-            <p className="relative mx-auto mt-3 max-w-2xl text-sm leading-6 text-[#faf3e1]/86 sm:mt-4 sm:text-lg sm:leading-8">
+            <p className="relative mx-auto mt-3 max-w-2xl text-sm leading-6 text-[#faf3e1]/[0.86] sm:mt-4 sm:text-lg sm:leading-8">
               {t("home.finalCta.description")}
             </p>
             <div className="relative mt-6 grid gap-2.5 sm:mt-8 sm:flex sm:flex-wrap sm:justify-center sm:gap-3">

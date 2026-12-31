@@ -433,17 +433,19 @@ export default function StudioAvatarLibrary({locale,userId,accessToken,onLogin,o
     {selectedLook?<div className={styles.previewBackdrop} role="dialog" aria-modal="true" aria-label={selectedLook.item.name} data-avatar-preview-modal onClick={event=>{if(event.target===event.currentTarget)setSelectedLook(null);}}>
       <div className={styles.previewDialog}>
         <button type="button" className={styles.previewClose} aria-label={copy.close} onClick={()=>setSelectedLook(null)}><StudioIcon name="x" className="h-4 w-4"/></button>
-        <div className={styles.previewStage}>
-          {selectedLook.videoUrl?<video src={selectedLook.videoUrl} poster={selectedLook.imageUrl||undefined} autoPlay loop playsInline controls/>:selectedLook.imageUrl?<img src={selectedLook.imageUrl} alt={selectedLook.item.name}/>:<span className={styles.emptyMedia}>{copy.noPreview}</span>}
-        </div>
-        <div className={styles.previewBody}>
-          <div className={styles.previewMeta}>
-            <h3 dir="auto">{selectedLook.item.name}</h3>
-            {selectedLook.item.tags.length?<div className={styles.previewTags}>{selectedLook.item.tags.slice(0,5).map(tag=><span key={tag}>{tag}</span>)}</div>:null}
+        <div className={styles.previewScroll}>
+          <div className={styles.previewStage}>
+            {selectedLook.videoUrl?<video src={selectedLook.videoUrl} poster={selectedLook.imageUrl||undefined} autoPlay loop playsInline controls/>:selectedLook.imageUrl?<img src={selectedLook.imageUrl} alt={selectedLook.item.name}/>:<span className={styles.emptyMedia}>{copy.noPreview}</span>}
           </div>
-          <div className={styles.previewActions}>
-            {selectedLook.imageUrl?<button type="button" data-avatar-modal-create className={styles.previewPrimary} onClick={()=>{const imageUrl=selectedLook.imageUrl!;setSelectedLook(null);onCreate(imageUrl);}}><StudioIcon name="sparkles"/><span>{copy.createInStudio}</span></button>:null}
-            <button type="button" className={styles.previewSecondary} aria-pressed={selectedLookSaved} disabled={selectedLookBusy} onClick={()=>void toggleFavorite(selectedLook.item)}><Heart filled={selectedLookSaved}/><span>{selectedLookSaved?copy.saved:copy.save}</span></button>
+          <div className={styles.previewBody}>
+            <div className={styles.previewMeta}>
+              <h3 dir="auto">{selectedLook.item.name}</h3>
+              {selectedLook.item.tags.length?<div className={styles.previewTags}>{selectedLook.item.tags.slice(0,5).map(tag=><span key={tag}>{tag}</span>)}</div>:null}
+            </div>
+            <div className={styles.previewActions}>
+              {selectedLook.imageUrl?<button type="button" data-avatar-modal-create className={styles.previewPrimary} onClick={()=>{const imageUrl=selectedLook.imageUrl!;setSelectedLook(null);onCreate(imageUrl);}}><StudioIcon name="sparkles"/><span>{copy.createInStudio}</span></button>:null}
+              <button type="button" className={styles.previewSecondary} aria-pressed={selectedLookSaved} disabled={selectedLookBusy} onClick={()=>void toggleFavorite(selectedLook.item)}><Heart filled={selectedLookSaved}/><span>{selectedLookSaved?copy.saved:copy.save}</span></button>
+            </div>
           </div>
         </div>
       </div>

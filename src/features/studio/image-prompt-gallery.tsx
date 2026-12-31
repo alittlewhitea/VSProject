@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { GALLERY_CATEGORIES, type GalleryCategory, type GalleryItem } from "../../lib/gallery";
 import { MUSE_IMAGE_2_GALLERY_ITEMS } from "../../lib/muse-image-showcase";
 import { StudioIcon } from "./studio-navigation";
@@ -338,68 +339,79 @@ export function ImagePromptGallery({
             })}
       </div>
 
-      {expandedItem ? (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label={expandedItem.title}
-          onClick={() => setExpandedItem(null)}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm"
-        >
-          <div
-            onClick={(event) => event.stopPropagation()}
-            className="grid max-h-[90vh] w-full max-w-4xl overflow-hidden rounded-2xl border border-[var(--studio-border)] bg-[var(--studio-panel)] shadow-2xl md:grid-cols-[1.2fr_1fr]"
-          >
-            <div className="flex items-center justify-center bg-black/80 p-3">
-              <img
-                src={expandedItem.imageUrl}
-                alt={expandedItem.title}
-                className="max-h-[70vh] w-auto rounded-lg object-contain"
-              />
-            </div>
-            <div className="flex flex-col justify-between gap-4 overflow-y-auto p-5">
-              <div>
-                <div className="flex items-start justify-between gap-3">
+      {expandedItem && typeof document !== "undefined"
+        ? createPortal(
+            <div
+              role="dialog"
+              aria-modal="true"
+              aria-label={expandedItem.title}
+              onClick={() => setExpandedItem(null)}
+              className="fixed inset-0 z-[380] flex items-center justify-center bg-black/75 p-3 backdrop-blur-sm sm:p-4"
+            >
+              <div
+                onClick={(event) => event.stopPropagation()}
+                className="relative flex max-h-[90dvh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl border border-[var(--studio-border)] bg-[var(--studio-panel)] shadow-2xl md:grid md:grid-cols-[1.2fr_1fr]"
+              >
+                <button
+                  type="button"
+                  aria-label={translate("studio.mention.close")}
+                  onClick={() => setExpandedItem(null)}
+                  className="absolute end-3 top-3 z-20 inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/30 bg-black/75 text-white shadow-lg backdrop-blur-md transition hover:bg-black/95 md:hidden"
+                >
+                  <StudioIcon name="x" className="h-4 w-4" />
+                </button>
+                <div className="flex shrink-0 items-center justify-center bg-black/80 p-3">
+                  <img
+                    src={expandedItem.imageUrl}
+                    alt={expandedItem.title}
+                    className="max-h-[42dvh] w-auto rounded-lg object-contain md:max-h-[70vh]"
+                  />
+                </div>
+                <div className="flex min-h-0 flex-1 flex-col justify-between gap-4 overflow-y-auto p-4 sm:p-5">
                   <div>
-                    <h4 className="text-base font-bold text-[var(--studio-text)]">{expandedItem.title}</h4>
-                    <p className="mt-1 text-xs text-[var(--studio-muted)]">
-                      {expandedItem.model || "DreamFace"}
-                      {expandedItem.aspectRatio ? ` · ${expandedItem.aspectRatio}` : ""}
+                    <div className="flex items-start justify-between gap-3">
+                      <div>
+                        <h4 className="text-base font-bold text-[var(--studio-text)]">{expandedItem.title}</h4>
+                        <p className="mt-1 text-xs text-[var(--studio-muted)]">
+                          {expandedItem.model || "DreamFace"}
+                          {expandedItem.aspectRatio ? ` · ${expandedItem.aspectRatio}` : ""}
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        aria-label={translate("studio.mention.close")}
+                        onClick={() => setExpandedItem(null)}
+                        className="hidden h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[var(--studio-border)] text-[var(--studio-muted)] hover:text-[var(--studio-text)] md:inline-flex"
+                      >
+                        <StudioIcon name="x" className="h-4 w-4" />
+                      </button>
+                    </div>
+                    <p className="mt-3 max-h-56 overflow-y-auto whitespace-pre-wrap rounded-xl border border-[var(--studio-border)] bg-[var(--studio-surface)] p-3 text-xs leading-6 text-[var(--studio-text)] md:mt-4 md:max-h-72">
+                      {expandedItem.prompt}
                     </p>
                   </div>
-                  <button
-                    type="button"
-                    aria-label={translate("studio.mention.close")}
-                    onClick={() => setExpandedItem(null)}
-                    className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--studio-border)] text-[var(--studio-muted)] hover:text-[var(--studio-text)]"
-                  >
-                    <StudioIcon name="x" className="h-4 w-4" />
-                  </button>
+                  <div className="flex flex-wrap gap-2">
+                    <button
+                      type="button"
+                      onClick={() => applyPrompt(expandedItem)}
+                      className="inline-flex min-h-10 flex-1 items-center justify-center rounded-xl bg-[var(--studio-primary)] px-4 text-xs font-bold text-white transition hover:opacity-90"
+                    >
+                      {translate("studio.gallery.usePrompt")}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => void copyPrompt(expandedItem)}
+                      className="inline-flex min-h-10 items-center justify-center rounded-xl border border-[var(--studio-border)] bg-[var(--studio-surface)] px-4 text-xs font-bold text-[var(--studio-text)] transition hover:border-[var(--studio-accent-border)]"
+                    >
+                      {translate(copiedId === expandedItem.id ? "studio.gallery.copyDone" : "studio.projects.copyPrompt")}
+                    </button>
+                  </div>
                 </div>
-                <p className="mt-4 max-h-72 overflow-y-auto whitespace-pre-wrap rounded-xl border border-[var(--studio-border)] bg-[var(--studio-surface)] p-3 text-xs leading-6 text-[var(--studio-text)]">
-                  {expandedItem.prompt}
-                </p>
               </div>
-              <div className="flex flex-wrap gap-2">
-                <button
-                  type="button"
-                  onClick={() => applyPrompt(expandedItem)}
-                  className="inline-flex min-h-10 flex-1 items-center justify-center rounded-xl bg-[var(--studio-primary)] px-4 text-xs font-bold text-white transition hover:opacity-90"
-                >
-                  {translate("studio.gallery.usePrompt")}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => void copyPrompt(expandedItem)}
-                  className="inline-flex min-h-10 items-center justify-center rounded-xl border border-[var(--studio-border)] bg-[var(--studio-surface)] px-4 text-xs font-bold text-[var(--studio-text)] transition hover:border-[var(--studio-accent-border)]"
-                >
-                  {translate(copiedId === expandedItem.id ? "studio.gallery.copyDone" : "studio.projects.copyPrompt")}
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-      ) : null}
+            </div>,
+            document.body
+          )
+        : null}
     </section>
   );
 }

@@ -202,7 +202,7 @@ export function HomeHeroCarousel(_props: HomeHeroCarouselProps) {
 
             <div
               ref={hudRef}
-              className="pointer-events-none absolute inset-x-3 bottom-3 rounded-xl border border-white/20 bg-[#0f1c22]/62 p-2.5 backdrop-blur-md sm:inset-x-4 sm:bottom-4 sm:rounded-2xl sm:p-3.5"
+              className="pointer-events-none absolute inset-x-3 bottom-3 rounded-xl border border-white/20 bg-[#0f1c22]/[0.62] p-2.5 backdrop-blur-md sm:inset-x-4 sm:bottom-4 sm:rounded-2xl sm:p-3.5"
             >
               <div className="flex items-center justify-between gap-2 text-xs font-semibold text-[#faf3e1] sm:gap-3 sm:text-sm">
                 <span className="truncate">{t("nav.textToVideoDescription")}</span>

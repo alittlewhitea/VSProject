@@ -296,6 +296,15 @@ export default function CreationsPage() {
   const [copiedPrompt, setCopiedPrompt] = useState(false);
   const [imagePreviewUrl, setImagePreviewUrl] = useState<string | null>(null);
 
+  useEffect(() => {
+    if (!imagePreviewUrl) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setImagePreviewUrl(null);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [imagePreviewUrl]);
+
   async function loadTasks(token: string, sessionUserId: string, options?: { quiet?: boolean; skipSync?: boolean }) {
     if (!options?.quiet) {
       setLoading(true);
@@ -798,19 +807,31 @@ export default function CreationsPage() {
         </section>
       </div>
       {imagePreviewUrl ? (
-        <div className="fixed inset-0 z-50 grid place-items-center bg-black/80 p-4" onClick={() => setImagePreviewUrl(null)}>
-          <div className="w-full max-w-6xl" onClick={(event) => event.stopPropagation()}>
-            <div className="mb-2 flex justify-end">
-              <button
-                type="button"
-                onClick={() => setImagePreviewUrl(null)}
-                className="rounded-full border border-white/25 bg-black/40 px-4 py-1.5 text-sm font-semibold text-white"
-              >
-                Close
-              </button>
-            </div>
-            <img src={imagePreviewUrl} alt="Expanded creation" className="max-h-[88vh] w-full rounded-2xl bg-black object-contain" />
-          </div>
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Expanded creation"
+          className="fixed inset-0 z-[380] flex items-center justify-center bg-black/90 px-3 pb-[calc(20px+env(safe-area-inset-bottom))] pt-[calc(68px+env(safe-area-inset-top))] backdrop-blur-sm sm:p-6"
+          onClick={() => setImagePreviewUrl(null)}
+        >
+          <button
+            type="button"
+            onClick={(event) => {
+              event.stopPropagation();
+              setImagePreviewUrl(null);
+            }}
+            aria-label="Close"
+            className="fixed end-[max(14px,env(safe-area-inset-right))] top-[max(14px,env(safe-area-inset-top))] z-20 inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full border border-white/30 bg-black/75 px-3.5 text-sm font-semibold text-white shadow-[0_8px_24px_rgba(0,0,0,0.45)] backdrop-blur-md transition hover:bg-black/95 active:scale-95"
+          >
+            <span aria-hidden="true" className="text-base leading-none">×</span>
+            <span>Close</span>
+          </button>
+          <img
+            src={imagePreviewUrl}
+            alt="Expanded creation"
+            onClick={(event) => event.stopPropagation()}
+            className="max-h-[calc(100dvh-104px-env(safe-area-inset-top)-env(safe-area-inset-bottom))] max-w-full rounded-2xl bg-black object-contain shadow-2xl sm:max-h-[88dvh] sm:max-w-6xl"
+          />
         </div>
       ) : null}
     </main>

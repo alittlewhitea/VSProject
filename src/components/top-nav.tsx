@@ -239,8 +239,8 @@ export function TopNav({ compact = false, theme = "obsidian" }: { compact?: bool
             ? "border-[#e9c46a]/40 bg-[var(--ob-nav-bg-scrolled)] text-[var(--ob-fg)] shadow-[var(--ob-shadow)] backdrop-blur-md"
             : "border-[var(--ob-line)] bg-[var(--ob-nav-bg)] text-[var(--ob-fg)] shadow-[var(--ob-shadow)] backdrop-blur-md"
           : scrolled
-            ? "border-[#b6c8ff] bg-white/94 shadow-xl shadow-black/10 backdrop-blur"
-            : "border-[#a8d8ff] bg-white/86 shadow-lg shadow-black/5"
+            ? "border-[#b6c8ff] bg-white/[0.94] shadow-xl shadow-black/10 backdrop-blur"
+            : "border-[#a8d8ff] bg-white/[0.86] shadow-lg shadow-black/5"
       }`}
     >
       <div className="flex items-center justify-between gap-2 sm:gap-5">
@@ -261,7 +261,7 @@ export function TopNav({ compact = false, theme = "obsidian" }: { compact?: bool
             />
             <span className={compact ? "max-[479px]:sr-only" : "max-[459px]:sr-only"}>{t("nav.logo")}</span>
           </Link>
-          <span className={`hidden h-7 w-px ${isObsidian ? "bg-[var(--ob-line)]" : "bg-black/12"} ${compact ? "xl:block" : "lg:block"}`} />
+          <span className={`hidden h-7 w-px ${isObsidian ? "bg-[var(--ob-line)]" : "bg-black/[0.12]"} ${compact ? "xl:block" : "lg:block"}`} />
           <nav className={`hidden items-center gap-4 whitespace-nowrap text-[15px] font-bold xl:gap-6 ${isObsidian ? "text-[var(--ob-mute)]" : "text-[#2f2f32]"} ${compact ? "xl:flex" : "lg:flex"}`}>
             <div onMouseEnter={openPlatformMenu} onMouseLeave={schedulePlatformMenuClose}>
               <a

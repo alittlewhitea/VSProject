@@ -1,17 +1,19 @@
 "use client";
 
-import { useCallback, useMemo } from "react";
+import { useCallback, useMemo, useRef } from "react";
+import { createPortal } from "react-dom";
 import dynamic from "next/dynamic";
 import { AuthLink } from "../../components/auth-link";
 import { isRtlLocale } from "../../i18n/routing";
 import { StudioHeader } from "./studio-header";
 import { StudioHome } from "./studio-home";
-import { StudioBottomNavigation, StudioSidebar } from "./studio-navigation";
+import { StudioBottomNavigation, StudioIcon, StudioSidebar } from "./studio-navigation";
 import { StudioScrollToBottom } from "./studio-scroll-to-bottom";
 import { StudioTaskToast } from "./studio-task-toast";
 import "./studio-theme.css";
 import { STUDIO_SIGN_IN_URL, providerLabel } from "./studio-workspace-config";
 import type { StudioController } from "./use-studio-controller";
+import { useStudioDialog } from "./use-studio-dialog";
 
 const StudioBillingModal = dynamic(() => import("./studio-billing-modal").then((module) => module.StudioBillingModal));
 const StudioBillingWorkspace = dynamic(() => import("./studio-billing-workspace").then((module) => module.StudioBillingWorkspace));
@@ -26,6 +28,71 @@ const StudioCreationWorkspace = dynamic(() => import("./studio-creation-workspac
   loading: () => <div className="min-h-72 animate-pulse rounded-2xl bg-[var(--studio-panel)]" aria-busy="true" />
 });
 const StudioAssistant = dynamic(() => import("./studio-assistant-preview").then((module) => module.StudioAssistantPreview), { ssr: false });
+
+function StudioPreviewLightbox({
+  media,
+  closeLabel,
+  previewLabel,
+  dir,
+  onClose
+}: {
+  media: { url: string; type: "Image" | "Video" };
+  closeLabel: string;
+  previewLabel: string;
+  dir: "ltr" | "rtl";
+  onClose: () => void;
+}) {
+  const dialogRef = useRef<HTMLDivElement | null>(null);
+  useStudioDialog(true, dialogRef, { onClose });
+
+  if (typeof document === "undefined") return null;
+
+  return createPortal(
+    <div
+      ref={dialogRef}
+      dir={dir}
+      role="dialog"
+      aria-modal="true"
+      aria-label={previewLabel}
+      tabIndex={-1}
+      data-studio-preview-lightbox
+      className="fixed inset-0 z-[380] flex items-center justify-center bg-black/90 px-3 pb-[calc(20px+env(safe-area-inset-bottom))] pt-[calc(68px+env(safe-area-inset-top))] backdrop-blur-sm outline-none sm:p-6"
+      onClick={onClose}
+    >
+      <button
+        type="button"
+        onClick={(event) => {
+          event.stopPropagation();
+          onClose();
+        }}
+        aria-label={closeLabel}
+        className="fixed end-[max(14px,env(safe-area-inset-right))] top-[max(14px,env(safe-area-inset-top))] z-20 inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full border border-white/30 bg-black/75 px-3.5 text-sm font-semibold text-white shadow-[0_8px_24px_rgba(0,0,0,0.45)] backdrop-blur-md transition hover:bg-black/95 active:scale-95"
+      >
+        <StudioIcon name="x" className="h-4 w-4 shrink-0" />
+        <span>{closeLabel}</span>
+      </button>
+
+      {media.type === "Video" ? (
+        <video
+          src={media.url}
+          controls
+          autoPlay
+          playsInline
+          onClick={(event) => event.stopPropagation()}
+          className="max-h-[calc(100dvh-104px-env(safe-area-inset-top)-env(safe-area-inset-bottom))] max-w-full rounded-xl bg-black object-contain shadow-2xl sm:max-h-[85dvh] sm:max-w-5xl"
+        />
+      ) : (
+        <img
+          src={media.url}
+          alt={previewLabel}
+          onClick={(event) => event.stopPropagation()}
+          className="max-h-[calc(100dvh-104px-env(safe-area-inset-top)-env(safe-area-inset-bottom))] max-w-full rounded-xl object-contain shadow-2xl sm:max-h-[85dvh] sm:max-w-5xl"
+        />
+      )}
+    </div>,
+    document.body
+  );
+}
 
 export function StudioShell({ model }: { model: StudioController }) {
   const {
@@ -210,24 +277,13 @@ export function StudioShell({ model }: { model: StudioController }) {
         </section>
 
         {previewModal ? (
-          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4" onClick={() => setPreviewModal(null)}>
-            <div className="max-h-[92vh] w-full max-w-5xl" onClick={(e) => e.stopPropagation()}>
-              <div className="mb-2 flex justify-end">
-                <button
-                  type="button"
-                  onClick={() => setPreviewModal(null)}
-                  className="rounded-full border border-[var(--studio-border)] bg-black/40 px-3 py-1 text-sm font-semibold text-white"
-                >
-                  {st("studio.modal.close")}
-                </button>
-              </div>
-              {previewModal.type === "Video" ? (
-                <video src={previewModal.url} controls autoPlay className="max-h-[85vh] w-full rounded-xl bg-black object-contain" />
-              ) : (
-                <img src={previewModal.url} alt="Preview" className="max-h-[85vh] w-full rounded-xl bg-black object-contain" />
-              )}
-            </div>
-          </div>
+          <StudioPreviewLightbox
+            media={previewModal}
+            closeLabel={st("studio.modal.close")}
+            previewLabel={st("studio.projects.preview")}
+            dir={isRtlLocale(studioI18n.locale) ? "rtl" : "ltr"}
+            onClose={() => setPreviewModal(null)}
+          />
         ) : null}
       </div>
       {showMobileNavigation ? <StudioBottomNavigation t={st} locale={studioI18n.locale} mode={mode} isAppsHome={isAppsHome} isAppsView={isAppsView} isProjectsView={isProjectsView} currentHref={routeKey ? `/studio?${routeKey}` : "/studio"} /> : null}
