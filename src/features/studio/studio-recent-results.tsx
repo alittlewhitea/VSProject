@@ -24,6 +24,8 @@ type StudioRecentResultsProps = {
   t: Translate;
   providerLabel: (provider?: string) => string;
   onPreview: (media: { url: string; type: "Image" | "Video" }) => void;
+  upgradingDraftTaskId?: string | null;
+  onUpgradeDraft?: (task: StudioTaskRecord) => void;
 };
 
 const MAX_RECENT_ITEMS = 6;
@@ -50,7 +52,9 @@ export const StudioRecentResults = memo(function StudioRecentResults({
   duration,
   t,
   providerLabel,
-  onPreview
+  onPreview,
+  upgradingDraftTaskId,
+  onUpgradeDraft
 }: StudioRecentResultsProps) {
   const [collapsed, setCollapsed] = useState(true);
   const [selectedTaskId, setSelectedTaskId] = useState<string | null>(null);
@@ -213,8 +217,21 @@ export const StudioRecentResults = memo(function StudioRecentResults({
                     <Link href={studioTaskProjectHref(heroTask.id)} className="df-prism-hero-title" title={heroTitle}>
                       {heroTitle}
                     </Link>
-                    {heroSteps.length > 0 ? (
+                    {heroSteps.length > 0 || (heroIsCompleted && heroTask.draftAvailable && heroTask.draftUpgradeCredits && onUpgradeDraft) ? (
                       <div className="df-prism-hero-steps" aria-label={t("studio.projects.nextSteps")}>
+                        {heroIsCompleted && heroTask.draftAvailable && heroTask.draftUpgradeCredits && onUpgradeDraft ? (
+                          <button
+                            type="button"
+                            data-kling-draft-upgrade-btn
+                            disabled={Boolean(upgradingDraftTaskId)}
+                            onClick={() => onUpgradeDraft(heroTask)}
+                            className="df-prism-step-chip !border-emerald-400/60 !bg-emerald-500/25 !text-emerald-100 hover:!bg-emerald-500/40 disabled:opacity-60"
+                          >
+                            {upgradingDraftTaskId === heroTask.id
+                              ? t("studio.kling45.upgrading1080p")
+                              : t("studio.kling45.upgrade1080p", { credits: heroTask.draftUpgradeCredits })}
+                          </button>
+                        ) : null}
                         {heroSteps.slice(0, 3).map((step) => (
                           <Link key={step.id} href={step.href} className="df-prism-step-chip">
                             {t(step.labelKey)}
@@ -395,8 +412,21 @@ export const StudioRecentResults = memo(function StudioRecentResults({
                       )}
                     </div>
 
-                    {primarySteps.length > 0 ? (
+                    {primarySteps.length > 0 || (isCompleted && task.draftAvailable && task.draftUpgradeCredits && onUpgradeDraft) ? (
                       <div className="df-recent-next-steps" aria-label={t("studio.projects.nextSteps")}>
+                        {isCompleted && task.draftAvailable && task.draftUpgradeCredits && onUpgradeDraft ? (
+                          <button
+                            type="button"
+                            data-kling-draft-upgrade-btn
+                            disabled={Boolean(upgradingDraftTaskId)}
+                            onClick={() => onUpgradeDraft(task)}
+                            className="df-recent-next-chip !border-emerald-500/45 !bg-emerald-500/15 !font-semibold !text-emerald-700 dark:!text-emerald-200 disabled:opacity-60"
+                          >
+                            {upgradingDraftTaskId === task.id
+                              ? t("studio.kling45.upgrading1080p")
+                              : t("studio.kling45.upgrade1080p", { credits: task.draftUpgradeCredits })}
+                          </button>
+                        ) : null}
                         {primarySteps.map((step) => (
                           <Link key={step.id} href={step.href} className="df-recent-next-chip">
                             {t(step.labelKey)}

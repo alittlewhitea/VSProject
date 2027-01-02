@@ -51,9 +51,11 @@ type StudioProjectsProps = {
   duration: string;
   providerLabel: (provider?: string) => string;
   onPreviewImage: (url: string) => void;
+  upgradingDraftTaskId?: string | null;
+  onUpgradeDraft?: (task: ProjectTask) => void;
 };
 
-export const StudioProjects = memo(function StudioProjects({ t, tasks, selectedTask:baseSelectedTask, historyNote, duration, providerLabel, onPreviewImage, locale = "en" }: StudioProjectsProps) {
+export const StudioProjects = memo(function StudioProjects({ t, tasks, selectedTask:baseSelectedTask, historyNote, duration, providerLabel, onPreviewImage, upgradingDraftTaskId, onUpgradeDraft, locale = "en" }: StudioProjectsProps) {
   const [outputIndex,setOutputIndex]=useState(0);
   const outputImages=baseSelectedTask?.type==="Image"?baseSelectedTask.mediaUrls||[]:[];
   const selectedTask=baseSelectedTask?{...baseSelectedTask,mediaUrl:outputImages[outputIndex]||baseSelectedTask.mediaUrl}:null;
@@ -245,6 +247,19 @@ export const StudioProjects = memo(function StudioProjects({ t, tasks, selectedT
               <aside className="min-w-0 space-y-3">
                 <div className="min-w-0 rounded-2xl border border-[var(--studio-border)] bg-[var(--studio-panel)] p-3">
                   <div className="grid min-w-0 grid-cols-2 gap-2">
+                    {selectedTask.status === "Completed" && selectedTask.draftAvailable && selectedTask.draftUpgradeCredits && onUpgradeDraft ? (
+                      <button
+                        type="button"
+                        data-kling-draft-upgrade-btn
+                        disabled={Boolean(upgradingDraftTaskId)}
+                        onClick={() => onUpgradeDraft(selectedTask)}
+                        className="col-span-2 flex min-h-11 min-w-0 items-center justify-center rounded-xl border border-emerald-500/40 bg-emerald-600 px-3 text-center text-xs font-semibold text-white transition hover:bg-emerald-500 disabled:opacity-60"
+                      >
+                        {upgradingDraftTaskId === selectedTask.id
+                          ? t("studio.kling45.upgrading1080p")
+                          : t("studio.kling45.upgrade1080p", { credits: selectedTask.draftUpgradeCredits })}
+                      </button>
+                    ) : null}
                     {selectedTask.mediaUrl ? <a href={studioTaskDownloadHref(selectedTask.id, selectedTask.type === "Image" && outputIndex < outputImages.length ? outputIndex : 0)} className="flex min-h-11 min-w-0 items-center justify-center rounded-xl bg-[var(--studio-primary)] px-3 text-center text-xs font-semibold text-white">{"\u21e9"} <span className="ms-1">{t("studio.projects.download")}</span></a> : null}
                     <button type="button" onClick={() => copyPrompt(selectedTask)} disabled={!selectedTask.prompt} className="min-h-11 min-w-0 rounded-xl border border-[var(--studio-border)] bg-[var(--studio-panel)] px-3 text-xs font-semibold text-[var(--studio-text)] disabled:opacity-45">{copiedTaskId === selectedTask.id ? "\u2713 " : ""}{t("studio.projects.copyPrompt")}</button>
                     <Link href={regenerateHref(selectedTask)} className="flex min-h-11 min-w-0 items-center justify-center rounded-xl border border-[var(--studio-border)] bg-[var(--studio-panel)] px-3 text-center text-xs font-semibold text-[var(--studio-text)]">{selectedTask.status === "Failed" ? t("studio.projects.retry") : t("studio.projects.regenerate")}</Link>

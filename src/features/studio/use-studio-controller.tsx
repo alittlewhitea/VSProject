@@ -17,6 +17,7 @@ import { MISCHIEF_MAX_IMAGE_BYTES,MISCHIEF_PROVIDER } from "../../lib/mischief";
 import { CREDIT_LOW_BALANCE_THRESHOLD,estimateGenerationCredits } from "../../lib/model-pricing";
 import { SEEDANCE_FLASH_PROVIDER, DEFAULT_SEEDANCE_FLASH_OPTIONS, SEEDANCE_FLASH_IMAGE_LIMIT, parseReferenceMediaUrls, seedanceFlashValidationKey, type SeedanceFlashOptions } from "../../lib/seedance-flash";
 import { HAPPY_WAN_PROVIDER, HAPPY_WAN_IMAGE_LIMIT, HAPPY_WAN_PROMOTION_END, isHappyWanPromotion, happyWanValidationKey } from "../../lib/happy-wan";
+import { KLING_45_IMAGE_LIMIT, KLING_45_PROVIDER, extractKling45DraftMetadata, isKling45DraftConvertible, kling45ValidationKey } from "../../lib/kling-45";
 import { MUSE_VIDEO_2_PROVIDER, MUSE_VIDEO_2_IMAGE_LIMIT, MUSE_VIDEO_2_PROMOTION_END, isMuseVideo2Promotion, museVideo2ValidationKey } from "../../lib/muse-video";
 import { MUSE_IMAGE_2_PROVIDER, MUSE_IMAGE_2_IMAGE_LIMIT, museImage2Error } from "../../lib/muse-image";
 import { SEEDREAM_55_PROVIDER, SEEDREAM_55_SIZES, seedream55Error } from "../../lib/seedream-55";
@@ -214,6 +215,7 @@ export function useStudioController({ initialLocale, initialMessages, initialVie
       : "single"
   );
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [upgradingDraftTaskId, setUpgradingDraftTaskId] = useState<string | null>(null);
   const [statusText, setStatusText] = useState("");
   const [statusTone, setStatusTone] = useState<"ok" | "error" | "idle">("idle");
 
@@ -357,7 +359,7 @@ export function useStudioController({ initialLocale, initialMessages, initialVie
       if (!sp.get("reference") || sp.get("templateId")) setReferenceImageFiles([]);
     }
     const nextImageSize = mode === "image" ? isGptImageProvider(nextProvider) && sp.get("imageSize") ? sp.get("imageSize")! : defaultImageSizeForProvider(nextProvider) : "default_4_3";
-    setRatio(mode === "image" ? defaultImageRatioForProvider(nextProvider, nextImageSize) : mode === "avatar" ? "source" : workflowParam === "reference-to-video" ? nextProvider === SEEDANCE_FLASH_PROVIDER ? "auto" : "adaptive" : nextProvider === SEEDANCE_FLASH_PROVIDER && workflowParam === "image-to-video" ? "source" : "16:9");
+    setRatio(mode === "image" ? defaultImageRatioForProvider(nextProvider, nextImageSize) : mode === "avatar" ? "source" : workflowParam === "reference-to-video" ? nextProvider === SEEDANCE_FLASH_PROVIDER || nextProvider === KLING_45_PROVIDER ? "auto" : "adaptive" : (nextProvider === SEEDANCE_FLASH_PROVIDER || nextProvider === KLING_45_PROVIDER) && workflowParam === "image-to-video" ? "source" : "16:9");
     setImageSize(nextImageSize);
     setDuration(current =>
       mode === "avatar" && !modeChanged && provider === nextProvider && videoModelDurations(nextProvider).includes(current)
@@ -664,7 +666,7 @@ export function useStudioController({ initialLocale, initialMessages, initialVie
           : optionDuration
         : undefined,
       credits: optionCredits,
-      badge: option.value===HEYGEN_VOICE_PROVIDER&&isHeygenVoiceFree(pricingTime)?st("studio.heygenVoice.freeBadge"):option.value === HAPPY_WAN_PROVIDER && isHappyWanPromotion(pricingTime) ? st("studio.happyWan.promotion") : option.value === MUSE_VIDEO_2_PROVIDER ? st(isMuseVideo2Promotion(pricingTime) ? "studio.museVideo2.promotion" : "studio.museVideo2.badge") : option.value === MUSE_IMAGE_2_PROVIDER ? st("studio.museImage2.badge") : option.value === "flux-3-max-video" && isFlux3MaxPromotion(pricingTime) ? st("studio.flux3.promotion") : badgeKey ? st(badgeKey) : undefined,
+      badge: option.value===HEYGEN_VOICE_PROVIDER&&isHeygenVoiceFree(pricingTime)?st("studio.heygenVoice.freeBadge"):option.value === KLING_45_PROVIDER ? st("studio.kling45.badge") : option.value === HAPPY_WAN_PROVIDER && isHappyWanPromotion(pricingTime) ? st("studio.happyWan.promotion") : option.value === MUSE_VIDEO_2_PROVIDER ? st(isMuseVideo2Promotion(pricingTime) ? "studio.museVideo2.promotion" : "studio.museVideo2.badge") : option.value === MUSE_IMAGE_2_PROVIDER ? st("studio.museImage2.badge") : option.value === "flux-3-max-video" && isFlux3MaxPromotion(pricingTime) ? st("studio.flux3.promotion") : badgeKey ? st(badgeKey) : undefined,
       group: st(groupKey),
       capabilities
     };
@@ -672,7 +674,7 @@ export function useStudioController({ initialLocale, initialMessages, initialVie
   const hasEnoughCredits = creditBalance === null || creditBalance >= estCredits;
   const lowBalanceAfterGeneration = estCredits > 0 && typeof creditBalance === "number" && creditBalance - estCredits < CREDIT_LOW_BALANCE_THRESHOLD;
   const hasMiniMaxLyrics = isInstrumental || lyricsOptimizer || musicLyrics.trim().length > 0;
-  const isPromptValid = isPromptlessImageWorkflow || provider === SEEDANCE_FLASH_PROVIDER && activeWorkflow !== "text-to-video" || (
+  const isPromptValid = isPromptlessImageWorkflow || provider === SEEDANCE_FLASH_PROVIDER && activeWorkflow !== "text-to-video" || (provider === KLING_45_PROVIDER && activeWorkflow === "image-to-video" && referenceImageUrls.length === 1) || (
     isHeygenVoice ? !heygenVoiceError : isGeminiTts ? !geminiSpeech.error : isAvatarWorkflow
       ? prompt.trim().length > 0 && !avatarScriptTooLong
       : isMiniMaxMusic
@@ -686,6 +688,7 @@ export function useStudioController({ initialLocale, initialMessages, initialVie
   const seedanceValidationError = provider === SEEDANCE_FLASH_PROVIDER ? seedanceFlashValidationKey({mode,videoWorkflow,prompt,duration,ratio,resolution:videoResolution,imageUrls:videoWorkflow==="text-to-video"?undefined:allReferenceImageUrls,videoUrls:activeWorkflow==="reference-to-video"?parseReferenceMediaUrls(referenceVideoUrl):undefined,audioUrls:activeWorkflow==="reference-to-video"?parseReferenceMediaUrls(seedanceOptions.audioUrls):undefined,seedanceTask:seedanceOptions.task}) : null;
   const happyWanValidationError = provider === HAPPY_WAN_PROVIDER ? happyWanValidationKey({mode,videoWorkflow,prompt,duration,ratio,resolution:videoResolution,imageUrls:videoWorkflow==="text-to-video"?undefined:allReferenceImageUrls,videoUrls:activeWorkflow==="reference-to-video"?parseReferenceMediaUrls(referenceVideoUrl):undefined,audioUrls:activeWorkflow==="reference-to-video"?parseReferenceMediaUrls(happyWanAudioUrls):undefined,generateAudio}) : null;
   const museVideo2ValidationError = provider === MUSE_VIDEO_2_PROVIDER ? museVideo2ValidationKey({mode,videoWorkflow,prompt,duration,ratio,resolution:videoResolution,imageUrls:videoWorkflow==="text-to-video"?undefined:allReferenceImageUrls,audioUrls:activeWorkflow==="reference-to-video"?parseReferenceMediaUrls(museVideo2AudioUrls):undefined}) : null;
+  const kling45ValidationError = provider === KLING_45_PROVIDER ? kling45ValidationKey({mode,videoWorkflow,prompt,duration,ratio,resolution:videoResolution,imageUrls:videoWorkflow==="text-to-video"?undefined:allReferenceImageUrls}) : null;
   let heygenValidationError = null;
   if (provider === "heygen-video" && mode === "video") {
     if (activeWorkflow === "reference-to-video") {
@@ -703,7 +706,7 @@ export function useStudioController({ initialLocale, initialMessages, initialVie
   const videoSpeechTooLong = mode === "video" && provider === "heygen-video" && videoDialogueTiming(prompt, duration)?.tooLong;
   const videoAspectRatioError = mode === "video" && provider === "heygen-video" && heygenAspectRatioError(videoWorkflow, videoResolution, ratio);
   const canSubmit = isTopazVideo ? Boolean(topazQuote) :
-    isPromptValid && hasRequiredReference && !gptValidationError && !seedanceValidationError && !happyWanValidationError && !museVideo2ValidationError && !heygenValidationError && !verifiedAvatarAudio.loading && !verifiedAvatarAudio.error && !videoSpeechTooLong && !videoAspectRatioError;
+    isPromptValid && hasRequiredReference && !gptValidationError && !seedanceValidationError && !happyWanValidationError && !museVideo2ValidationError && !kling45ValidationError && !heygenValidationError && !verifiedAvatarAudio.loading && !verifiedAvatarAudio.error && !videoSpeechTooLong && !videoAspectRatioError;
   const videoPromptAI = useVideoPromptEnhancement({
     mode: videoWorkflow === "image-to-video" ? "image-to-video" : "text-to-video",
     prompt, model: provider, duration, aspectRatio: ratio,
@@ -720,12 +723,15 @@ export function useStudioController({ initialLocale, initialMessages, initialVie
   const selectedProjectSummary = selectedProjectId
     ? tasks.find((task) => task.id === selectedProjectId) || tasks[0] || null
     : tasks[0] || null;
-  const selectedProjectDetails = useTaskDetails<{ id: string; request_settings?: Record<string, unknown> | null; output_url?: string | null; raw_result?: unknown }>(selectedProjectSummary?.id, accessToken, view === "projects");
+  const selectedProjectDetails = useTaskDetails<{ id: string; request_settings?: Record<string, unknown> | null; output_url?: string | null; raw_result?: unknown; draft_available?: boolean; draft_expires_at?: number | null; draft_upgrade_credits?: number | null }>(selectedProjectSummary?.id, accessToken, view === "projects");
   const selectedProjectTask = selectedProjectSummary ? {
     ...selectedProjectSummary,
     settings: selectedProjectDetails?.request_settings ?? selectedProjectSummary.settings,
     mediaUrl: selectedProjectSummary.mediaUrl || selectedProjectDetails?.output_url || pickMediaUrl(selectedProjectDetails?.raw_result),
-    mediaUrls: pickImageOutputUrls(selectedProjectDetails?.raw_result).length?pickImageOutputUrls(selectedProjectDetails?.raw_result):selectedProjectSummary.mediaUrls
+    mediaUrls: pickImageOutputUrls(selectedProjectDetails?.raw_result).length?pickImageOutputUrls(selectedProjectDetails?.raw_result):selectedProjectSummary.mediaUrls,
+    draftAvailable: typeof selectedProjectDetails?.draft_available === "boolean" ? selectedProjectDetails.draft_available : selectedProjectSummary.draftAvailable,
+    draftExpiresAt: selectedProjectDetails?.draft_expires_at ?? selectedProjectSummary.draftExpiresAt ?? null,
+    draftUpgradeCredits: selectedProjectDetails?.draft_upgrade_credits ?? selectedProjectSummary.draftUpgradeCredits ?? null
   } : null;
   const selectedProviderMeta = PROVIDER_META[provider] || {
     label: provider,
@@ -1042,9 +1048,9 @@ export function useStudioController({ initialLocale, initialMessages, initialVie
     };
     if (mode === "video" && videoWorkflow === "reference-to-video") {
       const selected = Array.from(files);
-      const imageLimit = provider === HAPPY_WAN_PROVIDER ? HAPPY_WAN_IMAGE_LIMIT : provider === MUSE_VIDEO_2_PROVIDER ? MUSE_VIDEO_2_IMAGE_LIMIT : provider === SEEDANCE_FLASH_PROVIDER ? SEEDANCE_FLASH_IMAGE_LIMIT : HEYGEN_REFERENCE_IMAGE_LIMIT;
+      const imageLimit = provider === KLING_45_PROVIDER ? KLING_45_IMAGE_LIMIT : provider === HAPPY_WAN_PROVIDER ? HAPPY_WAN_IMAGE_LIMIT : provider === MUSE_VIDEO_2_PROVIDER ? MUSE_VIDEO_2_IMAGE_LIMIT : provider === SEEDANCE_FLASH_PROVIDER ? SEEDANCE_FLASH_IMAGE_LIMIT : HEYGEN_REFERENCE_IMAGE_LIMIT;
       if (provider !== "heygen-video" && (selected.length + referenceImageUrls.length > imageLimit || selected.some(file => !["image/jpeg","image/png","image/webp"].includes(file.type) || file.size > 30*1024*1024))) {
-        setStatusTone("error"); setStatusText(st(provider === HAPPY_WAN_PROVIDER ? "studio.happyWan.validation.media" : provider === MUSE_VIDEO_2_PROVIDER ? "studio.museVideo2.validation.media" : "studio.seedance.validation.media")); return;
+        setStatusTone("error"); setStatusText(st(provider === KLING_45_PROVIDER ? "studio.kling45.validation.referenceImages" : provider === HAPPY_WAN_PROVIDER ? "studio.happyWan.validation.media" : provider === MUSE_VIDEO_2_PROVIDER ? "studio.museVideo2.validation.media" : "studio.seedance.validation.media")); return;
       }
       const uploadIssue = provider === "heygen-video" ? heygenReferenceUploadIssue(selected, referenceImageUrls) : null;
       if (uploadIssue) {
@@ -1389,7 +1395,7 @@ export function useStudioController({ initialLocale, initialMessages, initialVie
           (mode === "image" && referenceImageUrls.length > 0) || (mode === "avatar" || (mode === "video" && (videoWorkflow === "image-to-video" || videoWorkflow === "reference-to-video")))
             ? referenceImageUrls
             : undefined,
-        videoUrls: isTopazVideo && topazSource ? [topazSource.url] : mode === "video" && videoWorkflow === "reference-to-video" && provider !== MUSE_VIDEO_2_PROVIDER ? parseReferenceMediaUrls(referenceVideoUrl) : undefined,
+        videoUrls: isTopazVideo && topazSource ? [topazSource.url] : mode === "video" && videoWorkflow === "reference-to-video" && provider !== MUSE_VIDEO_2_PROVIDER && provider !== KLING_45_PROVIDER ? parseReferenceMediaUrls(referenceVideoUrl) : undefined,
         ...(isTopazVideo ? { topazVideoOptions: topazOptions, topazVideoSource: topazSource } : {}),
         ...(provider === "heygen-video" && mode === "video" && videoWorkflow === "reference-to-video" ? { audioUrls: parseReferenceMediaUrls(heygenReferenceOptions.audioUrls), heygenPromptEnhancement: heygenReferenceOptions.promptEnhancement } : {}),
         ...(provider === HAPPY_WAN_PROVIDER && mode === "video" && videoWorkflow === "reference-to-video" ? { audioUrls: parseReferenceMediaUrls(happyWanAudioUrls) } : {}),
@@ -1399,7 +1405,7 @@ export function useStudioController({ initialLocale, initialMessages, initialVie
         resolution:
           mode === "image"
             ? editResolution
-            : (mode === "video" || isH3MaxAvatar || isNativeTalkingAvatar) && (provider === SEEDANCE_FLASH_PROVIDER || provider === HAPPY_WAN_PROVIDER || provider === MUSE_VIDEO_2_PROVIDER || provider === "heygen-video" || provider === "flux-3-max-video" || provider === MISCHIEF_PROVIDER || isH3VideoProvider(provider) || provider === "grok-video" || provider === "gemini-omni-flash-video" || provider === "seedance-video" || provider === "seedance-mini-video" || provider === "happy-horse-video")
+            : (mode === "video" || isH3MaxAvatar || isNativeTalkingAvatar) && (provider === KLING_45_PROVIDER || provider === SEEDANCE_FLASH_PROVIDER || provider === HAPPY_WAN_PROVIDER || provider === MUSE_VIDEO_2_PROVIDER || provider === "heygen-video" || provider === "flux-3-max-video" || provider === MISCHIEF_PROVIDER || isH3VideoProvider(provider) || provider === "grok-video" || provider === "gemini-omni-flash-video" || provider === "seedance-video" || provider === "seedance-mini-video" || provider === "happy-horse-video")
               ? videoResolution
               : undefined,
         generateAudio: provider === MISCHIEF_PROVIDER ? false : mode === "video" || isHeygenAvatar ? provider === "heygen-video" || provider === "gemini-omni-flash-video" || provider === MUSE_VIDEO_2_PROVIDER || generateAudio : undefined,
@@ -1676,8 +1682,25 @@ export function useStudioController({ initialLocale, initialMessages, initialVie
           } else if (["COMPLETED", "FAILED", "CANCELED", "ERROR"].includes(rawStatus)) {
             if (rawStatus === "COMPLETED") {
               const mediaUrl = pickMediaUrl(statusPayload.result);
+              const draftMeta = provider === KLING_45_PROVIDER
+                ? extractKling45DraftMetadata(statusPayload.result, requestPayload)
+                : null;
+              const draftAvailable = Boolean(draftMeta && isKling45DraftConvertible(draftMeta));
+              const draftUpgradeCredits = draftAvailable && draftMeta
+                ? estimateGenerationCredits({
+                    mode: "video",
+                    provider: KLING_45_PROVIDER,
+                    duration: `${draftMeta.durationSeconds}s`,
+                    resolution: "1080p"
+                  })
+                : null;
               setTasks((prev) =>
-                prev.map((task) => (task.id === payload.taskId ? { ...task, mediaUrl, mediaUrls:pickImageOutputUrls(statusPayload.result) } : task))
+                prev.map((task) => (task.id === payload.taskId ? {
+                  ...task,
+                  mediaUrl,
+                  mediaUrls: pickImageOutputUrls(statusPayload.result),
+                  ...(draftAvailable ? { draftAvailable: true, draftExpiresAt: draftMeta?.draftExpiresAt ?? null, draftUpgradeCredits } : {})
+                } : task))
               );
             }
             finalStatus = rawStatus as "COMPLETED" | "FAILED" | "CANCELED" | "ERROR";
@@ -1763,6 +1786,136 @@ export function useStudioController({ initialLocale, initialMessages, initialVie
     heygenVoiceFreeIntentRef.current=false;
     handleGenerate();
   }
+
+  const handleUpgradeKlingDraft = useCallback(async (sourceTask: TaskItem) => {
+    if (!sourceTask.draftAvailable || upgradingDraftTaskId) return;
+    if (!accessToken) {
+      openGenerationSignIn();
+      return;
+    }
+    const requiredCredits = typeof sourceTask.draftUpgradeCredits === "number" ? sourceTask.draftUpgradeCredits : 0;
+    if (requiredCredits > 0 && typeof creditBalance === "number" && creditBalance < requiredCredits) {
+      setBillingGenerationContext({
+        requiredCredits,
+        balance: creditBalance,
+        providerLabel: "Kling 4.5 Preview (1080p)"
+      });
+      openBillingModal("insufficient");
+      return;
+    }
+    setUpgradingDraftTaskId(sourceTask.id);
+    setStatusTone("idle");
+    setStatusText(st("studio.kling45.upgrading1080p"));
+    try {
+      const liveToken = await refreshLiveAccessToken();
+      if (!liveToken) {
+        openGenerationSignIn();
+        return;
+      }
+      const response = await fetch("/api/generate/kling-draft-upgrade", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${liveToken}`
+        },
+        body: JSON.stringify({
+          sourceTaskId: sourceTask.id,
+          expectedCredits: requiredCredits || undefined
+        })
+      });
+      const payload = (await response.json().catch(() => null)) as {
+        error?: string;
+        taskId?: string;
+        status?: "queued" | "running" | "completed" | "failed";
+        transport?: "real" | "mock";
+        statusUrl?: string | null;
+        responseUrl?: string | null;
+        estimatedCredits?: number;
+        balance?: number | null;
+        duration?: string;
+      } | null;
+      if (!response.ok || !payload?.taskId) {
+        if (typeof payload?.balance === "number") {
+          setCreditBalance(payload.balance);
+          cacheCreditBalance(payload.balance);
+        }
+        throw new Error(localizeStudioError(payload?.error || st("studio.status.requestFailed"), response.status));
+      }
+      if (typeof payload.balance === "number") {
+        setCreditBalance(payload.balance);
+        cacheCreditBalance(payload.balance);
+      }
+      const upgradedTask: TaskItem = {
+        id: payload.taskId,
+        type: "Video",
+        status: payload.status === "running" ? "Running" : payload.status === "completed" ? "Completed" : "Queued",
+        cost: typeof payload.estimatedCredits === "number" ? payload.estimatedCredits : requiredCredits,
+        provider: KLING_45_PROVIDER,
+        prompt: sourceTask.prompt,
+        transport: payload.transport || "real",
+        createdAt: new Date().toISOString(),
+        statusUrl: payload.statusUrl || null,
+        responseUrl: payload.responseUrl || null,
+        settings: {
+          ...(sourceTask.settings || {}),
+          resolution: "1080p",
+          duration: payload.duration || sourceTask.settings?.duration,
+          upgradedFromTaskId: sourceTask.id
+        }
+      };
+      setTasks((prev) => [upgradedTask, ...prev.filter((item) => item.id !== upgradedTask.id)]);
+      navigateStudio(studioProjectHref(payload.taskId));
+      trackEvent("kling_draft_upgrade_queued", { source_task_id: sourceTask.id, task_id: payload.taskId, estimated_credits: upgradedTask.cost }, liveToken);
+      setUpgradingDraftTaskId(null);
+
+      // Poll the upgraded 1080p job in the background until finished
+      const maxAttempts = frontendPollAttempts("video", KLING_45_PROVIDER);
+      for (let i = 0; i < maxAttempts; i += 1) {
+        const delayMs = typeof document !== "undefined" && document.hidden ? 8000 : i < 5 ? 2000 : i < 15 ? 3000 : 5000;
+        await new Promise((resolve) => setTimeout(resolve, delayMs));
+        const statusRes = await fetch(
+          `/api/generate/status?taskId=${encodeURIComponent(payload.taskId)}&statusUrl=${encodeURIComponent(payload.statusUrl || "")}&responseUrl=${encodeURIComponent(payload.responseUrl || "")}`,
+          { headers: { Authorization: `Bearer ${liveToken}` } }
+        );
+        if (!statusRes.ok) continue;
+        const statusPayload = (await statusRes.json().catch(() => null)) as {
+          status?: string;
+          result?: unknown;
+          balance?: number | null;
+          failureReason?: string;
+          actualCredits?: number;
+        } | null;
+        if (!statusPayload) continue;
+        if (typeof statusPayload.balance === "number") {
+          setCreditBalance(statusPayload.balance);
+          cacheCreditBalance(statusPayload.balance);
+        }
+        const rawStatus = (statusPayload.status || "").toUpperCase();
+        if (rawStatus === "IN_QUEUE") {
+          setTasks((prev) => prev.map((t) => (t.id === payload.taskId ? { ...t, status: "Queued" } : t)));
+        } else if (rawStatus === "IN_PROGRESS") {
+          setTasks((prev) => prev.map((t) => (t.id === payload.taskId ? { ...t, status: "Running" } : t)));
+        } else if (rawStatus === "COMPLETED") {
+          const mediaUrl = pickMediaUrl(statusPayload.result);
+          setTasks((prev) => prev.map((t) => (t.id === payload.taskId ? { ...t, status: "Completed", mediaUrl } : t)));
+          setStatusTone("ok");
+          setStatusText(st("studio.status.falCompleted"));
+          trackEvent("generation_completed", { mode: "video", provider: KLING_45_PROVIDER, task_id: payload.taskId, event_id: `gen_${payload.taskId}`, transport: "real", draft_upgrade: true }, liveToken);
+          break;
+        } else if (["FAILED", "CANCELED", "ERROR"].includes(rawStatus)) {
+          setTasks((prev) => prev.map((t) => (t.id === payload.taskId ? { ...t, status: "Failed", cost: statusPayload.actualCredits ?? 0, failureReason: statusPayload.failureReason || null } : t)));
+          setStatusTone("error");
+          setStatusText(statusPayload.failureReason ? localizeStudioError(statusPayload.failureReason) : st("studio.status.falFailedRefund"));
+          break;
+        }
+      }
+    } catch (error) {
+      setStatusTone("error");
+      setStatusText(error instanceof Error ? error.message : st("studio.status.submitFailed"));
+    } finally {
+      setUpgradingDraftTaskId((current) => (current === sourceTask.id ? null : current));
+    }
+  }, [accessToken, cacheCreditBalance, creditBalance, localizeStudioError, openBillingModal, refreshLiveAccessToken, setBillingGenerationContext, setCreditBalance, setTasks, st, upgradingDraftTaskId]);
 
   useEffect(() => {
     // Wait until auth, credit balance, IndexedDB media hydration, and model validation are all ready
@@ -1959,6 +2112,9 @@ export function useStudioController({ initialLocale, initialMessages, initialVie
     museVideo2AudioUrls,
     setMuseVideo2AudioUrls,
     museVideo2ValidationError,
+    kling45ValidationError,
+    upgradingDraftTaskId,
+    handleUpgradeKlingDraft,
     setSafetyTolerance,
     setSeed,
     setStatusText,

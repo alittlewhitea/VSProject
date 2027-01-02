@@ -41,6 +41,9 @@ useEffect(() => {
             refund_status?: "refunded" | "not_refunded" | "not_applicable";
             failure_reason?: string | null;
             updated_at?: string | null;
+            draft_available?: boolean;
+            draft_expires_at?: number | null;
+            draft_upgrade_credits?: number | null;
           }>;
           storageWarning?: string;
         };
@@ -75,7 +78,10 @@ useEffect(() => {
           chargedCredits: t.charged_credits,
           refundedCredits: t.refunded_credits,
           refundStatus: t.refund_status,
-          failureReason: t.failure_reason || null
+          failureReason: t.failure_reason || null,
+          draftAvailable: Boolean(t.draft_available),
+          draftExpiresAt: typeof t.draft_expires_at === "number" ? t.draft_expires_at : null,
+          draftUpgradeCredits: typeof t.draft_upgrade_credits === "number" ? t.draft_upgrade_credits : null
         };
         });
         if (cancelled) return;

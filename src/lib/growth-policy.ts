@@ -9,6 +9,7 @@ const MULTI_LOCALE_LANDING_PATHS = new Set([
   "/video/seedance-2-5-flash",
   "/video/seed-audio-1-5",
   "/video/happy-wan",
+  "/video/kling-4-5",
   "/video/muse-video-2",
   "/image/muse-image-2"
 ]);

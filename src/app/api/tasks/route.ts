@@ -1,5 +1,13 @@
 import { syncFalTask, type FalTask } from "../../../lib/fal-task-sync";
-import {REMOVED_PROVIDER_IDS} from "../../../lib/retired-providers";
+import { REMOVED_PROVIDER_IDS } from "../../../lib/retired-providers";
+import {
+  KLING_45_MAX_DURATION,
+  KLING_45_MIN_DURATION,
+  KLING_45_PROVIDER,
+  extractKling45DraftMetadata,
+  isKling45DraftConvertible
+} from "../../../lib/kling-45";
+import { estimateGenerationCredits } from "../../../lib/model-pricing";
 import { NextResponse } from "next/server";
 import { getUserFromBearerToken, getUserIdsForAuthUser } from "../../../lib/server-auth";
 import { createSupabaseAdminClient } from "../../../lib/supabase-admin";
@@ -92,6 +100,43 @@ function taskHistoryTimeoutMs() {
 
 function taskSyncTimeoutMs() {
   return positiveTimeout(process.env.TASK_SYNC_TIMEOUT_MS, DEFAULT_TASK_SYNC_TIMEOUT_MS);
+}
+
+function inferKling45DraftDurationFromCredits(credits: number): number | null {
+  for (let sec = KLING_45_MIN_DURATION; sec <= KLING_45_MAX_DURATION; sec += 1) {
+    const est = estimateGenerationCredits({
+      mode: "video",
+      provider: KLING_45_PROVIDER,
+      duration: `${sec}s`,
+      resolution: "480p"
+    });
+    if (est === credits) return sec;
+  }
+  return null;
+}
+
+function extractTaskDraftInfo(task: TaskRow) {
+  if (task.provider !== KLING_45_PROVIDER || task.status !== "completed") {
+    return { draft_available: false, draft_expires_at: null as number | null, draft_upgrade_credits: null as number | null };
+  }
+  const meta = extractKling45DraftMetadata(task.raw_result, task.request_settings);
+  if (!meta || !isKling45DraftConvertible(meta)) {
+    return { draft_available: false, draft_expires_at: meta?.draftExpiresAt ?? null, draft_upgrade_credits: null as number | null };
+  }
+  const durationSeconds = task.request_settings?.duration
+    ? meta.durationSeconds
+    : inferKling45DraftDurationFromCredits(task.estimated_credits) ?? meta.durationSeconds;
+  const upgradeCredits = estimateGenerationCredits({
+    mode: "video",
+    provider: KLING_45_PROVIDER,
+    duration: `${durationSeconds}s`,
+    resolution: "1080p"
+  });
+  return {
+    draft_available: true,
+    draft_expires_at: meta.draftExpiresAt,
+    draft_upgrade_credits: upgradeCredits
+  };
 }
 
 function extractTaskOutputUrls(task: TaskRow): string[] {
@@ -228,11 +273,12 @@ export async function GET(request: Request) {
 
   const enrichedRows = (data ?? []).map((row) => {
     const output_urls = extractTaskOutputUrls(row);
+    const draftInfo = extractTaskDraftInfo(row);
     if (requestedId) {
-      return { ...row, output_urls };
+      return { ...row, output_urls, ...draftInfo };
     }
     const { raw_result: _omitRawResult, ...rest } = row;
-    return { ...rest, output_urls };
+    return { ...rest, output_urls, ...draftInfo };
   });
 
   const tasksWithLedger = await withTimeout(attachCreditLedger(admin, userIds, enrichedRows), taskHistoryTimeoutMs()).catch(

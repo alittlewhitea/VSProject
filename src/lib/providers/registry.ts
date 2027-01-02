@@ -8,6 +8,15 @@ import {
   happyWanResolution
 } from "../happy-wan";
 import {
+  KLING_45_IMAGE_LIMIT,
+  KLING_45_PROVIDER,
+  buildKling45Input,
+  kling45Duration,
+  kling45Endpoint,
+  kling45Error,
+  kling45Resolution
+} from "../kling-45";
+import {
   MUSE_IMAGE_2_IMAGE_LIMIT,
   MUSE_IMAGE_2_PROVIDER,
   buildMuseImage2Input,
@@ -95,6 +104,23 @@ const adapters: ProviderAdapter[] = [
       request.outputFormat = museImage2OutputFormat(request.outputFormat);
     },
     buildInput: (request, prompt) => buildMuseImage2Input(request, prompt)
+  },
+  {
+    id: KLING_45_PROVIDER,
+    mode: "video",
+    imageLimit: KLING_45_IMAGE_LIMIT,
+    supportsReferenceToVideo: true,
+    supportsReferenceAudio: false,
+    usesWorkflowField: true,
+    resolveEndpoint: (request, hasInputImages) =>
+      kling45Endpoint(request.videoWorkflow || (hasInputImages ? "image-to-video" : "text-to-video")),
+    validate: (request) => kling45Error(request),
+    normalize: (request) => {
+      request.duration = `${kling45Duration(request.duration)}s`;
+      request.resolution = kling45Resolution(request.resolution);
+      request.generateAudio = true;
+    },
+    buildInput: (request, prompt) => buildKling45Input(request, prompt)
   },
   {
     id: MUSE_VIDEO_2_PROVIDER,

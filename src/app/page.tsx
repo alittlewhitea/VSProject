@@ -204,7 +204,7 @@ export default async function HomePage() {
     { name: "Google", logo: "/model-logos/google.webp", href: "/studio?mode=image&workflow=text-to-image&provider=nano-banana-image", filled: false },
     { name: "ByteDance", logo: "/model-logos/bytedance.webp", href: "/studio?mode=video&workflow=text-to-video&provider=seedance-2.5-flash-video", filled: false },
     { name: "Alibaba", logo: "/model-logos/alibaba.webp", href: "/studio?mode=video&workflow=text-to-video&provider=happy-wan-video", filled: false },
-    { name: "Kling", logo: "/model-logos/kling.webp", href: "/studio?mode=video&workflow=text-to-video&provider=kling-video", filled: false },
+    { name: "Kling", logo: "/model-logos/kling.webp", href: "/studio?mode=video&workflow=text-to-video&provider=kling-4.5-preview-video&duration=3s&resolution=480p", filled: false },
     { name: "xAI", logo: "/model-logos/xai.webp", href: "/studio?mode=video&workflow=text-to-video&provider=grok-video", filled: false },
     { name: "HeyGen", logo: "/model-logos/heygen.webp", href: "/studio?mode=video&workflow=text-to-video&provider=heygen-video", filled: false },
     { name: "ElevenLabs", logo: "/model-logos/elevenlabs.webp", href: "/studio?mode=audio&workflow=text-to-audio&provider=elevenlabs-tts", filled: false }

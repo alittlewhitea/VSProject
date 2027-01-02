@@ -31,6 +31,9 @@ export type TaskItem = {
   refundedCredits?: number;
   refundStatus?: "refunded" | "not_refunded" | "not_applicable";
   failureReason?: string | null;
+  draftAvailable?: boolean;
+  draftExpiresAt?: number | null;
+  draftUpgradeCredits?: number | null;
 };
 
 export type StudioMode = "image" | "video" | "audio" | "avatar";
@@ -167,7 +170,10 @@ function compactTaskForCache(task: TaskItem): TaskItem {
     chargedCredits: task.chargedCredits,
     refundedCredits: task.refundedCredits,
     refundStatus: task.refundStatus,
-    failureReason: truncateCacheValue(task.failureReason, 240)
+    failureReason: truncateCacheValue(task.failureReason, 240),
+    draftAvailable: task.draftAvailable,
+    draftExpiresAt: task.draftExpiresAt ?? null,
+    draftUpgradeCredits: task.draftUpgradeCredits ?? null
   };
 }
 

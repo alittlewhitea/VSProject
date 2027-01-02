@@ -4,6 +4,7 @@ import { isSeedModelProvider, seedModelCreditsFromCostUsd } from "./seed-model-p
 import { SEEDANCE_FLASH_PROVIDER, seedanceFlashEndpoint, seedanceFlashQuoteSeconds, seedanceFlashResolution, SEEDANCE_FLASH_REFERENCE_SECONDS } from "./seedance-flash";
 import { HAPPY_WAN_PROVIDER, happyWanCostUsd, happyWanEndpoint, isHappyWanEntryTier } from "./happy-wan";
 import { MUSE_VIDEO_2_PROVIDER, isMuseVideo2EntryTier, museVideo2CostUsd, museVideo2Endpoint } from "./muse-video";
+import { KLING_45_HOOK_CREDITS_480P, KLING_45_PROVIDER, isKling45EntryTier, isKling45HookTier, kling45CostUsd, kling45Endpoint } from "./kling-45";
 import { MUSE_IMAGE_2_PROVIDER, museImage2CostUsd, museImage2Endpoint } from "./muse-image";
 import { flux3MaxDuration, flux3MaxSecondPrice } from "./flux3-max";
 import { lowestPaidCreditPriceUsd, starterPaidCreditPriceUsd } from "./credit-pack-prices";
@@ -205,6 +206,9 @@ export function estimateGenerationCostUsd(input: GenerationEstimateInput): numbe
   if (input.mode === "video" && input.provider === MUSE_VIDEO_2_PROVIDER) {
     return museVideo2CostUsd(input);
   }
+  if (input.mode === "video" && input.provider === KLING_45_PROVIDER) {
+    return kling45CostUsd(input);
+  }
   const unit = normalizedFalUnit(input.falUnit);
   const live = typeof input.falUnitPriceUsd === "number" && Number.isFinite(input.falUnitPriceUsd) && input.falUnitPriceUsd > 0 ? input.falUnitPriceUsd : null;
   const resolution = input.resolution?.toLowerCase();
@@ -310,6 +314,17 @@ export function museVideo2Credits(input: GenerationEstimateInput) {
   return seedModelCreditsFromCostUsd(costUsd);
 }
 
+export function kling45Credits(input: GenerationEstimateInput) {
+  if (isKling45HookTier(input)) {
+    return KLING_45_HOOK_CREDITS_480P;
+  }
+  const costUsd = estimateGenerationCostUsd(input);
+  if (isKling45EntryTier(input)) {
+    return creditsFromFalUsd(costUsd, 1, 1);
+  }
+  return seedModelCreditsFromCostUsd(costUsd);
+}
+
 export function nanoBanana3Credits(input: GenerationEstimateInput) {
   const costUsd = estimateGenerationCostUsd(input);
   const resolution = input.resolution?.toLowerCase();
@@ -346,6 +361,9 @@ export function estimateGenerationCredits(input: GenerationEstimateInput) {
   if (unitInput.mode === "video" && unitInput.provider === MUSE_VIDEO_2_PROVIDER) {
     return museVideo2Credits(unitInput);
   }
+  if (unitInput.mode === "video" && unitInput.provider === KLING_45_PROVIDER) {
+    return kling45Credits(unitInput);
+  }
   if (usesHdMarginVideoPricing(unitInput)) {
     return seedModelCreditsFromCostUsd(estimateGenerationCostUsd(unitInput));
   }
@@ -362,6 +380,14 @@ export const MODEL_PRICING_ROWS: ModelPricingRow[] = [
     falBasis: "$0.01 per generated image across Text to Image and multi-reference Edit (up to 10 reference images); uses the standard 20% net margin credit tier (3 credits/image).",
     typicalCredits: estimateGenerationCredits({ mode: "image", provider: MUSE_IMAGE_2_PROVIDER, hasReferences: edit, referenceCount: edit ? 1 : 0 }),
     unitNote: "3 credits per generated image (1–4 images per request)"
+  })),
+  ...["text-to-video", "image-to-video", "reference-to-video"].map((workflow): ModelPricingRow => ({
+    provider: KLING_45_PROVIDER, label: "Kling 4.5 Preview", mode: "video",
+    workflow: workflow === "text-to-video" ? "Text to Video" : workflow === "image-to-video" ? "Image to Video" : "Reference to Video",
+    endpointId: kling45Endpoint(workflow), referenceDuration: "3s", referenceResolution: "480p",
+    falBasis: "480p Draft Mode $0.066/s (3s entry hook 20 credits; 4–5s at-cost; 6–45s 20% margin) and 1080p $0.246/s (20% margin). Drafts convert to 1080p within 14 days via draft-to-video.",
+    typicalCredits: estimateGenerationCredits({ mode: "video", provider: KLING_45_PROVIDER, duration: "3s", resolution: "480p" }),
+    unitNote: "3s 480p Draft from 20 credits; 3–45s at 480p Draft or 1080p"
   })),
   ...["text-to-video", "image-to-video", "reference-to-video"].map((workflow): ModelPricingRow => ({
     provider: MUSE_VIDEO_2_PROVIDER, label: "Meta Muse Video 2", mode: "video",

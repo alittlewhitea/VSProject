@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useState } from "react";
 import { StudioImagePreview, StudioImageUpload } from "./studio-image-upload";
 import styles from "./studio-image-reference-panel.module.css";
 
@@ -10,7 +10,7 @@ export function StudioImageReferencePanel({ referenceImagesText, referenceImageU
   onTextChange: (value: string) => void; onFiles: (files: FileList | null) => Promise<void>;
   onRemove: (index: number) => void; onClear: () => void; onError: () => void;
 }) {
-  const urlsId = useId();
+  const urlsId = `studio-ref-urls-${multiple ? "multi" : "single"}-${hintKey ? hintKey.replace(/[^a-z0-9]+/gi, "-") : "default"}`;
   const [reading, setReading] = useState(false);
   const [dragging, setDragging] = useState(false);
   const [showAll, setShowAll] = useState(false);

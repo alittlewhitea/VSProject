@@ -22,9 +22,9 @@ const WELCOME_INSTANT_IMAGE_HREF = `/studio?${new URLSearchParams({
 const WELCOME_INSTANT_VIDEO_HREF = `/studio?${new URLSearchParams({
   mode: "video",
   workflow: "text-to-video",
-  provider: "muse-video-2",
-  duration: "4s",
-  resolution: "720p",
+  provider: "kling-4.5-preview-video",
+  duration: "3s",
+  resolution: "480p",
   prompt: WELCOME_MUSE_VIDEO_PROMPT
 }).toString()}`;
 
@@ -229,7 +229,7 @@ export function StudioWelcomeModal({
           <Link
             href={WELCOME_INSTANT_VIDEO_HREF}
             className="df-welcome-card"
-            onClick={() => dismiss("instant-muse-video-2")}
+            onClick={() => dismiss("instant-kling-4-5")}
           >
             <span className="df-welcome-icon" aria-hidden="true">
               <StudioIcon name="video" className="h-5 w-5" />

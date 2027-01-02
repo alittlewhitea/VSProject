@@ -152,6 +152,7 @@ export function cheapestCreditUsageCapacity(credits: number) {
 function creditPackExamples(credits: number, pricingTime = Date.now()): CreditPack["examples"] {
   const samples = [
     {label: "Meta Muse Image 2", input: {mode:"image",provider:"muse-image-2"}, note:"Photorealistic & typography images or multi-ref edits (3 cr/image)"},
+    {label: "Kling 4.5 Preview", input: {mode:"video",provider:"kling-4.5-preview-video",duration:"3s",resolution:"480p"}, note:"3-second 480p Draft Mode clips (upgradeable to 1080p within 14 days)"},
     {label: "Meta Muse Video 2", input: {mode:"video",provider:"muse-video-2",duration:"4s",resolution:"720p",pricingTime}, note:"4-second 720p clips with native audio"},
     {label: "Happy Wan", input: {mode:"video",provider:"happy-wan-video",duration:"4s",resolution:"480p",pricingTime}, note:"4-second 480p video clips with native audio"},
     {label: "GPT Image 2.6 Flare", input: {mode:"image",provider:"chatgpt-image",quality:"low"}, note:"Low quality image allowance; prompt and reference costs vary"},

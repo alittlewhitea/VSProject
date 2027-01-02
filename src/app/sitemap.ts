@@ -134,6 +134,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...buildAllLocaleEntries(baseUrl, "/video/seedance-2-5-flash", { lastModified: "2026-11-16", changeFrequency: "weekly", priority: 0.85 }),
     ...buildAllLocaleEntries(baseUrl, "/video/seed-audio-1-5", { lastModified: "2026-12-01", changeFrequency: "weekly", priority: 0.85 }),
     ...buildAllLocaleEntries(baseUrl, "/video/happy-wan", { lastModified: "2026-12-22", changeFrequency: "weekly", priority: 0.88 }),
+    ...buildAllLocaleEntries(baseUrl, "/video/kling-4-5", { lastModified: "2027-01-02", changeFrequency: "weekly", priority: 0.9 }),
     ...buildAllLocaleEntries(baseUrl, "/video/muse-video-2", { lastModified: "2026-12-22", changeFrequency: "weekly", priority: 0.88 }),
     ...buildAllLocaleEntries(baseUrl, "/image/muse-image-2", { lastModified: "2026-12-25", changeFrequency: "weekly", priority: 0.88 }),
     {

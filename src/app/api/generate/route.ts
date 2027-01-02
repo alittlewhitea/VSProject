@@ -2,6 +2,7 @@ import { validateVideoImages, videoEndFrameInput } from "../../../lib/video-keyf
 import { SEEDANCE_FLASH_PROVIDER } from "../../../lib/seedance-flash";
 import { HAPPY_WAN_PROVIDER } from "../../../lib/happy-wan";
 import { MUSE_VIDEO_2_PROVIDER } from "../../../lib/muse-video";
+import { KLING_45_PROVIDER } from "../../../lib/kling-45";
 import { MUSE_IMAGE_2_PROVIDER } from "../../../lib/muse-image";
 import { MuseVideoImageError, prepareMuseVideo2Images } from "../../../lib/muse-video-image";
 import { SEEDREAM_55_PROVIDER } from "../../../lib/seedream-55";
@@ -938,6 +939,7 @@ export async function POST(request: Request) {
     if (body.audioUrls !== undefined && body.provider !== SEEDANCE_FLASH_PROVIDER && !(body.mode === "video" && (body.provider === "heygen-video" || providerAdapter?.supportsReferenceAudio) && body.videoWorkflow === "reference-to-video")) return NextResponse.json({ error: "Audio references require a supported Reference to Video workflow." }, { status: 400 });
     if (body.heygenPromptEnhancement !== undefined && !(body.mode === "video" && body.provider === "heygen-video" && body.videoWorkflow === "reference-to-video")) return NextResponse.json({ error: "HeyGen reference prompt settings require the HeyGen Reference to Video workflow." }, { status: 400 });
     const isPromptlessSeedance = body.provider === SEEDANCE_FLASH_PROVIDER && body.videoWorkflow !== "text-to-video";
+    const isPromptlessKling45I2V = body.provider === KLING_45_PROVIDER && body.videoWorkflow === "image-to-video" && (body.imageUrls?.length || 0) === 1;
     const geminiSpeech = body.provider === GEMINI_TTS_PROVIDER ? prepareGeminiTts(body.prompt, body.geminiTts) : null;
     if(body.provider === HEYGEN_VOICE_PROVIDER) {
       if(body.mode!=="audio"||(body.audioWorkflow!==undefined&&body.audioWorkflow!=="text-to-audio")||body.imageUrls?.length||body.videoUrls?.length||body.audioUrl||body.dailyFree===true)return NextResponse.json({error:"HeyGen Voice Turbo requires the text-to-speech workspace without image or video inputs.",code:"heygen_voice_invalid_workflow"},{status:400});
@@ -954,7 +956,7 @@ export async function POST(request: Request) {
       ? `Seed Audio 1.5 Video Translation (${seedAudioLanguageByCode(body.seedAudioOptions?.target_language)?.label || body.seedAudioOptions?.target_language || "target"})`
       : null;
     const prompt = isTopazVideo ? "Topaz Video Upscale" : seedAudioLabel || geminiSpeech?.transcript || body.prompt.trim() || (isAvatarProvider || isPromptlessImageTool ? "." : "");
-    if (!isPromptlessImageTool && !isPromptlessSeedance && !prompt.trim()) {
+    if (!isPromptlessImageTool && !isPromptlessSeedance && !isPromptlessKling45I2V && !prompt.trim()) {
       return NextResponse.json({ error: "Prompt is required." }, { status: 400 });
     }
     if ((body.provider === "elevenlabs-tts" || (isAvatarProvider && !body.audioUrl)) && prompt.length > 5000) {
@@ -1137,7 +1139,7 @@ export async function POST(request: Request) {
     if (body.mode === "video" && body.provider === "flux-3-max-video" && body.videoWorkflow === "image-to-video" && !imageUrls.length) {
       return NextResponse.json({error:"FLUX 3 Max image-to-video requires a start frame."},{status:400});
     }
-    if ([SEEDANCE_FLASH_PROVIDER, HAPPY_WAN_PROVIDER, MUSE_VIDEO_2_PROVIDER, MUSE_IMAGE_2_PROVIDER, SEEDREAM_55_PROVIDER, "heygen-video", "flux-3-max-video", "minimax-h3-max-video", "minimax-h3-max-turbo-video", "gemini-omni-flash-video"].includes(body.provider) && (body.provider === "heygen-video" || body.provider === "gemini-omni-flash-video" || body.dailyFree !== true) && body.expectedCredits !== undefined && body.expectedCredits !== baseEstimatedCredits) {
+    if ([SEEDANCE_FLASH_PROVIDER, HAPPY_WAN_PROVIDER, MUSE_VIDEO_2_PROVIDER, KLING_45_PROVIDER, MUSE_IMAGE_2_PROVIDER, SEEDREAM_55_PROVIDER, "heygen-video", "flux-3-max-video", "minimax-h3-max-video", "minimax-h3-max-turbo-video", "gemini-omni-flash-video"].includes(body.provider) && (body.provider === "heygen-video" || body.provider === "gemini-omni-flash-video" || body.dailyFree !== true) && body.expectedCredits !== undefined && body.expectedCredits !== baseEstimatedCredits) {
       return NextResponse.json({error:"The price has changed. Review the updated credits and try again.",code:"video_price_changed",pricingTime:Date.now(),estimatedCredits:baseEstimatedCredits},{status:409});
     }
     if (body.mode === "image" && body.provider === "nano-banana-edit") {

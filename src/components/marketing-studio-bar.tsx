@@ -13,6 +13,7 @@ type MarketingStudioBarProps = {
   mode?: "video" | "image";
   provider: string;
   modelName: string;
+  defaultDuration?: string;
   defaultResolution?: string;
   promoLabel?: string | null;
 };
@@ -162,6 +163,7 @@ function MarketingStudioBarInner({
   mode = "video",
   provider,
   modelName,
+  defaultDuration = "4s",
   defaultResolution = "720p",
   promoLabel
 }: MarketingStudioBarProps) {
@@ -190,7 +192,7 @@ function MarketingStudioBarInner({
           mode: "video",
           workflow: videoWorkflow,
           provider,
-          duration: "4s",
+          duration: defaultDuration,
           resolution: defaultResolution
         }).toString()}`;
   const workflowBadge = mode === "image" ? imageWorkflowLabel(locale, imageWorkflow) : copy.workflows[videoWorkflow];

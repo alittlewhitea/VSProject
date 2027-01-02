@@ -5,6 +5,7 @@ import dynamic from "next/dynamic";
 import { trackEvent } from "../../lib/analytics";
 import { requestSignIn } from "../../lib/auth-navigation";
 import { GPT_IMAGE_SIZES, isGptImageProvider } from "../../lib/gpt-image-models";
+import { KLING_45_PROVIDER } from "../../lib/kling-45";
 import { MUSE_IMAGE_2_PROVIDER, MUSE_IMAGE_2_RATIOS } from "../../lib/muse-image";
 import { HEYGEN_VOICE_MAX_CHARACTERS } from "../../lib/heygen-voice";
 import { parseStudioReferenceImages } from "../../lib/studio-workspace-inputs";
@@ -144,6 +145,9 @@ export default function StudioCreationWorkspace({ model }: { model: StudioContro
     museVideo2AudioUrls,
     museVideo2ValidationError,
     setMuseVideo2AudioUrls,
+    kling45ValidationError,
+    upgradingDraftTaskId,
+    handleUpgradeKlingDraft,
     setAcceleration,
     setAudioVoiceGender,
     setAvatarVoiceGender,
@@ -549,6 +553,7 @@ export default function StudioCreationWorkspace({ model }: { model: StudioContro
             museVideo2AudioUrls={museVideo2AudioUrls}
             museVideo2ValidationError={museVideo2ValidationError}
             onMuseVideo2AudioUrlsChange={setMuseVideo2AudioUrls}
+            kling45ValidationError={kling45ValidationError}
             locale={studioI18n.locale}
             pricingTime={model.pricingTime}
             onReferenceVideoUrlChange={setReferenceVideoUrl}
@@ -561,7 +566,7 @@ export default function StudioCreationWorkspace({ model }: { model: StudioContro
             durationOptions={videoDurationOptions}
             ratio={ratio}
             ratioOptions={videoRatioOptions}
-            ratioDisabled={(provider === "kling-video" || provider === "grok-video" || isH3VideoProvider(provider)) && activeWorkflow === "image-to-video"}
+            ratioDisabled={(provider === KLING_45_PROVIDER || provider === "kling-video" || provider === "grok-video" || isH3VideoProvider(provider)) && activeWorkflow === "image-to-video"}
             showResolutionControl={showVideoResolutionControl}
             resolution={videoResolution}
             resolutionOptions={videoResolutionOptions}
@@ -617,6 +622,8 @@ export default function StudioCreationWorkspace({ model }: { model: StudioContro
         t={st}
         providerLabel={providerLabel}
         onPreview={setPreviewModal}
+        upgradingDraftTaskId={upgradingDraftTaskId}
+        onUpgradeDraft={handleUpgradeKlingDraft}
       />
 
       {showVideoWorkbenchRedesign && !isTopazVideo ? (

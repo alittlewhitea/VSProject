@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useLayoutEffect, useRef, useState, type ButtonHTMLAttributes, type ComponentProps, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type ButtonHTMLAttributes, type ComponentProps, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import Link from "./studio-link";
 import { StudioParameterIcon, type StudioParameterKind } from "./studio-composer-controls";
@@ -41,13 +41,23 @@ function AspectRatioGlyph({ value, className = "" }: { value: string; className?
   );
 }
 
+function stableFieldId(prefix: string, seed: string): string {
+  let hash = 2166136261;
+  for (let i = 0; i < seed.length; i += 1) {
+    hash ^= seed.charCodeAt(i);
+    hash = Math.imul(hash, 16777619);
+  }
+  return `${prefix}-${(hash >>> 0).toString(36)}`;
+}
+
 export function StudioSelectField({ label, value, options, onValueChange, disabled = false, icon }: {
   label: string; value: string; options: readonly { value: string; label: string }[];
   onValueChange: (value: string) => void; disabled?: boolean;
   icon?: StudioParameterKind;
 }) {
-  const labelId = useId();
-  const listboxId = useId();
+  const baseId = stableFieldId("df-select", `${icon || "field"}:${label}:${options.map((o) => o.value).slice(0, 4).join(",")}`);
+  const labelId = `${baseId}-label`;
+  const listboxId = `${baseId}-list`;
   const triggerRef = useRef<HTMLButtonElement | null>(null);
   const popoverRef = useRef<HTMLDivElement | null>(null);
   const [open, setOpen] = useState(false);

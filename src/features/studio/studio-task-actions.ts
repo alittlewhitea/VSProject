@@ -17,6 +17,9 @@ export type StudioTaskRecord = {
   refundedCredits?: number;
   refundStatus?: "refunded" | "not_refunded" | "not_applicable";
   failureReason?: string | null;
+  draftAvailable?: boolean;
+  draftExpiresAt?: number | null;
+  draftUpgradeCredits?: number | null;
 };
 
 export type StudioWorkbenchMode = "image" | "video" | "audio" | "avatar";
@@ -159,7 +162,7 @@ export function studioTaskNextSteps(
         labelKey: "studio.workflow.image-to-video",
         icon: "video",
         primary: true,
-        href: `/studio?${new URLSearchParams({ mode: "video", workflow: "image-to-video", provider: "muse-video-2", reference: mediaUrl, ...promptParam }).toString()}`
+        href: `/studio?${new URLSearchParams({ mode: "video", workflow: "image-to-video", provider: "kling-4.5-preview-video", duration: "3s", resolution: "480p", reference: mediaUrl, ...promptParam }).toString()}`
       },
       {
         id: "avatar-video",

@@ -16,6 +16,7 @@ import { seedModelCreditsFromCostUsd } from "../src/lib/seed-model-pricing";
 import { normalizeBillableRequest } from "../src/lib/generation-billing-normalize";
 import { videoSupportsEndFrame } from "../src/lib/video-keyframes";
 import { HAPPY_WAN_PROVIDER, isHappyWanPromotion } from "../src/lib/happy-wan";
+import { KLING_45_PROVIDER } from "../src/lib/kling-45";
 import { WORKFLOW_META, lastModelStorageKey, providerForWorkflow, recommendedProviderForWorkflow } from "../src/features/studio/studio-workspace-config";
 import {
   VIDEO_MODEL_CONFIGS,
@@ -49,22 +50,20 @@ test("Muse Video 2 endpoints, defaults, and workflow availability", () => {
 
   for (const workflow of ["text-to-video", "image-to-video", "reference-to-video"] as const) {
     assert.ok(VIDEO_PROVIDERS_BY_WORKFLOW[workflow].includes(MUSE_VIDEO_2_PROVIDER));
-    assert.equal(VIDEO_PROVIDERS_BY_WORKFLOW[workflow][0], MUSE_VIDEO_2_PROVIDER);
-    assert.equal(WORKFLOW_META[workflow].recommendedProvider, MUSE_VIDEO_2_PROVIDER);
-    assert.equal(recommendedProviderForWorkflow(workflow, PROMO_TIME), MUSE_VIDEO_2_PROVIDER);
-    assert.equal(providerForWorkflow(workflow, null, PROMO_TIME), MUSE_VIDEO_2_PROVIDER);
+    assert.equal(VIDEO_PROVIDERS_BY_WORKFLOW[workflow][0], KLING_45_PROVIDER);
+    assert.equal(WORKFLOW_META[workflow].recommendedProvider, KLING_45_PROVIDER);
+    assert.equal(recommendedProviderForWorkflow(workflow, PROMO_TIME), KLING_45_PROVIDER);
+    assert.equal(providerForWorkflow(workflow, null, PROMO_TIME), KLING_45_PROVIDER);
+    assert.equal(providerForWorkflow(workflow, MUSE_VIDEO_2_PROVIDER, PROMO_TIME), MUSE_VIDEO_2_PROVIDER);
   }
 
-  // Once Muse Video 2's 50% promo ends (Jan 2, 2027 00:00 UTC), default video
-  // workflows automatically switch to Grok (T2V/I2V) and Happy Wan (Ref2V)
-  // while Happy Wan's 50% promo banner remains active through Jan 14.
-  assert.equal(recommendedProviderForWorkflow("text-to-video", POST_PROMO_TIME), "grok-video");
-  assert.equal(recommendedProviderForWorkflow("image-to-video", POST_PROMO_TIME), "grok-video");
-  assert.equal(providerForWorkflow("text-to-video", null, POST_PROMO_TIME), "grok-video");
-  assert.equal(providerForWorkflow("image-to-video", null, POST_PROMO_TIME), "grok-video");
-  assert.equal(recommendedProviderForWorkflow("reference-to-video", POST_PROMO_TIME), HAPPY_WAN_PROVIDER);
-  assert.equal(providerForWorkflow("reference-to-video", null, POST_PROMO_TIME), HAPPY_WAN_PROVIDER);
-  assert.equal(lastModelStorageKey("text-to-video", POST_PROMO_TIME).endsWith(":v3"), true);
+  // Kling 4.5 Preview is now the default recommended video model across T2V/I2V/Ref2V
+  // (using :v4 storage key), while Happy Wan's 50% promo remains active through Jan 14.
+  assert.equal(recommendedProviderForWorkflow("text-to-video", POST_PROMO_TIME), KLING_45_PROVIDER);
+  assert.equal(recommendedProviderForWorkflow("image-to-video", POST_PROMO_TIME), KLING_45_PROVIDER);
+  assert.equal(recommendedProviderForWorkflow("reference-to-video", POST_PROMO_TIME), KLING_45_PROVIDER);
+  assert.equal(providerForWorkflow("reference-to-video", HAPPY_WAN_PROVIDER, POST_PROMO_TIME), HAPPY_WAN_PROVIDER);
+  assert.equal(lastModelStorageKey("text-to-video", POST_PROMO_TIME).endsWith(":v4"), true);
   assert.equal(isHappyWanPromotion(POST_PROMO_TIME), true);
 });
 

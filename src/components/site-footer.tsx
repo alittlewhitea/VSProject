@@ -74,6 +74,7 @@ export async function SiteFooter({ theme = "obsidian" }: { theme?: "default" | "
     { href: lp("/video/seedance-2"), label: "Seedance 2.0" },
     { href: lp("/video/seedance-2-5-flash"), label: t("footer.links.seedanceFlashGuide") },
     { href: lp("/video/happy-wan"), label: "HappyWan" },
+    { href: lp("/video/kling-4-5"), label: "Kling 4.5 Preview" },
     { href: lp("/video/muse-video-2"), label: "Meta Muse Video 2" },
     { href: lp("/image/muse-image-2"), label: "Meta Muse Image 2" },
     { href: lp("/video/seed-audio-1-5"), label: t("footer.links.seedAudioTranslation") }

@@ -1,6 +1,7 @@
 import { GEMINI_TTS_PROVIDER } from "../../lib/gemini-tts";
 import { HAPPY_WAN_PROVIDER } from "../../lib/happy-wan";
-import { MUSE_VIDEO_2_PROVIDER, isMuseVideo2Promotion } from "../../lib/muse-video";
+import { KLING_45_PROVIDER } from "../../lib/kling-45";
+import { MUSE_VIDEO_2_PROVIDER } from "../../lib/muse-video";
 import { MUSE_IMAGE_2_PROVIDER } from "../../lib/muse-image";
 import { SEEDREAM_55_PROVIDER } from "../../lib/seedream-55";
 import { HEYGEN_VOICE_PROVIDER } from "../../lib/heygen-voice";
@@ -339,18 +340,18 @@ export const WORKFLOW_META: Record<
   "text-to-video": {
     label: "Text to Video",
     description: "Turn a written scene into a short video.",
-    recommendedProvider: MUSE_VIDEO_2_PROVIDER,
+    recommendedProvider: KLING_45_PROVIDER,
     providers: VIDEO_PROVIDERS_BY_WORKFLOW["text-to-video"]
   },
   "image-to-video": {
     label: "Image to Video",
     description: "Animate a reference image into a short video.",
-    recommendedProvider: MUSE_VIDEO_2_PROVIDER,
+    recommendedProvider: KLING_45_PROVIDER,
     providers: VIDEO_PROVIDERS_BY_WORKFLOW["image-to-video"]
   },
   "reference-to-video": {
     label: "Reference Video", description: "Create a new video using a reference video and optional subject images.",
-    recommendedProvider: MUSE_VIDEO_2_PROVIDER, providers: VIDEO_PROVIDERS_BY_WORKFLOW["reference-to-video"]
+    recommendedProvider: KLING_45_PROVIDER, providers: VIDEO_PROVIDERS_BY_WORKFLOW["reference-to-video"]
   },
   "video-upscale": {
     label: "Video Upscale",
@@ -371,20 +372,16 @@ export const WORKFLOW_META: Record<
   }
 };
 
-export function recommendedProviderForWorkflow(workflow: StudioWorkflow, pricingTime = Date.now()): string {
-  if (!isMuseVideo2Promotion(pricingTime)) {
-    if (workflow === "text-to-video" || workflow === "image-to-video") return "grok-video";
-    if (workflow === "reference-to-video") return HAPPY_WAN_PROVIDER;
-  }
+export function recommendedProviderForWorkflow(workflow: StudioWorkflow, _pricingTime = Date.now()): string {
   return WORKFLOW_META[workflow].recommendedProvider;
 }
 
-export function lastModelStorageKey(workflow: StudioWorkflow, pricingTime = Date.now()) {
+export function lastModelStorageKey(workflow: StudioWorkflow, _pricingTime = Date.now()) {
   // Introduce updated defaults once, then continue remembering explicit choices.
-  if (!isMuseVideo2Promotion(pricingTime) && ["text-to-video", "image-to-video", "reference-to-video"].includes(workflow)) {
-    return `${LAST_MODEL_STORAGE_PREFIX}:${workflow}:v3`;
+  if (["text-to-video", "image-to-video", "reference-to-video"].includes(workflow)) {
+    return `${LAST_MODEL_STORAGE_PREFIX}:${workflow}:v4`;
   }
-  return `${LAST_MODEL_STORAGE_PREFIX}:${workflow}${["text-to-image", "image-to-image", "text-to-video", "image-to-video", "text-to-audio", "avatar-video"].includes(workflow) ? ":v2" : ""}`;
+  return `${LAST_MODEL_STORAGE_PREFIX}:${workflow}${["text-to-image", "image-to-image", "text-to-audio", "avatar-video"].includes(workflow) ? ":v2" : ""}`;
 }
 
 export function readRememberedModel(workflow: StudioWorkflow) {
@@ -633,14 +630,10 @@ export function workflowForMode(mode: StudioMode, workflow: string | null): Stud
   return workflow === "reference-to-video" ? "reference-to-video" : workflow === "image-to-video" ? "image-to-video" : "text-to-video";
 }
 
-export function providerForWorkflow(workflow: StudioWorkflow, requestedProvider?: string | null, pricingTime = Date.now()) {
+export function providerForWorkflow(workflow: StudioWorkflow, requestedProvider?: string | null, _pricingTime = Date.now()) {
   if(requestedProvider) requestedProvider=normalizeGptImageProvider(requestedProvider);
   const meta = WORKFLOW_META[workflow];
   if (requestedProvider && meta.providers.includes(requestedProvider)) return requestedProvider;
-  if (!isMuseVideo2Promotion(pricingTime)) {
-    if (workflow === "text-to-video" || workflow === "image-to-video") return "grok-video";
-    if (workflow === "reference-to-video") return HAPPY_WAN_PROVIDER;
-  }
   return meta.recommendedProvider;
 }
 

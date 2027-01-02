@@ -56,7 +56,9 @@ test("studioTaskNextSteps builds cross-mode handoffs for completed images and vi
     ["image-to-video", "avatar-video", "image-to-image", "enhance-cleanup", "background-remove"]
   );
   const videoStepUrl = new URL(imageSteps[0].href, "https://dreamface.test");
-  assert.equal(videoStepUrl.searchParams.get("provider"), "muse-video-2");
+  assert.equal(videoStepUrl.searchParams.get("provider"), "kling-4.5-preview-video");
+  assert.equal(videoStepUrl.searchParams.get("duration"), "3s");
+  assert.equal(videoStepUrl.searchParams.get("resolution"), "480p");
   const avatarStepUrl = new URL(imageSteps[1].href, "https://dreamface.test");
   assert.equal(avatarStepUrl.searchParams.get("mode"), "avatar");
   assert.equal(avatarStepUrl.searchParams.get("workflow"), "avatar-video");

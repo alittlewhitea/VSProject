@@ -80,6 +80,7 @@ export function buildLlmsTxt(baseUrl = siteUrl()): string {
     `- [AI Avatar Generator](${absoluteUrl(baseUrl, "/avatar/ai-avatar-generator")}): Create talking presenter and avatar videos from portraits and voice audio.`,
     `- [AI Text to Image](${absoluteUrl(baseUrl, "/image/text-to-image")}): Generate, edit, upscale, and remove backgrounds from images.`,
     `- [Video Model Examples](${absoluteUrl(baseUrl, "/video/examples")}): Curated output showcase across active video models.`,
+    `- [Kling 4.5 Preview](${absoluteUrl(baseUrl, "/video/kling-4-5")}): 3–45s text, start/end-frame image, and 9-image reference video with 480p Draft Mode (20 credits for 3s, directly downloadable) and 14-day 1-click 1080p conversion.`,
     `- [HappyWan](${absoluteUrl(baseUrl, "/video/happy-wan")}): Alibaba ATH Lab 45s single-pass video model with up to 70 multimodal references, first/last frame control, 30+ languages, and 50% OFF through Jan 14, 2027.`,
     `- [Meta Muse Image 2](${absoluteUrl(baseUrl, "/image/muse-image-2")}): Meta's photorealistic image generation and multi-reference editing model (up to 10 reference images, sharp typography, curated aspect ratios) at 3 credits per image.`,
     `- [Meta Muse Video 2](${absoluteUrl(baseUrl, "/video/muse-video-2")}): Meta's 720p synchronized-audio video model (4–30s) supporting text, first-frame, and up to 20 reference images + 5 audio clips across 6 aspect ratios, 50% OFF through Jan 1, 2027.`,

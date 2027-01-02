@@ -66,7 +66,7 @@
   font-family: inherit;
 }
 
-:global(.df-video-studio) .workbench .content :global(#video-studio-prompt) {
+:global(.df-video-studio) .workbench .content :global(#video-studio-prompt:not([data-mention-input])) {
   height: 128px;
   min-height: 118px;
   max-height: 480px;
@@ -76,7 +76,7 @@
 }
 
 :global(.df-video-studio) .workbench .content :global(#video-studio-prompt:focus-visible) {
-  box-shadow: inset 0 -2px var(--df-primary-border);
+  box-shadow: none;
 }
 
 .content :global([data-video-reference-panel]) { margin-bottom: 18px; }

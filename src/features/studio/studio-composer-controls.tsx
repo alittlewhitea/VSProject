@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, type ReactNode } from "react";
+import { type ReactNode } from "react";
 import { formatApproximateCreditValue } from "../../lib/billing";
 
 type Translate = (key: string, values?: Record<string, string | number | null | undefined>) => string;
@@ -18,15 +18,36 @@ export function StudioComposerParameter({label, kind, children}: {label: string;
   return <label className="df-composer-parameter" title={label}><span className="sr-only">{label}</span><StudioParameterIcon kind={kind}/>{children}<svg aria-hidden="true" width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="m4 6 4 4 4-4" strokeLinecap="round" strokeLinejoin="round"/></svg></label>;
 }
 
+function stablePromptId(seed: string): string {
+  let hash = 2166136261;
+  for (let i = 0; i < seed.length; i += 1) {
+    hash ^= seed.charCodeAt(i);
+    hash = Math.imul(hash, 16777619);
+  }
+  return `df-composer-prompt-${(hash >>> 0).toString(36)}`;
+}
+
 /** A shared input surface; all values and actions remain owned by the workspace. */
-export function StudioComposerPrompt({label, prompt, placeholder, translate, onChange, maxLength, children}: {
+export function StudioComposerPrompt({label, prompt, placeholder, translate, onChange, maxLength, embeddedFooter, children}: {
   label: string; prompt: string; placeholder: string; translate: Translate;
-  onChange: (value: string) => void; maxLength?: number; children?: ReactNode;
+  onChange: (value: string) => void; maxLength?: number; embeddedFooter?: ReactNode; children?: ReactNode;
 }) {
-  const id = useId();
+  const id = stablePromptId(`${label}:${maxLength ?? ""}`);
   return <div className="df-composer-prompt">
-    <div className="df-composer-prompt-label"><label htmlFor={id}>{label}</label><span>{translate("studio.workbench.characters", {count: prompt.length.toLocaleString()})}{maxLength ? ` / ${maxLength.toLocaleString()}` : ""}</span></div>
-    <textarea id={id} data-composer-prompt dir="auto" value={prompt} maxLength={maxLength} onChange={event=>onChange(event.target.value)} placeholder={placeholder}/>
+    <div className="df-composer-prompt-label">
+      <label htmlFor={id}>
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-3.5 w-3.5 text-[var(--studio-accent)]">
+          <path d="M12 20h9" />
+          <path d="M16.5 3.5a2.121 2.121 0 1 1 3 3L7 19l-4 1 1-4Z" />
+        </svg>
+        <span>{label}</span>
+      </label>
+      <span>{translate("studio.workbench.characters", {count: prompt.length.toLocaleString()})}{maxLength ? ` / ${maxLength.toLocaleString()}` : ""}</span>
+    </div>
+    <div className="df-composer-prompt-box">
+      <textarea id={id} data-composer-prompt dir="auto" value={prompt} maxLength={maxLength} onChange={event=>onChange(event.target.value)} placeholder={placeholder}/>
+      {embeddedFooter}
+    </div>
     {children}
   </div>;
 }

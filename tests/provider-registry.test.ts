@@ -6,6 +6,7 @@ test("provider registry registers all modern image and video adapters", () => {
   const ids = listProviderAdapters().map((adapter) => adapter.id);
   assert.deepEqual(ids, [
     "muse-image-2",
+    "kling-4.5-preview-video",
     "muse-video-2",
     "happy-wan-video",
     "seedance-2.5-flash-video",

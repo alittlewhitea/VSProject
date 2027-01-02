@@ -1,4 +1,5 @@
 import { GEMINI_OMNI_RESOLUTIONS } from "../../lib/gemini-omni";
+import { KLING_45_DURATIONS, KLING_45_I2V_RATIOS, KLING_45_PROVIDER, KLING_45_RATIOS, KLING_45_RESOLUTIONS } from "../../lib/kling-45";
 import { SEEDANCE_FLASH_PROVIDER, SEEDANCE_FLASH_DURATIONS, SEEDANCE_FLASH_RATIOS, SEEDANCE_FLASH_RESOLUTIONS } from "../../lib/seedance-flash";
 import { HAPPY_WAN_PROVIDER, HAPPY_WAN_DURATIONS, HAPPY_WAN_RATIOS, HAPPY_WAN_RESOLUTIONS } from "../../lib/happy-wan";
 import { MUSE_VIDEO_2_PROVIDER, MUSE_VIDEO_2_DURATIONS, MUSE_VIDEO_2_I2V_RATIOS, MUSE_VIDEO_2_RATIOS, MUSE_VIDEO_2_RESOLUTIONS } from "../../lib/muse-video";
@@ -126,6 +127,29 @@ const SEEDANCE_IMAGE_PROMPT = "Ultra high-end commercial product shot, photoreal
 const SEEDANCE_IMAGE_URL = "https://v3b.fal.media/files/b/0a95971b/bFYVNRi647e2hEFdbeU2Z_jMhj1ueK.jpg";
 
 export const VIDEO_MODEL_CONFIGS: Record<string, VideoModelConfig> = {
+  [KLING_45_PROVIDER]: {
+    id: KLING_45_PROVIDER,
+    meta: {
+      label: "Kling 4.5 Preview",
+      shortLabel: "Kling 4.5",
+      speed: "Fast",
+      quality: "Draft + 1080p",
+      bestFor: "3–45s text-to-video, first/last-frame image-to-video, and up to 9-image reference video with 480p Draft Mode and 1-click 1080p upgrade"
+    },
+    group: "freeDraft",
+    badge: "recommended",
+    workflows: {
+      "text-to-video": { ratios: [...KLING_45_RATIOS] },
+      "image-to-video": { ratios: [...KLING_45_I2V_RATIOS] },
+      "reference-to-video": { ratios: [...KLING_45_RATIOS] }
+    },
+    durations: [...KLING_45_DURATIONS],
+    resolutions: [...KLING_45_RESOLUTIONS],
+    defaultDuration: "3s",
+    defaultResolution: "480p",
+    showResolutionControl: true,
+    showAudioControl: false
+  },
   [SEEDANCE_FLASH_PROVIDER]: {
     id: SEEDANCE_FLASH_PROVIDER,
     meta: { label: "Seedance 2.5 Flash", shortLabel: "Seedance 2.5 Flash", speed: "Fast", quality: "Native audio", bestFor: "4–30s video, start/end frames and multimodal references" },
@@ -363,9 +387,9 @@ export const VIDEO_PROVIDER_META: Record<string, VideoProviderMeta> = {
 };
 
 export const VIDEO_PROVIDERS_BY_WORKFLOW: Record<StudioVideoWorkflow, string[]> = {
-  "reference-to-video": [MUSE_VIDEO_2_PROVIDER, HAPPY_WAN_PROVIDER, "heygen-video", SEEDANCE_FLASH_PROVIDER],
-  "text-to-video": [MUSE_VIDEO_2_PROVIDER, HAPPY_WAN_PROVIDER, "grok-video", "heygen-video", "minimax-h3-max-turbo-video", "minimax-h3-max-video", "flux-3-max-video", "gemini-omni-flash-video", "seedance-mini-video", "happy-horse-video", "kling-video", "seedance-video", SEEDANCE_FLASH_PROVIDER],
-  "image-to-video": [MUSE_VIDEO_2_PROVIDER, HAPPY_WAN_PROVIDER, "grok-video", "heygen-video", "minimax-h3-max-turbo-video", "minimax-h3-max-video", "flux-3-max-video", "gemini-omni-flash-video", "seedance-mini-video", "happy-horse-video", "kling-video", "seedance-video", SEEDANCE_FLASH_PROVIDER]
+  "reference-to-video": [KLING_45_PROVIDER, MUSE_VIDEO_2_PROVIDER, HAPPY_WAN_PROVIDER, "heygen-video", SEEDANCE_FLASH_PROVIDER],
+  "text-to-video": [KLING_45_PROVIDER, MUSE_VIDEO_2_PROVIDER, HAPPY_WAN_PROVIDER, "grok-video", "heygen-video", "minimax-h3-max-turbo-video", "minimax-h3-max-video", "flux-3-max-video", "gemini-omni-flash-video", "seedance-mini-video", "happy-horse-video", "kling-video", "seedance-video", SEEDANCE_FLASH_PROVIDER],
+  "image-to-video": [KLING_45_PROVIDER, MUSE_VIDEO_2_PROVIDER, HAPPY_WAN_PROVIDER, "grok-video", "heygen-video", "minimax-h3-max-turbo-video", "minimax-h3-max-video", "flux-3-max-video", "gemini-omni-flash-video", "seedance-mini-video", "happy-horse-video", "kling-video", "seedance-video", SEEDANCE_FLASH_PROVIDER]
 };
 
 export const VIDEO_EXAMPLE_PROMPTS = Object.values(VIDEO_MODEL_CONFIGS)
@@ -391,6 +415,7 @@ export function videoModelDefaultResolution(provider: string) {
 
 export function videoModelDefaultGenerateAudio(provider: string) {
   return (
+    provider === KLING_45_PROVIDER ||
     provider === MUSE_VIDEO_2_PROVIDER ||
     provider === HAPPY_WAN_PROVIDER ||
     provider === "flux-3-max-video" ||

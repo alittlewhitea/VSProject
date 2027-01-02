@@ -13,6 +13,8 @@ import { trackEvent } from "../lib/analytics";
 import { createBrowserSupabaseClient } from "../lib/supabase-client";
 
 type NavFeaturedCopy = {
+  kling45Title: string;
+  kling45Desc: string;
   happyWanTitle: string;
   happyWanDesc: string;
   museImage2Desc: string;
@@ -23,6 +25,8 @@ type NavFeaturedCopy = {
 
 const NAV_FEATURED_COPY: Record<Locale, NavFeaturedCopy> = {
   en: {
+    kling45Title: "Kling 4.5 Preview · 20 cr Draft",
+    kling45Desc: "3–45s T2V/I2V/9-ref video · 480p Draft from 20 cr + 14-day 1-click 1080p upgrade",
     happyWanTitle: "HappyWan · 45s Video",
     happyWanDesc: "Alibaba ATH up to 45s single-pass video with native audio · 50% OFF through Jan 14",
     museImage2Desc: "Meta photorealistic AI image generator, sharp typography & 10-ref editing · 3 credits/image",
@@ -31,6 +35,8 @@ const NAV_FEATURED_COPY: Record<Locale, NavFeaturedCopy> = {
     translatorDesc: "Dub videos into 30 languages with Seed Audio 1.5"
   },
   "zh-CN": {
+    kling45Title: "Kling 4.5 Preview · 20 积分草稿",
+    kling45Desc: "3–45 秒文/图/9 图参考视频 · 3 秒 480p 草稿仅 20 积分，14 天一键升 1080p",
     happyWanTitle: "HappyWan · 45秒视频",
     happyWanDesc: "阿里 ATH 最长 45 秒视频直出，原生音画同步 · 5 折延续至 1 月 14 日",
     museImage2Desc: "Meta 写实摄影、精准文字排版与 10 图参考编辑 · 每张 3 积分",
@@ -39,6 +45,8 @@ const NAV_FEATURED_COPY: Record<Locale, NavFeaturedCopy> = {
     translatorDesc: "使用 Seed Audio 1.5 将视频翻译配音为 30 种语言"
   },
   "zh-TW": {
+    kling45Title: "Kling 4.5 Preview · 20 點數草稿",
+    kling45Desc: "3–45 秒文/圖/9 圖參考影片 · 3 秒 480p 草稿僅 20 點數，14 天一鍵升 1080p",
     happyWanTitle: "HappyWan · 45秒影片",
     happyWanDesc: "阿里 ATH 最長 45 秒影片直出，原生影音同步 · 5 折延續至 1 月 14 日",
     museImage2Desc: "Meta 寫實攝影、精準文字排版與 10 圖參考編輯 · 每張 3 點數",
@@ -47,6 +55,8 @@ const NAV_FEATURED_COPY: Record<Locale, NavFeaturedCopy> = {
     translatorDesc: "使用 Seed Audio 1.5 將影片翻譯配音為 30 種語言"
   },
   es: {
+    kling45Title: "Kling 4.5 Preview · Borrador 20 cr",
+    kling45Desc: "Video 3–45s con 9 refs · Borrador 480p desde 20 cr + mejora 1080p en 14 días",
     happyWanTitle: "HappyWan · Video 45s",
     happyWanDesc: "Video continuo de hasta 45s con audio nativo · 50% DTO hasta el 14 ene",
     museImage2Desc: "Generador fotorrealista de Meta, tipografía nítida y 10 refs · 3 créditos/img",
@@ -55,6 +65,8 @@ const NAV_FEATURED_COPY: Record<Locale, NavFeaturedCopy> = {
     translatorDesc: "Dobla videos a 30 idiomas con Seed Audio 1.5"
   },
   "pt-BR": {
+    kling45Title: "Kling 4.5 Preview · Rascunho 20 cr",
+    kling45Desc: "Vídeo 3–45s com 9 refs · Rascunho 480p por 20 cr + upgrade 1080p em 14 dias",
     happyWanTitle: "HappyWan · Vídeo 45s",
     happyWanDesc: "Vídeo contínuo de até 45s com áudio nativo · 50% OFF até 14 jan",
     museImage2Desc: "Gerador fotorrealista da Meta, tipografia nítida e 10 refs · 3 créditos/img",
@@ -63,6 +75,8 @@ const NAV_FEATURED_COPY: Record<Locale, NavFeaturedCopy> = {
     translatorDesc: "Duble vídeos para 30 idiomas com Seed Audio 1.5"
   },
   fr: {
+    kling45Title: "Kling 4.5 Preview · Brouillon 20 cr",
+    kling45Desc: "Vidéo 3–45s avec 9 réfs · Brouillon 480p dès 20 cr + passage 1080p 14 jours",
     happyWanTitle: "HappyWan · Vidéo 45s",
     happyWanDesc: "Vidéo continue jusqu’à 45s avec audio natif · −50% jusqu’au 14 janv.",
     museImage2Desc: "Générateur photoréaliste Meta, typographie nette et 10 réfs · 3 crédits/img",
@@ -71,6 +85,8 @@ const NAV_FEATURED_COPY: Record<Locale, NavFeaturedCopy> = {
     translatorDesc: "Doublez vos vidéos en 30 langues avec Seed Audio 1.5"
   },
   de: {
+    kling45Title: "Kling 4.5 Preview · 20 Cr Entwurf",
+    kling45Desc: "3–45s Video mit 9 Refs · 480p-Entwurf ab 20 Cr + 14 Tage 1080p-Upgrade",
     happyWanTitle: "HappyWan · 45s-Video",
     happyWanDesc: "Bis zu 45s Video in einem Durchgang mit nativem Audio · 50% Rabatt bis 14. Jan.",
     museImage2Desc: "Fotorealistischer Meta-Bildgenerator, scharfe Typografie & 10 Refs · 3 Credits/Bild",
@@ -79,6 +95,8 @@ const NAV_FEATURED_COPY: Record<Locale, NavFeaturedCopy> = {
     translatorDesc: "Videos mit Seed Audio 1.5 in 30 Sprachen synchronisieren"
   },
   it: {
+    kling45Title: "Kling 4.5 Preview · Bozza 20 cr",
+    kling45Desc: "Video 3–45s con 9 ref · Bozza 480p da 20 cr + upgrade 1080p entro 14 giorni",
     happyWanTitle: "HappyWan · Video 45s",
     happyWanDesc: "Video continuo fino a 45s con audio nativo · 50% di sconto fino al 14 gen",
     museImage2Desc: "Generatore fotorealistico Meta, tipografia nitida e 10 ref · 3 crediti/img",
@@ -87,6 +105,8 @@ const NAV_FEATURED_COPY: Record<Locale, NavFeaturedCopy> = {
     translatorDesc: "Doppia video in 30 lingue con Seed Audio 1.5"
   },
   nl: {
+    kling45Title: "Kling 4.5 Preview · 20 cr Concept",
+    kling45Desc: "3–45s video met 9 refs · 480p concept vanaf 20 cr + 14 dagen 1080p-upgrade",
     happyWanTitle: "HappyWan · 45s Video",
     happyWanDesc: "Tot 45s video in één keer met native audio · 50% korting t/m 14 jan",
     museImage2Desc: "Fotorealistische Meta-beeldgenerator, scherpe typografie & 10 refs · 3 credits/beeld",
@@ -95,6 +115,8 @@ const NAV_FEATURED_COPY: Record<Locale, NavFeaturedCopy> = {
     translatorDesc: "Synchroniseer video's in 30 talen met Seed Audio 1.5"
   },
   ru: {
+    kling45Title: "Kling 4.5 Preview · Черновик 20 кр",
+    kling45Desc: "Видео 3–45с и 9 реф. · Черновик 480p от 20 кр + апгрейд до 1080p 14 дней",
     happyWanTitle: "HappyWan · Видео до 45с",
     happyWanDesc: "Видео до 45с за один проход со звуком · скидка 50% до 14 янв",
     museImage2Desc: "Фотореалистичная генерация Meta, чёткий текст и до 10 референсов · 3 кр./фото",
@@ -103,6 +125,8 @@ const NAV_FEATURED_COPY: Record<Locale, NavFeaturedCopy> = {
     translatorDesc: "Дубляж видео на 30 языков с Seed Audio 1.5"
   },
   ja: {
+    kling45Title: "Kling 4.5 Preview・20crドラフト",
+    kling45Desc: "3〜45秒・最大9枚参照 · 3秒480pドラフト20cr＋14日間1クリック1080p変換",
     happyWanTitle: "HappyWan・45秒動画",
     happyWanDesc: "最大45秒の一括生成・ネイティブ音声対応 · 1月14日まで50% OFF",
     museImage2Desc: "Meta 写実画像・高精細タイポグラフィ・最大10枚参照編集 · 3クレジット/枚",
@@ -111,6 +135,8 @@ const NAV_FEATURED_COPY: Record<Locale, NavFeaturedCopy> = {
     translatorDesc: "Seed Audio 1.5 で動画を30言語に吹き替え"
   },
   ko: {
+    kling45Title: "Kling 4.5 Preview · 20크레딧 초안",
+    kling45Desc: "3–45초·9장 참조 · 3초 480p 초안 20크레딧 + 14일 내 1080p 원클릭 업그레이드",
     happyWanTitle: "HappyWan · 45초 영상",
     happyWanDesc: "최대 45초 원패스 영상 및 네이티브 오디오 · 1월 14일까지 50% 할인",
     museImage2Desc: "Meta 사실적 사진, 선명한 타이포그래피 & 10장 참조 편집 · 장당 3크레딧",
@@ -119,6 +145,8 @@ const NAV_FEATURED_COPY: Record<Locale, NavFeaturedCopy> = {
     translatorDesc: "Seed Audio 1.5로 영상을 30개 언어로 더빙"
   },
   vi: {
+    kling45Title: "Kling 4.5 Preview · Nháp 20 cr",
+    kling45Desc: "Video 3–45s & 9 ảnh mẫu · Nháp 480p từ 20 cr + nâng cấp 1080p trong 14 ngày",
     happyWanTitle: "HappyWan · Video 45s",
     happyWanDesc: "Video liền mạch tối đa 45s có âm thanh gốc · Giảm 50% đến 14/1",
     museImage2Desc: "Tạo ảnh chân thực Meta, chữ sắc nét & chỉnh sửa 10 ảnh mẫu · 3 credit/ảnh",
@@ -127,6 +155,8 @@ const NAV_FEATURED_COPY: Record<Locale, NavFeaturedCopy> = {
     translatorDesc: "Lồng tiếng video sang 30 ngôn ngữ với Seed Audio 1.5"
   },
   th: {
+    kling45Title: "Kling 4.5 Preview · ร่าง 20 เครดิต",
+    kling45Desc: "วิดีโอ 3–45 วิ & 9 ภาพอ้างอิง · ร่าง 480p เริ่ม 20 เครดิต + อัปเกรด 1080p 14 วัน",
     happyWanTitle: "HappyWan · วิดีโอ 45 วิ",
     happyWanDesc: "สร้างวิดีโอยาวสุด 45 วินาทีพร้อมเสียงในตัว · ลด 50% ถึง 14 ม.ค.",
     museImage2Desc: "สร้างภาพสมจริงจาก Meta ตัวอักษรคมชัดและอ้างอิงได้ 10 ภาพ · 3 เครดิต/ภาพ",
@@ -135,6 +165,8 @@ const NAV_FEATURED_COPY: Record<Locale, NavFeaturedCopy> = {
     translatorDesc: "พากย์วิดีโอเป็น 30 ภาษาด้วย Seed Audio 1.5"
   },
   ar: {
+    kling45Title: "Kling 4.5 Preview · مسودة 20 رصيد",
+    kling45Desc: "فيديو 3–45ث و9 صور · مسودة 480p بـ 20 رصيد + ترقية 1080p خلال 14 يومًا",
     happyWanTitle: "HappyWan · فيديو 45 ثانية",
     happyWanDesc: "فيديو حتى 45 ثانية بدفعة واحدة مع صوت أصلي · خصم 50% حتى 14 يناير",
     museImage2Desc: "توليد صور واقعية من Meta، نصوص دقيقة وتعديل حتى 10 مراجع · 3 رصيد/صورة",
@@ -143,6 +175,8 @@ const NAV_FEATURED_COPY: Record<Locale, NavFeaturedCopy> = {
     translatorDesc: "دبلجة الفيديو إلى 30 لغة عبر Seed Audio 1.5"
   },
   he: {
+    kling45Title: "Kling 4.5 Preview · טיוטה 20 קר׳",
+    kling45Desc: "וידאו 3–45 שנ׳ ו-9 תמונות · טיוטת 480p ב-20 קר׳ + שדרוג 1080p ל-14 יום",
     happyWanTitle: "HappyWan · וידאו 45 שנ׳",
     happyWanDesc: "וידאו רציף עד 45 שניות עם אודיו מובנה · 50% הנחה עד 14 בינואר",
     museImage2Desc: "מחולל תמונות פוטוריאליסטי מבית Meta, טיפוגרפיה חדה ו־10 רפרנסים · 3 קרדיטים לתמונה",
@@ -329,6 +363,11 @@ export function TopNav({ compact = false, theme = "obsidian" }: { compact?: bool
                             [t("nav.textToVideo"), t("nav.textToVideoDescription"), "/studio?mode=video&workflow=text-to-video"],
                             [t("nav.imageToVideo"), t("nav.imageToVideoDescription"), "/studio?mode=video&workflow=image-to-video"],
                             [t("nav.textToAudio"), t("nav.textToAudioDescription"), "/studio?mode=audio&workflow=text-to-audio&provider=elevenlabs-tts"],
+                            [
+                              (NAV_FEATURED_COPY[locale] ?? NAV_FEATURED_COPY.en).kling45Title,
+                              (NAV_FEATURED_COPY[locale] ?? NAV_FEATURED_COPY.en).kling45Desc,
+                              locale === defaultLocale ? "/video/kling-4-5" : `/${locale}/video/kling-4-5`
+                            ],
                             [
                               (NAV_FEATURED_COPY[locale] ?? NAV_FEATURED_COPY.en).happyWanTitle,
                               (NAV_FEATURED_COPY[locale] ?? NAV_FEATURED_COPY.en).happyWanDesc,

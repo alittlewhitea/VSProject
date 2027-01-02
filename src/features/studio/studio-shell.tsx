@@ -108,6 +108,7 @@ export function StudioShell({ model }: { model: StudioController }) {
     creditBalance,
     duration,
     handleGenerateClick,
+    handleUpgradeKlingDraft,
     hasPendingAutoSubmit,
     isAppsHome,
     isAppsView,
@@ -138,6 +139,7 @@ export function StudioShell({ model }: { model: StudioController }) {
     taskHistoryNote,
     tasks,
     tasksLoaded,
+    upgradingDraftTaskId,
     userId,
     videoSidebarCollapsed
   } = model;
@@ -262,6 +264,8 @@ export function StudioShell({ model }: { model: StudioController }) {
                   duration={duration}
                   providerLabel={providerLabel}
                   onPreviewImage={handlePreviewImage}
+                  upgradingDraftTaskId={upgradingDraftTaskId}
+                  onUpgradeDraft={handleUpgradeKlingDraft}
                 />
               ) : null}
 

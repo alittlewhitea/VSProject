@@ -61,6 +61,29 @@ export function ReferencePromptEditor({ value, images, videos, audio, placeholde
     }
   }
 
+  function triggerMention() {
+    const input = inputRef.current;
+    if (!input || input.matches(":disabled")) return;
+    if (open) { setDismissed(queryKey); return; }
+    input.focus({ preventScroll: true });
+    const start = input.selectionStart ?? value.length;
+    const end = input.selectionEnd ?? value.length;
+    if (query) {
+      setFocused(true);
+      setDismissed(null);
+      return;
+    }
+    const prefix = start > 0 && !/[\s(\[{（【]/.test(value[start - 1]) ? " @" : "@";
+    input.setSelectionRange(start, end);
+    if (!document.execCommand("insertText", false, prefix)) input.setRangeText(prefix, start, end, "end");
+    const caret = start + prefix.length;
+    onChange(input.value);
+    setFocused(true);
+    setDismissed(null);
+    setSelection({ start: caret, end: caret });
+    requestAnimationFrame(() => { input.setSelectionRange(caret, caret); syncScroll(); });
+  }
+
   function insert(asset: ReferenceAsset) {
     const input = inputRef.current;
     if (!input || input.matches(":disabled")) return;
@@ -168,7 +191,14 @@ export function ReferencePromptEditor({ value, images, videos, audio, placeholde
         }} />
     </div>
     <div className={styles.footer} id={`${id}-hint`}>
-      <span className={styles.hint}><kbd>@</kbd>{t(assets.length ? "studio.mention.hint" : "studio.mention.uploadHint")}</span>
+      {assets.length ? (
+        <button type="button" className={styles.hintButton} data-mention-trigger onMouseDown={event => event.preventDefault()} onClick={triggerMention}>
+          <kbd>@</kbd>
+          <span>{t("studio.mention.hint")}</span>
+        </button>
+      ) : (
+        <span className={styles.hint}><kbd>@</kbd>{t("studio.mention.uploadHint")}</span>
+      )}
       {usedAssets.length ? <span className={styles.count}>{t("studio.mention.linked", { count: usedAssets.length })}</span> : null}
     </div>
     {usedAssets.length ? <div className={styles.linkedAssets} aria-label={t("studio.mention.linkedLabel")}>
@@ -180,7 +210,24 @@ export function ReferencePromptEditor({ value, images, videos, audio, placeholde
     {missing && showMissingNotice ? <p className={styles.warning} role="status">{t("studio.mention.missing")}</p> : null}
     {notice ? <p className={styles.warning} role="status">{notice}</p> : null}
     {open ? <div ref={popupRef} className={styles.popup} style={position} data-mention-popup onMouseDown={event => event.preventDefault()}>
-      <div className={styles.popupHeader}><span>{t("studio.mention.title")}</span><span>{options.length}</span></div>
+      <div className={styles.popupHeader}>
+        <div className={styles.popupTitleGroup}>
+          <span>{t("studio.mention.title")}</span>
+          <span className={styles.popupCount}>{options.length}</span>
+        </div>
+        <button
+          type="button"
+          className={styles.popupClose}
+          data-mention-close
+          aria-label={t("studio.mention.close")}
+          onMouseDown={event => event.preventDefault()}
+          onClick={() => setDismissed(queryKey)}
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M18 6 6 18M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
       <div id={`${id}-list`} className={styles.options} role="listbox" aria-label={t("studio.mention.title")}>
         {options.length ? options.map((asset, index) => <button key={asset.token} id={`${id}-option-${index}`} type="button" role="option" aria-selected={index === selectedIndex} tabIndex={-1}
           className={styles.option} onMouseMove={() => setActiveIndex(index)} onClick={() => insert(asset)} data-mention-option={asset.token}>
