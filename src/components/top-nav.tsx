@@ -26,7 +26,7 @@ const NAV_FEATURED_COPY: Record<Locale, NavFeaturedCopy> = {
     happyWanTitle: "HappyWan · 45s Video",
     happyWanDesc: "Alibaba ATH up to 45s single-pass video with native audio · 50% OFF through Jan 14",
     museImage2Desc: "Meta photorealistic AI image generator, sharp typography & 10-ref editing · 3 credits/image",
-    museVideo2Desc: "Meta 4–30s synchronized-audio video with 20 image + 5 audio refs · 50% OFF through Jan 1",
+    museVideo2Desc: "Meta 4–30s synchronized-audio video with 20 image + 5 audio refs · 48 cr/4s",
     translatorTitle: "AI Video Translator",
     translatorDesc: "Dub videos into 30 languages with Seed Audio 1.5"
   },
@@ -34,7 +34,7 @@ const NAV_FEATURED_COPY: Record<Locale, NavFeaturedCopy> = {
     happyWanTitle: "HappyWan · 45秒视频",
     happyWanDesc: "阿里 ATH 最长 45 秒视频直出，原生音画同步 · 5 折延续至 1 月 14 日",
     museImage2Desc: "Meta 写实摄影、精准文字排版与 10 图参考编辑 · 每张 3 积分",
-    museVideo2Desc: "Meta 原生音画同步 4–30 秒视频，20 图 + 5 音频参考 · 5 折至 1 月 1 日",
+    museVideo2Desc: "Meta 原生音画同步 4–30 秒视频，20 图 + 5 音频参考 · 4 秒 48 积分",
     translatorTitle: "AI 视频配音翻译",
     translatorDesc: "使用 Seed Audio 1.5 将视频翻译配音为 30 种语言"
   },
@@ -42,7 +42,7 @@ const NAV_FEATURED_COPY: Record<Locale, NavFeaturedCopy> = {
     happyWanTitle: "HappyWan · 45秒影片",
     happyWanDesc: "阿里 ATH 最長 45 秒影片直出，原生影音同步 · 5 折延續至 1 月 14 日",
     museImage2Desc: "Meta 寫實攝影、精準文字排版與 10 圖參考編輯 · 每張 3 點數",
-    museVideo2Desc: "Meta 原生影音同步 4–30 秒影片，20 圖 + 5 音訊參考 · 5 折至 1 月 1 日",
+    museVideo2Desc: "Meta 原生影音同步 4–30 秒影片，20 圖 + 5 音訊參考 · 4 秒 48 點數",
     translatorTitle: "AI 影片配音翻譯",
     translatorDesc: "使用 Seed Audio 1.5 將影片翻譯配音為 30 種語言"
   },
@@ -50,7 +50,7 @@ const NAV_FEATURED_COPY: Record<Locale, NavFeaturedCopy> = {
     happyWanTitle: "HappyWan · Video 45s",
     happyWanDesc: "Video continuo de hasta 45s con audio nativo · 50% DTO hasta el 14 ene",
     museImage2Desc: "Generador fotorrealista de Meta, tipografía nítida y 10 refs · 3 créditos/img",
-    museVideo2Desc: "Video Meta de 4–30s con audio nativo y 20 refs + 5 audios · 50% DTO hasta 1 ene",
+    museVideo2Desc: "Video Meta de 4–30s con audio nativo y 20 refs + 5 audios · 48 cr/4s",
     translatorTitle: "Traductor de Video IA",
     translatorDesc: "Dobla videos a 30 idiomas con Seed Audio 1.5"
   },
@@ -58,7 +58,7 @@ const NAV_FEATURED_COPY: Record<Locale, NavFeaturedCopy> = {
     happyWanTitle: "HappyWan · Vídeo 45s",
     happyWanDesc: "Vídeo contínuo de até 45s com áudio nativo · 50% OFF até 14 jan",
     museImage2Desc: "Gerador fotorrealista da Meta, tipografia nítida e 10 refs · 3 créditos/img",
-    museVideo2Desc: "Vídeo Meta de 4–30s com áudio nativo e 20 refs + 5 áudios · 50% OFF até 1 jan",
+    museVideo2Desc: "Vídeo Meta de 4–30s com áudio nativo e 20 refs + 5 áudios · 48 cr/4s",
     translatorTitle: "Tradutor de Vídeo IA",
     translatorDesc: "Duble vídeos para 30 idiomas com Seed Audio 1.5"
   },
@@ -66,7 +66,7 @@ const NAV_FEATURED_COPY: Record<Locale, NavFeaturedCopy> = {
     happyWanTitle: "HappyWan · Vidéo 45s",
     happyWanDesc: "Vidéo continue jusqu’à 45s avec audio natif · −50% jusqu’au 14 janv.",
     museImage2Desc: "Générateur photoréaliste Meta, typographie nette et 10 réfs · 3 crédits/img",
-    museVideo2Desc: "Vidéo Meta 4–30s avec audio natif, 20 images + 5 audios · −50% jusqu’au 1er janv.",
+    museVideo2Desc: "Vidéo Meta 4–30s avec audio natif, 20 images + 5 audios · 48 cr/4s",
     translatorTitle: "Traducteur Vidéo IA",
     translatorDesc: "Doublez vos vidéos en 30 langues avec Seed Audio 1.5"
   },
@@ -74,7 +74,7 @@ const NAV_FEATURED_COPY: Record<Locale, NavFeaturedCopy> = {
     happyWanTitle: "HappyWan · 45s-Video",
     happyWanDesc: "Bis zu 45s Video in einem Durchgang mit nativem Audio · 50% Rabatt bis 14. Jan.",
     museImage2Desc: "Fotorealistischer Meta-Bildgenerator, scharfe Typografie & 10 Refs · 3 Credits/Bild",
-    museVideo2Desc: "Meta 4–30s Video mit Synchron-Audio, 20 Bild- & 5 Audio-Refs · 50% Rabatt bis 1. Jan.",
+    museVideo2Desc: "Meta 4–30s Video mit Synchron-Audio, 20 Bild- & 5 Audio-Refs · 48 Cr/4s",
     translatorTitle: "KI-Video-Übersetzer",
     translatorDesc: "Videos mit Seed Audio 1.5 in 30 Sprachen synchronisieren"
   },
@@ -82,7 +82,7 @@ const NAV_FEATURED_COPY: Record<Locale, NavFeaturedCopy> = {
     happyWanTitle: "HappyWan · Video 45s",
     happyWanDesc: "Video continuo fino a 45s con audio nativo · 50% di sconto fino al 14 gen",
     museImage2Desc: "Generatore fotorealistico Meta, tipografia nitida e 10 ref · 3 crediti/img",
-    museVideo2Desc: "Video Meta 4–30s con audio nativo, 20 immagini + 5 audio · 50% fino al 1 gen",
+    museVideo2Desc: "Video Meta 4–30s con audio nativo, 20 immagini + 5 audio · 48 cr/4s",
     translatorTitle: "Traduttore Video IA",
     translatorDesc: "Doppia video in 30 lingue con Seed Audio 1.5"
   },
@@ -90,7 +90,7 @@ const NAV_FEATURED_COPY: Record<Locale, NavFeaturedCopy> = {
     happyWanTitle: "HappyWan · 45s Video",
     happyWanDesc: "Tot 45s video in één keer met native audio · 50% korting t/m 14 jan",
     museImage2Desc: "Fotorealistische Meta-beeldgenerator, scherpe typografie & 10 refs · 3 credits/beeld",
-    museVideo2Desc: "Meta 4–30s video met gesynchroniseerde audio en 20 beeld- + 5 audiorefs · 50% t/m 1 jan",
+    museVideo2Desc: "Meta 4–30s video met gesynchroniseerde audio en 20 beeld- + 5 audiorefs · 48 cr/4s",
     translatorTitle: "AI Video-vertaler",
     translatorDesc: "Synchroniseer video's in 30 talen met Seed Audio 1.5"
   },
@@ -98,7 +98,7 @@ const NAV_FEATURED_COPY: Record<Locale, NavFeaturedCopy> = {
     happyWanTitle: "HappyWan · Видео до 45с",
     happyWanDesc: "Видео до 45с за один проход со звуком · скидка 50% до 14 янв",
     museImage2Desc: "Фотореалистичная генерация Meta, чёткий текст и до 10 референсов · 3 кр./фото",
-    museVideo2Desc: "Видео Meta 4–30с со звуком, 20 фото и 5 аудио референсов · скидка 50% до 1 янв",
+    museVideo2Desc: "Видео Meta 4–30с со звуком, 20 фото и 5 аудио референсов · 48 кр/4с",
     translatorTitle: "ИИ-переводчик видео",
     translatorDesc: "Дубляж видео на 30 языков с Seed Audio 1.5"
   },
@@ -106,7 +106,7 @@ const NAV_FEATURED_COPY: Record<Locale, NavFeaturedCopy> = {
     happyWanTitle: "HappyWan・45秒動画",
     happyWanDesc: "最大45秒の一括生成・ネイティブ音声対応 · 1月14日まで50% OFF",
     museImage2Desc: "Meta 写実画像・高精細タイポグラフィ・最大10枚参照編集 · 3クレジット/枚",
-    museVideo2Desc: "Meta 4〜30秒ネイティブ音声動画・画像20枚＋音声5件参照 · 1月1日まで50% OFF",
+    museVideo2Desc: "Meta 4〜30秒ネイティブ音声動画・画像20枚＋音声5件参照 · 4秒48クレジット",
     translatorTitle: "AI 動画翻訳・吹替",
     translatorDesc: "Seed Audio 1.5 で動画を30言語に吹き替え"
   },
@@ -114,7 +114,7 @@ const NAV_FEATURED_COPY: Record<Locale, NavFeaturedCopy> = {
     happyWanTitle: "HappyWan · 45초 영상",
     happyWanDesc: "최대 45초 원패스 영상 및 네이티브 오디오 · 1월 14일까지 50% 할인",
     museImage2Desc: "Meta 사실적 사진, 선명한 타이포그래피 & 10장 참조 편집 · 장당 3크레딧",
-    museVideo2Desc: "Meta 4–30초 싱크 오디오 영상, 이미지 20장 + 오디오 5개 참조 · 1월 1일까지 50% 할인",
+    museVideo2Desc: "Meta 4–30초 싱크 오디오 영상, 이미지 20장 + 오디오 5개 참조 · 4초 48크레딧",
     translatorTitle: "AI 영상 더빙·번역",
     translatorDesc: "Seed Audio 1.5로 영상을 30개 언어로 더빙"
   },
@@ -122,7 +122,7 @@ const NAV_FEATURED_COPY: Record<Locale, NavFeaturedCopy> = {
     happyWanTitle: "HappyWan · Video 45s",
     happyWanDesc: "Video liền mạch tối đa 45s có âm thanh gốc · Giảm 50% đến 14/1",
     museImage2Desc: "Tạo ảnh chân thực Meta, chữ sắc nét & chỉnh sửa 10 ảnh mẫu · 3 credit/ảnh",
-    museVideo2Desc: "Video Meta 4–30s có âm thanh gốc, 20 ảnh + 5 audio mẫu · Giảm 50% đến 1/1",
+    museVideo2Desc: "Video Meta 4–30s có âm thanh gốc, 20 ảnh + 5 audio mẫu · 48 cr/4s",
     translatorTitle: "Dịch & Lồng tiếng Video AI",
     translatorDesc: "Lồng tiếng video sang 30 ngôn ngữ với Seed Audio 1.5"
   },
@@ -130,7 +130,7 @@ const NAV_FEATURED_COPY: Record<Locale, NavFeaturedCopy> = {
     happyWanTitle: "HappyWan · วิดีโอ 45 วิ",
     happyWanDesc: "สร้างวิดีโอยาวสุด 45 วินาทีพร้อมเสียงในตัว · ลด 50% ถึง 14 ม.ค.",
     museImage2Desc: "สร้างภาพสมจริงจาก Meta ตัวอักษรคมชัดและอ้างอิงได้ 10 ภาพ · 3 เครดิต/ภาพ",
-    museVideo2Desc: "วิดีโอ Meta 4–30 วิพร้อมเสียงซิงก์ อ้างอิง 20 ภาพ + 5 เสียง · ลด 50% ถึง 1 ม.ค.",
+    museVideo2Desc: "วิดีโอ Meta 4–30 วิพร้อมเสียงซิงก์ อ้างอิง 20 ภาพ + 5 เสียง · 48 เครดิต/4วิ",
     translatorTitle: "แปลและพากย์วิดีโอ AI",
     translatorDesc: "พากย์วิดีโอเป็น 30 ภาษาด้วย Seed Audio 1.5"
   },
@@ -138,7 +138,7 @@ const NAV_FEATURED_COPY: Record<Locale, NavFeaturedCopy> = {
     happyWanTitle: "HappyWan · فيديو 45 ثانية",
     happyWanDesc: "فيديو حتى 45 ثانية بدفعة واحدة مع صوت أصلي · خصم 50% حتى 14 يناير",
     museImage2Desc: "توليد صور واقعية من Meta، نصوص دقيقة وتعديل حتى 10 مراجع · 3 رصيد/صورة",
-    museVideo2Desc: "فيديو Meta 4–30 ثانية بصوت متزامن و20 صورة + 5 مقاطع صوت · خصم 50% حتى 1 يناير",
+    museVideo2Desc: "فيديو Meta 4–30 ثانية بصوت متزامن و20 صورة + 5 مقاطع صوت · 48 رصيد/4ث",
     translatorTitle: "مترجم الفيديو بالذكاء الاصطناعي",
     translatorDesc: "دبلجة الفيديو إلى 30 لغة عبر Seed Audio 1.5"
   },
@@ -146,7 +146,7 @@ const NAV_FEATURED_COPY: Record<Locale, NavFeaturedCopy> = {
     happyWanTitle: "HappyWan · וידאו 45 שנ׳",
     happyWanDesc: "וידאו רציף עד 45 שניות עם אודיו מובנה · 50% הנחה עד 14 בינואר",
     museImage2Desc: "מחולל תמונות פוטוריאליסטי מבית Meta, טיפוגרפיה חדה ו־10 רפרנסים · 3 קרדיטים לתמונה",
-    museVideo2Desc: "וידאו Meta 4–30 שנ׳ עם אודיו מסונכרן, 20 תמונות + 5 קטעי אודיו · 50% הנחה עד 1 בינואר",
+    museVideo2Desc: "וידאו Meta 4–30 שנ׳ עם אודיו מסונכרן, 20 תמונות + 5 קטעי אודיו · 48 קרדיטים/4שנ׳",
     translatorTitle: "מתרגם וידאו AI",
     translatorDesc: "דבבו סרטונים ל־30 שפות עם Seed Audio 1.5"
   }

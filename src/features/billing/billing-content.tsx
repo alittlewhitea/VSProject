@@ -11,7 +11,7 @@ import {
   formatUsd,
   type BillingCycle
 } from "../../lib/billing";
-import { CREDIT_LOW_BALANCE_THRESHOLD, MODEL_PRICING_ROWS } from "../../lib/model-pricing";
+import { CREDIT_LOW_BALANCE_THRESHOLD, getCurrentModelPricingRows } from "../../lib/model-pricing";
 import { CreditPackGrid } from "../../components/credit-pack-grid";
 import creditShopStyles from "../../components/credit-shop.module.css";
 import { TopNav } from "../../components/top-nav";
@@ -171,7 +171,7 @@ export function PricingContent({ surface = "price", embedded = false, onBalanceC
   const [message, setMessage] = useState("");
   const [loadingPack, setLoadingPack] = useState<string | null>(null);
   const [refreshingCredits, setRefreshingCredits] = useState(false);
-  const [pricingRows, setPricingRows] = useState<PricingGuideRow[]>(MODEL_PRICING_ROWS);
+  const [pricingRows, setPricingRows] = useState<PricingGuideRow[]>(() => getCurrentModelPricingRows());
   const trackedCheckoutSuccessRef = useRef<string | null>(null);
   const trackedSubscriptionSuccessRef = useRef<string | null>(null);
   const capturingPayPalOrderRef = useRef<string | null>(null);

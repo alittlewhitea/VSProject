@@ -11,7 +11,7 @@ export function buildMuseFaqSetA(
       ],
       [
         "How much does Muse Video 2 cost?",
-        `Muse Video 2’s list rate is $0.08/second for Video Output (720p) and $0.08/second for Video Input, with a 50% OFF promotion ($0.04/second) running through January 1, 2027 UTC. On DreamFace, the default 720p 4-second clip is priced at cost (${entryCredits4s} credits right now; 48 credits list) with no subscription required.`
+        `Muse Video 2’s list rate is $0.08/second for Video Output (720p) and $0.08/second for Video Input, with synchronized native audio included. On DreamFace, the default 720p 4-second clip is priced at cost (${entryCredits4s} credits) with no subscription required.`
       ],
       [
         "What resolutions, clip lengths, and aspect ratios does Muse Video 2 support?",
@@ -53,7 +53,7 @@ export function buildMuseFaqSetA(
       ],
       [
         "Muse Video 2 的价格是多少？",
-        `Muse Video 2 官方基准定价为视频输出（720p）$0.08/秒、视频输入 $0.08/秒；2027 年 1 月 1 日 UTC 前 fal.ai 提供限时 5 折（$0.04/秒）。在 DreamFace 工作台，默认最低档 720p 4 秒按成本价让利（当前 5 折仅需 ${entryCredits4s} 积分，原价 48 积分，免订阅按次计费）。`
+        `Muse Video 2 官方基准定价为视频输出（720p）$0.08/秒、视频输入 $0.08/秒，原生同步音轨不额外加价。在 DreamFace 工作台，默认 720p 4 秒按成本价计费（${entryCredits4s} 积分，免订阅按次计费）。`
       ],
       [
         "Muse Video 2 支持哪些分辨率、时长与画幅比例？",
@@ -95,7 +95,7 @@ export function buildMuseFaqSetA(
       ],
       [
         "Muse Video 2 的費用是多少？",
-        `Muse Video 2 官方基準定價為 720p 影片輸出 $0.08/秒、影片輸入 $0.08/秒；2027 年 1 月 1 日 UTC 前享限時 5 折（$0.04/秒）。在 DreamFace 工作台，預設最低檔 720p 4 秒以成本價回饋（目前 5 折僅需 ${entryCredits4s} 點數，原價 48 點數，免訂閱按次計費）。`
+        `Muse Video 2 官方基準定價為 720p 影片輸出 $0.08/秒、影片輸入 $0.08/秒，原生同步音軌不額外加價。在 DreamFace 工作台，預設 720p 4 秒以成本價計費（${entryCredits4s} 點數，免訂閱按次計費）。`
       ],
       [
         "Muse Video 2 支援哪些解析度、長度與畫幅比例？",

@@ -145,10 +145,10 @@ export function VideoSettings({
   const studioSourceQuery = `?from=studio&workflow=${encodeURIComponent(workflow)}`;
   const happyWanGuideHref = `${locale === defaultLocale ? HAPPY_WAN_GUIDE_PATH : `/${locale}${HAPPY_WAN_GUIDE_PATH}`}${studioSourceQuery}`;
   const museVideo2GuideHref = `${locale === defaultLocale ? MUSE_VIDEO_2_GUIDE_PATH : `/${locale}${MUSE_VIDEO_2_GUIDE_PATH}`}${studioSourceQuery}`;
-  const activePromoDetailsHref = provider === HAPPY_WAN_PROVIDER || (!museVideo2PromoActive && happyWanPromoActive)
-    ? happyWanGuideHref
-    : museVideo2GuideHref;
-  const showVideoPromoBar = !promoBarDismissed && (museVideo2PromoActive || happyWanPromoActive);
+  const activePromoDetailsHref = provider === MUSE_VIDEO_2_PROVIDER || !happyWanPromoActive
+    ? museVideo2GuideHref
+    : happyWanGuideHref;
+  const showVideoPromoBar = !promoBarDismissed;
   const supportsEndFrame = videoSupportsEndFrame(provider);
   const showSeedanceNotices = provider === SEEDANCE_FLASH_PROVIDER && workflow === "reference-to-video";
   const isHappyWanReference = provider === HAPPY_WAN_PROVIDER && workflow === "reference-to-video";
@@ -219,63 +219,70 @@ export function VideoSettings({
           {showVideoPromoBar ? (
             <div
               data-video-promo-bar
-              className="mb-3 flex items-center justify-between gap-2 overflow-x-auto rounded-xl border border-sky-400/25 bg-gradient-to-r from-sky-500/[0.06] via-cyan-500/[0.04] to-orange-500/[0.06] px-2.5 py-1.5 text-xs [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:flex-wrap"
+              className="mb-3 rounded-xl border border-sky-400/25 bg-gradient-to-r from-orange-500/[0.06] via-cyan-500/[0.04] to-sky-500/[0.06] px-2.5 py-2 text-xs sm:py-1.5"
             >
-              <div className="flex min-w-max shrink-0 items-center gap-1.5 sm:min-w-0 sm:flex-wrap">
-                <span className="inline-flex shrink-0 items-center rounded-full bg-gradient-to-r from-orange-500/20 to-sky-500/20 px-2 py-0.5 text-[10.5px] font-bold tracking-wide text-orange-600 dark:text-orange-300">
-                  {translate("studio.videoPromo.badge")}
-                </span>
-                {museVideo2PromoActive ? (
+              <div className="flex items-start justify-between gap-2 sm:items-center">
+                <div className="flex min-w-0 flex-1 flex-col gap-1.5 sm:flex-row sm:flex-wrap sm:items-center sm:gap-2">
+                  {happyWanPromoActive ? (
+                    <div className="flex min-w-0 flex-wrap items-center gap-1.5">
+                      <span className="inline-flex shrink-0 items-center rounded-full bg-orange-500/15 px-2 py-0.5 text-[10px] font-bold tracking-wide text-orange-600 dark:text-orange-300">
+                        {translate("studio.videoPromo.badge")}
+                      </span>
+                      <button
+                        type="button"
+                        data-promo-switch-happywan
+                        aria-pressed={provider === HAPPY_WAN_PROVIDER}
+                        onClick={() => { if (provider !== HAPPY_WAN_PROVIDER) onProviderChange(HAPPY_WAN_PROVIDER); }}
+                        className={`inline-flex min-h-7 max-w-full items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold transition sm:min-h-6 ${
+                          provider === HAPPY_WAN_PROVIDER
+                            ? "border-orange-500/50 bg-orange-500/15 text-orange-700 dark:text-orange-200"
+                            : "border-[var(--studio-border)] bg-[var(--studio-panel)] text-[var(--studio-muted)] hover:border-orange-400/50 hover:text-[var(--studio-text)]"
+                        }`}
+                      >
+                        {provider === HAPPY_WAN_PROVIDER ? <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-orange-500" aria-hidden="true" /> : null}
+                        <span className="truncate">{translate("studio.videoPromo.happyWanChip")}</span>
+                      </button>
+                    </div>
+                  ) : null}
+                  <div className="flex min-w-0 flex-wrap items-center gap-1.5">
+                    <span className="inline-flex shrink-0 items-center rounded-full bg-sky-500/15 px-2 py-0.5 text-[10px] font-bold tracking-wide text-sky-600 dark:text-sky-300">
+                      {translate(museVideo2PromoActive ? "studio.videoPromo.badge" : "studio.museVideo2.badge")}
+                    </span>
+                    <button
+                      type="button"
+                      data-promo-switch-muse
+                      aria-pressed={provider === MUSE_VIDEO_2_PROVIDER}
+                      onClick={() => { if (provider !== MUSE_VIDEO_2_PROVIDER) onProviderChange(MUSE_VIDEO_2_PROVIDER); }}
+                      className={`inline-flex min-h-7 max-w-full items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold transition sm:min-h-6 ${
+                        provider === MUSE_VIDEO_2_PROVIDER
+                          ? "border-sky-500/50 bg-sky-500/15 text-sky-700 dark:text-sky-200"
+                          : "border-[var(--studio-border)] bg-[var(--studio-panel)] text-[var(--studio-muted)] hover:border-sky-400/50 hover:text-[var(--studio-text)]"
+                      }`}
+                    >
+                      {provider === MUSE_VIDEO_2_PROVIDER ? <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-sky-500" aria-hidden="true" /> : null}
+                      <span className="truncate">{translate(museVideo2PromoActive ? "studio.videoPromo.museChip" : "studio.videoPromo.museNewChip")}</span>
+                    </button>
+                  </div>
+                </div>
+                <div className="flex shrink-0 items-center gap-1">
+                  <a
+                    href={activePromoDetailsHref}
+                    target="_blank"
+                    rel="noreferrer"
+                    data-video-promo-details
+                    className="inline-flex min-h-7 items-center rounded-full px-2 text-[11px] font-semibold text-[var(--studio-muted)] transition hover:bg-black/5 hover:text-[var(--studio-text)] dark:hover:bg-white/10 sm:min-h-6"
+                  >
+                    {translate("studio.videoPromo.details")} ↗
+                  </a>
                   <button
                     type="button"
-                    data-promo-switch-muse
-                    aria-pressed={provider === MUSE_VIDEO_2_PROVIDER}
-                    onClick={() => { if (provider !== MUSE_VIDEO_2_PROVIDER) onProviderChange(MUSE_VIDEO_2_PROVIDER); }}
-                    className={`inline-flex min-h-6 items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold transition ${
-                      provider === MUSE_VIDEO_2_PROVIDER
-                        ? "border-sky-500/50 bg-sky-500/15 text-sky-700 dark:text-sky-200"
-                        : "border-[var(--studio-border)] bg-[var(--studio-panel)] text-[var(--studio-muted)] hover:border-sky-400/50 hover:text-[var(--studio-text)]"
-                    }`}
+                    aria-label={translate("studio.mention.close")}
+                    onClick={dismissPromoBar}
+                    className="inline-flex h-7 w-7 items-center justify-center rounded-md text-[var(--studio-muted)] transition hover:bg-black/5 hover:text-[var(--studio-text)] dark:hover:bg-white/10 sm:h-6 sm:w-6"
                   >
-                    {provider === MUSE_VIDEO_2_PROVIDER ? <span className="h-1.5 w-1.5 rounded-full bg-sky-500" aria-hidden="true" /> : null}
-                    <span>{translate("studio.videoPromo.museChip")}</span>
+                    <StudioIcon name="x" className="h-3.5 w-3.5" />
                   </button>
-                ) : null}
-                {happyWanPromoActive ? (
-                  <button
-                    type="button"
-                    data-promo-switch-happywan
-                    aria-pressed={provider === HAPPY_WAN_PROVIDER}
-                    onClick={() => { if (provider !== HAPPY_WAN_PROVIDER) onProviderChange(HAPPY_WAN_PROVIDER); }}
-                    className={`inline-flex min-h-6 items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold transition ${
-                      provider === HAPPY_WAN_PROVIDER
-                        ? "border-orange-500/50 bg-orange-500/15 text-orange-700 dark:text-orange-200"
-                        : "border-[var(--studio-border)] bg-[var(--studio-panel)] text-[var(--studio-muted)] hover:border-orange-400/50 hover:text-[var(--studio-text)]"
-                    }`}
-                  >
-                    {provider === HAPPY_WAN_PROVIDER ? <span className="h-1.5 w-1.5 rounded-full bg-orange-500" aria-hidden="true" /> : null}
-                    <span>{translate("studio.videoPromo.happyWanChip")}</span>
-                  </button>
-                ) : null}
-              </div>
-              <div className="flex shrink-0 items-center gap-1.5">
-                <a
-                  href={activePromoDetailsHref}
-                  target="_blank"
-                  rel="noreferrer"
-                  data-video-promo-details
-                  className="inline-flex min-h-6 items-center rounded-full px-2 text-[11px] font-semibold text-[var(--studio-muted)] transition hover:bg-black/5 hover:text-[var(--studio-text)] dark:hover:bg-white/10"
-                >
-                  {translate("studio.videoPromo.details")} ↗
-                </a>
-                <button
-                  type="button"
-                  aria-label={translate("studio.mention.close")}
-                  onClick={dismissPromoBar}
-                  className="inline-flex h-6 w-6 items-center justify-center rounded-md text-[var(--studio-muted)] transition hover:bg-black/5 hover:text-[var(--studio-text)] dark:hover:bg-white/10"
-                >
-                  <StudioIcon name="x" className="h-3.5 w-3.5" />
-                </button>
+                </div>
               </div>
             </div>
           ) : null}

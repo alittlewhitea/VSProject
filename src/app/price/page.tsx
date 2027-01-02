@@ -4,6 +4,8 @@ import { PricingContent } from "../../features/billing/billing-content";
 import { CREDIT_PACKS } from "../../lib/billing";
 import { absoluteUrl, siteUrl } from "../../lib/site-url";
 
+export const dynamic = "force-dynamic";
+
 export default function PricePage() {
   const baseUrl = siteUrl();
   const priceUrl = absoluteUrl(baseUrl, "/en/price");

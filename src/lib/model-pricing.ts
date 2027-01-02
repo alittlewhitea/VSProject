@@ -367,7 +367,7 @@ export const MODEL_PRICING_ROWS: ModelPricingRow[] = [
     provider: MUSE_VIDEO_2_PROVIDER, label: "Meta Muse Video 2", mode: "video",
     workflow: workflow === "text-to-video" ? "Text to Video" : workflow === "image-to-video" ? "Image to Video" : "Reference to Video",
     endpointId: museVideo2Endpoint(workflow), referenceDuration: "4s", referenceResolution: "720p",
-    falBasis: "50% OFF through Jan 1, 2027 UTC: $0.04/s promo ($0.08/s list) across 4–30s 720p clips with native audio. Default 720p 4s uses entry break-even tier (24 credits promo, 48 list); 5–30s clips use the 20% margin tier.",
+    falBasis: "Standard rate: $0.08/s across 4–30s 720p clips with native audio. Default 720p 4s uses entry break-even tier (48 credits); 5–30s clips use the 20% margin tier.",
     typicalCredits: estimateGenerationCredits({ mode: "video", provider: MUSE_VIDEO_2_PROVIDER, duration: "4s", resolution: "720p" }),
     unitNote: "Estimated credits depend on duration (4–30s at 720p with native audio); check Generate"
   })),
@@ -742,3 +742,28 @@ export const MODEL_PRICING_ROWS: ModelPricingRow[] = [
     unitNote: "Estimated credits depend on the selected model and settings; check Generate"
   }
 ];
+
+export function getCurrentModelPricingRows(pricingTime = Date.now()): ModelPricingRow[] {
+  return MODEL_PRICING_ROWS.map((row) => {
+    if (
+      row.provider !== MUSE_VIDEO_2_PROVIDER &&
+      row.provider !== HAPPY_WAN_PROVIDER &&
+      row.provider !== "flux-3-max-video" &&
+      row.provider !== HEYGEN_VOICE_PROVIDER
+    ) {
+      return row;
+    }
+    return {
+      ...row,
+      typicalCredits: estimateGenerationCredits({
+        mode: row.mode,
+        provider: row.provider,
+        duration: row.referenceDuration,
+        resolution: row.referenceResolution,
+        hasReferences: row.workflow.toLowerCase().includes("image to video"),
+        promptText: row.mode === "audio" ? "x".repeat(1000) : undefined,
+        pricingTime
+      })
+    };
+  });
+}
